@@ -210,6 +210,11 @@ due() {
 
 stamp() { printf '%s\n' "$now" > "$1"; return 0; }
 
+inventory_size() {
+    [ -r "$jstate/inventory.tsv" ] || return 0
+    awk -F '\t' -v p="$1" '$3==p && $4 ~ /^[0-9]+$/ {print $4; exit}' "$jstate/inventory.tsv"
+}
+
 # --- metric computation (sets globals) -----------------------------------------
 compute() {
     fs_dev=$(df_field "$probe" 1)
@@ -218,7 +223,10 @@ compute() {
     fs_avail_kb=$(df_field "$probe" 4)
     fs_pct_raw=$(df_field "$probe" 5)
     fs_used_pct=$(printf '%s' "$fs_pct_raw" | tr -d '%')
-    is_num "$fs_used_pct" || fs_used_pct=0
+    if ! is_num "$fs_used_pct" || ! is_num "$fs_avail_kb" || ! is_num "$fs_size_kb" || [ "$fs_size_kb" -eq 0 ]; then
+        printf 'janitor: filesystem probe unavailable; refusing to report healthy or reclaim\n' >&2
+        return 1
+    fi
     ino_raw=$(df_field "$probe" 5 inode)
     ino_used_pct=$(printf '%s' "$ino_raw" | tr -d '%')
     is_num "$ino_used_pct" || ino_used_pct=
@@ -230,9 +238,11 @@ compute() {
     if [ -r /sys/fs/cgroup/memory.max ]; then
         mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || printf '')
     fi
-    town_kb=$(du_kb "$town")
-    state_kb=$(du_kb "$state")
-    seats_kb=$(du_kb "$seats")
+    # The inventory is slow on a saturated disk. Report last observed sizes
+    # (blank when unavailable), not a recursive scan on the emergency path.
+    town_kb=$(inventory_size "$town")
+    state_kb=$(inventory_size "$state")
+    seats_kb=$(inventory_size "$seats")
     level=ok
     if [ "$fs_used_pct" -ge "$warn_pct" ]; then level=warn; fi
     if [ "$fs_used_pct" -ge "$high_pct" ]; then level=high; fi
@@ -322,7 +332,9 @@ reclaim() {
 
     # 2. Consolidate the object store. Non-destructive and fully reversible in effect
     #    (unreferenced objects are repacked/dropped only after normal git grace rules).
-    if [ -d "$town/.git" ]; then
+    if [ "$level" = critical ]; then
+        log_append "$jstate/actions.log" "$ts action=git-gc deferred reason=critical-pressure"
+    elif [ -d "$town/.git" ]; then
         if [ "$dry_run" -eq 1 ]; then
             log_append "$jstate/actions.log" "$ts action=git-gc dry-run target=$town"
         else
@@ -1084,6 +1096,12 @@ acquire_lock() {
         _lmt=$(stat -c %Y "$lock_dir" 2>/dev/null || printf '0')
         is_num "$_lmt" || _lmt=0
         if [ "$_lmt" -gt 0 ] && [ $((now - _lmt)) -ge "$lock_stale" ]; then
+            # Age is not proof of abandonment: a healthy inventory may take
+            # longer than the stale timeout under storage pressure.
+            _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
+            if is_num "$_owner" && [ "$_owner" -gt 0 ] && [ -d "/proc/$_owner" ]; then
+                return 1
+            fi
             log_append "$jstate/actions.log" "$ts lock-stale removed age_s=$((now - _lmt)) dir=$lock_dir"
             rm -rf "$lock_dir" 2>/dev/null || true
             continue
@@ -1093,6 +1111,22 @@ acquire_lock() {
         sleep 2
     done
 }
+# Pressure telemetry is independent of the mutation/inventory lock. It does
+# not authorize deletion. Publish an atomic snapshot even if another run
+# holds the main lock. Readers can distinguish its timestamp from the last
+# full observation or inventory.
+case "$mode" in
+    observe|cycle)
+        if compute; then
+            _pressure_tmp=$jstate/pressure-status.$$
+            printf '%s level=%s used_pct=%s avail_kb=%s inode_pct=%s device=%s\n' \
+                "$ts" "$level" "$fs_used_pct" "$fs_avail_kb" "$ino_used_pct" "$fs_dev" > "$_pressure_tmp"
+            mv "$_pressure_tmp" "$jstate/pressure-status"
+        else
+            exit 1
+        fi
+        ;;
+esac
 case "$mode" in
     report|status) : ;;
     *)
@@ -1120,11 +1154,6 @@ case "$mode" in
         if due "$jstate/last-observe" "$observe_interval"; then record_observation; fi
         alert_if_needed
         write_status
-        if due "$jstate/last-inventory" "$reclaim_interval"; then
-            inventory
-            classify
-            stamp "$jstate/last-inventory"
-        fi
         if [ "$level" = critical ]; then
             incident
         elif due "$jstate/last-reclaim" "$reclaim_interval"; then
@@ -1143,8 +1172,21 @@ case "$mode" in
            && [ "$(severity "$level")" -ge 2 ]; then
             reclaim_idle_caches
         fi
+        if due "$jstate/last-inventory" "$reclaim_interval"; then
+            compute
+            if [ "$level" = critical ]; then
+                log_append "$jstate/actions.log" "$ts inventory deferred reason=critical-pressure"
+            else
+                inventory
+                classify
+                stamp "$jstate/last-inventory"
+            fi
+        fi
         ;;
     report)
+        if [ -f "$jstate/pressure-status" ]; then
+            printf 'fast pressure: %s\n' "$(cat "$jstate/pressure-status")"
+        fi
         if [ -f "$jstate/status" ]; then
             printf 'status: %s\n' "$(cat "$jstate/status")"
         else

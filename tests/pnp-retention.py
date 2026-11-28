@@ -16,6 +16,18 @@ def git(path, *args):
 
 
 class Retention(unittest.TestCase):
+    def test_exited_process_is_not_a_live_reference(self):
+        with tempfile.TemporaryDirectory() as d:
+            proc = Path(d) / "1"
+            proc.mkdir()
+            self.assertTrue(retention.exited_process(proc))
+            (proc / "stat").write_text("1 (name (with parentheses)) Z 0 0")
+            self.assertTrue(retention.exited_process(proc))
+            (proc / "stat").write_text("1 (name) S 0 0")
+            self.assertFalse(retention.exited_process(proc))
+            (proc / "stat").write_text("malformed")
+            self.assertFalse(retention.exited_process(proc))
+
     def test_terminal_only_preserves_unique_and_recovery(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

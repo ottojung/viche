@@ -34,6 +34,21 @@ def inside(value, path):
     return value == str(path) or value.startswith(str(path) + "/")
 
 
+def exited_process(entry):
+    """A zombie has exited and released cwd, root, maps and open files.
+
+    Other inaccessible processes remain uncertain and block reclamation.
+    A disappearing proc entry is also safe to ignore.
+    """
+    try:
+        fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+        return bool(fields and fields[0] in ("Z", "X", "x"))
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError, IndexError):
+        return False
+
+
 def idle(path, proc=Path("/proc")):
     for agent in backend.running():
         for key in ("cwd", "invocation_cwd"):
@@ -54,7 +69,8 @@ def idle(path, proc=Path("/proc")):
         except FileNotFoundError:
             pass
         except PermissionError:
-            return False
+            if not exited_process(entry):
+                return False
     return True
 
 
