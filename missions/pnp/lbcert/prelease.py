@@ -463,6 +463,8 @@ def staged_candidates(cfg, now=None):
             continue
         if not confirmed_available(q,snap,now) or publication_history.published(gid):
             continue
+        if not gen.parse(q.get("statement") or ""):
+            continue
         try:scope=family_scope(q,cfg)
         except ValueError:continue
         r=state.load(gid)

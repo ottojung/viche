@@ -256,7 +256,7 @@ def run(gid, attempt):
             if k is not None:
                 from . import value
                 value.bind(gid,rec["lease"],k,expected_lane="posting")
-            jobs.submit(gid,str(path),expected_lease=rec["lease"])
+            jobs.submit(gid,str(path),expected_lease=rec["lease"],only_unclaimed=True)
             status(gid,attempt,"submitted" if not current(state.load(gid),attempt)
                    else "interrupted",seconds=seconds)
     except Exception as exc:
