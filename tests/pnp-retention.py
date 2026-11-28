@@ -16,6 +16,18 @@ def git(path, *args):
 
 
 class Retention(unittest.TestCase):
+    def test_pressure_turn_does_not_reclaim_without_pressure(self):
+        with patch.object(retention.build_control,"disk_headroom",return_value=31*1024**3):
+            self.assertEqual(retention.pressure_turn()["status"],"no-pressure")
+
+    def test_generated_file_allowlist(self):
+        base=Path("/fixture/build")
+        self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))
+        self.assertTrue(retention.generated_build_file(base/"ir/x.c",base))
+        self.assertFalse(retention.generated_build_file(base/"lib/x.c",base))
+        self.assertFalse(retention.generated_build_file(base/"notes.txt",base))
+        self.assertFalse(retention.generated_build_file(base/"proof.lean",base))
+
     def test_exited_process_is_not_a_live_reference(self):
         with tempfile.TemporaryDirectory() as d:
             proc = Path(d) / "1"

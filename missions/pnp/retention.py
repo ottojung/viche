@@ -7,13 +7,15 @@ import hashlib
 import json
 import os
 import shutil
+import stat
+import bisect
 from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
 import time
 
-from . import assignment, config, staff, state
+from . import assignment, build_control, config, staff, state
 from .staffing import backend
 
 OUT = "lean/PEqualNP/Outside"
@@ -218,6 +220,162 @@ def compact(path):
         return before - after - archive_kib
 
 
+def generated_build_file(path, base):
+    name = path.name
+    return (name.endswith((".olean", ".olean.private", ".olean.server",
+                           ".ilean", ".trace", ".hash", ".o", ".a", ".so",
+                           ".bc", ".ir", ".ir.sig", ".setup.json"))
+            or (name.endswith(".c") and path.relative_to(base).parts[0] == "ir"))
+
+
+def allocated_free(path):
+    fs = os.statvfs(path)
+    return fs.f_bavail * fs.f_frsize
+
+
+def reclaim_compiled(path, max_files=1024):
+    """Reclaim only old, ignored generated outputs of terminal exact bindings."""
+    path = Path(path)
+    root = Path(config.GAPS_DIR).resolve()
+    if path.resolve() != path:
+        return 0
+    gap = path.relative_to(root).parts[0]
+    base = path / "lean/.lake/build"
+    if not base.is_dir() or base.resolve() != base:
+        return 0
+    with staff.staffing_lock(), gap_lock(gap):
+        if not terminal(state.load(gap)) or not assignment.binding(path):
+            return 0
+        if not idle(path) or git(path, "ls-files", "--", "lean/.lake/build"):
+            return 0
+        ignored = subprocess.run(["git", "-C", str(path), "check-ignore", "-q",
+                                  "--", "lean/.lake/build"], timeout=10)
+        if ignored.returncode != 0:
+            return 0
+        dev = base.stat().st_dev
+        cutoff = time.time() - 21600
+        candidates = []
+        for folder, dirs, files in os.walk(base, followlinks=False):
+            dirs[:] = [d for d in dirs if not (Path(folder)/d).is_symlink()
+                       and (Path(folder)/d).stat().st_dev == dev]
+            for name in files:
+                q = Path(folder) / name
+                try:
+                    st = q.lstat()
+                    if (stat.S_ISREG(st.st_mode) and st.st_dev == dev
+                            and st.st_uid == os.getuid() and st.st_nlink == 1
+                            and st.st_mtime <= cutoff and generated_build_file(q, base)):
+                        candidates.append((q, st))
+                except FileNotFoundError:
+                    continue
+                if len(candidates) >= max_files:
+                    break
+            if len(candidates) >= max_files:
+                break
+        if not candidates or not idle(path):
+            return 0
+        # Mount check and mapped-file/argv checks in addition to the running
+        # roster, cwd and descriptors above. Refuse unknown live permissions.
+        if not extra_clear(path):
+            return 0
+        before = allocated_free(base)
+        state.event(gap, "compiled_reclaim_plan", {
+            "path": str(base), "count": len(candidates),
+            "recover": "lake build from pinned source", "before_available": before})
+        removed = saved = 0
+        for q, st in candidates:
+            try:
+                fresh = q.lstat()
+                if (q.resolve() == q and fresh.st_nlink == 1
+                        and (fresh.st_dev, fresh.st_ino, fresh.st_size, fresh.st_mtime_ns, fresh.st_ctime_ns)
+                        == (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)):
+                    q.unlink()
+                    removed += 1
+                    saved += st.st_blocks * 512
+            except FileNotFoundError:
+                continue
+        state.event(gap, "compiled_reclaim", {
+            "path": str(base), "count": removed, "allocated_bytes": saved,
+            "before_available": before, "after_available": allocated_free(base)})
+        return saved
+
+
+def extra_clear(path):
+    prefix = os.fsencode(str(path) + "/")
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            if entry.stat().st_uid != os.getuid() or exited_process(entry):
+                continue
+            for key in ("maps", "cmdline"):
+                try:
+                    if prefix in (entry / key).read_bytes():
+                        return False
+                except FileNotFoundError:
+                    pass
+        except FileNotFoundError:
+            pass
+        except PermissionError:
+            if not exited_process(entry):
+                return False
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        fields = line.split()
+        if len(fields) > 4 and inside(fields[4], path):
+            return False
+    return True
+
+
+def pressure_turn(scan_limit=128, seconds=35):
+    """Bounded, cursor-based maintenance turn between staffing reconciliations."""
+    free = build_control.disk_headroom()
+    if free is None or free >= 30 * build_control.GIB:
+        return {"status": "no-pressure", "saved_bytes": 0}
+    root = Path(config.GAPS_DIR).resolve()
+    if not root.is_dir():
+        return {"status": "no-gaps", "saved_bytes": 0}
+    cache = Path(config.CACHE_DIR)
+    cache.mkdir(parents=True, exist_ok=True)
+    cursor = cache / "retention-pressure.cursor"
+    gaps = sorted(p.name for p in root.iterdir() if config.GAP_ID_RE.fullmatch(p.name))
+    if not gaps:
+        return {"status": "no-gaps", "saved_bytes": 0}
+    prev = cursor.read_text().strip() if cursor.exists() else ""
+    index = bisect.bisect_right(gaps, prev)
+    order = gaps[index:] + gaps[:index]
+    end = time.monotonic() + seconds
+    saved = checked = 0
+    counts = collections.Counter()
+    for gap in order[:scan_limit]:
+        if time.monotonic() >= end:
+            break
+        try:
+            rec = state.load(gap)
+            if terminal(rec):
+                gd = root / gap
+                paths = sorted(p for pat in ("attempts/*/workers/*/path", "attempts/*/path", "path")
+                               for p in gd.glob(pat) if (p / ".git").is_file())
+                for path in paths:
+                    if time.monotonic() >= end:
+                        # Do not advance past this partially inspected gap.
+                        return {"status": "bounded", "checked": checked, "saved_bytes": saved, "counts": dict(counts)}
+                    n = reclaim_compiled(path)
+                    saved += n
+                    if n:
+                        counts["compiled"] += 1
+                counts["terminal"] += 1
+            checked += 1
+            state.atomic_write(str(cursor), gap + "\n")
+        except BlockingIOError:
+            counts["busy"] += 1
+            break
+        except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain):
+            counts["error"] += 1
+            # Continue to other gaps; a damaged one cannot starve the scan.
+            state.atomic_write(str(cursor), gap + "\n")
+    return {"status": "complete", "checked": checked, "saved_bytes": saved, "counts": dict(counts)}
+
+
 def sweep(limit=3):
     root = Path(config.GAPS_DIR).resolve()
     paths = sorted(p for pattern in ("*/attempts/*/workers/*/path", "*/attempts/*/path", "*/path")
@@ -250,7 +408,8 @@ def sweep(limit=3):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument("--pressure-turn", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.limit <= 30:
         parser.error("limit must be 1..30")
-    print(json.dumps(sweep(args.limit), sort_keys=True))
+    print(json.dumps(pressure_turn() if args.pressure_turn else sweep(args.limit), sort_keys=True))
