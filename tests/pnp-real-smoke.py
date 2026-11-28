@@ -31,6 +31,28 @@ def setUpModule():
 
 
 class FullPathSmoke(unittest.TestCase):
+    def test_disk_admission_and_preallocation_serialization(self):
+        from missions.pnp import build_control as b
+        with tempfile.TemporaryDirectory() as tmp, patch.object(config,"CACHE_DIR",tmp):
+            for free in (None, 0, 11*b.GIB):
+                with patch.object(b,"disk_headroom",return_value=free):
+                    self.assertFalse(b.resource_ready({}))
+                    with b.postcheck_slot() as admitted:
+                        self.assertFalse(admitted)
+                    with self.assertRaisesRegex(b.BuildDeferred,"disk headroom"):
+                        with b.slot(timeout=0): pass
+            with patch.object(b,"disk_headroom",return_value=15*b.GIB):
+                self.assertTrue(b.disk_ready(heavy=False))
+                self.assertFalse(b.disk_ready(heavy=True))
+            with patch.object(b,"disk_headroom",return_value=30*b.GIB):
+                self.assertTrue(b.resource_ready({}))
+                with b.postcheck_slot() as first:
+                    self.assertTrue(first)
+                    with b.postcheck_slot() as second:
+                        self.assertFalse(second)
+                with b.postcheck_slot() as third:
+                    self.assertTrue(third)
+
     def test_documented_cli_is_executable(self):
         result = subprocess.run([sys.executable,
                                  str(ROOT / "missions/pnp/cli.py"), "--help"],

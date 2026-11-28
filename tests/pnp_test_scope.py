@@ -7,12 +7,14 @@ from unittest.mock import patch
 
 
 def enter(root):
-    from missions.pnp import config, gitctl
+    from missions.pnp import config, gitctl, build_control
     root = str(Path(root).resolve())
     # All fixture callers use a private temporary directory.
     if not Path(root).parent.name.startswith(("pnp-tests-", "pnp-real-smoke-")):
         raise ValueError("not a private PnP test root")
     stack = ExitStack()
+    # Unrelated tests must not depend on the live host's incident pressure.
+    stack.enter_context(patch.object(build_control, "disk_headroom", return_value=64*build_control.GIB))
     cache = os.path.join(root, "cache")
     stack.enter_context(patch.dict(os.environ, {"PNP_STATE_ROOT": root}))
     stack.enter_context(patch.multiple(config, STATE_ROOT=root,
