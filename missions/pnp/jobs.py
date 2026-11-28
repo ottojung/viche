@@ -161,6 +161,25 @@ def defer(gap, lease):
                  publisher_retry_at=time.time() + delay)
 
 
+def resume_postcheck(gap, rec):
+    """Schedule verification only; do not sweep disposable worktrees here.
+
+    All checkout creation and reclamation belongs to run_postcheck under the
+    allocation lock. Reconciliation may overlap a live verifier.
+    """
+    from . import build_control, earlycheck, postcheck
+    if (not postcheck.pending(rec) or earlycheck.inflight(rec)
+            or (rec.get("local_check_retry_at") or 0) > time.time()
+            or not build_control.resource_ready(rec)):
+        return
+    fd = claim(gap)
+    if fd is not None:
+        try:
+            launch(gap, fd)
+        finally:
+            os.close(fd)
+
+
 def run_postcheck(gap):
     from . import build_control, postcheck
     with build_control.postcheck_slot() as admitted:
