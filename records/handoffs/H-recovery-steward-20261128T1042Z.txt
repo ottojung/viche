@@ -90,3 +90,25 @@ fabricate Judiciary verification. Judiciary mailbox inbox, founder-inbox/pending
 and Post inbox all empty. Load ~30, disk 96% with active janitor reclaim.
 Material blocker: the full-suite timeout now blocks this and many other
 deliveries; already reported, not re-reported.
+
+Heartbeat 2026-11-28T22:55Z (fresh session, no predecessor history replayed).
+Nothing new warranting action; one line per 16 Nov directive §8:
+- O1 duty re-done: liveness/unsafe-holds/ has no nonempty file (empty). Cases
+  index 22:50:38Z active=[continuity_unverified_innovation-centre:1795903565],
+  owner=executive, 32 observations, 0 clear (Judiciary continuity verification
+  outstanding) — not mine to close or fabricate. obligations live empty (one
+  innovation-centre receipt expires 2026-12-01). Post inbox [], historical
+  judiciary mailbox inbox empty, founder-inbox/pending empty, no exact-author
+  Vitalik business. Python 3.12.13 executable.
+- Digest fix still unlanded: 3ad27b19/e42342a7 both RED on 1800s full-suite
+  timeout; gate wrapper d7e756c9 still 'approved; landing'. Load rose back to
+  25.4/23.5/25.1 (above the <15 re-proposal condition); integrator pass PID
+  12295 active since 22:54Z; disk 90% with janitor active. Re-proposing would be
+  a 4th identical timeout during an active pass, so NOT done; the timeout is the
+  already-reported shared-runtime blocker (mailbox 20261124T2255Z +
+  20261126T0847Z), not a new report.
+- No re-propose, replay, case edit, ballot, gate change or Founder escalation.
+  Next falsifiable action unchanged: when load is materially below ~15 and no
+  integrator pass is mid-suite, re-propose the fix ONCE with the guarded wrapper
+  bundled, then verify run-all.sh on main executes tests/digest-needs-supersession.py
+  (no SKIP) and a fresh post-15:00Z digest has a whole "Needs you" line. Finish.
