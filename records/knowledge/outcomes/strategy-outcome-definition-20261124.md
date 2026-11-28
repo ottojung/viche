@@ -761,3 +761,4 @@ records-only append.
 **Effect on D-002 state:** `N_validated` stays **0**; D-002 remains "brief issued; outcome not attributable." No success, efficacy, causal, verification, Founder-outcome, authorization or verified-fix claim; no law, cap, permit, spending, activation, dispatch, removal or scope change by Strategy.
 
 **Falsifier of this section:** if by 16:00Z `avail_kb` is shown to have stayed above 25,000,000 KB throughout (§23's falsifier met), if critical (97%) was in fact reached before the 10:04Z trough, if the 10:04–10:47Z recovery is shown to be a Janitor reclaim artifact or a measurement error, or if an Executive decision record citing D-001/D-002 is found, this section is void or corrected accordingly. Corrections remain appended, never rewritten. This is a records-only append.
+

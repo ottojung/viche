@@ -161,14 +161,20 @@ def defer(gap, lease):
                  publisher_retry_at=time.time() + delay)
 
 
+def run_postcheck(gap):
+    from . import build_control, postcheck
+    with build_control.postcheck_slot() as admitted:
+        if admitted:
+            postcheck.run(gap)
+
+
 def run(gap, fd):
     lease = None
     try:
         os.environ["PNP_PUBLISH_LOCK_FD"] = str(fd)
         rec = state.load(gap)
         if rec["state"] == "PR_OPEN":
-            from . import postcheck
-            postcheck.run(gap)
+            run_postcheck(gap)
             return
         if rec["state"] not in READY or rec.get("queued_lease") != rec["lease"]:
             return
@@ -177,8 +183,7 @@ def run(gap, fd):
         os.environ["PNP_PUBLISH_LEASE"] = lease or ""
         result = publish.publish(gap, candidate_path(gap))
         print(result, flush=True)
-        from . import postcheck
-        postcheck.run(gap)
+        run_postcheck(gap)
     except publish.StopPublish as exc:
         print("publication stopped:", exc, flush=True)
         if lease:

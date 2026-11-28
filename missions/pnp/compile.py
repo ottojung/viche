@@ -53,6 +53,11 @@ def run(args, cwd=None, heavy=True, publication=False,
                     raise control.BuildDeferred("pre-lease budget or authorization ended")
                 if control.obsolete():
                     raise control.BuildDeferred("compilation assignment ended")
+                # A build can grow after admission. Yield only when a fresh
+                # measurement proves the emergency reserve is threatened.
+                disk = control.disk_headroom()
+                if disk is not None and disk < control.DISK_CRITICAL_RESERVE:
+                    raise control.BuildDeferred("emergency disk reserve threatened")
                 reason = control.memory_reason(proc.pid, heavy=heavy)
                 if reason:
                     required = (initial or control.HEAVY_MIN + control.RESERVE) + control.GIB // 2

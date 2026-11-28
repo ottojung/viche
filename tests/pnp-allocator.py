@@ -21,12 +21,14 @@ class Desk:
     def __init__(self, offers=()):
         self.offers = list(offers)
         self.calls = []
+        self.kinds = []
         self.releases = []
 
     def docs(self):
         return "fixture"
 
-    def _next_gap(self, hard=False, another=False, level=None):
+    def _next_gap(self, hard=False, another=False, level=None, kind=None):
+        self.kinds.append(kind)
         self.calls.append((hard, another, level))
         if not self.offers:
             return None
@@ -89,6 +91,30 @@ class Tests(unittest.TestCase):
         self.assertEqual(allocator.fill(d,mem,NOW+30,{}),[])
         self.assertEqual(len(d.calls),5)
 
+    def test_kind_bias_uses_three_of_four_requests_and_only_fresh_evidence(self):
+        from missions.pnp import posting_kind
+        observed={"at":NOW,"positive":736,"negative":1173,"positive_match":429,"negative_match":0}
+        state.atomic_write(posting_kind.path(),json.dumps(observed))
+        snap={"complete":True,"observed":NOW,"ordinary":100,"offerable":100}
+        d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
+        self.assertEqual(len(allocator.fill(d,{},NOW,snap)),5)
+        self.assertEqual(d.kinds,["prove","prove","prove",None,"prove"])
+        self.assertIsNone(posting_kind.choose({},dict(snap,observed=NOW+200),NOW+200))
+        self.assertIsNone(posting_kind.choose({},dict(snap,complete=False),NOW))
+        state.atomic_write(posting_kind.path(),json.dumps(dict(observed,negative_match=1000)))
+        self.assertIsNone(posting_kind.choose({},snap,NOW))
+
+    def test_kind_summary_is_advisory_and_excludes_contested_or_unavailable(self):
+        from missions.pnp import posting_kind
+        snapshot={"gaps":{str(i):{"level":"solid"} for i in range(1,7)}}
+        snapshot["gaps"]["6"]["level"]="open"
+        def row(i, statement, **kw):
+            return dict({"id":str(i),"statement":statement,"offerable_now":True},**kw)
+        rows=[row(1,"True"),row(2,"¬ False"),row(3,"True",pr_open=True),
+              row(4,"True",offerable_now=False),row(5,"unknown"),row(6,"True"),row(1,"True")]
+        self.assertEqual(posting_kind.summarize(snapshot,rows,lambda x:x=="True"),
+                         {"positive":2,"negative":1,"positive_match":1,"negative_match":0})
+
     def test_single_open_research_lease_when_high_value_available(self):
         d=Desk([(False,"L-meta-"+str(i)) for i in range(2,6)]+[(True,"L-meta-1")])
         snap={"gaps":{"L-meta-1":{"points":900,"level":"open","held":0,"parallel":1}}}
@@ -97,6 +123,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(d.calls[:-1],[(False,False,"solid")]+[(False,True,"solid")]*3)
         self.assertEqual(state.load("L-meta-1")["work_lane"],"research")
         self.assertEqual(self.launch.call_count,4)
+
+    def test_open_probe_uses_spare_slot_despite_live_research_and_reservation(self):
+        # Live 2026-11-28 defect: a high-value open unit was advertised while
+        # a research lease was live and a fresh observation reserved the last
+        # slot. The old `not research` guard plus the reservation break left
+        # that slot idle. A due bounded probe fills it without preemption.
+        for gid, lane in (("L-meta-1", "research"), ("L-meta-2", "posting"),
+                          ("L-meta-3", "posting"), ("L-meta-4", "posting")):
+            self.add(gid, work_lane=lane)
+        snap = {"complete": True, "observed": NOW, "ordinary": 12, "offerable": 12,
+                "gaps": {"L-meta-1": {"points": 900, "level": "open", "held": 1, "parallel": 1},
+                         "L-meta-9": {"points": 1000, "level": "open", "held": 0, "parallel": 1},
+                         "L-meta-8": {"points": 10, "level": "solid", "held": 0, "parallel": 1}}}
+        d = Desk([(True, "L-meta-9")]); mem = {}
+        with patch.object(allocator.freshness, "recent", return_value={"L-meta-8": NOW-2}):
+            self.assertEqual(allocator.fill(d, mem, NOW, snap), ["L-meta-9"])
+            self.assertEqual(allocator.fill(d, mem, NOW+5, snap), [])
+        self.assertEqual(d.calls, [(True, True, "open")])
+        self.assertEqual(state.load("L-meta-9")["work_lane"], "research")
+        self.launch.assert_not_called()
 
     def quiet_snapshot(self, **kw):
         return dict({"complete":True,"observed":NOW-5,"ordinary":0,"offerable":12,
