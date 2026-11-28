@@ -54,3 +54,39 @@ goes RED/rejected again, record once on the original investigation
 (recovery-steward-digest-needs-supersession-20261128T0844Z.md) rather than
 looping re-proposals; recurring full-suite timeout under load is a shared-runtime
 matter for the competent operator, not a per-case monitor.
+
+## Post-restart outcome and decision (2026-11-28T22:34Z)
+
+A fresh assessment after the server restart re-derived all state from primary
+sources; no predecessor conversation was replayed. The fix delivery 3ad27b19
+reached the exact-candidate gate as 36691369a8c6 and **again hit the 1800s
+run-all.sh bound, failing closed at 22:33:37Z** (integrator run.log). Both fix
+heads e42342a7 and 3ad27b19 are now RED; neither is on main. The guarded gate
+wrapper d7e756c9 remains approved and runs next; it SKIPs harmlessly while the
+.py fix is absent on main, so no landing order can turn the canonical suite red.
+No worktree was replayed and no conflicting writer was started.
+
+Decision (recorded once; NOT a new incident or a new mailbox report): do not
+re-propose the identical fix under load ~30. Two identical 1800s timeouts are
+the already-reported shared-runtime full-suite-timeout-under-load problem —
+judiciary-mailbox reports 20261124T2255Z and 20261126T0847Z, plus the operator's
+Emergency disk reserve commit and integrator-diskfull-outage work. This fires
+the original investigation's own falsifier ("exact-candidate suite goes RED"):
+the fix is correct and hermetically verified but remains UNLANDED, so the
+Founder-facing "Needs you" supersession repair is NOT delivered. Do not claim
+recovery. Next falsifiable action for a later assessment: once host load is
+materially below ~15 and the operator's suite/disk work has landed, re-propose
+the fix ONCE with the guarded wrapper bundled into the same delivery (avoiding
+two full-suite candidates), then verify run-all.sh on main actually executes
+tests/digest-needs-supersession.py (no SKIP) and that a fresh digest after
+15:00Z has a whole, non-contradictory "Needs you" line.
+
+Fresh assessment 22:02-22:34Z: unsafe-holds empty; Python 3.12.13;
+institutional-cases index fresh (22:17Z) with 5 active cases, all owner=executive
+(continuity_unverified executive/innovation-centre/judiciary and
+executive_unhealthy/judiciary_unhealthy) — successors already appointed and
+running, Judiciary verification records stale. Not mine to close; do not
+fabricate Judiciary verification. Judiciary mailbox inbox, founder-inbox/pending
+and Post inbox all empty. Load ~30, disk 96% with active janitor reclaim.
+Material blocker: the full-suite timeout now blocks this and many other
+deliveries; already reported, not re-reported.
