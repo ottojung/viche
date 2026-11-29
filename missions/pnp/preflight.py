@@ -31,7 +31,7 @@ def read(rec):
 
 
 def run(rec, revision):
-    if not support.active(rec):
+    if not support.active(rec) or not rec.get("module") or not rec.get("path"):
         return None
     previous=read(rec)
     if previous and previous.get("tools_revision")==revision:

@@ -29,6 +29,12 @@ def acquisition(gap, answer):
 
 
 def matches(rec, row):
+    if rec.get("value_packet"):
+        from . import value
+        try:
+            return rec["value_packet"]==value.packet(row)
+        except ValueError:
+            return False
     return all(rec.get(k) == row.get(v) for k, v in (
         ("gap_id", "id"), ("statement", "statement"), ("module", "module"),
         ("path", "file"), ("imports", "imports")))
@@ -105,7 +111,7 @@ def main():
     if not support.active(rec) or rec["lease"]!=lease:
         p.error("live bound assignment required")
     print(json.dumps({"gap":gap,"statement":rec["statement"],"imports":rec["imports"],
-                      "context":rec.get("context"),"desk_notes":read(rec)},ensure_ascii=False,indent=2))
+                      "context":rec.get("context"),"value_packet":rec.get("value_packet"),"value":rec.get("value"),"module":rec.get("module"),"path":rec.get("path"),"desk_notes":read(rec)},ensure_ascii=False,indent=2))
 
 
 if __name__=="__main__":
