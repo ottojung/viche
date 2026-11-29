@@ -4,8 +4,10 @@ The publisher is the only caller.  Repository, remote, branch, author,
 committer and signing key are fixed in config.py; no candidate or worker
 prompt can supply them.
 """
+import fcntl
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 
@@ -33,17 +35,23 @@ def check_commit_fields(fmt):
         raise GitError("wrong committer: %r" % fmt[4:6])
 
 
-def run(argv, cwd=None, check=True, env=None):
+def run(argv, cwd=None, check=True, env=None, timeout=90):
     if cwd is None:
-        # A publisher or reconciler may inherit the cwd of a worktree that was
-        # removed after publication. Git resolves its repository from the
-        # process cwd, so even remote-only commands such as `git ls-remote`
-        # then fail with "Unable to read current working directory". Run every
-        # git subprocess from a durable directory unless a caller pins one.
         cwd = config.CACHE_DIR
         os.makedirs(cwd, exist_ok=True)
-    p = subprocess.run(argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE, text=True, timeout=90)
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True,
+                            start_new_session=True)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        stdout, stderr = proc.communicate()
+        raise subprocess.TimeoutExpired(argv, timeout, output=stdout, stderr=stderr)
+    p = subprocess.CompletedProcess(argv, proc.returncode, stdout, stderr)
     if check and p.returncode != 0:
         raise GitError("%s failed (%d): %s" %
                        (" ".join(argv[:4]), p.returncode,
@@ -61,13 +69,19 @@ def fork_url():
 
 def ensure_mirror():
     os.makedirs(config.CACHE_DIR, exist_ok=True)
-    if not os.path.exists(os.path.join(MIRROR, "HEAD")):
-        run(["git", "clone", "--bare", "--quiet", fork_url(), MIRROR])
-    # Upstream objects are needed to build from a pinned public base SHA.
-    run(["git", "--git-dir=" + MIRROR, "fetch", "--quiet", upstream_url(),
-         "+refs/heads/main:refs/remotes/upstream/main"])
-    return run(["git", "--git-dir=" + MIRROR, "rev-parse",
-                "refs/remotes/upstream/main"]).stdout.strip()
+    lock_path = os.path.join(config.CACHE_DIR, "mirror.lock")
+    fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if not os.path.exists(os.path.join(MIRROR, "HEAD")):
+            run(["git", "clone", "--bare", "--quiet", fork_url(), MIRROR])
+        run(["git", "--git-dir=" + MIRROR, "fetch", "--quiet", upstream_url(),
+             "+refs/heads/main:refs/remotes/upstream/main"], timeout=300)
+        return run(["git", "--git-dir=" + MIRROR, "rev-parse",
+                    "refs/remotes/upstream/main"]).stdout.strip()
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
 
 
 def remote_branch_sha(branch):
