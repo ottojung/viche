@@ -17,7 +17,7 @@ from missions.pnp import config
 from missions.pnp.proofs import synthesis
 
 
-DEFAULT_DB = Path(config.CACHE_DIR) / "proof-corpus.sqlite"
+DEFAULT_DB = Path(config.CACHE_DIR) / "proof-corpus-v3.sqlite"
 
 
 def _open_ro(path):

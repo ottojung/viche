@@ -12,6 +12,12 @@ RESERVE = 2 * GIB
 LIGHT_RSS = 2 * GIB
 HEAVY_MIN = 4 * GIB
 LIGHT_SLOTS = 2
+# A local build may materialize gigabytes of artifacts on the same device as
+# durable town state. Keep headroom for other writers and incident recovery.
+DISK_HEAVY_RESERVE = 20 * GIB
+DISK_LIGHT_RESERVE = 12 * GIB
+DISK_CRITICAL_RESERVE = 6 * GIB
+DISK_MAINTENANCE_TARGET = 40 * GIB
 
 
 class BuildDeferred(Exception):
@@ -53,6 +59,49 @@ def obsolete(gap=None, lease=None):
     if focus.correction(rec):
         return False
     return rec.get("state") in ("STALE", "RELEASED", "ACCEPTED", "PR_OPEN")
+
+
+def disk_headroom():
+    """Small statvfs probes; never recurse into trees on the admission path."""
+    try:
+        values = []
+        for raw in (config.STATE_ROOT, config.CACHE_DIR,
+                    os.path.expanduser("~/.pequalnp/lake-cache")):
+            path = Path(raw)
+            while not path.exists() and path != path.parent:
+                path = path.parent
+            fs = os.statvfs(path)
+            if fs.f_frsize <= 0 or fs.f_bavail < 0:
+                return None
+            values.append(fs.f_bavail * fs.f_frsize)
+        return min(values)
+    except (OSError, ValueError):
+        return None
+
+
+def disk_ready(heavy=True):
+    free = disk_headroom()
+    return free is not None and free >= (
+        DISK_HEAVY_RESERVE if heavy else DISK_LIGHT_RESERVE)
+
+
+@contextlib.contextmanager
+def postcheck_slot():
+    """One disposable verification checkout at a time, before allocation.
+
+    Distinct from the compiler lock: a local checker can safely acquire that
+    lock later without self-deadlocking. Unclaimed work stays pending.
+    """
+    os.makedirs(config.CACHE_DIR, exist_ok=True)
+    fd = os.open(os.path.join(config.CACHE_DIR, "postcheck-workspace.lock"),
+                 os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        if not disk_ready() or not try_lock(fd, fcntl.LOCK_EX):
+            yield False
+        else:
+            yield disk_ready()
+    finally:
+        os.close(fd)
 
 
 def try_lock(fd, mode):
@@ -112,6 +161,8 @@ def slot(timeout=600, heavy=True, publication=True):
         while True:
             if obsolete():
                 raise BuildDeferred("compilation assignment ended")
+            if not disk_ready(heavy=heavy):
+                raise BuildDeferred("disk headroom below build reserve; retry later")
             # A publisher retains the gate while waiting for existing builds.
             # Research holds it only during the short admission decision.
             if not preferred:
@@ -234,6 +285,10 @@ def memory_reason(group, heavy=True):
 
 
 def resource_ready(rec):
+    # Called by postcheck before constructing a temporary checkout and again
+    # by the resumed publisher. Pure signed publication is not blocked here.
+    if not disk_ready():
+        return False
     required = rec.get("publisher_memory_required")
     if not required:
         return True

@@ -155,7 +155,7 @@ seat_count=$(wc -l < "$town/government/seats.tsv")
 jq -e '.office == "economy" and .executive_office == true and .voting_seat == false' \
   "$scratch/state/executive/economy/health.json" >/dev/null
 python3 - "$scratch/state/branches/judiciary-measurements.json" "$scratch/state/branches" <<'PY'
-import hashlib, json, pathlib, sys
+import gzip, hashlib, json, pathlib, sys
 report=json.loads(pathlib.Path(sys.argv[1]).read_text())
 block=report['suite_compliance']
 assert 'per_change' not in block
@@ -171,7 +171,10 @@ else:
     assert detail.is_file() and str(detail).startswith(sys.argv[2])
     blob=detail.read_bytes()
     assert hashlib.sha256(blob).hexdigest()==block['details_sha256']
-    detail_data=json.loads(blob)
+    assert block.get('details_encoding')=='gzip'
+    raw=gzip.decompress(blob)
+    assert hashlib.sha256(raw).hexdigest()==block['details_content_sha256']
+    detail_data=json.loads(raw)
     assert len(detail_data['per_change'])==block['per_change_count']
     assert len(detail_data['changes_reaching_main_red'])==block['red_change_count']
 PY

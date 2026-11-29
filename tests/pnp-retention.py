@@ -16,6 +16,47 @@ def git(path, *args):
 
 
 class Retention(unittest.TestCase):
+    def test_pressure_turn_does_not_reclaim_without_pressure(self):
+        with patch.object(retention.build_control,"disk_headroom",return_value=41*1024**3):
+            self.assertEqual(retention.pressure_turn()["status"],"no-pressure")
+
+    def test_pressure_cursor_advances_within_gap(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);gaps=root/"gaps";cache=root/"cache";cache.mkdir()
+            g=gaps/"L-meta-1"
+            for name in ("a","b","c"):
+                path=g/"attempts"/name/"path"
+                path.mkdir(parents=True);(path/".git").write_text("fixture")
+            (cache/"retention-pressure.cursor").write_text(json.dumps({"gap":"L-meta-1","path":"attempts/a/path"}))
+            seen=[]
+            with patch.object(config,"GAPS_DIR",str(gaps)),patch.object(config,"CACHE_DIR",str(cache)),patch.object(config,"WORKTREES_DIR",str(root/"publish")),patch.object(retention.build_control,"disk_headroom",return_value=20*1024**3),patch.object(retention.state,"load",return_value={"state":"ACCEPTED"}),patch.object(retention,"reclaim_compiled",side_effect=lambda p,**kw:seen.append(p) or 0):
+                result=retention.pressure_turn()
+            self.assertEqual([p.parent.name for p in seen],["b","c"])
+            self.assertEqual(result["cursor"],{"gap":"L-meta-1","path":None})
+
+    def test_generated_file_allowlist(self):
+        base=Path("/fixture/build")
+        self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))
+        self.assertTrue(retention.generated_build_file(base/"ir/x.c",base))
+        self.assertFalse(retention.generated_build_file(base/"lib/x.c",base))
+        self.assertTrue(retention.generated_build_file(base/"bin/checklemma",base))
+        self.assertFalse(retention.generated_build_file(base/"bin/other",base))
+        self.assertFalse(retention.generated_build_file(base/"other/checklemma",base))
+        self.assertFalse(retention.generated_build_file(base/"notes.txt",base))
+        self.assertFalse(retention.generated_build_file(base/"proof.lean",base))
+
+    def test_exited_process_is_not_a_live_reference(self):
+        with tempfile.TemporaryDirectory() as d:
+            proc = Path(d) / "1"
+            proc.mkdir()
+            self.assertTrue(retention.exited_process(proc))
+            (proc / "stat").write_text("1 (name (with parentheses)) Z 0 0")
+            self.assertTrue(retention.exited_process(proc))
+            (proc / "stat").write_text("1 (name) S 0 0")
+            self.assertFalse(retention.exited_process(proc))
+            (proc / "stat").write_text("malformed")
+            self.assertFalse(retention.exited_process(proc))
+
     def test_terminal_only_preserves_unique_and_recovery(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

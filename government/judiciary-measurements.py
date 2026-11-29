@@ -8,7 +8,7 @@ POSIX /bin/sh (government/board-trail-check.sh); this file aggregates its facts
 into the durable measurement report. The same-model / measurement-reliability
 limitation is reported, not hidden.
 """
-import hashlib, json, os, shutil, subprocess, time
+import gzip, hashlib, json, os, shutil, subprocess, tempfile, time
 from pathlib import Path
 
 root=Path(os.environ.get('VICHE_STATE_ROOT','/var/lib/lubko/wd/viche-state'))
@@ -135,7 +135,7 @@ def suite_compliance():
         if per_change is not None:
             red_changes=data.pop('changes_reaching_main_red',[])
             red_unknown=data.pop('red_chronology_unresolved_changes',[])
-            detail=root/'branches'/('suite-compliance-%d.json' % now)
+            detail=root/'branches'/('suite-compliance-%d.json.gz' % now)
             full={'observed_at':now,'summary':data,
                   'changes_reaching_main_red':red_changes,
                   'red_chronology_unresolved_changes':red_unknown,
@@ -143,14 +143,31 @@ def suite_compliance():
             blob=(json.dumps(full,
                              sort_keys=True,indent=2)+'\n').encode()
             detail.parent.mkdir(parents=True,exist_ok=True)
-            tmp=detail.with_suffix('.json.tmp')
-            tmp.write_bytes(blob)
-            tmp.replace(detail)
+            # Preserve the exact historical JSON, but store it compressed.
+            # A unique temporary file and fsync avoid partial evidence.
+            packed=gzip.compress(blob,compresslevel=3,mtime=0)
+            fd,tmp=tempfile.mkstemp(prefix='.suite-compliance-',dir=detail.parent)
+            try:
+                with os.fdopen(fd,'wb') as out:
+                    out.write(packed)
+                    out.flush()
+                    os.fsync(out.fileno())
+                os.replace(tmp,detail)
+                dfd=os.open(detail.parent,os.O_DIRECTORY)
+                try:
+                    os.fsync(dfd)
+                finally:
+                    os.close(dfd)
+            finally:
+                if os.path.exists(tmp):
+                    os.unlink(tmp)
             data['per_change_count']=len(per_change)
             data['red_change_count']=len(red_changes)
             data['red_chronology_unresolved_count']=len(red_unknown)
             data['details_ref']=str(detail)
-            data['details_sha256']=hashlib.sha256(blob).hexdigest()
+            data['details_sha256']=hashlib.sha256(packed).hexdigest()
+            data['details_encoding']='gzip'
+            data['details_content_sha256']=hashlib.sha256(blob).hexdigest()
         else:
             data['details_ref']=None
             data['details_sha256']=None

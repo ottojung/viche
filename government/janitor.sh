@@ -33,7 +33,7 @@ set -eu
 
 usage() {
     cat >&2 <<'EOF'
-Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches> [--dry-run]
+Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite> [--dry-run]
 EOF
 }
 
@@ -43,7 +43,7 @@ mode=${1:-}
 dry_run=0
 if [ "${2:-}" = "--dry-run" ]; then dry_run=1; fi
 case "$mode" in
-    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches) : ;;
+    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite) : ;;
     *) usage; exit 2 ;;
 esac
 
@@ -210,6 +210,11 @@ due() {
 
 stamp() { printf '%s\n' "$now" > "$1"; return 0; }
 
+inventory_size() {
+    [ -r "$jstate/inventory.tsv" ] || return 0
+    awk -F '\t' -v p="$1" '$3==p && $4 ~ /^[0-9]+$/ {print $4; exit}' "$jstate/inventory.tsv"
+}
+
 # --- metric computation (sets globals) -----------------------------------------
 compute() {
     fs_dev=$(df_field "$probe" 1)
@@ -218,7 +223,10 @@ compute() {
     fs_avail_kb=$(df_field "$probe" 4)
     fs_pct_raw=$(df_field "$probe" 5)
     fs_used_pct=$(printf '%s' "$fs_pct_raw" | tr -d '%')
-    is_num "$fs_used_pct" || fs_used_pct=0
+    if ! is_num "$fs_used_pct" || ! is_num "$fs_avail_kb" || ! is_num "$fs_size_kb" || [ "$fs_size_kb" -eq 0 ]; then
+        printf 'janitor: filesystem probe unavailable; refusing to report healthy or reclaim\n' >&2
+        return 1
+    fi
     ino_raw=$(df_field "$probe" 5 inode)
     ino_used_pct=$(printf '%s' "$ino_raw" | tr -d '%')
     is_num "$ino_used_pct" || ino_used_pct=
@@ -230,9 +238,11 @@ compute() {
     if [ -r /sys/fs/cgroup/memory.max ]; then
         mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || printf '')
     fi
-    town_kb=$(du_kb "$town")
-    state_kb=$(du_kb "$state")
-    seats_kb=$(du_kb "$seats")
+    # The inventory is slow on a saturated disk. Report last observed sizes
+    # (blank when unavailable), not a recursive scan on the emergency path.
+    town_kb=$(inventory_size "$town")
+    state_kb=$(inventory_size "$state")
+    seats_kb=$(inventory_size "$seats")
     level=ok
     if [ "$fs_used_pct" -ge "$warn_pct" ]; then level=warn; fi
     if [ "$fs_used_pct" -ge "$high_pct" ]; then level=high; fi
@@ -322,7 +332,9 @@ reclaim() {
 
     # 2. Consolidate the object store. Non-destructive and fully reversible in effect
     #    (unreferenced objects are repacked/dropped only after normal git grace rules).
-    if [ -d "$town/.git" ]; then
+    if [ "$level" = critical ]; then
+        log_append "$jstate/actions.log" "$ts action=git-gc deferred reason=critical-pressure"
+    elif [ -d "$town/.git" ]; then
         if [ "$dry_run" -eq 1 ]; then
             log_append "$jstate/actions.log" "$ts action=git-gc dry-run target=$town"
         else
@@ -739,6 +751,33 @@ quarantine() {
         [ -n "$path" ] || continue
         [ -d "$path" ] || continue
         [ "$class" = "quarantine-candidate" ] || continue
+        # Classification is advisory. Only a known, regenerable cache with
+        # current evidence can be staged automatically; arbitrary aged
+        # directories may contain durable user data even if idle.
+        case "$path" in
+            */.lake) ;;
+            *) log_append "$jstate/actions.log" "$ts quarantine deferred reason=owner-review-required path=$path"; continue ;;
+        esac
+        canon=$(readlink -f "$path" 2>/dev/null) || continue
+        [ "$canon" = "$path" ] && [ ! -L "$path" ] || continue
+        [ "$(stat -c %u "$path" 2>/dev/null)" = "$(id -u)" ] || continue
+        case "$path" in
+            "$town"|"$town"/*|"$state"|"$state"/*|"$seats"|"$seats"/*|/gnu/*)
+                log_append "$jstate/actions.log" "$ts quarantine deferred reason=protected-root path=$path"; continue ;;
+        esac
+        parent=${path%/.lake}
+        current_mtime=$(stat -c %Y "$path" 2>/dev/null) || continue
+        [ "$current_mtime" = "$mtime" ] || continue
+        git -C "$parent" rev-parse --show-toplevel >/dev/null 2>&1 || continue
+        [ "$(git -C "$parent" rev-parse --show-toplevel)" = "$parent" ] || continue
+        git -C "$parent" status --porcelain > "$jstate/tmp/quarantine-git-status" 2>/dev/null || continue
+        [ ! -s "$jstate/tmp/quarantine-git-status" ] || continue
+        git -C "$parent" rev-parse --verify '@{upstream}' >/dev/null 2>&1 || continue
+        git -C "$parent" merge-base --is-ancestor HEAD '@{upstream}' || continue
+        [ -z "$(git -C "$parent" ls-files -- .lake)" ] || continue
+        if path_in_use "$path" || path_in_use "$parent"; then
+            log_append "$jstate/actions.log" "$ts quarantine deferred reason=fresh-liveness path=$path"; continue
+        fi
         base=$(basename "$path")
         dest="$quarantine_dir/${base}-$(date -u +%Y%m%d%H%M%S)"
         if [ "$dry_run" -eq 1 ]; then
@@ -1065,6 +1104,31 @@ reclaim_idle_caches() {
     return 0
 }
 
+# Lossless archival of old audit snapshots. The producer now emits gzip;
+# this pass converts old raw snapshots under the same Janitor mutation lock.
+# It never discards logical evidence and preserves a legacy-reference reader.
+archive_suite() {
+    [ -f "$town/government/janitor-suite-archive.py" ] || return 0
+    [ "$reclaim_enabled" -eq 1 ] || return 0
+    _archive_limit=256
+    _archive_seconds=25
+    if [ "$mode" = archive-suite ]; then
+        _archive_limit=1024
+        _archive_seconds=60
+    fi
+    set -- archive --limit "$_archive_limit" --seconds "$_archive_seconds"
+    if [ "$dry_run" -eq 1 ]; then set -- "$@" --dry-run; fi
+    if _archive_result=$(VICHE_STATE_ROOT="$state" timeout -k 3 "$((_archive_seconds+10))" \
+        python3 "$town/government/janitor-suite-archive.py" "$@" 2>&1); then
+        log_append "$jstate/actions.log" "$ts suite-archive $_archive_result"
+        printf '%s\n' "$_archive_result"
+    else
+        log_append "$jstate/actions.log" "$ts suite-archive deferred reason=bounded-or-error"
+        printf 'janitor: archive-suite deferred (bounded-or-error)\n'
+        return 1
+    fi
+}
+
 # --- concurrency lock ----------------------------------------------------------
 # One writer per state dir. Two janitor cycles running at once (observed
 # 2026-10-20: two inventory passes 41s apart) share $jstate/tmp/inventory.tsv
@@ -1084,6 +1148,12 @@ acquire_lock() {
         _lmt=$(stat -c %Y "$lock_dir" 2>/dev/null || printf '0')
         is_num "$_lmt" || _lmt=0
         if [ "$_lmt" -gt 0 ] && [ $((now - _lmt)) -ge "$lock_stale" ]; then
+            # Age is not proof of abandonment: a healthy inventory may take
+            # longer than the stale timeout under storage pressure.
+            _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
+            if is_num "$_owner" && [ "$_owner" -gt 0 ] && [ -d "/proc/$_owner" ]; then
+                return 1
+            fi
             log_append "$jstate/actions.log" "$ts lock-stale removed age_s=$((now - _lmt)) dir=$lock_dir"
             rm -rf "$lock_dir" 2>/dev/null || true
             continue
@@ -1093,6 +1163,22 @@ acquire_lock() {
         sleep 2
     done
 }
+# Pressure telemetry is independent of the mutation/inventory lock. It does
+# not authorize deletion. Publish an atomic snapshot even if another run
+# holds the main lock. Readers can distinguish its timestamp from the last
+# full observation or inventory.
+case "$mode" in
+    observe|cycle)
+        if compute; then
+            _pressure_tmp=$jstate/pressure-status.$$
+            printf '%s level=%s used_pct=%s avail_kb=%s inode_pct=%s device=%s\n' \
+                "$ts" "$level" "$fs_used_pct" "$fs_avail_kb" "$ino_used_pct" "$fs_dev" > "$_pressure_tmp"
+            mv "$_pressure_tmp" "$jstate/pressure-status"
+        else
+            exit 1
+        fi
+        ;;
+esac
 case "$mode" in
     report|status) : ;;
     *)
@@ -1120,11 +1206,6 @@ case "$mode" in
         if due "$jstate/last-observe" "$observe_interval"; then record_observation; fi
         alert_if_needed
         write_status
-        if due "$jstate/last-inventory" "$reclaim_interval"; then
-            inventory
-            classify
-            stamp "$jstate/last-inventory"
-        fi
         if [ "$level" = critical ]; then
             incident
         elif due "$jstate/last-reclaim" "$reclaim_interval"; then
@@ -1143,8 +1224,22 @@ case "$mode" in
            && [ "$(severity "$level")" -ge 2 ]; then
             reclaim_idle_caches
         fi
+        if [ "$(severity "$level")" -ge 1 ]; then archive_suite || :; fi
+        if due "$jstate/last-inventory" "$reclaim_interval"; then
+            compute
+            if [ "$level" = critical ]; then
+                log_append "$jstate/actions.log" "$ts inventory deferred reason=critical-pressure"
+            else
+                inventory
+                classify
+                stamp "$jstate/last-inventory"
+            fi
+        fi
         ;;
     report)
+        if [ -f "$jstate/pressure-status" ]; then
+            printf 'fast pressure: %s\n' "$(cat "$jstate/pressure-status")"
+        fi
         if [ -f "$jstate/status" ]; then
             printf 'status: %s\n' "$(cat "$jstate/status")"
         else
@@ -1208,5 +1303,9 @@ case "$mode" in
     reclaim-idle-caches)
         compute
         reclaim_idle_caches
+        ;;
+    archive-suite)
+        compute
+        archive_suite
         ;;
 esac

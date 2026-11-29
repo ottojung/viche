@@ -12,7 +12,7 @@ from . import certificate, knowledge, obligations
 from .. import config
 
 def rows():
-    with closing(sqlite3.connect("file:"+str(Path(config.CACHE_DIR)/"proof-corpus.sqlite")+"?mode=ro",uri=True)) as db:
+    with closing(sqlite3.connect("file:"+str(Path(config.CACHE_DIR)/"proof-corpus-v3.sqlite")+"?mode=ro",uri=True)) as db:
         revision=db.execute("SELECT value FROM metadata WHERE key='revision'").fetchone()[0]
         result=[]
         for path,stmt,imports in db.execute("SELECT path,statement,imports FROM proof ORDER BY path"):

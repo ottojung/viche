@@ -257,8 +257,8 @@ def reconcile_gap(gap_id, desk=None, gh=None, git=None, observed=None):
                     state.save(latest)
                     if latest["state"] != before:
                         state.event(gap_id, "state", {"to": latest["state"], "sha": latest.get("commit_sha")})
-            from . import postcheck
-            postcheck.resume(gap_id, state.load(gap_id))
+            from . import jobs
+            jobs.resume_postcheck(gap_id, state.load(gap_id))
     rec = state.load(gap_id)
     state.update(gap_id, last_reconcile=time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                       time.gmtime()))
