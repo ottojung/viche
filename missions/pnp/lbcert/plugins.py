@@ -29,6 +29,7 @@ ROOT = os.path.join(HERE, 'generators')
 sys.path.insert(0, HERE)
 import lbparse  # noqa: E402
 import process as managed_process
+import quarantine_policy
 
 _cache = {}
 
@@ -36,7 +37,12 @@ _cache = {}
 # reversed. Six actual rejected submissions came from monotone functions.
 # Keep disabled until a corrected implementation has a genuine checked
 # nonmonotone control; no change to other generators or early publication.
-QUARANTINED = frozenset({"nonmono6"})
+QUARANTINED = quarantine_policy.BLOCKED
+
+
+def quarantined(name):
+    # The local registry can tighten, never weaken the reviewed policy.
+    return name in quarantine_policy.BLOCKED or name in QUARANTINED
 
 
 def fingerprint(gen):
@@ -80,7 +86,7 @@ def discover():
         return out
     for name in sorted(os.listdir(ROOT)):
         gen = os.path.join(ROOT, name, 'gen.py')
-        if name in QUARANTINED or not re.fullmatch(r'[a-z0-9_-]+', name) or not os.path.isfile(gen):
+        if quarantined(name) or not re.fullmatch(r'[a-z0-9_-]+', name) or not os.path.isfile(gen):
             continue
         try:
             sha = fingerprint(gen)
@@ -109,6 +115,8 @@ def discover():
 def families_of(statement, found=None):
     """Lazy matching in stable priority order, allowing a bounded fallback."""
     for name, (gen, sha, fn) in (discover() if found is None else found).items():
+        if quarantined(name):
+            continue
         try:
             if fn(statement):
                 yield name, sha
@@ -128,7 +136,7 @@ def family_of(statement, found=None):
 
 
 def run(name, gid, statement_file, out, timeout=600):
-    if name in QUARANTINED:
+    if quarantined(name):
         return 3, "quarantined generator; known incorrect monotonicity predicate"
     gen = os.path.join(ROOT, name, 'gen.py')
     try:
