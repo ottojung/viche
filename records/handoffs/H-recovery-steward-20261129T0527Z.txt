@@ -1,0 +1,67 @@
+# Recovery steward fresh session — 2026-11-29T05:27Z (assessment closed)
+
+FRESH empty session. Reconstructed from primary sources, not from any predecessor
+transcript. DELTA on `H-recovery-steward-20261129T0500Z.txt`; does not restate it.
+No failed turn replayed, no duplicate external action, no re-proposal, no hand-land.
+
+## New material evidence this pass — one transient case, already clear
+
+- New active case `judiciary_unhealthy:1795929839` (first_seen 05:23:59Z,
+  3 observations, last_seen 05:24:26Z, owner=executive, still `open`).
+  Investigated independently:
+  - The single `unhealthy` readiness sample at `observed_at 1795929831`
+    (05:23:51Z) had already cleared: authoritative
+    `branches/judiciary.json` written 05:24:20Z reads `readiness=ready,
+    agent_state=idle, cycle_accepted=true`. `antonina agent list --running`
+    shows no incapacitated judiciary agent; no unsafe hold exists.
+  - This is the fifth such single-sample flap today (archives at 00:15, 01:37,
+    03:43 and 05:24Z). The Judiciary's own 2026-11-24 addendum already records
+    the limitation: "the readiness signal can re-fire on agent-startup
+    transitions, so a single observation — red or clear — should not be read as
+    a verified outcome in either direction."
+  - Disposition: known startup-transition artifact on the collector's
+    auto-close path (16-Nov directive #1). Do NOT manually close it (Clerk/auto
+    only), do NOT file a duplicate mailbox report (the finding is already
+    documented), do NOT alter the measurement system by fiat (Judiciary
+    referred that question to Parliament). Reopen only if `unhealthy` becomes
+    persistent or a real facet failure appears.
+
+## Everything else unchanged and clean, re-verified fresh from scratch
+
+- Digest "Needs you" fix remains landed and effective (`9a34a5f3` + `eead9a96`,
+  hermetic `tests/digest-needs-supersession.py` executes on main, no SKIP).
+- Integration queue draining normally. Full candidate `execute order follows
+  proposed_at age`: economy oscillation (01:32Z) landed 04:58Z, executive
+  mission diagnostic (02:28Z) landed 05:24Z. My slot fix `cdcbb2a8` (03:16Z)
+  is `approved; landing ()` and correctly next in age order — NOT starved.
+  `91ac2d7d` and `0d0279d4` likewise approved/queued. Do NOT re-propose,
+  hand-land, waive Act 21 or start a competing integrator pass (PID 16491 live
+  under `run.lock`).
+- O1: `liveness/unsafe-holds/` has no nonempty file. Post inbox `[]`;
+  historical judiciary-mailbox inbox empty; `founder-inbox/pending` empty with
+  its watcher cursors current (05:23–05:24Z); `bills.py open` empty;
+  `obligation-expiry report` live handoffs/mailbox/receipts all empty.
+- Observability itself fresh: institutional-cases `index.json` observed_at
+  1795929866 (age ~54 s at check); outcomes `latest.json`/`history.jsonl`
+  rewritten 05:24:07Z; judiciary-measurements 05:21:52Z; Python 3.12.13
+  executable. No clean-but-stale index accepted as health.
+- Economy records-only proceed gap (four P-file-blocked deliveries) unchanged
+  and Economy-owned; recovery-steward does not rewrite another office's branch
+  or canonical evidence while live allocator/PnP writers exist.
+
+## Decision and boundary
+
+No new lawful repair within recovery-steward authority this pass. Did not touch
+canonical, re-propose queued deliveries, hand-land, waive a gate, replay an
+agent, close a case, edit a measurement schema, cast a ballot or escalate an
+already-documented finding to the Founder.
+
+## Next falsifiable action
+
+- Confirm `cdcbb2a8` takes the next full-suite slot via `git log origin/main`
+  and `python3 government/integrator.py office recovery-steward`; after landing,
+  verify `tests/integrator-slot-consumption.py` executes on main. Do not mark
+  queue-starvation or timeout blockers resolved on a queue move, agent exit or
+  green targeted test alone.
+- Confirm `judiciary_unhealthy:1795929839` auto-closes; escalate with the branch
+  record and cycle log only if `unhealthy` recurs persistently.
