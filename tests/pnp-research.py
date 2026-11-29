@@ -215,6 +215,12 @@ class Research(unittest.TestCase):
                   "L-meta-9 / prior attempt",base=self.base)
         self.assertIn("ob-"+oid,[x[0] for x in continuity.focus_plans(rec,[])])
         self.assertEqual(set(continuity.required_support([])),{"method","tool"})
+        self.assertEqual(set(continuity.required_support([], None)),{"method","tool"})
+        corr=state.create("L-meta-c",state="REJECTED",lease="old",statement="False",
+                          pr_number=42,commit_sha="a"*40,local_check_status="failed",
+                          external_verdict="REJECTED",work_lane="posting",lease_expires_at=0)
+        self.assertIn("portfolio",continuity.required_support([],corr))
+        self.assertIn("portfolio",continuity.required_support([rec],corr))
         self.assertEqual(support.roles({"cwd":str(Path(config.STATE_ROOT)/"swarm/independent/method"),"title":"independent worker"}),["method"])
     def test_async_transport_disabled_preserves_pending_record(self):
         oid=self.obligation("True")

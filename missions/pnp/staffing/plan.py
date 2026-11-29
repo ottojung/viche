@@ -132,7 +132,7 @@ def desired(p, running, issues=None):
         for x in p["extras"]:
             if x["gap"] == selected["gap_id"] and x["attempt"] == support.attempt(selected):
                 slots.append(bound(selected,x["label"],x["approach"],2))
-    for role in continuity.required_support(records):
+    for role in continuity.required_support(records, selected):
         # Stable evidence signatures, plus bounded periodic refresh. Independent
         # method/tool fronts continue even without a lease.
         try:

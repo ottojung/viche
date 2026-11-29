@@ -107,14 +107,21 @@ def support_pass(role, records, selected, agents):
     return {"role": role, "status": "started", "id": aid}
 
 
-def required_support(records):
-    active=(list(support.ROLES)+["lease-evaluation"]+(["portfolio"] if len(records)>1 else [])) if records else []
+def required_support(records, selected=None):
+    # focus.choose() retains an eligible correction focus indefinitely, and
+    # only the independent portfolio role can switch away from it. Require
+    # that role whenever the focus is a correction, even with zero or one
+    # live research lease, so an exhausted correction cannot stall the mission.
+    correction_focus = bool(selected is not None and focus.correction(selected))
+    need_portfolio = correction_focus or len(records) > 1
+    active=(list(support.ROLES)+["lease-evaluation"]+
+            (["portfolio"] if need_portfolio else [])) if (records or correction_focus) else []
     return active+list(support.FAMILY_ROLES)
 
 
 def completed_roles(records, selected):
     done = set()
-    for role in required_support(records):
+    for role in required_support(records, selected):
         try:
             receipt = json.loads((support_path(role)/"dispatch.json").read_text())
             if receipt.get("completed") and receipt.get("signature") == signature(role, records, selected):
@@ -180,7 +187,7 @@ def already_covered(records, selected, observed):
     if focus_plans(selected, observed["agents"]):
         return False
     roles = {role for a in observed["support"] for role in a["roles"]}
-    return set(required_support(records)) <= roles | completed_roles(records, selected)
+    return set(required_support(records, selected)) <= roles | completed_roles(records, selected)
 
 
 def execute():
@@ -206,7 +213,7 @@ def execute():
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 result["focus"] = [{"status": "deferred", "detail": str(exc)[:300]}]
         records = live()
-        for role in required_support(records):
+        for role in required_support(records, selected):
             try:
                 result["support"].append(support_pass(role, records, selected, agents))
             except (OSError, ValueError, subprocess.SubprocessError) as exc:

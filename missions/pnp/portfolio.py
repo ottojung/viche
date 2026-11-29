@@ -25,9 +25,15 @@ def record(gap, attempt, allow_correction=False):
     if not config.GAP_ID_RE.fullmatch(gap):
         raise ValueError("invalid gap")
     rec = state.load(gap)
-    eligible = support.active(rec) or (allow_correction and focus.correction(rec)
+    correction = bool(allow_correction and focus.correction(rec)
         and isinstance(rec.get("lease"), str) and isinstance(rec.get("statement"), str))
-    if not eligible or rec.get("queued_lease") or rec.get("work_lane") == "posting" or support.attempt(rec) != attempt:
+    eligible = support.active(rec) or correction
+    # Published corrections are deliberately posting-lane records, but the
+    # portfolio role must still be able to switch focus off an exhausted one.
+    # Relax the posting-lane guard only for an exact correction identity.
+    if (not eligible or rec.get("queued_lease")
+            or (rec.get("work_lane") == "posting" and not correction)
+            or support.attempt(rec) != attempt):
         raise ValueError("no matching live research lease")
     return rec
 
