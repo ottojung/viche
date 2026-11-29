@@ -1,0 +1,17 @@
+......F....Routine release belongs to the lease evaluator: use portfolio release GAP ATTEMPT --reason ... --evidence ... . For deliberate operator repair use --operator-override --attempt ATTEMPT --evidence EVIDENCE.
+obsolete or nonresearch assignment; inspect the current attempt
+assignment changed or publication pending; release refused
+......
+======================================================================
+FAIL: test_expired_packet_and_workspace_attribution (__main__.Research.test_expired_packet_and_workspace_attribution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/var/lib/lubko/wd/viche/tests/pnp-research.py", line 172, in test_expired_packet_and_workspace_attribution
+    self.assertFalse(data["assignment_current"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 17 tests in 3.355s
+
+FAILED (failures=1)
+released L-meta-7 with reason missing_lemma
