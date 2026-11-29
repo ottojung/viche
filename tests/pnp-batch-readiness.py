@@ -140,6 +140,19 @@ class Readiness(unittest.TestCase):
                       run.call_args.args[0])
         self.assertEqual(run.call_args.kwargs["timeout"], 10)
 
+    def test_quarantine_control_detects_live_override(self):
+        with patch.object(readiness.plugins,"QUARANTINED",frozenset()), \
+             patch.object(readiness.plugins,"discover",return_value={}):
+            with self.assertRaises(RuntimeError):
+                readiness.quarantine_control()
+        with patch.object(readiness.plugins,"QUARANTINED",frozenset({"nonmono6"})), \
+             patch.object(readiness.plugins,"discover",return_value={"nonmono6":None}):
+            with self.assertRaises(RuntimeError):
+                readiness.quarantine_control()
+        with patch.object(readiness.plugins,"QUARANTINED",frozenset({"nonmono6"})), \
+             patch.object(readiness.plugins,"discover",return_value={"promise":None}):
+            self.assertEqual(readiness.quarantine_control(),{"nonmono6":"quarantined"})
+
     def test_no_pass_on_unknown_capacity_or_refused_generator(self):
         with patch.object(readiness.posting,"paused",return_value=False), \
              patch.object(readiness.desk,"capacity",return_value=None), \
