@@ -363,6 +363,17 @@ PATH="$d/failing-scanner:$PATH" /bin/sh "$town/government/janitor.sh" classify
 awk -F'\t' 'NR>1 && $3=="'"$qbox"'/dead-parent/.lake" {print $10}' \
     "$state/janitor/inventory.tsv" | grep -qx 'retain-live'
 
+# Classification alone is not authorization to move arbitrary aged data.
+mkdir -p "$d/unknown-old"
+printf 'unique user evidence\n' > "$d/unknown-old/keep"
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t1\t40\t0\t0\t0\tquarantine-candidate\n' "$host" "$d/unknown-old"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" quarantine
+[ -f "$d/unknown-old/keep" ]
+grep -q 'reason=owner-review-required' "$state/janitor/actions.log"
+
 # 12. Concurrency lock: a held lock makes a second mutating run skip cleanly
 #     instead of interleaving appends (the 2026-10-20 duplicate-inventory race).
 mkdir -p "$state/janitor/lock"

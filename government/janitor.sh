@@ -751,6 +751,33 @@ quarantine() {
         [ -n "$path" ] || continue
         [ -d "$path" ] || continue
         [ "$class" = "quarantine-candidate" ] || continue
+        # Classification is advisory. Only a known, regenerable cache with
+        # current evidence can be staged automatically; arbitrary aged
+        # directories may contain durable user data even if idle.
+        case "$path" in
+            */.lake) ;;
+            *) log_append "$jstate/actions.log" "$ts quarantine deferred reason=owner-review-required path=$path"; continue ;;
+        esac
+        canon=$(readlink -f "$path" 2>/dev/null) || continue
+        [ "$canon" = "$path" ] && [ ! -L "$path" ] || continue
+        [ "$(stat -c %u "$path" 2>/dev/null)" = "$(id -u)" ] || continue
+        case "$path" in
+            "$town"|"$town"/*|"$state"|"$state"/*|"$seats"|"$seats"/*|/gnu/*)
+                log_append "$jstate/actions.log" "$ts quarantine deferred reason=protected-root path=$path"; continue ;;
+        esac
+        parent=${path%/.lake}
+        current_mtime=$(stat -c %Y "$path" 2>/dev/null) || continue
+        [ "$current_mtime" = "$mtime" ] || continue
+        git -C "$parent" rev-parse --show-toplevel >/dev/null 2>&1 || continue
+        [ "$(git -C "$parent" rev-parse --show-toplevel)" = "$parent" ] || continue
+        git -C "$parent" status --porcelain > "$jstate/tmp/quarantine-git-status" 2>/dev/null || continue
+        [ ! -s "$jstate/tmp/quarantine-git-status" ] || continue
+        git -C "$parent" rev-parse --verify '@{upstream}' >/dev/null 2>&1 || continue
+        git -C "$parent" merge-base --is-ancestor HEAD '@{upstream}' || continue
+        [ -z "$(git -C "$parent" ls-files -- .lake)" ] || continue
+        if path_in_use "$path" || path_in_use "$parent"; then
+            log_append "$jstate/actions.log" "$ts quarantine deferred reason=fresh-liveness path=$path"; continue
+        fi
         base=$(basename "$path")
         dest="$quarantine_dir/${base}-$(date -u +%Y%m%d%H%M%S)"
         if [ "$dry_run" -eq 1 ]; then
@@ -1097,6 +1124,8 @@ archive_suite() {
         printf '%s\n' "$_archive_result"
     else
         log_append "$jstate/actions.log" "$ts suite-archive deferred reason=bounded-or-error"
+        printf 'janitor: archive-suite deferred (bounded-or-error)\n'
+        return 1
     fi
 }
 
@@ -1195,7 +1224,7 @@ case "$mode" in
            && [ "$(severity "$level")" -ge 2 ]; then
             reclaim_idle_caches
         fi
-        if [ "$(severity "$level")" -ge 1 ]; then archive_suite; fi
+        if [ "$(severity "$level")" -ge 1 ]; then archive_suite || :; fi
         if due "$jstate/last-inventory" "$reclaim_interval"; then
             compute
             if [ "$level" = critical ]; then
