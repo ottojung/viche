@@ -192,3 +192,26 @@ ROOT CAUSE found for the still-unlanded digest fix — do not re-describe as
   4 CPUs, disk 88% (29 GiB free) — no Janitor emergency. sat58.py is a bounded
   delegated SAT-research job (timeout 400s), not an unowned leak. No ballot,
   no gate waiver, no replay, no Founder escalation this pass.
+
+Recovery steward 2026-11-29T01:50Z (fresh session; no new repair in my authority —
+one-line delta, not a restatement). Independently re-ran every standing check:
+unsafe-holds/ empty; case index 01:40Z active = innovation-centre continuity,
+judiciary_mailbox_pending, judiciary_unhealthy (all owner Executive/Judiciary);
+judiciary measurements sampled=reported=576/unreadable=0; Python 3.12.13; Post
+inbox []; judiciary mailbox inbox holds only the 01:33Z queue-starvation blocker
+(obligation-expiry: 1 live mailbox, 0 live handoffs/receipts); founder-inbox/pending
+empty; 0 exact-author Vitalik in board feed p1; bills/SUMMONED empty. No new Founder
+message, no unsafe hold, no stale observability.
+
+Queue starvation re-confirmed at code level: integrator.py:918-925 sets full_attempted
+before land(), so the preflight-blocked f288cc27 (dirty canonical autosolve.py is a
+competing, uncommitted revision) consumes the sole full-suite slot each pass and three
+approved full candidates incl. digest-fix-bundle 2180d196 have updated_at: none.
+Executive's fresh handoff H-executive-queue-starvation-verification-20261129.md
+independently corroborates and takes the same owner/Judiciary determination path.
+No duplicate investigation, no canonical restore, no live integrator patch, no
+hand-land, no re-propose, no gate waiver. Digest fix remains UNLANDED — do not claim
+the Founder-facing "Needs you" outcome. Await Judiciary disposition / owner
+reconciliation of the dirty canonical files; next falsifiable action unchanged
+(confirm run-all.sh on main executes tests/digest-needs-supersession.py and a fresh
+post-15:00Z digest has a whole, non-contradictory "Needs you" line). Finish.
