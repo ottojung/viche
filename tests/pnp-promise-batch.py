@@ -83,6 +83,19 @@ class Tests(unittest.TestCase):
         self.assertTrue(b.eligible(Q,row,rec))
         self.assertFalse(b.eligible(Q,row,{**rec,"statement":"changed"}))
         self.assertFalse(b.eligible(Q,row,{**rec,"candidate_digest":"busy"}))
+    def test_offerable_priority_does_not_confuse_open_slot_with_offer(self):
+        p=b.gen.parse(STATEMENT)
+        row={"held":0,"parallel":1,"level":"solid","points":50}
+        fresh={GID:time.time()}
+        speculative=b.priority({**Q,"offerable_now":False},p,row,None,fresh)
+        unknown=b.priority(Q,p,row,None,fresh)
+        actual=b.priority({**Q,"offerable_now":True},p,row,None,{})
+        self.assertLess(actual,speculative)
+        self.assertEqual(speculative,unknown)
+        held={"state":"LEASED","statement":STATEMENT,"lease":"fixture",
+              "lease_expires_at":time.time()+1000}
+        self.assertLess(b.priority(Q,p,row,held,{}),actual)
+
     def test_candidate_semantics_and_receipt(self):
         p=b.gen.parse(STATEMENT);source,gates,_=b.candidate(Q,p)
         self.assertTrue(source);self.assertLessEqual(gates,9)

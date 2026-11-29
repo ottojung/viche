@@ -1,6 +1,5 @@
 """Read-only readiness probe; never claims a unit, publishes or clears STOP."""
 import json
-import math
 import os
 import re
 from pathlib import Path
@@ -9,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from . import cli, config, desk, frontier, github, gitctl, posting, state, validate
+from . import cli, config, desk, frontier, github, gitctl, posting, state, validate, lease_clock
 from .lbcert import plugins, plugtest
 
 MAX_BEAT_AGE = 300
@@ -20,10 +19,7 @@ MANDATE = "IL6wUXaBGXiOmp4aAI8B4c-possesses"
 def lease_errors(records, now):
     errors = []
     for rec in records:
-        expiry = rec.get("lease_expires_at")
-        if (type(expiry) not in (int, float) or not math.isfinite(expiry)
-                or expiry > now + config.LEASE_TTL_SECONDS + 30
-                or expiry - now < config.LEASE_TTL_SECONDS - MAX_BEAT_AGE):
+        if not lease_clock.fresh(rec, now, MAX_BEAT_AGE):
             errors.append(str(rec.get("gap_id", "unknown")))
     return errors
 

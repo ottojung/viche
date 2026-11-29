@@ -36,6 +36,35 @@ class Evidence(unittest.TestCase):
             self.assertNotEqual(before,after)
             q.write_text("x=2")
             self.assertNotEqual(after,plugins.fingerprint(p))
+    def test_matrix_adapters_retry_after_shared_promise_repair(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"generators"
+            shared=root/"promise"/"gen.py"
+            shared.parent.mkdir(parents=True)
+            shared.write_text("x=1")
+            for name in ("matrixsmall","matrix8"):
+                p=root/name/"gen.py"
+                p.parent.mkdir()
+                p.write_text("MATCH='x'")
+                first=plugins.fingerprint(p)
+                shared.write_text(shared.read_text()+"\n# repair")
+                self.assertNotEqual(first,plugins.fingerprint(p))
+                unrelated=root/"promise"/"README.md"
+                before=plugins.fingerprint(p)
+                unrelated.write_text("documentation")
+                self.assertEqual(before,plugins.fingerprint(p))
+    def test_cofactor_retry_after_search_engine_repair(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            p=base/"generators"/"cofactor_lb"/"gen.py"
+            p.parent.mkdir(parents=True)
+            p.write_text("MATCH='x'")
+            engine=base/"onenot"/"lsearch.c"
+            engine.parent.mkdir()
+            engine.write_text("/* v1 */")
+            before=plugins.fingerprint(p)
+            engine.write_text("/* v2 */")
+            self.assertNotEqual(before,plugins.fingerprint(p))
     def test_empty_registry_no_rescan(self):
         with patch.object(plugins,"discover",side_effect=AssertionError):
             self.assertIsNone(plugins.family_of("x",{}))

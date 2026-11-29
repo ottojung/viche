@@ -32,6 +32,12 @@ import process as managed_process
 
 _cache = {}
 
+# Quarantine the unreviewed local plugin whose critical_pair predicate is
+# reversed. Six actual rejected submissions came from monotone functions.
+# Keep disabled until a corrected implementation has a genuine checked
+# nonmonotone control; no change to other generators or early publication.
+QUARANTINED = frozenset({"nonmono6"})
+
 
 def fingerprint(gen):
     # A change to a local helper is a real new generator version as well.
@@ -47,6 +53,12 @@ def fingerprint(gen):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("monosix.py","monotone_witness.py","onenot.py","dontcare.py"))
         files.append(parent.parent.parent/"lbparse.py")
+    # These adapters share the promise parser, semantic evaluator and Lean
+    # emitter. A repair there must invalidate previous refusals as well.
+    if parent.name in ("matrixsmall", "matrix8"):
+        files.append(parent.parent/"promise"/"gen.py")
+    if parent.name=="cofactor_lb":
+        files.extend(helper/f for f in ("biclique.py","lsearch.c","screen_binary.py"))
     if parent.name=="zz_lbcert":
         files.extend(parent.parent.parent/f for f in ("lbassemble.py","lbgen.py","lbparse.py"))
     if parent.name=="gateelim_residual":
@@ -68,7 +80,7 @@ def discover():
         return out
     for name in sorted(os.listdir(ROOT)):
         gen = os.path.join(ROOT, name, 'gen.py')
-        if not re.fullmatch(r'[a-z0-9_-]+', name) or not os.path.isfile(gen):
+        if name in QUARANTINED or not re.fullmatch(r'[a-z0-9_-]+', name) or not os.path.isfile(gen):
             continue
         try:
             sha = fingerprint(gen)
@@ -116,6 +128,8 @@ def family_of(statement, found=None):
 
 
 def run(name, gid, statement_file, out, timeout=600):
+    if name in QUARANTINED:
+        return 3, "quarantined generator; known incorrect monotonicity predicate"
     gen = os.path.join(ROOT, name, 'gen.py')
     try:
         p = managed_process.run([sys.executable, gen, gid, statement_file, out], capture_output=True, text=True,

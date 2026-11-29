@@ -10,7 +10,7 @@ import os
 import tempfile
 import time
 
-from . import attribution, config
+from . import attribution, config, lease_clock
 
 EMPTY = {
     "gap_id": None,
@@ -30,6 +30,7 @@ EMPTY = {
     "posting": None,
     "lease_obtained_at": None,
     "lease_expires_at": None,
+    "lease_beat_at": None,
     "base_sha": None,
     "lean_toolchain": config.LEAN_TOOLCHAIN,
     "researchers": [],
@@ -170,6 +171,7 @@ def reacquire(gap_id, **fields):
             raise ValueError("refusing to reacquire gap in state %s" %
                              rec["state"])
         previous = rec["state"]
+        rec["lease_beat_at"] = fields.get("lease_beat_at")
         lease_fields = ("lease", "lease_obtained_at", "lease_expires_at")
         meta_fields = ("statement", "module", "path", "imports", "gap_title",
                        "context", "dead", "desk_notes", "acquisition_hard", "acquisition_prs", "lease_terms", "acquisition_level", "work_lane")
@@ -218,6 +220,23 @@ def stale_lease(gap_id, lease, reason):
         rec.update(state="STALE", failure_reason=reason)
         save(rec)
         event(gap_id, "state", {"to": "STALE", "fields": {"failure_reason": reason}})
+        return True
+
+
+def record_lease_renewal(gap_id, lease, expires, observed):
+    """Only record an acknowledged renewal of this exact live assignment."""
+    with lock(gap_id):
+        rec = load(gap_id)
+        if (not rec or rec.get("lease") != lease or rec["state"] not in
+                ("LEASED", "RESEARCHING", "CANDIDATE_READY", "LOCAL_CHECKED", "SIGNED", "PUSHED")):
+            return False
+        old = rec.get("lease_beat_at")
+        if lease_clock.finite(old) and old > observed:
+            return True
+        fields = lease_clock.fields(expires, observed)
+        rec.update(fields)
+        save(rec)
+        event(gap_id, "update", {"fields": fields})
         return True
 
 

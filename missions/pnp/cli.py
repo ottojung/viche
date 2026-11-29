@@ -23,9 +23,9 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.abspath(os.path.join(
         os.path.dirname(__file__), "..", "..")))
     from missions.pnp import (config, desk as desk_mod, publish,
-                                reconcile, state, jobs, frontier, assignment, support)
+                                reconcile, state, jobs, frontier, assignment, support, lease_clock)
 else:
-    from . import config, desk as desk_mod, publish, reconcile, state, jobs, frontier, assignment, support
+    from . import config, desk as desk_mod, publish, reconcile, state, jobs, frontier, assignment, support, lease_clock
 
 
 def _printer(data):
@@ -124,6 +124,8 @@ def acquire(args, d, report=True):
         print("no claimable gap right now; retry later", file=sys.stderr)
         return 1
     gap, lease_data = answer["gap"], answer["lease"]
+    acquired_at = time.time()
+    clock_fields = lease_clock.fields(lease_clock.parse_expiry(lease_data), acquired_at)
     lease = lease_data.get("id") if isinstance(lease_data, dict) else lease_data
     raw_terms=lease_data.get("terms") if isinstance(lease_data,dict) else None
     terms={}
@@ -167,9 +169,7 @@ def acquire(args, d, report=True):
                 context=gap.get("context"), dead=gap.get("dead"), desk_notes=desk_notes,
                 acquisition_hard=hard, acquisition_prs=gap.get("pr_open"), lease_terms=terms,
                 acquisition_level=level, work_lane=lane,
-                lease=lease, lease_obtained_at=time.time(),
-                lease_expires_at=time.time() +
-                config.LEASE_TTL_SECONDS)
+                lease=lease, lease_obtained_at=acquired_at, **clock_fields)
             state.event(gid, "acquired", {"hard": hard,
                                           "another": bool(args.another),
                                           "reacquired": True, "lease_terms":terms})
@@ -200,9 +200,7 @@ def acquire(args, d, report=True):
                        context=gap.get("context"), dead=gap.get("dead"), desk_notes=desk_notes,
                        acquisition_hard=hard, acquisition_prs=gap.get("pr_open"), lease_terms=terms,
                        acquisition_level=level, work_lane=lane,
-                       lease=lease, lease_obtained_at=time.time(),
-                       lease_expires_at=time.time() +
-                       config.LEASE_TTL_SECONDS)
+                       lease=lease, lease_obtained_at=acquired_at, **clock_fields)
     state.event(gid, "acquired", {"hard": hard,
                                   "another": bool(args.another), "lease_terms":terms})
     from . import ledger
@@ -218,14 +216,17 @@ def cmd_beat(args):
     if not rec or not rec.get("lease"):
         print("no lease for gap", file=sys.stderr)
         return 2
-    status = desk_mod.Desk().beat(rec["lease"])
+    d = desk_mod.Desk()
+    observed = time.time()
+    status = d.beat(rec["lease"])
     if status == 410:
-        state.transition(args.gap, "STALE",
-                         failure_reason="lease returned 410")
+        state.stale_lease(args.gap, rec["lease"], "lease returned 410")
         print("lease is gone (410); stop work on this gap", file=sys.stderr)
         return 1
-    state.update(args.gap, lease_expires_at=time.time() +
-                 config.LEASE_TTL_SECONDS)
+    if status != 200 or not state.record_lease_renewal(
+            args.gap, rec["lease"], getattr(d, "last_expires_at", None), observed):
+        print("lease renewal not recorded", file=sys.stderr)
+        return 2
     print("lease renewed")
     return 0
 
