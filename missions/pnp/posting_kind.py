@@ -1,8 +1,9 @@
 """Advisory ordinary-lease selection from fresh local catalog evidence.
 
-A matcher hit is not a proof, and syntactic negation is only a proxy for
-desk refute units. Bias three requests in four only while the supported
-non-negated fraction is materially better; retain unfiltered exploration.
+A matcher hit is not a proof. Use the actual desk offer kind, not the
+statement's syntactic negation. Bias three requests in four when one kind
+has a materially greater matched fraction; retain unfiltered exploration.
+The bias is symmetric so new refutation engines can change the preference.
 No network, lease acquisition, or proof-of authorization in this module.
 """
 import json
@@ -21,7 +22,7 @@ def path():
 def load(now):
     try:
         row = json.loads(path().read_text())
-        if 0 <= now - row["at"] <= TTL:
+        if row.get("schema") == 2 and 0 <= now - row["at"] <= TTL:
             return row
     except (OSError, ValueError, TypeError, KeyError):
         pass
@@ -29,8 +30,8 @@ def load(now):
 
 
 def summarize(snapshot, rows, matches):
-    counts = {"positive": 0, "negative": 0,
-              "positive_match": 0, "negative_match": 0}
+    counts = {"prove": 0, "refute": 0,
+              "prove_match": 0, "refute_match": 0}
     seen = set()
     for row in rows:
         if not isinstance(row, dict) or row.get("offerable_now") is not True or row.get("pr_open"):
@@ -39,12 +40,15 @@ def summarize(snapshot, rows, matches):
         if not isinstance(gid, str) or gid in seen:
             continue
         seen.add(gid)
-        if snapshot.get("gaps", {}).get(gid, {}).get("level") != "solid":
+        offer = snapshot.get("gaps", {}).get(gid, {})
+        if offer.get("level") != "solid":
+            continue
+        bucket = offer.get("kind")
+        if bucket not in ("prove", "refute"):
             continue
         statement = row.get("statement")
         if not isinstance(statement, str) or not statement.strip():
             continue
-        bucket = "negative" if statement.lstrip().startswith("¬") else "positive"
         counts[bucket] += 1
         if matches(statement):
             counts[bucket + "_match"] += 1
@@ -73,7 +77,7 @@ def observe(snapshot, now=None):
         from .lbcert import plugins
         found = plugins.discover()
         counts = summarize(snapshot, rows, lambda s: next(plugins.families_of(s, found), None) is not None)
-        row = {"at": now, **counts}
+        row = {"schema": 2, "at": now, **counts}
         path().parent.mkdir(parents=True, exist_ok=True)
         state.atomic_write(path(), json.dumps(row) + "\n")
         return row
@@ -85,16 +89,23 @@ def choose(mem, snapshot, now):
     if snapshot.get("complete") is not True or not 0 <= now - snapshot.get("observed", 0) <= 60:
         return None
     r = load(now)
-    p, n = r.get("positive", 0), r.get("negative", 0)
-    pm, nm = r.get("positive_match", 0), r.get("negative_match", 0)
+    p, n = r.get("prove", 0), r.get("refute", 0)
+    pm, nm = r.get("prove_match", 0), r.get("refute_match", 0)
     if not all(type(x) is int and x >= 0 for x in (p,n,pm,nm)):
         return None
-    if p < 40 or n < 40 or not 20 <= pm <= p or not 0 <= nm <= n:
+    if p < 40 or n < 40 or pm > p or nm > n:
         return None
-    if pm / p < .20 or pm / p - nm / n < .20:
+    # A 15%-matched lane versus a 0%-matched lane is useful evidence even
+    # though neither reaches the old absolute 20% threshold. Require both
+    # a meaningful sample and an eight-point, twofold coverage advantage.
+    if pm >= 20 and pm / p - nm / n >= .08 and pm / p >= 2 * nm / n:
+        preferred = "prove"
+    elif nm >= 20 and nm / n - pm / p >= .08 and nm / n >= 2 * pm / p:
+        preferred = "refute"
+    else:
         return None
     counter = mem.get("posting_kind_counter", 0)
     if type(counter) is not int or not 0 <= counter < 4:
         counter = 0
     mem["posting_kind_counter"] = (counter + 1) % 4
-    return "prove" if counter < 3 else None
+    return preferred if counter < 3 else None
