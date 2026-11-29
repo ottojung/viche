@@ -52,13 +52,13 @@ if [ -f "$town/government/economy-resources.py" ]; then
   interval=1800
   if [ -s "$econ/resources.json" ]; then
     resource_level=$(jq -r '.overall // "ok"' "$econ/resources.json" 2>/dev/null || echo ok)
-    case "$resource_level" in short|critical) interval=600 ;; esac
+    case "$resource_level" in critical) interval=300 ;; short) interval=600 ;; esac
   fi
   if [ $((now-last)) -ge "$interval" ]; then
-    printf '%s\n' "$now" > "$root/last-resource-refresh"
     (
       flock -n 8 || exit 0
-      timeout 3000 nice python3 "$town/government/economy-resources.py" refresh ||
+      printf '%s\n' "$now" > "$root/last-resource-refresh"
+      timeout -k 5 900 nice python3 "$town/government/economy-resources.py" refresh ||
         echo "Viche: economy resource refresh failed; nothing was changed by it" >&2
     ) 8>"$root/resources.lock" >> "$root/resources.log" 2>&1 < /dev/null &
   fi

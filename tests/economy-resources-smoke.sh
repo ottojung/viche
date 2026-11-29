@@ -41,21 +41,28 @@ run $((NOW + 1800)) | jq -e '.actions == 0' >/dev/null
 test "$(calls)" = 'inventory,classify,'
 run $((NOW + 21600)) | jq -e '.actions == 2' >/dev/null
 
-# Short (85% used): the whole pipeline, in order, each step logged.
+# Short (85% used): bounded pressure actions run before the slow inventory.
 reset; fs 1000 150
-run $NOW | jq -e '.overall == "short" and .actions == 7 and .needs_founder == 0' >/dev/null
-test "$(calls)" = 'inventory,classify,scratch-quarantine,quarantine,reclaim-idle-caches,reclaim,reclaim-quarantined,'
-test "$(wc -l < "$d/state/economy/actions.log")" -eq 7
+run $NOW | jq -e '.overall == "short" and .actions == 8 and .needs_founder == 0' >/dev/null
+test "$(calls)" = 'reclaim-quarantined,archive-suite,reclaim-idle-caches,inventory,classify,scratch-quarantine,quarantine,reclaim,'
+test "$(wc -l < "$d/state/economy/actions.log")" -eq 8
 jq -e 'select(.mode == "quarantine") | .ok == true and .level == "short"' "$d/state/economy/actions.log" >/dev/null
 # Still short at the next pass: the Founder hears about it exactly once the pipeline has had its turn.
 run $((NOW + 21600)) | jq -e '.needs_founder == 1' >/dev/null
 $res needs | grep -q '^NEEDS-FOUNDER: disk state is short (85.0% used, 150.0 GiB free'
 
-# Critical (92% used): NEEDS-FOUNDER at once, and the pipeline reruns after half the interval.
+# Critical (92% used): NEEDS-FOUNDER at once, with a separate five-minute pressure retry.
 reset; fs 1000 80
 run $NOW | jq -e '.overall == "critical" and .needs_founder == 1' >/dev/null
-run $((NOW + 10000)) | jq -e '.actions == 0' >/dev/null
-run $((NOW + 11000)) | jq -e '.actions == 7' >/dev/null
+run $((NOW + 299)) | jq -e '.actions == 0' >/dev/null
+run $((NOW + 300)) | jq -e '.actions == 3' >/dev/null
+run $((NOW + 21600)) | jq -e '.actions == 8' >/dev/null
+
+# A sudden new 2 GiB loss within five minutes must not wait for two hours of history.
+reset; fs 1000 400
+printf '{"at":%s,"fs":{"state":{"avail":%s}}}\n' "$((NOW - 300))" "$((402 * GIB))" > "$d/state/economy/resource-history.jsonl"
+run $NOW | jq -e '.overall == "critical"' >/dev/null
+jq -e '.resources["disk:state"].hours_to_full < 18' "$report" >/dev/null
 
 # Under 5 GiB free is critical whatever the percentage.
 reset; fs 100000 4
@@ -115,7 +122,7 @@ rm -f "$d/state/economy/report.json"
 reset; fs 1000 150
 run $NOW --no-act | jq -e '.overall == "short" and .actions == 0' >/dev/null
 test ! -s "$d/janitor.log"
-run $NOW --dry-run | jq -e '.actions == 7' >/dev/null
+run $NOW --dry-run | jq -e '.actions == 8' >/dev/null
 grep -q 'quarantine --dry-run' "$d/janitor.log"
 test ! -e "$d/state/economy/action-state.json"
 test ! -e "$d/state/economy/actions.log"

@@ -54,7 +54,7 @@ JANITOR = pathlib.Path(os.environ.get("VICHE_ECONOMY_JANITOR", str(TOWN / "gover
 RANKS = ["ok", "watch", "short", "critical"]
 GIB = 1024 ** 3
 HISTORY_KEEP = 14 * 86400
-SAMPLE_EVERY = 600
+SAMPLE_EVERY = 300
 
 DEFAULT_POLICY = {
     "disk_used_pct": [70, 80, 90],          # watch, short, critical
@@ -381,7 +381,7 @@ def _net_loss_rates(rows, label):
     return rates
 
 
-def forecast_hours(rows, label, avail_now, current):
+def historical_forecast_hours(rows, label, avail_now, current):
     """Hours until the filesystem is full at a robust recent net-loss rate.
 
     A one-off reclamation inside the lookback leaves the oldest sample's free
@@ -410,6 +410,25 @@ def forecast_hours(rows, label, avail_now, current):
     if hours <= 0 or lost <= 0:
         return None
     return round(avail_now / (lost / hours), 1)
+
+
+def forecast_hours(rows, label, avail_now, current):
+    """Retain the longer-horizon forecast, but detect a new rapid fall now.
+
+    The historical estimator deliberately uses older samples. Without this
+    short window, a fresh multi-GiB incident is invisible for two hours.
+    Only a measured net loss of at least 1 GiB over 5–45 minutes qualifies.
+    """
+    historical = historical_forecast_hours(rows, label, avail_now, current)
+    recent = []
+    for row in rows:
+        age = current - int(row.get("at", 0))
+        if 300 <= age <= 2700 and label in row.get("fs", {}):
+            loss = row["fs"][label]["avail"] - avail_now
+            if loss >= GIB:
+                recent.append(avail_now / (loss / (age / 3600)))
+    estimates = recent + ([historical] if historical is not None else [])
+    return round(min(estimates), 2) if estimates else None
 
 
 # ---- evaluation -------------------------------------------------------------
@@ -462,13 +481,22 @@ def overall(resources):
 def janitor(mode, dry_run):
     if not JANITOR.is_file():
         return {"mode": mode, "ok": False, "detail": "janitor.sh not found"}
-    command = ["/bin/sh", str(JANITOR), mode] + (["--dry-run"] if dry_run else [])
+    # A single slow inventory must not consume the entire emergency window.
+    seconds = {"inventory": 120, "classify": 60, "archive-suite": 80,
+               "reclaim-quarantined": 120, "reclaim-idle-caches": 90,
+               "reclaim": 120, "quarantine": 90}.get(mode, 60)
+    command = ["timeout", "-k", "5", str(seconds), "/bin/sh", str(JANITOR), mode]
+    if dry_run:
+        command.append("--dry-run")
     try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=900)
-    except subprocess.TimeoutExpired:
-        return {"mode": mode, "ok": False, "detail": "timeout"}
+        done = subprocess.run(command, capture_output=True, text=True, timeout=seconds+10)
+    except (subprocess.TimeoutExpired, OSError):
+        return {"mode": mode, "ok": False, "detail": "timeout or launch failure"}
+    combined = done.stdout + "\n" + done.stderr
+    deferred = "another janitor run holds" in combined or "deferred reason=" in combined
     last = (done.stdout.strip().splitlines() or [""])[-1][:200]
-    return {"mode": mode, "ok": done.returncode == 0, "detail": last or done.stderr.strip()[:200]}
+    return {"mode": mode, "ok": done.returncode == 0 and not deferred,
+            "deferred": deferred, "detail": last or done.stderr.strip()[:200]}
 
 
 def disk_level(resources):
@@ -476,25 +504,52 @@ def disk_level(resources):
 
 
 def act(pol, resources, current, dry_run):
-    """Janitor steps by severity. Returns the actions taken (possibly none)."""
+    """Fast pressure response, independently throttled slow inventory.
+
+    Record attempts separately from completions. A busy Janitor is not a
+    completed reclamation and never earns a multi-hour cooldown.
+    """
     state_path = ROOT / "action-state.json"
     state = load(state_path, {})
     taken = []
     level = disk_level(resources)
-    if level >= 1 and current - int(state.get("last_disk_action", 0)) >= pol["action_interval_seconds"] - (
-            pol["action_interval_seconds"] // 2 if level >= 3 else 0):
-        steps = ["inventory", "classify"]
-        if level >= 2:
-            steps += ["scratch-quarantine", "quarantine", "reclaim-idle-caches", "reclaim", "reclaim-quarantined"]
-        for mode in steps:
-            result = janitor(mode, dry_run)
-            result["at"] = stamp(current)
-            result["level"] = RANKS[level]
-            taken.append(result)
+    previous_level = RANKS.index(state.get("last_disk_level","ok")) if state.get("last_disk_level","ok") in RANKS else 0
+
+    def step(mode, lane):
+        result = janitor(mode, dry_run)
+        result.update(at=stamp(current), level=RANKS[level], lane=lane)
+        taken.append(result)
+        return result["ok"]
+
+    pressure_interval = 300 if level >= 3 else 900
+    if level >= 2 and (level > previous_level or
+            current-int(state.get("last_pressure_attempt",0)) >= pressure_interval):
+        complete = True
+        for mode in ("reclaim-quarantined","archive-suite","reclaim-idle-caches"):
+            complete = step(mode,"pressure") and complete
         if not dry_run:
-            state["last_disk_action"] = current
-            state["last_disk_level"] = RANKS[level]
+            state["last_pressure_attempt"] = current
+            if complete:
+                state["last_pressure_complete"] = current
+
+    # Inventory/classify remain useful, but they run AFTER pressure relief and
+    # cannot delay its retry. Never quarantine based on a failed/stale scan.
+    slow_interval = pol["action_interval_seconds"]
+    slow_due = current-int(state.get("last_disk_action",0)) >= slow_interval
+    retry_due = current-int(state.get("last_inventory_attempt",0)) >= 900
+    if level >= 1 and slow_due and retry_due:
+        complete = step("inventory","inventory")
+        if complete:
+            complete = step("classify","inventory")
+        if complete and level >= 2:
+            for mode in ("scratch-quarantine","quarantine","reclaim"):
+                complete = step(mode,"inventory") and complete
+        if not dry_run:
+            state["last_inventory_attempt"] = current
+            if complete:
+                state["last_disk_action"] = current
     if not dry_run:
+        state["last_disk_level"] = RANKS[level]
         atomic_write(state_path, json.dumps(state, sort_keys=True) + "\n")
         if taken:
             with open(ROOT / "actions.log", "a") as log:
@@ -512,10 +567,12 @@ def needs_founder(resources, taken, previous):
         if key.startswith("disk:"):
             persisted = previous.get(key, {}).get("status") in ("short", "critical")
             if r["status"] == "critical" or persisted:
-                lines.append("NEEDS-FOUNDER: disk %s is %s (%.1f%% used, %.1f GiB free%s) after the Janitor pipeline ran; "
+                maintenance = ("after completed Janitor steps" if taken and all(a.get("ok") for a in taken)
+                               else "with deferred or failed Janitor steps" if taken else "with no completed Janitor step this pass")
+                lines.append("NEEDS-FOUNDER: disk %s is %s (%.1f%% used, %.1f GiB free%s) %s; "
                              "free space on this box or approve removing a named directory."
                              % (key.split(":", 1)[1], r["status"], r["used_pct"], r["avail_gib"],
-                                "" if r["hours_to_full"] is None else ", full in about %.0f h" % r["hours_to_full"]))
+                                "" if r["hours_to_full"] is None else ", full in about %.0f h" % r["hours_to_full"], maintenance))
         elif key == "memory" and r["status"] == "critical":
             lines.append("NEEDS-FOUNDER: memory headroom is %.2f GiB (critical, Act 13); more memory or fewer concurrent seats."
                          % r["headroom_gib"])
@@ -549,6 +606,11 @@ def refresh(args):
     previous = previous_report.get("resources", {})
     pol, resources = measure(current)
     taken = []
+    initial = dict(previous_report, at=stamp(current), epoch=current,
+                   overall=RANKS[overall(resources)], resources=resources,
+                   actions_this_pass=[], action_state="measured-before-action",
+                   needs_founder=needs_founder(resources, [], previous))
+    atomic_write(ROOT / "resources.json", json.dumps(initial, sort_keys=True, indent=1) + "\n")
     if not args.no_act:
         taken = act(pol, resources, current, args.dry_run)
         if taken and not args.dry_run:
@@ -557,8 +619,8 @@ def refresh(args):
     level = overall(resources)
     sizes = growth_sizes(current, level >= 2) if not os.environ.get("VICHE_ECONOMY_NO_DU") else {}
     report = {
-        "at": stamp(current), "epoch": current, "overall": RANKS[level], "resources": resources,
-        "actions_this_pass": taken, "needs_founder": needs_founder(resources, taken, previous),
+        "at": stamp(now()), "epoch": now(), "overall": RANKS[level], "resources": resources,
+        "actions_this_pass": taken, "action_state": "measured-after-action", "needs_founder": needs_founder(resources, taken, previous),
         "town_owned_largest": sizes.get("dirs", [])[:8], "town_owned_total_kb": sizes.get("total_kb"),
         "policy": pol,
         "capacity": capacity_assessment(resources, cpu_counter(), previous_report, now(), pol),
