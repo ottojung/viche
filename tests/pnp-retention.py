@@ -39,6 +39,9 @@ class Retention(unittest.TestCase):
         self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))
         self.assertTrue(retention.generated_build_file(base/"ir/x.c",base))
         self.assertFalse(retention.generated_build_file(base/"lib/x.c",base))
+        self.assertTrue(retention.generated_build_file(base/"bin/checklemma",base))
+        self.assertFalse(retention.generated_build_file(base/"bin/other",base))
+        self.assertFalse(retention.generated_build_file(base/"other/checklemma",base))
         self.assertFalse(retention.generated_build_file(base/"notes.txt",base))
         self.assertFalse(retention.generated_build_file(base/"proof.lean",base))
 

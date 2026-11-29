@@ -225,7 +225,8 @@ def generated_build_file(path, base):
     return (name.endswith((".olean", ".olean.private", ".olean.server",
                            ".ilean", ".trace", ".hash", ".o", ".a", ".so",
                            ".bc", ".ir", ".ir.sig", ".setup.json"))
-            or (name.endswith(".c") and path.relative_to(base).parts[0] == "ir"))
+            or (name.endswith(".c") and path.relative_to(base).parts[0] == "ir")
+            or path.relative_to(base).parts == ("bin", "checklemma"))
 
 
 def allocated_free(path):
@@ -286,6 +287,18 @@ def reclaim_compiled(path, max_files=1024, publisher=False):
                     break
             if len(candidates) >= max_files:
                 break
+        # The extensionless checker is regenerable only when its target is
+        # declared in the pinned Lake manifest, not merely by its filename.
+        if any(q.relative_to(base).parts == ("bin", "checklemma") for q, _ in candidates):
+            import tomllib
+            try:
+                manifest = tomllib.loads(git(path, "show", "HEAD:lean/lakefile.toml").decode())
+                checker_declared = any(t.get("name") == "checklemma" for t in manifest.get("lean_exe", []))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                checker_declared = False
+            if not checker_declared:
+                candidates = [(q, st) for q, st in candidates
+                              if q.relative_to(base).parts != ("bin", "checklemma")]
         if not candidates or not idle(path):
             return 0
         # Mount check and mapped-file/argv checks in addition to the running
