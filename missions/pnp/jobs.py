@@ -60,6 +60,12 @@ def submit(gap, source, expected_lease=None, contributors=None,
                 raise publish.StopPublish("assignment superseded")
             if rec["state"] not in ("LEASED", "RESEARCHING", "PR_OPEN") + READY:
                 raise publish.StopPublish("gap not publishable: " + rec["state"])
+            if rec.get("value_packet"):
+                from . import value
+                if value.unbound(rec):
+                    raise publish.StopPublish("bind the exact value before submission")
+                if any(rec.get(k)!=v for k,v in value.concrete(rec["value_packet"],rec["value"]).items()):
+                    raise publish.StopPublish("bound value metadata changed")
             meta = {"id": gap, "file": rec["path"], "module": rec["module"],
                     "statement": rec["statement"], "imports": rec["imports"]}
             digest = validate.validate(meta, data)

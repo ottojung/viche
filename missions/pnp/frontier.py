@@ -49,6 +49,7 @@ def normalize(raw, now):
     return {"observed": now, "source_updated_at": raw.get("updated_at"), "complete": total == len(rows),
             "open_gaps": total, "offerable": count(raw.get("offerable_now")),
             "ordinary": count(raw.get("offerable_now_ordinary")),
+            "nonvalue": count(raw.get("offerable_now_without_value")),
             "held": count(raw.get("held_now")), "gaps": rows}
 
 
@@ -87,6 +88,41 @@ def offer_levels(snapshot, rows):
     return levels if len(seen)==snapshot["offerable"] else None
 
 
+def value_offers(snapshot, rows):
+    """Count only observed hard value units without an open PR."""
+    if snapshot.get("complete") is not True or not isinstance(rows,list):
+        return None
+    found=set()
+    for row in rows:
+        if not isinstance(row,dict):
+            return None
+        gid=row.get("id")
+        if (row.get("kind")=="value" and row.get("offerable_now") is True
+                and type(row.get("pr_open")) is int and row["pr_open"]==0
+                and snapshot.get("gaps",{}).get(gid,{}).get("kind")=="value"
+                and snapshot["gaps"][gid].get("level")=="hard"):
+            found.add(gid)
+    return len(found)
+
+
+def cached_value_offers(snapshot, now):
+    try:
+        p=Path(config.STATE_ROOT)/"lbcert"/"gaps-cache.json"
+        meta=p.with_suffix(".json.meta")
+        before=json.loads(meta.read_text())
+        at=before["at"]
+        if not 0<=now-at<=90 or abs(snapshot["observed"]-at)>90:
+            return None
+        if p.stat().st_size>16*1024*1024 or p.stat().st_mtime>at+1:
+            return None
+        rows=json.loads(p.read_text())["gaps"]
+        if json.loads(meta.read_text())!=before:
+            return None
+        return value_offers(snapshot,rows)
+    except (OSError,ValueError,TypeError,KeyError):
+        return None
+
+
 def cached_offer_levels(snapshot, now):
     """Only a recent matching public cache can narrow the quiet probe."""
     try:
@@ -111,6 +147,8 @@ def refresh():
     snapshot = normalize(doc, observed)
     levels=cached_offer_levels(snapshot,time.time())
     if levels is not None:snapshot["offerable_levels"]=levels
+    values=cached_value_offers(snapshot,time.time())
+    if values is not None:snapshot["hard_value_offers"]=values
     path=cache_path()
     os.makedirs(os.path.dirname(path),exist_ok=True)
     with open(path+".lock","a") as lk:
