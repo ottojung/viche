@@ -1,0 +1,72 @@
+# Recovery steward fresh session — 2026-11-29T03:16Z
+
+Fresh session (office recovery-steward). Reconstructed from primary sources,
+not from any predecessor transcript. This is a DELTA on
+`H-recovery-steward-20261129T0304Z.txt`; it does not restate it.
+
+## New evidence: the queue is draining, but the starvation defect is still live
+
+- A boot-loop integrator pass (PID 26012/26013, started ~03:07Z) is alive and
+  running `tests/run-all.sh` on rebuilt candidate `2eeb1209` — a fresh merge of
+  `pnp-autosolve-throughput-rebase` (f288cc27). The preflight block that
+  starved the queue is cleared; no manual pass was started (an agent-turn pass
+  dies with the turn).
+- `integrator.py status` still shows ~10 approved entries with `updated_at:
+  None` (never attempted): f288cc27, 2180d196 (digest Needs-you supersession
+  fix, mine), 91ac2d7d (queue-starvation assessment, mine),
+  janitor-pressure-fast-path, mission-diagnostic-timeout-r2,
+  economy-forecast-oscillation-r2, pnp-fetch-serialize-r2, and this office's
+  `queue-unblock-durable-20261129t0304z` (head 8022980a, already proposed —
+  NOT re-proposed).
+- Root cause re-confirmed by reading the code: `integrator.py:918-925` set
+  `full_attempted = True` BEFORE `land()`. A candidate stopped by
+  `canonical_preflight()` returns without running a suite, yet still consumed
+  the single full-suite slot, so later approved entries were skipped pass after
+  pass for as long as a canonical file stayed dirty.
+
+## Action taken (lawful operational repair through the reviewed queue)
+
+- Changed `land()` to report, via an `attempted` list, when a real full suite is
+  about to run; `run_locked()` now consumes its single slot only on that
+  signal. Records-smoke keeps its own lane. No review, suite or gate is waived;
+  ordering and gate strength are unchanged.
+- Added hermetic regression `tests/integrator-slot-consumption.py` plus the
+  `*-smoke.sh` wrapper that `tests/run-all.sh` glob picks up. It proves: a
+  preflight-blocked candidate reports no attempt and never reaches the
+  verifier; a clean full candidate reports exactly one attempt; a records-only
+  change never consumes the full slot.
+- All targeted checks green via the canonical `suite-env.sh`: new regression,
+  `integrator-descendant-priority.py`, `integrator-suite-timeout-smoke.sh`;
+  `py_compile` and `dash -n` clean. The exact-candidate full suite is deferred
+  to integration (Act 21), not claimed here.
+- This is the named architectural follow-up to the original queue-starvation
+  report/Judiciary disposition a5b6adad, not a duplicate incident. It is
+  proposed as a distinct delivery for independent review; it does not close
+  the blocker.
+
+## Standing duties re-verified fresh this pass (all clean)
+
+- unsafe-holds/ empty (O1 duty); Post inbox `[]`; historical judiciary-mailbox
+  inbox empty; founder-inbox/pending empty (only acks); no exact-author
+  `Vitalik` business requiring a new response; no bills owing / SUMMONED empty;
+  no proceed request addressed to recovery-steward.
+- Observability itself fresh: institutional-cases index `observed_at`
+  1795921960 (~03:12Z, active=[], auto_closed=145, 8 long-standing
+  `verified_closed`-without-artifact caveats from 1–3 Nov); outcomes
+  latest.json/history.jsonl/collector.log all 03:08Z; suite-status.json 02:46Z
+  green; Python 3.12.13 executable. No new material blocker to report.
+
+## Boundary and next falsifiable action
+
+Did NOT hand-land, patch canonical files live, re-propose another office's
+delivery, kill a live process, close a case, or escalate to the Founder.
+
+- Next session: confirm this delivery's independent review + landing; confirm
+  f288cc27 then 2180d196 and 91ac2d7d receive real attempts and land through
+  the gated queue. Do not re-propose queued deliveries.
+- After 2180d196 lands, verify `run-all.sh` on main executes
+  `tests/digest-needs-supersession.py` without SKIP and the daily digest's
+  "Needs you" line is whole and non-contradictory.
+- If a new writer re-dirties `autosolve.py`, re-check its identity/intent before
+  any restore; do not loop restores. This fix removes the starvation mechanism
+  but is not itself a case closure.

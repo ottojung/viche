@@ -622,7 +622,7 @@ def verify_suite(wt, candidate, suite, logs, entry):
     return subprocess.CompletedProcess(cmd, proc.returncode, stdout=stdout, stderr=stderr)
 
 
-def land(p, entry, review):
+def land(p, entry, review, attempted=None):
     fetch_origin("+refs/heads/main:refs/remotes/origin/main")
     base = git("rev-parse", "refs/remotes/origin/main")
     info = classify(base, p["head"])
@@ -696,6 +696,12 @@ def land(p, entry, review):
         suite = suite_for(info["paths"])
         logs = DELIVERY / "logs"
         logs.mkdir(parents=True, exist_ok=True)
+        # Report a real suite attempt to the caller. A candidate stopped by
+        # canonical_preflight above returns before this point, so it cannot
+        # consume the pass's single full-suite slot and starve the approved
+        # entries behind it. Records-smoke has its own lane and is not counted.
+        if attempted is not None and suite != "tests/records-smoke.sh":
+            attempted.append(candidate)
         check = verify_suite(wt, candidate, suite, logs, entry)
         if check is None:
             return False
@@ -919,15 +925,20 @@ def run_locked():
     for p, entry, review, suite in sorted(ready, key=priority):
         if entry.get("status") in TERMINAL:
             continue
-        if suite != "tests/records-smoke.sh":
-            if full_attempted:
-                continue
-            full_attempted = True
+        if suite != "tests/records-smoke.sh" and full_attempted:
+            continue
+        attempted = []
         try:
-            land(p, entry, review)
+            land(p, entry, review, attempted)
         except (GitError, OSError, subprocess.SubprocessError) as error:
             entry.update({"status": "approved", "reason": "landing error, retried next cycle: %s" % error})
             log("landing %s failed: %s" % (p["branch"], error))
+        # Only a candidate that actually reached the suite consumes the slot.
+        # A preflight-blocked candidate leaves `attempted` empty, so the next
+        # approved full-suite candidate is attempted in this same pass instead
+        # of being starved for as long as the blocker remains.
+        if attempted:
+            full_attempted = True
         entry["updated_at"] = now()
         persist()  # wake an office as soon as its record lands, before a full suite
     for key, entry in state.items():
