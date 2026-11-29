@@ -1,0 +1,2087 @@
+{
+  "revision": "b6785519918551752f1d245aa9d0d441ec80f02c",
+  "source": "/tmp/viche-value-improve-1748.json",
+  "results": [
+    {
+      "gid": "L-meta-76791",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764835056295911552,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901268096
+        },
+        {
+          "kind": "source",
+          "table": 3901268096,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76797",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764904703487682560,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3903367168
+        },
+        {
+          "kind": "source",
+          "table": 3903367168,
+          "n": 5,
+          "fact": {
+            "table": 17197745046335031296,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9957__k9.lean",
+            "blob": "9f719cccd3bd0e5c0f1caa944df090b98653e3c5",
+            "kind": "internal",
+            "lemma": "lo18441940234387761800",
+            "bytes": 102202,
+            "dual": true,
+            "source_table": 18441940234387761800
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76798",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764905253241415808,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76803",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764905287602710528,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3901270016
+        },
+        {
+          "kind": "source",
+          "table": 3901270016,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76834",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909583391270692992,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76870",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927035286536372352,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3907567744
+        },
+        {
+          "kind": "restriction",
+          "table": 3907567744,
+          "n": 5,
+          "i": 3,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76875",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037038889839232,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3941116544
+        },
+        {
+          "kind": "restriction",
+          "table": 3941116544,
+          "n": 5,
+          "i": 3,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76876",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037038889855488,
+          "n": 6,
+          "i": 3,
+          "b": false,
+          "child": 3900762112
+        },
+        {
+          "kind": "source",
+          "table": 3900762112,
+          "n": 5,
+          "fact": {
+            "table": 16782805301469937792,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913,
+            "dual": true,
+            "source_table": 18374381824739567848
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76926",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215265628401756384,
+          "n": 6,
+          "i": 2,
+          "b": false,
+          "child": 3900760192
+        },
+        {
+          "kind": "source",
+          "table": 3900760192,
+          "n": 5,
+          "fact": {
+            "table": 16782805301469937792,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913,
+            "dual": true,
+            "source_table": 18374381824739567848
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-76946",
+      "old": 7,
+      "lower": 8,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215267827425009888,
+          "n": 6,
+          "i": 2,
+          "b": false,
+          "child": 3902857216
+        },
+        {
+          "kind": "source",
+          "table": 3902857216,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77011",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 18368752050289819776,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 4240490624
+        },
+        {
+          "kind": "restriction",
+          "table": 4240490624,
+          "n": 5,
+          "i": 0,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77029",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 18368756723250555562,
+          "n": 6,
+          "i": 0,
+          "b": false,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77137",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12141854681555042304,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77140",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12144141665741340672,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 3941132928
+        },
+        {
+          "kind": "restriction",
+          "table": 3941132928,
+          "n": 5,
+          "i": 3,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77142",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12153148864995567616,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4008241376
+        },
+        {
+          "kind": "restriction",
+          "table": 4008241376,
+          "n": 5,
+          "i": 2,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77152",
+      "old": 8,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16753540699982430336,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3900745856
+        },
+        {
+          "kind": "source",
+          "table": 3900745856,
+          "n": 5,
+          "fact": {
+            "table": 16782805301469937792,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913,
+            "dual": true,
+            "source_table": 18374381824739567848
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77157",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "source",
+          "table": 16755818338722021376,
+          "n": 6,
+          "fact": {
+            "table": 16771580936478294016,
+            "n": 6,
+            "lower": 9,
+            "upper": 9,
+            "source": "lean/PEqualNP/Outside/V_meta_9962__k9.lean",
+            "blob": "c61dec785bc8a29217252bd37bb58016d99bee1a",
+            "kind": "exact",
+            "bytes": 186715,
+            "dual": true,
+            "source_table": 18446461426206440680
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77158",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16755818339393118208,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 3934316672
+        },
+        {
+          "kind": "restriction",
+          "table": 3934316672,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77163",
+      "old": 8,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16755827719601686656,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77164",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16755827719602208896,
+          "n": 6,
+          "i": 3,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77166",
+      "old": 7,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16755898053986656384,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3900743808
+        },
+        {
+          "kind": "source",
+          "table": 3900743808,
+          "n": 5,
+          "fact": {
+            "table": 16753646252561827968,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18369900232523185896",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18369900232523185896
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77168",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "source",
+          "table": 16764834334195615744,
+          "n": 6,
+          "fact": {
+            "table": 16915696674309963904,
+            "n": 6,
+            "lower": 9,
+            "upper": 9,
+            "source": "lean/PEqualNP/Outside/V_meta_9943__k9.lean",
+            "blob": "295f4fa1c28de81688de157f08fb81df57b6746d",
+            "kind": "exact",
+            "bytes": 142556,
+            "dual": true,
+            "source_table": 18374403832151735464
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77171",
+      "old": 8,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764834918856435840,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77174",
+      "old": 7,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764835056295381120,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77175",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764835056295389184,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77176",
+      "old": 7,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764835056295905280,
+          "n": 6,
+          "i": 2,
+          "b": true,
+          "child": 3937069184
+        },
+        {
+          "kind": "restriction",
+          "table": 3937069184,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77177",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "source",
+          "table": 16764869518970372096,
+          "n": 6,
+          "fact": {
+            "table": 18194718968483184768,
+            "n": 6,
+            "lower": 9,
+            "upper": 9,
+            "source": "lean/PEqualNP/Outside/V_meta_9948__k9.lean",
+            "blob": "0a526d7ca144644e862d313a3a7f694140eecf5f",
+            "kind": "exact",
+            "bytes": 155879,
+            "dual": true,
+            "source_table": 18374403832151736000
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77179",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764870103228532864,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3903383680
+        },
+        {
+          "kind": "restriction",
+          "table": 3903383680,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77181",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764870103229057024,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901278208
+        },
+        {
+          "kind": "source",
+          "table": 3901278208,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77182",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764904703485585408,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901270016
+        },
+        {
+          "kind": "source",
+          "table": 3901270016,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77183",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764904703485593600,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901278208
+        },
+        {
+          "kind": "source",
+          "table": 3901278208,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77186",
+      "old": 7,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764905253243504640,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3900753920
+        },
+        {
+          "kind": "source",
+          "table": 3900753920,
+          "n": 5,
+          "fact": {
+            "table": 16753646252561827968,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18369900232523185896",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18369900232523185896
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77188",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764905287602702336,
+          "n": 6,
+          "i": 2,
+          "b": true,
+          "child": 3941132928
+        },
+        {
+          "kind": "restriction",
+          "table": 3941132928,
+          "n": 5,
+          "i": 3,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77191",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16764905287603251328,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77198",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16782919686112200704,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3901278208
+        },
+        {
+          "kind": "source",
+          "table": 3901278208,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77199",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16782919686116403328,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77212",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909539410807652480,
+          "n": 6,
+          "i": 3,
+          "b": true,
+          "child": 3938510976
+        },
+        {
+          "kind": "restriction",
+          "table": 3938510976,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77214",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909548206900152448,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3902834816
+        },
+        {
+          "kind": "source",
+          "table": 3902834816,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77215",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909548206900166784,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3902849152
+        },
+        {
+          "kind": "source",
+          "table": 3902849152,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77219",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909548241257810048,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 3937069184
+        },
+        {
+          "kind": "restriction",
+          "table": 3937069184,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77220",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909548241258332288,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3901276288
+        },
+        {
+          "kind": "source",
+          "table": 3901276288,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77221",
+      "old": 7,
+      "lower": 8,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909548241259905152,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3902849152
+        },
+        {
+          "kind": "source",
+          "table": 3902849152,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77225",
+      "old": 8,
+      "lower": 9,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909583391306451072,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3900737664
+        },
+        {
+          "kind": "source",
+          "table": 3900737664,
+          "n": 5,
+          "fact": {
+            "table": 16753646252561827968,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18369900232523185896",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18369900232523185896
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77229",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909583425666187392,
+          "n": 6,
+          "i": 3,
+          "b": true,
+          "child": 3941132928
+        },
+        {
+          "kind": "restriction",
+          "table": 3941132928,
+          "n": 5,
+          "i": 3,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77233",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16915775840761997440,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3904956544
+        },
+        {
+          "kind": "restriction",
+          "table": 3904956544,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77234",
+      "old": 8,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16915775840795535488,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3900745856
+        },
+        {
+          "kind": "source",
+          "table": 3900745856,
+          "n": 5,
+          "fact": {
+            "table": 16782805301469937792,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913,
+            "dual": true,
+            "source_table": 18374381824739567848
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77243",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027674968957056,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3901268096
+        },
+        {
+          "kind": "source",
+          "table": 3901268096,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77245",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027915483471872,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3904954368
+        },
+        {
+          "kind": "source",
+          "table": 3904954368,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77248",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027949843193856,
+          "n": 6,
+          "i": 5,
+          "b": false,
+          "child": 3934822400
+        },
+        {
+          "kind": "source",
+          "table": 3934822400,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77249",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027949846872064,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3905470464
+        },
+        {
+          "kind": "source",
+          "table": 3905470464,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77265",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037038887758336,
+          "n": 6,
+          "i": 3,
+          "b": false,
+          "child": 3900753920
+        },
+        {
+          "kind": "source",
+          "table": 3900753920,
+          "n": 5,
+          "fact": {
+            "table": 16753646252561827968,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18369900232523185896",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18369900232523185896
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77272",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037073249593984,
+          "n": 6,
+          "i": 3,
+          "b": false,
+          "child": 3901286528
+        },
+        {
+          "kind": "restriction",
+          "table": 3901286528,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77276",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037313767762560,
+          "n": 6,
+          "i": 3,
+          "b": false,
+          "child": 3904956544
+        },
+        {
+          "kind": "restriction",
+          "table": 3904956544,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77288",
+      "old": 7,
+      "lower": 8,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927599988839204864,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 3934308352
+        },
+        {
+          "kind": "source",
+          "table": 3934308352,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77314",
+      "old": 7,
+      "lower": 8,
+      "upper": 11,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215265662692280512,
+          "n": 6,
+          "i": 2,
+          "b": false,
+          "child": 3901268096
+        },
+        {
+          "kind": "source",
+          "table": 3901268096,
+          "n": 5,
+          "fact": {
+            "table": 18212781196692209664,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9974__k8.lean",
+            "blob": "e0626b5b796b3785e3c700f6f939f59061407fc1",
+            "kind": "internal",
+            "lemma": "lo18445896337356291264",
+            "bytes": 118306,
+            "dual": true,
+            "source_table": 18445896337356291264
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77326",
+      "old": 7,
+      "lower": 9,
+      "upper": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215267827425536224,
+          "n": 6,
+          "i": 2,
+          "b": false,
+          "child": 3902859392
+        },
+        {
+          "kind": "restriction",
+          "table": 3902859392,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    },
+    {
+      "gid": "L-meta-77371",
+      "old": 7,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830820328630496,
+          "n": 6,
+          "i": 2,
+          "b": false,
+          "child": 3937069184
+        },
+        {
+          "kind": "restriction",
+          "table": 3937069184,
+          "n": 5,
+          "i": 4,
+          "b": false,
+          "child": 59520
+        },
+        {
+          "kind": "source",
+          "table": 59520,
+          "n": 4,
+          "fact": {
+            "table": 16753646254172465280,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912,
+            "dual": true,
+            "source_table": 18368211356893118184
+          }
+        }
+      ]
+    }
+  ]
+}
