@@ -127,6 +127,22 @@ class ProofTools(unittest.TestCase):
         self.assertTrue(hint["same_conclusion_shape"])
         self.assertEqual(hint["hypotheses_matched"],1)
 
+    def test_corpus_storage_migration_roundtrip(self):
+        from missions.pnp.proofs import storage
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)
+            old=path/storage.LEGACY_FILENAME
+            with sqlite3.connect(old) as db:
+                db.executescript(storage.SCHEMA)
+                db.execute("insert into metadata values(?,?)",("index_version","2"))
+                db.execute("insert into proof values(?,?,?,?,?,?)",("p","a","True","x"*100000,"[]","[]"))
+            receipt=storage.migrate(path)
+            self.assertEqual(receipt["rows"],1)
+            self.assertLess(receipt["new_bytes"],receipt["old_bytes"])
+            with sqlite3.connect(path/corpus.INDEX_FILENAME) as db:
+                self.assertEqual(corpus.source_at(db,"p"),"x"*100000)
+            self.assertTrue(old.exists())
+
     def test_corpus_incremental_and_allowed_import(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = sqlite3.connect(":memory:")
@@ -141,6 +157,9 @@ class ProofTools(unittest.TestCase):
             git("add",".")
             git("-c","user.name=Test","-c","user.email=test@example.test","-c","commit.gpgsign=false","commit","-qm","fixture")
             sha = corpus.update(db,mirror=str(Path(tmp,".git")),revision="HEAD")
+            stored = db.execute("select source from proof where path=?", (META["file"],)).fetchone()[0]
+            self.assertIsInstance(stored, bytes)
+            self.assertEqual(corpus.source_at(db, META["file"]), proof.read_text())
             hits = corpus.search(db,META["statement"],[META["module"]])
             self.assertEqual(len(hits),1)
             self.assertTrue(hits[0]["direct_import_allowed"])

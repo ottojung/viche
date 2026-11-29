@@ -81,10 +81,10 @@ def main():
                 return
             if args.command == "source":
                 path = "lean/" + args.module.replace(".", "/") + ".lean"
-                row = db.execute("select source from proof where path=?", (path,)).fetchone()
-                if not row:
+                text = corpus.source_at(db, path)
+                if text is None:
                     p.error("unknown checked proof")
-                print(row[0])
+                print(text)
                 return
             binding = assignment.binding(Path.cwd())
             rec = state.load(binding[0]) if binding else None

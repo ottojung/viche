@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import zlib
 
 from .. import config, gitctl
 
@@ -26,11 +27,31 @@ def statement(source):
     return re.split(r":=\s*by\b|:=\s*\n\s*[A-Za-z_]", tail, maxsplit=1)[0].strip()
 
 
+INDEX_FILENAME = "proof-corpus-v3.sqlite"
+
+
+def encode_source(text):
+    """Lossless compact storage; source is never truncated or summarized."""
+    return zlib.compress(text.encode("utf-8"), 3)
+
+
+def decode_source(value):
+    # Existing fixture databases and legacy callers may supply plain text.
+    if isinstance(value, str):
+        return value
+    return zlib.decompress(value).decode("utf-8")
+
+
+def source_at(db, path):
+    row = db.execute("select source from proof where path=?", (path,)).fetchone()
+    return decode_source(row[0]) if row is not None else None
+
+
 def open_index():
-    path = Path(config.CACHE_DIR, "proof-corpus.sqlite")
+    path = Path(config.CACHE_DIR, INDEX_FILENAME)
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=15)
-    db.execute("create table if not exists proof(path text primary key, blob text, statement text, source text, tactics text, imports text)")
+    db.execute("create table if not exists proof(path text primary key, blob text, statement text, source blob, tactics text, imports text)")
     db.execute("create table if not exists metadata(key text primary key, value text)")
     return db
 
@@ -68,7 +89,7 @@ def update(db, mirror=gitctl.MIRROR, revision="refs/remotes/upstream/main"):
                 continue
             imports = re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$", text)
             db.execute("insert or replace into proof values(?,?,?,?,?,?)",
-                       (path, blob, stmt, text, json.dumps(sorted(set(TACTICS.findall(text)))), json.dumps(imports)))
+                       (path, blob, stmt, encode_source(text), json.dumps(sorted(set(TACTICS.findall(text)))), json.dumps(imports)))
         for path in set(known) - set(rows):
             db.execute("delete from proof where path=?", (path,))
         db.execute("insert or replace into metadata values('revision',?)", (sha,))

@@ -142,10 +142,10 @@ def detect_and_adapt(db, target_gap: dict, *, limit: int = 8, source_text: str |
                 strat = "conclusion_shape"
             else:
                 continue
-        src = db.execute("select source from proof where path=?", (m["path"],)).fetchone()
-        if not src:
+        src = corpus.source_at(db, m["path"])
+        if src is None:
             continue
-        det = _instantiate_candidate(src[0], src_module, target_gap, strat)
+        det = _instantiate_candidate(src, src_module, target_gap, strat)
         det.path = m["path"]
         det.module = src_module
         det.score = m["score"]
