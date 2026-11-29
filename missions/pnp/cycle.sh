@@ -7,6 +7,14 @@ town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 export PATH=/home/lubko/.local/bin:/home/lubko/.elan/bin:/var/guix/profiles/per-user/user1/guix-profile/bin:/run/current-system/profile/bin:${PATH:-/bin}
 [ -r "$town/missions/pnp/cli.py" ] || exit 0
 cd "$town"
+# Bound growth of this hook's own append-only log without losing evidence.
+# mission-cycle.sh holds cycle.log open for the whole hook; the helper renames
+# an oversized log so this run keeps writing to the same inode and the next run
+# opens a fresh log. Rotated segments are compressed, never deleted.
+if [ -f "$town/missions/pnp/rotate-log.sh" ]; then
+    /bin/sh "$town/missions/pnp/rotate-log.sh" \
+        "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/missions/pnp/cycle.log" || :
+fi
 # Start the work-conserving allocator before optional slow network work.
 mkdir -p "${PNP_STATE_ROOT:-/var/lib/lubko/wd/viche-state/pnp}"
 if [ ! -d /run/service/viche-pnp-allocator ]; then
