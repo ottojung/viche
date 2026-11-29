@@ -201,6 +201,23 @@ class Fairness(unittest.TestCase):
         self.assertEqual(len(validate.validate(dict(id=gid,module=name,statement=st,
            file="lean/PEqualNP/Outside/L_meta_999999.lean",imports=["PEqualNP.Defs"]),out.encode())),64)
 
+    def test_reviewed_quarantine_survives_local_registry_override(self):
+        from missions.pnp.lbcert import plugins
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ("nonmono6","healthy"):
+                (root/name).mkdir()
+                (root/name/"gen.py").write_text("def matches(s): return True\n")
+            with patch.object(plugins,"ROOT",d), patch.object(plugins,"QUARANTINED",frozenset()):
+                self.assertEqual(set(plugins.discover()),{"healthy"})
+                called=Mock(return_value=True)
+                cached={"nonmono6":("a","v1",called),"healthy":("b","v1",lambda _:True)}
+                self.assertEqual(list(plugins.families_of("test",cached)),[("healthy","v1")])
+                called.assert_not_called()
+                with patch.object(plugins.managed_process,"run") as run:
+                    self.assertEqual(plugins.run("nonmono6","L-meta-1","in","out")[0],3)
+                    run.assert_not_called()
+
     def test_route_fingerprint_changes_when_fallback_changes(self):
         from missions.pnp.lbcert import plugins
         a={"first":("a","v1",lambda _:True),"second":("b","v2",lambda _:True)}
