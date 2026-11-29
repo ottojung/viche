@@ -1,0 +1,4104 @@
+{
+  "revision": "b6785519918551752f1d245aa9d0d441ec80f02c",
+  "source_files": 354,
+  "skipped": {
+    "unrecognized exact theorem": 57
+  },
+  "fact_counts": {
+    "exact": 297,
+    "internal": 43
+  },
+  "bounds_histogram": {
+    "3": 106,
+    "2": 117,
+    "4": 24,
+    "1": 48,
+    "0": 21
+  },
+  "rows": [
+    {
+      "gid": "L-meta-76699",
+      "table": 12889052671,
+      "points": 104,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76722",
+      "table": 4394288373759,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76727",
+      "table": 8792334868479,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76732",
+      "table": 868610964668415,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76782",
+      "table": 16764834918311168000,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76784",
+      "table": 16764834918848045056,
+      "points": 115,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76785",
+      "table": 16764834918858532992,
+      "points": 104,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76788",
+      "table": 16764835055759034496,
+      "points": 105,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76791",
+      "table": 16764835056295911552,
+      "points": 100,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76797",
+      "table": 16764904703487682560,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76798",
+      "table": 16764905253241415808,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76801",
+      "table": 16764905287601152128,
+      "points": 104,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76803",
+      "table": 16764905287602710528,
+      "points": 100,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76804",
+      "table": 16764905287602718848,
+      "points": 104,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76815",
+      "table": 16908950243825977344,
+      "points": 104,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76817",
+      "table": 16908976460315279488,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76819",
+      "table": 16908976460885704704,
+      "points": 110,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76820",
+      "table": 16908985290768025736,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76834",
+      "table": 16909583391270692992,
+      "points": 104,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76838",
+      "table": 16909583563071471616,
+      "points": 104,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76843",
+      "table": 16909585762128412800,
+      "points": 101,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76847",
+      "table": 16918019119356878848,
+      "points": 101,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76852",
+      "table": 16918027674968973440,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76853",
+      "table": 16918027915483473920,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76854",
+      "table": 16918027915487133888,
+      "points": 104,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76856",
+      "table": 16918027949843210240,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76857",
+      "table": 16918027949846864000,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76858",
+      "table": 16918027949846865920,
+      "points": 104,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76865",
+      "table": 16927035011658999944,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76866",
+      "table": 16927035011661088904,
+      "points": 100,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76867",
+      "table": 16927035114710952128,
+      "points": 102,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76868",
+      "table": 16927035114742409408,
+      "points": 101,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76870",
+      "table": 16927035286536372352,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76875",
+      "table": 16927037038889839232,
+      "points": 104,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76876",
+      "table": 16927037038889855488,
+      "points": 111,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76879",
+      "table": 16927037073247488136,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76881",
+      "table": 16927037073249568904,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76883",
+      "table": 16927037210686425224,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76898",
+      "table": 16927600023198943232,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76903",
+      "table": 16927600169229803520,
+      "points": 100,
+      "upper": 9,
+      "lower": 6
+    },
+    {
+      "gid": "L-meta-76907",
+      "table": 16927600435519875752,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76910",
+      "table": 17213013828518854848,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76913",
+      "table": 17213015890138818752,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76916",
+      "table": 17213016027544199328,
+      "points": 102,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76917",
+      "table": 17213016027544217824,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76921",
+      "table": 17215265387879917736,
+      "points": 101,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76922",
+      "table": 17215265387882006664,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76923",
+      "table": 17215265387883585696,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76926",
+      "table": 17215265628401756384,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76927",
+      "table": 17215265662690715816,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76930",
+      "table": 17215265662757298336,
+      "points": 101,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76931",
+      "table": 17215267552480520864,
+      "points": 100,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76932",
+      "table": 17215267552514072736,
+      "points": 103,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76935",
+      "table": 17215267586906827424,
+      "points": 101,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76936",
+      "table": 17215267689916852928,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76937",
+      "table": 17215267689953026240,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76938",
+      "table": 17215267689986566656,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76939",
+      "table": 17215267724279196296,
+      "points": 100,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76940",
+      "table": 17215267724312756416,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76941",
+      "table": 17215267724345780736,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76942",
+      "table": 17215267827358411424,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76943",
+      "table": 17215267827391971520,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76944",
+      "table": 17215267827421325824,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76946",
+      "table": 17215267827425009888,
+      "points": 101,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76947",
+      "table": 17215267861785275048,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76952",
+      "table": 17215830502429878944,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76953",
+      "table": 17215830502433417888,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76954",
+      "table": 17215830502434073088,
+      "points": 103,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76955",
+      "table": 17215830502466969760,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76956",
+      "table": 17215830545383090688,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76958",
+      "table": 17215830545450855072,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76959",
+      "table": 17215830639940004544,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76961",
+      "table": 17215830674264090824,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76963",
+      "table": 17215830777344878816,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76964",
+      "table": 17215830777374747296,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76967",
+      "table": 17215830777379089056,
+      "points": 101,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76968",
+      "table": 17215830811704615136,
+      "points": 101,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76969",
+      "table": 17215830811734633128,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76971",
+      "table": 17215830820261653224,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76973",
+      "table": 17215830820324551336,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76974",
+      "table": 17215830820324567208,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76975",
+      "table": 17215830820324567712,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76978",
+      "table": 17215830820326533768,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76979",
+      "table": 17215830820328106656,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76981",
+      "table": 17215833010762083464,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76983",
+      "table": 17215835209785207528,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76984",
+      "table": 17215835209785208040,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76986",
+      "table": 17215835209785338568,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-76987",
+      "table": 17215835209785338592,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76992",
+      "table": 17216961109692181736,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-76994",
+      "table": 17216961118282115776,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-76999",
+      "table": 18368189229154495176,
+      "points": 103,
+      "upper": 11,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77003",
+      "table": 18368189366358567144,
+      "points": 102,
+      "upper": 11,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77008",
+      "table": 18368193730078371552,
+      "points": 104,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77010",
+      "table": 18368193764707069664,
+      "points": 112,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77011",
+      "table": 18368752050289819776,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77013",
+      "table": 18368752179172403904,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77014",
+      "table": 18368752325201283264,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77016",
+      "table": 18368752325204044488,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77017",
+      "table": 18368756680300882656,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77018",
+      "table": 18368756714392186600,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77019",
+      "table": 18368756714593512168,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77020",
+      "table": 18368756714660490984,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77021",
+      "table": 18368756714660621544,
+      "points": 103,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77022",
+      "table": 18368756714660622048,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77024",
+      "table": 18368756723216869608,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77027",
+      "table": 18368756723250546888,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77029",
+      "table": 18368756723250555562,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77030",
+      "table": 18368756723250556104,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77031",
+      "table": 18368771970384447688,
+      "points": 101,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77033",
+      "table": 18368772107789724904,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77035",
+      "table": 18368772107823402184,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77036",
+      "table": 18368774306846670024,
+      "points": 103,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77038",
+      "table": 18369882623123713256,
+      "points": 100,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77040",
+      "table": 18369882640265833128,
+      "points": 103,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77047",
+      "table": 18369895671268289160,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77048",
+      "table": 18369895808673577192,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77051",
+      "table": 18369895808707132128,
+      "points": 110,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77053",
+      "table": 18369895808707263168,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77055",
+      "table": 18369895817296935112,
+      "points": 110,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77056",
+      "table": 18369895817297066184,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77058",
+      "table": 18369900172393774304,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77061",
+      "table": 18369900215343444160,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77062",
+      "table": 18369900215343575264,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77068",
+      "table": 18374403540090944136,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77071",
+      "table": 18374403814971079680,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77072",
+      "table": 18374403814971997184,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77077",
+      "table": 18446461426189926122,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77079",
+      "table": 18446461426206309064,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77083",
+      "table": 4362076159,
+      "points": 100,
+      "upper": 9,
+      "lower": 6
+    },
+    {
+      "gid": "L-meta-77088",
+      "table": 12907315199,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77089",
+      "table": 12941483871,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77093",
+      "table": 64478214015,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77097",
+      "table": 64713077631,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77099",
+      "table": 134007488511,
+      "points": 111,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77100",
+      "table": 134074597375,
+      "points": 110,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77102",
+      "table": 272014770175,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77104",
+      "table": 1645228265343,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77106",
+      "table": 2194984140799,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77108",
+      "table": 3672297639935,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77109",
+      "table": 3672465473535,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77110",
+      "table": 3707416556415,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77111",
+      "table": 3708561618815,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77113",
+      "table": 4394007355391,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77114",
+      "table": 4394273685503,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77117",
+      "table": 4394277871615,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77118",
+      "table": 4394816897023,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77121",
+      "table": 35181016645631,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77122",
+      "table": 351843720888319,
+      "points": 100,
+      "upper": 9,
+      "lower": 6
+    },
+    {
+      "gid": "L-meta-77125",
+      "table": 879606080946175,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77127",
+      "table": 2040691290505215,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77128",
+      "table": 4278746647363583,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77132",
+      "table": 4283694072152063,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77134",
+      "table": 8866461766385663,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77137",
+      "table": 12141854681555042304,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77139",
+      "table": 12144141665740824576,
+      "points": 103,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77140",
+      "table": 12144141665741340672,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77141",
+      "table": 12153148864995559552,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77142",
+      "table": 12153148864995567616,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77144",
+      "table": 12297264053071947904,
+      "points": 103,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77145",
+      "table": 12297264087431684224,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77146",
+      "table": 12297264087467337856,
+      "points": 103,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77152",
+      "table": 16753540699982430336,
+      "points": 100,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77156",
+      "table": 16755792535230122112,
+      "points": 103,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77157",
+      "table": 16755818338722021376,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77158",
+      "table": 16755818339393118208,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77160",
+      "table": 16755827685099347968,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77161",
+      "table": 16755827685242472576,
+      "points": 120,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77162",
+      "table": 16755827718528477312,
+      "points": 112,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77163",
+      "table": 16755827719601686656,
+      "points": 111,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77164",
+      "table": 16755827719602208896,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77166",
+      "table": 16755898053986656384,
+      "points": 111,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77168",
+      "table": 16764834334195615744,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77171",
+      "table": 16764834918856435840,
+      "points": 103,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77172",
+      "table": 16764834918856960000,
+      "points": 100,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77173",
+      "table": 16764834918858530944,
+      "points": 103,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77174",
+      "table": 16764835056295381120,
+      "points": 113,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77175",
+      "table": 16764835056295389184,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77176",
+      "table": 16764835056295905280,
+      "points": 103,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77177",
+      "table": 16764869518970372096,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77178",
+      "table": 16764870068869318784,
+      "points": 103,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77179",
+      "table": 16764870103228532864,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77180",
+      "table": 16764870103229055104,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77181",
+      "table": 16764870103229057024,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77182",
+      "table": 16764904703485585408,
+      "points": 111,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77183",
+      "table": 16764904703485593600,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77186",
+      "table": 16764905253243504640,
+      "points": 112,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77187",
+      "table": 16764905287601143808,
+      "points": 103,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77188",
+      "table": 16764905287602702336,
+      "points": 103,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77190",
+      "table": 16764905287603191808,
+      "points": 103,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77191",
+      "table": 16764905287603251328,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77195",
+      "table": 16782919101997172736,
+      "points": 112,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77196",
+      "table": 16782919686110619784,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77198",
+      "table": 16782919686112200704,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77199",
+      "table": 16782919686116403328,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77201",
+      "table": 16782919823553781888,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77203",
+      "table": 16908950106967941248,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77204",
+      "table": 16908950243825942528,
+      "points": 100,
+      "upper": 8,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77205",
+      "table": 16908950244396410880,
+      "points": 103,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77207",
+      "table": 16908976460315279360,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77208",
+      "table": 16908985256947271808,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77209",
+      "table": 16908985256980824192,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77210",
+      "table": 16908985291307008128,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77212",
+      "table": 16909539410807652480,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77214",
+      "table": 16909548206900152448,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77215",
+      "table": 16909548206900166784,
+      "points": 101,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77216",
+      "table": 16909548206900691072,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77217",
+      "table": 16909548206900692992,
+      "points": 101,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77218",
+      "table": 16909548241125671040,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77219",
+      "table": 16909548241257810048,
+      "points": 111,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77220",
+      "table": 16909548241258332288,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77221",
+      "table": 16909548241259905152,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77222",
+      "table": 16909548241260380160,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77224",
+      "table": 16909548241293983744,
+      "points": 110,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77225",
+      "table": 16909583391306451072,
+      "points": 110,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77227",
+      "table": 16909583425632503944,
+      "points": 121,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77229",
+      "table": 16909583425666187392,
+      "points": 128,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77230",
+      "table": 16909583563102914696,
+      "points": 110,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77233",
+      "table": 16915775840761997440,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77234",
+      "table": 16915775840795535488,
+      "points": 111,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77236",
+      "table": 16918018844516212864,
+      "points": 110,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77237",
+      "table": 16918018844516737024,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77240",
+      "table": 16918019119389925504,
+      "points": 110,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77243",
+      "table": 16918027674968957056,
+      "points": 110,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77244",
+      "table": 16918027674969481216,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77245",
+      "table": 16918027915483471872,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77246",
+      "table": 16918027915487643648,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77247",
+      "table": 16918027949813842112,
+      "points": 110,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77248",
+      "table": 16918027949843193856,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77249",
+      "table": 16918027949846872064,
+      "points": 110,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77251",
+      "table": 16918030114510372864,
+      "points": 120,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77252",
+      "table": 16918030114510381056,
+      "points": 110,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77256",
+      "table": 16927035011650078720,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77257",
+      "table": 16927035011665291400,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77258",
+      "table": 16927035114708854976,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77260",
+      "table": 16927035149104244872,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77261",
+      "table": 16927035149104244928,
+      "points": 101,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77262",
+      "table": 16927035286527969280,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77264",
+      "table": 16927035286541101248,
+      "points": 101,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77265",
+      "table": 16927037038887758336,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77266",
+      "table": 16927037073244858880,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77267",
+      "table": 16927037073246956160,
+      "points": 110,
+      "upper": 12,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77268",
+      "table": 16927037073246961664,
+      "points": 102,
+      "upper": 11,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77269",
+      "table": 16927037073247471752,
+      "points": 101,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77270",
+      "table": 16927037073249009664,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77271",
+      "table": 16927037073249593480,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77272",
+      "table": 16927037073249593984,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77273",
+      "table": 16927037210688538760,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77275",
+      "table": 16927037313767762112,
+      "points": 110,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77276",
+      "table": 16927037313767762560,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77277",
+      "table": 16927037348126976192,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77278",
+      "table": 16927037348127484040,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77279",
+      "table": 16927037348127492232,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77284",
+      "table": 16927599439081155072,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77285",
+      "table": 16927599439081160704,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77288",
+      "table": 16927599988839204864,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77289",
+      "table": 16927599988840644608,
+      "points": 101,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77290",
+      "table": 16927600023200918144,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77291",
+      "table": 16927600169231902856,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77295",
+      "table": 16927600298080921800,
+      "points": 101,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77298",
+      "table": 17213013553676609696,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77303",
+      "table": 17213013828583874720,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77307",
+      "table": 17215265387783448744,
+      "points": 101,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77314",
+      "table": 17215265662692280512,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77315",
+      "table": 17215265662762018984,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77318",
+      "table": 17215267552479996576,
+      "points": 101,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77319",
+      "table": 17215267552480504480,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77322",
+      "table": 17215267552547089056,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77323",
+      "table": 17215267586907367592,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77326",
+      "table": 17215267827425536224,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77327",
+      "table": 17215267827425536672,
+      "points": 101,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77328",
+      "table": 17215267861718166184,
+      "points": 112,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77329",
+      "table": 17215267861751720104,
+      "points": 100,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77330",
+      "table": 17215267861781080232,
+      "points": 100,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77331",
+      "table": 17215267861781080736,
+      "points": 100,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77335",
+      "table": 17215267861785258152,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77343",
+      "table": 17215272225472047808,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77346",
+      "table": 17215830536793811624,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77347",
+      "table": 17215830536860789416,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77349",
+      "table": 17215830545383615144,
+      "points": 110,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77350",
+      "table": 17215830545383746208,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77361",
+      "table": 17215830811734633120,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77362",
+      "table": 17215830811738695912,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77363",
+      "table": 17215830820294551712,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77364",
+      "table": 17215830820324558976,
+      "points": 102,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77365",
+      "table": 17215830820324567176,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77366",
+      "table": 17215830820324567200,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77367",
+      "table": 17215830820326009472,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77369",
+      "table": 17215830820328104096,
+      "points": 100,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77370",
+      "table": 17215830820328630472,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77371",
+      "table": 17215830820328630496,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77372",
+      "table": 17215832976401689792,
+      "points": 102,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77373",
+      "table": 17215832976402345088,
+      "points": 104,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77376",
+      "table": 17215833010761952424,
+      "points": 102,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77379",
+      "table": 17215835175425469152,
+      "points": 110,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77380",
+      "table": 17215835175425469664,
+      "points": 102,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77382",
+      "table": 17215835175425597632,
+      "points": 100,
+      "upper": 9,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77384",
+      "table": 17215835209785329864,
+      "points": 101,
+      "upper": 10,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77388",
+      "table": 17215835218375273192,
+      "points": 100,
+      "upper": 9,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77396",
+      "table": 18368189194593430208,
+      "points": 110,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77397",
+      "table": 18368189229153970880,
+      "points": 102,
+      "upper": 11,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77398",
+      "table": 18368189366656363176,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77400",
+      "table": 18368189366660557032,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77401",
+      "table": 18368189366660557512,
+      "points": 102,
+      "upper": 11,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77403",
+      "table": 18368193764438633192,
+      "points": 102,
+      "upper": 12,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77404",
+      "table": 18368193764639943336,
+      "points": 102,
+      "upper": 9,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77405",
+      "table": 18368193764639959272,
+      "points": 100,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77406",
+      "table": 18368193764639959752,
+      "points": 102,
+      "upper": 12,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77408",
+      "table": 18368752316345674472,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77410",
+      "table": 18368752316614109896,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77413",
+      "table": 18368754515633171592,
+      "points": 102,
+      "upper": 11,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77416",
+      "table": 18368756714392055528,
+      "points": 100,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77417",
+      "table": 18368756714593511656,
+      "points": 101,
+      "upper": 10,
+      "lower": 8
+    },
+    {
+      "gid": "L-meta-77421",
+      "table": 18368756723216861384,
+      "points": 102,
+      "upper": 10,
+      "lower": 9
+    },
+    {
+      "gid": "L-meta-77424",
+      "table": 18368756723249900224,
+      "points": 102,
+      "upper": 11,
+      "lower": 7
+    },
+    {
+      "gid": "L-meta-77429",
+      "table": 18368756723250556648,
+      "points": 110,
+      "upper": 10,
+      "lower": 8
+    }
+  ],
+  "matches": [
+    {
+      "gid": "L-meta-76838",
+      "table": 16909583563071471616,
+      "points": 104,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16909583563071471616,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4293848704
+        },
+        {
+          "kind": "restriction",
+          "table": 4293848704,
+          "n": 5,
+          "i": 2,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76867",
+      "table": 16927035114710952128,
+      "points": 102,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927035114710952128,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4276678376
+        },
+        {
+          "kind": "restriction",
+          "table": 4276678376,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76916",
+      "table": 17213016027544199328,
+      "points": 102,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17213016027544199328,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4243385480
+        },
+        {
+          "kind": "restriction",
+          "table": 4243385480,
+          "n": 5,
+          "i": 2,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76952",
+      "table": 17215830502429878944,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830502429878944,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276677352
+        },
+        {
+          "kind": "restriction",
+          "table": 4276677352,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76953",
+      "table": 17215830502433417888,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830502433417888,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276677864
+        },
+        {
+          "kind": "restriction",
+          "table": 4276677864,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null,
+      "improved_witness": [
+        [
+          2,
+          4,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          2,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          7,
+          9,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          10,
+          1,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          11,
+          0,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    },
+    {
+      "gid": "L-meta-76955",
+      "table": 17215830502466969760,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830502466969760,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276681928
+        },
+        {
+          "kind": "restriction",
+          "table": 4276681928,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76958",
+      "table": 17215830545450855072,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830545450855072,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276813544
+        },
+        {
+          "kind": "source",
+          "table": 4276813544,
+          "n": 5,
+          "fact": {
+            "table": 18374381824739567848,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76967",
+      "table": 17215830777379089056,
+      "points": 101,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830777379089056,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276944616
+        },
+        {
+          "kind": "source",
+          "table": 4276944616,
+          "n": 5,
+          "fact": {
+            "table": 18374381824739567848,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-76994",
+      "table": 17216961118282115776,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17216961118282115776,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4294901484
+        },
+        {
+          "kind": "restriction",
+          "table": 4294901484,
+          "n": 5,
+          "i": 1,
+          "b": false,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77008",
+      "table": 18368193730078371552,
+      "points": 104,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 18368193730078371552,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 4276678368
+        },
+        {
+          "kind": "restriction",
+          "table": 4276678368,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77036",
+      "table": 18368774306846670024,
+      "points": 103,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 18368774306846670024,
+          "n": 6,
+          "i": 4,
+          "b": false,
+          "child": 4276681928
+        },
+        {
+          "kind": "restriction",
+          "table": 4276681928,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77139",
+      "table": 12144141665740824576,
+      "points": 103,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12144141665740824576,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 3941132480
+        },
+        {
+          "kind": "restriction",
+          "table": 3941132480,
+          "n": 5,
+          "i": 0,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77144",
+      "table": 12297264053071947904,
+      "points": 103,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12297264053071947904,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4276677352
+        },
+        {
+          "kind": "restriction",
+          "table": 4276677352,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77146",
+      "table": 12297264087467337856,
+      "points": 103,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 12297264087467337856,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4276813544
+        },
+        {
+          "kind": "source",
+          "table": 4276813544,
+          "n": 5,
+          "fact": {
+            "table": 18374381824739567848,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77204",
+      "table": 16908950243825942528,
+      "points": 100,
+      "lower": 8,
+      "upper": 8,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16908950243825942528,
+          "n": 6,
+          "i": 3,
+          "b": true,
+          "child": 3936929792
+        },
+        {
+          "kind": "restriction",
+          "table": 3936929792,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 60072
+        },
+        {
+          "kind": "source",
+          "table": 60072,
+          "n": 4,
+          "fact": {
+            "table": 60072,
+            "n": 4,
+            "lower": 6,
+            "upper": 6,
+            "source": "lean/PEqualNP/Outside/V_meta_9639__k6.lean",
+            "blob": "6de085647520d38fafec7bf8da3d9040bf81c5a8",
+            "kind": "exact",
+            "bytes": 308468
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77247",
+      "table": 16918027949813842112,
+      "points": 110,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027949813842112,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4209699464
+        },
+        {
+          "kind": "restriction",
+          "table": 4209699464,
+          "n": 5,
+          "i": 2,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77275",
+      "table": 16927037313767762112,
+      "points": 110,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927037313767762112,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4277731048
+        },
+        {
+          "kind": "source",
+          "table": 4277731048,
+          "n": 5,
+          "fact": {
+            "table": 18374381824739567848,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77289",
+      "table": 16927599988840644608,
+      "points": 101,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16927599988840644608,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4294506624
+        },
+        {
+          "kind": "restriction",
+          "table": 4294506624,
+          "n": 5,
+          "i": 0,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77327",
+      "table": 17215267827425536672,
+      "points": 101,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215267827425536672,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276944616
+        },
+        {
+          "kind": "source",
+          "table": 4276944616,
+          "n": 5,
+          "fact": {
+            "table": 18374381824739567848,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9942__k9.lean",
+            "blob": "781039dfdb8cf20455465de83a8c3b20f63c37bd",
+            "kind": "internal",
+            "lemma": "lo18374381824739567848",
+            "bytes": 114913
+          }
+        }
+      ],
+      "direct": null,
+      "improved_witness": [
+        [
+          3,
+          5,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          2,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          7,
+          4,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          0,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          10,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          11,
+          1,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          0,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    },
+    {
+      "gid": "L-meta-77369",
+      "table": 17215830820328104096,
+      "points": 100,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215830820328104096,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4277075144
+        },
+        {
+          "kind": "source",
+          "table": 4277075144,
+          "n": 5,
+          "fact": {
+            "table": 18441940234387761800,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_9957__k9.lean",
+            "blob": "9f719cccd3bd0e5c0f1caa944df090b98653e3c5",
+            "kind": "internal",
+            "lemma": "lo18441940234387761800",
+            "bytes": 102202
+          }
+        }
+      ],
+      "direct": null
+    },
+    {
+      "gid": "L-meta-77404",
+      "table": 18368193764639943336,
+      "points": 102,
+      "lower": 9,
+      "upper": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 18368193764639943336,
+          "n": 6,
+          "i": 4,
+          "b": true,
+          "child": 4276681448
+        },
+        {
+          "kind": "restriction",
+          "table": 4276681448,
+          "n": 5,
+          "i": 4,
+          "b": true,
+          "child": 65256
+        },
+        {
+          "kind": "source",
+          "table": 65256,
+          "n": 4,
+          "fact": {
+            "table": 18368211356893118184,
+            "n": 6,
+            "lower": 7,
+            "source": "lean/PEqualNP/Outside/V_meta_9949__k9.lean",
+            "blob": "0d9fd4c8bc3a4e12db58e9e56fb784908eca97d7",
+            "kind": "internal",
+            "lemma": "lo18368211356893118184",
+            "bytes": 114912
+          }
+        }
+      ],
+      "direct": null,
+      "improved_witness": [
+        [
+          1,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          1,
+          5,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          0,
+          7,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          0,
+          10,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          11,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          9,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    }
+  ],
+  "improvement_results": [
+    {
+      "gid": "L-meta-76817",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.579
+    },
+    {
+      "gid": "L-meta-76843",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 7.553
+    },
+    {
+      "gid": "L-meta-76868",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.316
+    },
+    {
+      "gid": "L-meta-76917",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.28
+    },
+    {
+      "gid": "L-meta-76931",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.273
+    },
+    {
+      "gid": "L-meta-76932",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.355
+    },
+    {
+      "gid": "L-meta-76935",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.199
+    },
+    {
+      "gid": "L-meta-76947",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.169
+    },
+    {
+      "gid": "L-meta-76953",
+      "method": "constructive",
+      "size": 9,
+      "seconds": 0.252,
+      "witness": [
+        [
+          2,
+          4,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          2,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          7,
+          9,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          10,
+          1,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          11,
+          0,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    },
+    {
+      "gid": "L-meta-76954",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.228
+    },
+    {
+      "gid": "L-meta-76968",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.199
+    },
+    {
+      "gid": "L-meta-76969",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.215
+    },
+    {
+      "gid": "L-meta-76974",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.189
+    },
+    {
+      "gid": "L-meta-76975",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.291
+    },
+    {
+      "gid": "L-meta-76979",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.187
+    },
+    {
+      "gid": "L-meta-77010",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.26
+    },
+    {
+      "gid": "L-meta-77020",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.245
+    },
+    {
+      "gid": "L-meta-77031",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.291
+    },
+    {
+      "gid": "L-meta-77040",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.225
+    },
+    {
+      "gid": "L-meta-77068",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.197
+    },
+    {
+      "gid": "L-meta-77109",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.112
+    },
+    {
+      "gid": "L-meta-77114",
+      "method": "UNSAT mono",
+      "size": 9,
+      "seconds": 4.845
+    },
+    {
+      "gid": "L-meta-77117",
+      "method": "UNSAT mono",
+      "size": 9,
+      "seconds": 5.952
+    },
+    {
+      "gid": "L-meta-77127",
+      "method": "UNSAT mono",
+      "size": 9,
+      "seconds": 5.446
+    },
+    {
+      "gid": "L-meta-77187",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.217
+    },
+    {
+      "gid": "L-meta-77205",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.173
+    },
+    {
+      "gid": "L-meta-77234",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.169
+    },
+    {
+      "gid": "L-meta-77236",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.295
+    },
+    {
+      "gid": "L-meta-77251",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.504
+    },
+    {
+      "gid": "L-meta-77252",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 8.893
+    },
+    {
+      "gid": "L-meta-77258",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.947
+    },
+    {
+      "gid": "L-meta-77261",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.43
+    },
+    {
+      "gid": "L-meta-77264",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 7.407
+    },
+    {
+      "gid": "L-meta-77266",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 8.47
+    },
+    {
+      "gid": "L-meta-77273",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.345
+    },
+    {
+      "gid": "L-meta-77303",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 7.996
+    },
+    {
+      "gid": "L-meta-77318",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 7.085
+    },
+    {
+      "gid": "L-meta-77319",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 7.997
+    },
+    {
+      "gid": "L-meta-77322",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.63
+    },
+    {
+      "gid": "L-meta-77327",
+      "method": "constructive",
+      "size": 9,
+      "seconds": 0.26,
+      "witness": [
+        [
+          3,
+          5,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          2,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          7,
+          4,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          0,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          10,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          11,
+          1,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          9,
+          0,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    },
+    {
+      "gid": "L-meta-77361",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.21
+    },
+    {
+      "gid": "L-meta-77362",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.297
+    },
+    {
+      "gid": "L-meta-77367",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.552
+    },
+    {
+      "gid": "L-meta-77372",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.706
+    },
+    {
+      "gid": "L-meta-77388",
+      "method": "UNKNOWN",
+      "size": 9,
+      "seconds": 6.308
+    },
+    {
+      "gid": "L-meta-77396",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.41
+    },
+    {
+      "gid": "L-meta-77398",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.314
+    },
+    {
+      "gid": "L-meta-77400",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.667
+    },
+    {
+      "gid": "L-meta-77404",
+      "method": "SAT",
+      "size": 9,
+      "seconds": 4.116,
+      "witness": [
+        [
+          1,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          1,
+          5,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          0,
+          7,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          0,
+          10,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ],
+        [
+          6,
+          11,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          8,
+          9,
+          {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 1
+          }
+        ]
+      ],
+      "increasing": true
+    },
+    {
+      "gid": "L-meta-77405",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.251
+    },
+    {
+      "gid": "L-meta-77421",
+      "method": "UNKNOWN",
+      "size": 10,
+      "seconds": 6.437
+    }
+  ],
+  "static_candidates": [
+    {
+      "gid": "L-meta-76838",
+      "value": 9,
+      "file": "V_meta_76838__k9.lean",
+      "sha256": "312b45b267ad20babe375c87a7b056afcf61814e5a0a3e1e80ad36ddd9f0233a",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76867",
+      "value": 9,
+      "file": "V_meta_76867__k9.lean",
+      "sha256": "c4f6697f8acb9cc798795242b5544ee31eb785b90f16e366593d23bef40b4d69",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76916",
+      "value": 9,
+      "file": "V_meta_76916__k9.lean",
+      "sha256": "12ffd8be0855681014f69ff8effa840d0ce66ba1bd26f717df900f7cbeb55647",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76952",
+      "value": 9,
+      "file": "V_meta_76952__k9.lean",
+      "sha256": "bc2ccd201358e678732c98461a4e1794ba71d42617ad289cd1faf2f4a0f05462",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-76953",
+      "value": 9,
+      "file": "V_meta_76953__k9.lean",
+      "sha256": "bb460cbccfed283f9ad23fcf1bc57065e85e1f0c2e04153d58ba10b534afc30a",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76955",
+      "value": 9,
+      "file": "V_meta_76955__k9.lean",
+      "sha256": "eee78ac4a7cdd056e41df220196ae23d14fc9c41c27f6f29ccccf3270ed013e1",
+      "bytes": 114975,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76958",
+      "value": 9,
+      "file": "V_meta_76958__k9.lean",
+      "sha256": "4790020bc977a48e2af3943f24cb7c877abc3830cf6308285f8a5498aeb3c08f",
+      "bytes": 115127,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-76967",
+      "value": 9,
+      "file": "V_meta_76967__k9.lean",
+      "sha256": "c91bfab76fd59750be3e49801982ffca5dd4af5255facee1c23e562f596fd145",
+      "bytes": 115127,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-76994",
+      "value": 9,
+      "file": "V_meta_76994__k9.lean",
+      "sha256": "df2fdd3fd0e10a08cb723950b35e8c28f9bd0854672719d07549ee7d3926658d",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77008",
+      "value": 9,
+      "file": "V_meta_77008__k9.lean",
+      "sha256": "af930181a0130ea2965e6ca8484d0103dda569513d35cd3ef8afcac7b46e0474",
+      "bytes": 114975,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77036",
+      "value": 9,
+      "file": "V_meta_77036__k9.lean",
+      "sha256": "ac91b7fabb2486bd516bf4b8ccb0027a8067ee851c9f6e90a894f431639c7c80",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-77139",
+      "value": 9,
+      "file": "V_meta_77139__k9.lean",
+      "sha256": "c609a9218c6657bdb2749ba3d2452d64fc903792002ab75d99ebd189bccc2871",
+      "bytes": 114978,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-77144",
+      "value": 9,
+      "file": "V_meta_77144__k9.lean",
+      "sha256": "6a199e9fd453864f37a5691786fcac6cc83e9d6f0bff5b1dfb70b87c9abb587c",
+      "bytes": 114975,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-77146",
+      "value": 9,
+      "file": "V_meta_77146__k9.lean",
+      "sha256": "990d4db13b4f0a02c195d26f497cf17a7a01966840363cb2350aafb4727ec4f7",
+      "bytes": 115126,
+      "offerable": false,
+      "pr_open": 0
+    },
+    {
+      "gid": "L-meta-77204",
+      "value": 8,
+      "file": "V_meta_77204__k8.lean",
+      "sha256": "7ea97c7e1fb24d6de5dfaaa8c47713b4b62cf51da196bce03bf4fd7823eea3ee",
+      "bytes": 336717,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77247",
+      "value": 9,
+      "file": "V_meta_77247__k9.lean",
+      "sha256": "644bb398a23674e8a63a704d1acde2ff3106e8a1a22ccd009ab65490b80127a1",
+      "bytes": 114976,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77275",
+      "value": 9,
+      "file": "V_meta_77275__k9.lean",
+      "sha256": "9da78ecb2fba9a45533c6aba001b265362b6411057e4f8ff45697079ff055061",
+      "bytes": 115127,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77289",
+      "value": 9,
+      "file": "V_meta_77289__k9.lean",
+      "sha256": "9a081fc5ae670914ec498ce9bb25dbdde8adb7ffec28b0b95ec10736d390afd7",
+      "bytes": 114978,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77327",
+      "value": 9,
+      "file": "V_meta_77327__k9.lean",
+      "sha256": "bfe25624334f29cf5d67e0076a6e98858a1126ee74145e1e20a488f682fa8876",
+      "bytes": 115127,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77369",
+      "value": 9,
+      "file": "V_meta_77369__k9.lean",
+      "sha256": "5042499b9846f3cdf387f985c462696ad5c2d7de9b830ebcf6e1e045ae0bd904",
+      "bytes": 102516,
+      "offerable": false,
+      "pr_open": 1
+    },
+    {
+      "gid": "L-meta-77404",
+      "value": 9,
+      "file": "V_meta_77404__k9.lean",
+      "sha256": "23404a252c1af085eee1371705030930b86cde39d5d4a00e3b0c020e36938024",
+      "bytes": 114974,
+      "offerable": false,
+      "pr_open": 0
+    }
+  ]
+}
