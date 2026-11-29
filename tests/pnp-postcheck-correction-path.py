@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 TMP_DIR = tempfile.TemporaryDirectory(prefix="pnp-tests-")
 TEST_ROOT = os.path.join(TMP_DIR.name, "state")
 
-from missions.pnp import build_control, gitctl, postcheck, state  # noqa: E402
+from missions.pnp import build_control, gitctl, jobs, postcheck, state  # noqa: E402
 
 
 def setUpModule():
@@ -109,6 +109,37 @@ class BoundedDeferralTests(unittest.TestCase):
         self.assertEqual(rec["local_check_status"], "pending")
         self.assertEqual(rec["local_check_retries"], 1)
         self.assertEqual(rec["local_check_retry_sha"], SHA)
+
+    def _run_resource_deferred(self):
+        # A check that cannot even be admitted is the production case on a
+        # memory/disk-constrained host; run() must still count the deferral.
+        with mock.patch.object(postcheck.earlycheck, "inflight", return_value=False), \
+             mock.patch.object(build_control, "resource_ready", return_value=False):
+            postcheck.run(GAP, git=FailingGit())
+
+    def test_resource_deferral_in_run_is_bounded(self):
+        new_pr_open(retries=postcheck.MAX_DEFER_RETRIES - 1, retry_sha=SHA,
+                    publisher_memory_required=14 * 1024 ** 3)
+        self._run_resource_deferred()
+        rec = state.load(GAP)
+        self.assertEqual(rec["local_check_status"], "failed")
+        self.assertEqual(rec["local_check_retries"], postcheck.MAX_DEFER_RETRIES)
+        self.assertIsNone(rec["local_check_retry_at"])
+        self.assertIsNone(rec["publisher_memory_required"])
+        self.assertIn("not a kernel proof rejection", rec["local_check_log"])
+
+    def test_reconciler_resource_deferral_is_counted_without_launch(self):
+        # reconcile.py only calls resume_postcheck; when the resource gate is
+        # closed, no verifier is launched but the budget must still advance.
+        new_pr_open(retries=0, retry_sha=SHA)
+        with mock.patch.object(postcheck.earlycheck, "inflight", return_value=False), \
+             mock.patch.object(build_control, "resource_ready", return_value=False), \
+             mock.patch.object(jobs, "claim", side_effect=AssertionError("must not launch")):
+            jobs.resume_postcheck(GAP, state.load(GAP))
+        rec = state.load(GAP)
+        self.assertEqual(rec["local_check_retries"], 1)
+        self.assertEqual(rec["local_check_status"], "pending")
+        self.assertIsNotNone(rec["local_check_retry_at"])
 
 
 if __name__ == "__main__":

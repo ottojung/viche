@@ -25,6 +25,45 @@ def pending(rec):
                 (rec.get("worktree") or (rec.get("base_sha") and rec.get("candidate_digest"))))
 
 
+def note_deferral(gap, rec, reason, required=None):
+    """Count one bounded local-check deferral for the exact published revision.
+
+    Both a failed check attempt and a check that cannot be admitted at all
+    (memory/disk/checkout gate) must advance the same budget: otherwise a
+    permanently resource-deferred PR stays "pending" forever and the same-PR
+    correction path in jobs.submit never opens.  "failed" here always means
+    "local check abandoned", never "proof rejected by the kernel".
+    Returns True when a deferral was recorded.
+    """
+    sha = rec.get("commit_sha")
+    with state.lock(gap):
+        current = state.load(gap)
+        if not pending(current) or current.get("commit_sha") != sha:
+            return False
+        retries = (current.get("local_check_retries") or 0
+                   if current.get("local_check_retry_sha") == sha else 0)
+        retries += 1
+        fields = {"local_check_retry_at": time.time() + 60,
+                  "local_check_log": str(reason)[-2000:],
+                  "local_check_retries": retries,
+                  "local_check_retry_sha": sha}
+        if required is not None:
+            fields["publisher_memory_required"] = required
+        if retries >= MAX_DEFER_RETRIES:
+            fields["local_check_status"] = "failed"
+            fields["local_check_retry_at"] = None
+            fields["publisher_memory_required"] = None
+            fields["local_check_log"] = (
+                "local check abandoned after %d bounded deferrals "
+                "(last: %s); same-PR correction path opened; this is "
+                "not a kernel proof rejection"
+                % (retries, str(reason)[-500:]))
+        current.update(fields)
+        state.save(current)
+        state.event(gap, "postcheck", {"sha": sha, **fields})
+        return True
+
+
 def owners():
     return Path(config.CACHE_DIR, "postcheck-owners")
 
@@ -185,6 +224,11 @@ def run(gap, git=gitctl):
         return
     sha = rec["commit_sha"]
     if not build_control.resource_ready(rec):
+        # A check that cannot be admitted is still a deferral of the exact
+        # revision. Without this, a permanently memory/disk-deferred PR never
+        # reaches the bounded-retry path and its correction path stays closed.
+        note_deferral(gap, rec, "local check deferred: host resource not ready",
+                      required=rec.get("publisher_memory_required"))
         return
     def update(**fields):
         with state.lock(gap):
@@ -217,34 +261,8 @@ def run(gap, git=gitctl):
                publisher_memory_required=None, local_check_retries=0,
                local_check_retry_sha=None)
     except Exception as exc:
-        fields = {"local_check_retry_at": time.time() + 60,
-                  "local_check_log": str(exc)[-2000:]}
-        if isinstance(exc, build_control.MemoryDeferred):
-            fields["publisher_memory_required"] = exc.required
-        # Count deferrals for the exact revision. A new published revision gets
-        # a fresh budget via local_check_retry_sha; a bounded series of failed
-        # attempts opens the ordinary same-PR correction path instead of
-        # spinning on a check that cannot complete on this host.
-        with state.lock(gap):
-            current = state.load(gap)
-            if pending(current) and current.get("commit_sha") == sha:
-                retries = (current.get("local_check_retries") or 0
-                           if current.get("local_check_retry_sha") == sha else 0)
-                retries += 1
-                fields["local_check_retries"] = retries
-                fields["local_check_retry_sha"] = sha
-                if retries >= MAX_DEFER_RETRIES:
-                    fields["local_check_status"] = "failed"
-                    fields["local_check_retry_at"] = None
-                    fields["publisher_memory_required"] = None
-                    fields["local_check_log"] = (
-                        "local check abandoned after %d bounded deferrals "
-                        "(last: %s); same-PR correction path opened; this is "
-                        "not a kernel proof rejection"
-                        % (retries, str(exc)[-500:]))
-                current.update(fields)
-                state.save(current)
-                state.event(gap, "postcheck", {"sha": sha, **fields})
+        required = exc.required if isinstance(exc, build_control.MemoryDeferred) else None
+        note_deferral(gap, rec, exc, required=required)
     finally:
         if marker is not None:
             try:
