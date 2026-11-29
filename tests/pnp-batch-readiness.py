@@ -118,9 +118,13 @@ class Pause(unittest.TestCase):
 class Readiness(unittest.TestCase):
     def test_lease_age_and_invalid_expiry(self):
         now=1000
-        for expiry in (float("nan"), None, 1299, 1631):
-            self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":expiry}],now),["x"])
-        self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":1300}],now),[])
+        for expiry in (float("nan"), None, 999, 1030):
+            self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":expiry,"lease_beat_at":900}],now),["x"])
+        for beat in (None, float("nan"), 699, 1001):
+            self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":2247,"lease_beat_at":beat}],now),["x"])
+        for expiry in (1300, 1600, 2247):
+            self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":expiry,"lease_beat_at":700}],now),[])
+        self.assertEqual(readiness.lease_errors([{"gap_id":"x","lease_expires_at":1300}],now),["x"])
 
     def test_promise_control_is_direct_and_not_recency_limited(self):
         from types import SimpleNamespace

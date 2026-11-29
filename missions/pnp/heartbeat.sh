@@ -1,11 +1,9 @@
 #!/bin/sh
 # Bounded, nonblocking lease heartbeat for the P vs NP desk broker.
 #
-# The desk expires a lease 20 minutes after the last beat. The boot-time
-# mission hook runs only once per 24-hour host restart, which cannot keep a
-# lease alive while an agent proves a gap. This loop renews every active
-# lease every seven minutes and exits when no active lease remains, so it
-# cannot run forever or compete with the Executive's research scheduling.
+# Independent two-minute polling fallback for the allocator's due-lease
+# renewal. The desk publishes the expiry; its instructions require regular
+# beats regardless of expiry duration. Exit when idle or after the bound.
 set -eu
 . "$(dirname "$0")/runtime.sh"
 
@@ -24,7 +22,7 @@ flock -n 9 || exit 0
 i=0
 idle=0
 # 840 iterations * 2 min = 28 h upper bound, longer than the 24 h boot cycle (the desk's lease
-# lasts 10 minutes; the allocator also renews every tick).
+# supplies the lease expiry; the allocator also renews every tick).
 while [ "$i" -lt 840 ]; do
     i=$((i + 1))
     sleep 120

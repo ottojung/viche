@@ -15,7 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import config
+from . import config, lease_clock
 
 
 class DeskError(Exception):
@@ -317,10 +317,8 @@ class Desk:
         # Keep the desk's own expiry when it states one (lease.expires_at, ISO 8601).
         self.last_expires_at = None
         try:
-            import datetime
-            exp = json.loads(body)["lease"]["expires_at"]
-            self.last_expires_at = datetime.datetime.fromisoformat(exp.replace("Z", "+00:00")).timestamp()
-        except Exception:
+            self.last_expires_at = lease_clock.parse_expiry(json.loads(body)["lease"])
+        except (ValueError, TypeError, KeyError):
             pass
         return status  # 410 means the gap was settled/withdrawn: stop work
 
