@@ -209,7 +209,8 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
         # otherwise the signed revision is checked after PR creation.
         checked = evidence.matching(state.load(gap_id), digest, base_sha)
         state.update(gap_id, local_check_status="passed" if checked else "pending",
-                     local_check_retry_at=None, local_check_log=None)
+                     local_check_retry_at=None, local_check_log=None,
+                     local_check_retries=0, local_check_retry_sha=None)
         # Recheck lease immediately before external publication.
         if not correction:
             current = state.load(gap_id)

@@ -10,6 +10,13 @@ import re
 
 from . import build_control, config, earlycheck, gitctl, research_workspace, retention, state
 
+# A published candidate whose local check cannot finish (repeated resource or
+# checkout deferrals) must not remain "pending" forever: jobs.submit only opens
+# the same-PR correction path when local_check_status == "failed". Bound the
+# deferrals and record the reason so "failed" here means "local check
+# abandoned", never "proof rejected by the kernel".
+MAX_DEFER_RETRIES = 5
+
 
 def pending(rec):
     return bool(rec and rec.get("state") == "PR_OPEN" and
@@ -207,13 +214,37 @@ def run(gap, git=gitctl):
             raise gitctl.GitError("published checkout changed during check")
         update(local_check_status="passed" if ok else "failed",
                local_check_log=log[-2000:], local_check_retry_at=None,
-               publisher_memory_required=None)
+               publisher_memory_required=None, local_check_retries=0,
+               local_check_retry_sha=None)
     except Exception as exc:
         fields = {"local_check_retry_at": time.time() + 60,
                   "local_check_log": str(exc)[-2000:]}
         if isinstance(exc, build_control.MemoryDeferred):
             fields["publisher_memory_required"] = exc.required
-        update(**fields)
+        # Count deferrals for the exact revision. A new published revision gets
+        # a fresh budget via local_check_retry_sha; a bounded series of failed
+        # attempts opens the ordinary same-PR correction path instead of
+        # spinning on a check that cannot complete on this host.
+        with state.lock(gap):
+            current = state.load(gap)
+            if pending(current) and current.get("commit_sha") == sha:
+                retries = (current.get("local_check_retries") or 0
+                           if current.get("local_check_retry_sha") == sha else 0)
+                retries += 1
+                fields["local_check_retries"] = retries
+                fields["local_check_retry_sha"] = sha
+                if retries >= MAX_DEFER_RETRIES:
+                    fields["local_check_status"] = "failed"
+                    fields["local_check_retry_at"] = None
+                    fields["publisher_memory_required"] = None
+                    fields["local_check_log"] = (
+                        "local check abandoned after %d bounded deferrals "
+                        "(last: %s); same-PR correction path opened; this is "
+                        "not a kernel proof rejection"
+                        % (retries, str(exc)[-500:]))
+                current.update(fields)
+                state.save(current)
+                state.event(gap, "postcheck", {"sha": sha, **fields})
     finally:
         if marker is not None:
             try:
