@@ -137,7 +137,12 @@ def eligible(q,row,rec):
 
 def priority(q,p,row,rec,seen=None):
     seen=seen or {}
-    return (not support.active(rec),q["id"] not in seen,row.get("level") not in ("solid","warmup"),
+    # A nominal open parallel slot is not an offer: reservations, shards,
+    # cuts, cooldown and closed twins may make it unavailable. Held work
+    # always wins, then explicitly offerable work, then speculative work.
+    # Keep the first element (held priority) stable for the staging cap.
+    return (not support.active(rec),q.get("offerable_now") is not True,
+            q["id"] not in seen,row.get("level") not in ("solid","warmup"),
             -p[3],-(row.get("points") or 0),row.get("held") or 0,-int(q["id"].split("-")[-1]))
 
 
@@ -285,7 +290,7 @@ def main():
                 for pr,q,p,row,k in items:
                     if k in keys:continue
                     r=attempts.get(k)
-                    if verify_enabled and bound[0]==q["id"] and r and r["status"] in ("staged","checked") and r["source"] and r["retry"]<=now and ver_busy<VERIFY_WORKERS and (stock+ver_busy<STOCK_TARGET or not pr[0] or not pr[1]):
+                    if verify_enabled and bound[0]==q["id"] and r and r["status"] in ("staged","checked") and r["source"] and r["retry"]<=now and ver_busy<VERIFY_WORKERS and (stock+ver_busy<STOCK_TARGET or not pr[0] or not pr[2]):
                         if ready.verified(q["id"]):continue
                         running[verification.submit(verify,q,r["source"])]=("verify",q,k,r)
                         keys.add(k);ver_busy+=1
