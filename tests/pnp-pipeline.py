@@ -848,6 +848,28 @@ class TestReconcile(unittest.TestCase):
         reconcile.reconcile_gap(GAP, desk=FakeDesk(), gh=gh, git=FakeGit(remote=SHA))
         self.assertEqual(state.load(GAP)["state"], "REJECTED")
 
+    def test_repeat_rejection_is_not_a_new_verdict_event(self):
+        from missions.pnp import ledger
+        new_state("PR_OPEN", commit_sha=SHA, pr_number=123)
+        gh = FakeGH()
+        gh.get_pr = lambda n: {**owned_pr_identity(), "url": "u", "head_sha": SHA, "state": "open"}
+        gh.pr_comments = lambda n: [verdict_comment(SHA, "REJECTED")]
+        with mock.patch.object(ledger, "mark") as mark:
+            for _ in range(3):
+                reconcile.reconcile_gap(GAP, desk=FakeDesk(), gh=gh, git=FakeGit(remote=SHA))
+            events = [c for c in mark.call_args_list if c.args and c.args[0] == "verdict"]
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0].kwargs["sha"], SHA)
+            self.assertEqual(events[0].kwargs["pr"], 123)
+            new_sha = "b"*40
+            state.update(GAP, state="PR_OPEN", commit_sha=new_sha, external_verdict="pending")
+            gh.get_pr = lambda n: {**owned_pr_identity(), "url": "u", "head_sha": new_sha, "state": "open"}
+            gh.pr_comments = lambda n: [verdict_comment(new_sha, "REJECTED")]
+            reconcile.reconcile_gap(GAP, desk=FakeDesk(), gh=gh, git=FakeGit(remote=new_sha))
+            events = [c for c in mark.call_args_list if c.args and c.args[0] == "verdict"]
+            self.assertEqual(len(events), 2)
+            self.assertEqual(events[-1].kwargs["sha"], new_sha)
+
     def test_checker_acceptance_without_merge_is_not_terminal(self):
         new_state("PR_OPEN", commit_sha=SHA, pr_number=123)
         gh = FakeGH()

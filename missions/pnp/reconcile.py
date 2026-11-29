@@ -222,7 +222,8 @@ def reconcile_gap(gap_id, desk=None, gh=None, git=None, observed=None):
         if rec["state"] in ("PUSHED", "SIGNED", "LOCAL_CHECKED") and pr.get("head_sha") != rec.get("commit_sha"):
             state.update(gap_id, pending_pr_number=number, failure_reason="PR recovery head mismatch")
             return {"gap": gap_id, "result": "invalid-pr", "state": rec["state"]}
-        state.update(gap_id, pr_number=number, pr_url=pr.get("url"))
+        if rec.get("pr_number") != number or rec.get("pr_url") != pr.get("url"):
+            state.update(gap_id, pr_number=number, pr_url=pr.get("url"))
         current = state.load(gap_id)
         if current["state"] in ("PR_OPEN", "REJECTED") and not current.get("queued_lease") and pr.get("head_sha") == current.get("commit_sha"):
             verdict = current_verdict(gh.pr_comments(number), current.get("commit_sha"), gh.repository_id)
@@ -232,6 +233,7 @@ def reconcile_gap(gap_id, desk=None, gh=None, git=None, observed=None):
                 latest = state.load(gap_id)
                 if latest["state"] in ("PR_OPEN", "REJECTED") and not latest.get("queued_lease") and latest.get("commit_sha") == current.get("commit_sha"):
                     before = latest["state"]
+                    previous_verdict = latest.get("external_verdict")
                     if pr.get("merged") is True and verdict in (None, "ACCEPTED"):
                         # A merge of our own identity-validated PR is definitive:
                         # the desk credits the step at merge. The checker does not
@@ -241,18 +243,20 @@ def reconcile_gap(gap_id, desk=None, gh=None, git=None, observed=None):
                         # without a merge is still handled below and stays nonterminal.
                         latest.update(state="ACCEPTED", external_verdict="ACCEPTED", queued_lease=None)
                         from . import ledger
-                        ledger.mark("verdict", gap_id, verdict="ACCEPTED")
+                        ledger.mark("verdict", gap_id, verdict="ACCEPTED", sha=latest.get("commit_sha"), pr=number)
                     elif pr.get("state") == "closed" and not pr.get("merged"):
                         latest.update(state="STALE", failure_reason="PR closed without merge", queued_lease=None)
                     elif verdict in ("REJECTED", "REFUSED"):
                         latest.update(state="REJECTED", external_verdict=verdict, queued_lease=None)
-                        from . import ledger
-                        ledger.mark("verdict", gap_id, verdict=verdict)
+                        if before != "REJECTED" or previous_verdict != verdict:
+                            from . import ledger
+                            ledger.mark("verdict", gap_id, verdict=verdict, sha=latest.get("commit_sha"), pr=number)
                     elif verdict == "FAULT":
                         latest.update(external_verdict="FAULT")
                     elif verdict == "ACCEPTED":
                         latest.update(external_verdict="ACCEPTED")
-                    state.save(latest)
+                    if latest["state"] != before or latest.get("external_verdict") != previous_verdict:
+                        state.save(latest)
                     if latest["state"] != before:
                         state.event(gap_id, "state", {"to": latest["state"], "sha": latest.get("commit_sha")})
             from . import jobs
