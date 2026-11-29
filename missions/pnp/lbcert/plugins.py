@@ -47,6 +47,12 @@ def fingerprint(gen):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("monosix.py","monotone_witness.py","onenot.py","dontcare.py"))
         files.append(parent.parent.parent/"lbparse.py")
+    # These adapters share the promise parser, semantic evaluator and Lean
+    # emitter. A repair there must invalidate previous refusals as well.
+    if parent.name in ("matrixsmall", "matrix8"):
+        files.append(parent.parent/"promise"/"gen.py")
+    if parent.name=="cofactor_lb":
+        files.extend(helper/f for f in ("biclique.py","lsearch.c","screen_binary.py"))
     if parent.name=="zz_lbcert":
         files.extend(parent.parent.parent/f for f in ("lbassemble.py","lbgen.py","lbparse.py"))
     if parent.name=="gateelim_residual":
