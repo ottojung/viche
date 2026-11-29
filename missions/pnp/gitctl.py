@@ -4,8 +4,10 @@ The publisher is the only caller.  Repository, remote, branch, author,
 committer and signing key are fixed in config.py; no candidate or worker
 prompt can supply them.
 """
+import fcntl
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 
@@ -51,6 +53,40 @@ def run(argv, cwd=None, check=True, env=None):
     return p
 
 
+def run_group(argv, cwd=None, check=True, env=None, timeout=90):
+    """Run a subprocess in its own session, killing the whole group on timeout.
+
+    git fetch spawns a `git index-pack --stdin` grandchild. With plain
+    subprocess.run(timeout=...) only the direct fetch child is killed on
+    timeout, leaving index-pack orphaned (PPID 1) holding tmp_pack_* files and
+    burning CPU. Running in a separate session and SIGKILLing the process group
+    reaps the grandchild too. Kept separate from run() so the many ordinary
+    callers (and the hermetic tests that mock subprocess.run) keep the simple,
+    fully testable subprocess.run path.
+    """
+    if cwd is None:
+        cwd = config.CACHE_DIR
+        os.makedirs(cwd, exist_ok=True)
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True,
+                            start_new_session=True)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        stdout, stderr = proc.communicate()
+        raise subprocess.TimeoutExpired(argv, timeout, output=stdout, stderr=stderr)
+    p = subprocess.CompletedProcess(argv, proc.returncode, stdout, stderr)
+    if check and p.returncode != 0:
+        raise GitError("%s failed (%d): %s" %
+                       (" ".join(argv[:4]), p.returncode,
+                        p.stderr.strip()[:600]))
+    return p
+
+
 def upstream_url():
     return "https://github.com/" + github.repository_name(config.UPSTREAM_ID) + ".git"
 
@@ -61,13 +97,26 @@ def fork_url():
 
 def ensure_mirror():
     os.makedirs(config.CACHE_DIR, exist_ok=True)
-    if not os.path.exists(os.path.join(MIRROR, "HEAD")):
-        run(["git", "clone", "--bare", "--quiet", fork_url(), MIRROR])
-    # Upstream objects are needed to build from a pinned public base SHA.
-    run(["git", "--git-dir=" + MIRROR, "fetch", "--quiet", upstream_url(),
-         "+refs/heads/main:refs/remotes/upstream/main"])
-    return run(["git", "--git-dir=" + MIRROR, "rev-parse",
-                "refs/remotes/upstream/main"]).stdout.strip()
+    # Publisher, knowledge scan and catalog observer all call this. A bare
+    # upstream fetch on the large fork.git takes minutes under load; concurrent
+    # fetches time out against each other and orphan index-pack grandchildren.
+    # Serialize across processes with a lock file next to the cache.
+    lock_path = os.path.join(config.CACHE_DIR, "mirror.lock")
+    fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if not os.path.exists(os.path.join(MIRROR, "HEAD")):
+            run(["git", "clone", "--bare", "--quiet", fork_url(), MIRROR])
+        # Upstream objects are needed to build from a pinned public base SHA.
+        # Give this large fetch an explicit, generous timeout and kill its whole
+        # process group on expiry so no index-pack child is leaked.
+        run_group(["git", "--git-dir=" + MIRROR, "fetch", "--quiet", upstream_url(),
+                   "+refs/heads/main:refs/remotes/upstream/main"], timeout=300)
+        return run(["git", "--git-dir=" + MIRROR, "rev-parse",
+                    "refs/remotes/upstream/main"]).stdout.strip()
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
 
 
 def remote_branch_sha(branch):
