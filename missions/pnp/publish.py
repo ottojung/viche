@@ -138,6 +138,7 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
 
     # Renew the lease before submitting; 410 means someone else settled it.
     if rec.get("lease") and not correction and not resume and not rec.get("pr_number"):
+        observed = time.time()
         try:
             if desk.beat(rec["lease"]) == 410:
                 state.stale_lease(gap_id, rec["lease"], "lease returned 410 at submission")
@@ -146,8 +147,9 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
             raise
         except Exception as e:
             _retry_later(gap_id, "lease renewal failed: %s" % e)
-        state.update(gap_id, lease_expires_at=time.time() +
-                     config.LEASE_TTL_SECONDS)
+        if not state.record_lease_renewal(gap_id, rec["lease"],
+                                          getattr(desk, "last_expires_at", None), observed):
+            raise StopPublish("assignment changed during lease renewal")
     timer.lap("preflight")
 
     branch = rec.get("branch") or config.branch_for(gap_id)
@@ -213,6 +215,7 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
             current = state.load(gap_id)
             if current["state"] in ("STALE", "RELEASED") or current.get("lease") != rec.get("lease"):
                 raise StopPublish("gap settled during local build")
+            observed = time.time()
             try:
                 live = desk.beat(current["lease"])
             except Exception as e:
@@ -220,7 +223,9 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
             if live == 410:
                 state.stale_lease(gap_id, current["lease"], "lease lost during build")
                 raise StopPublish("lease lost during build")
-            state.update(gap_id, lease_expires_at=time.time() + config.LEASE_TTL_SECONDS)
+            if not state.record_lease_renewal(gap_id, current["lease"],
+                                              getattr(desk, "last_expires_at", None), observed):
+                raise StopPublish("assignment changed during lease recheck")
         state.intent(gap_id, "signed_commit",
                      {"base": base_sha, "path": rec["path"]})
         try:
@@ -320,9 +325,13 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
             # Recheck only when resuming a signed/pushed proof: the old beat
             # may no longer be live. Existing PRs can always be recovered.
             if resume:
+                observed = time.time()
                 try:
                     if desk.beat(rec["lease"]) == 410:
                         _stop(gap_id, "lease ended before PR creation")
+                    if not state.record_lease_renewal(gap_id, rec["lease"],
+                                                      getattr(desk, "last_expires_at", None), observed):
+                        raise StopPublish("assignment changed before PR creation")
                 except StopPublish:
                     raise
                 except Exception as exc:

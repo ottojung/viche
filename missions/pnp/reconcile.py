@@ -7,7 +7,7 @@ import os
 import re
 import time
 
-from . import config, desk as desk_mod, gitctl, github, state, frontier
+from . import config, desk as desk_mod, gitctl, github, state, frontier, lease_clock
 
 VERDICT = re.compile(
     r"^Checked on the base repository at commit `([0-9a-f]{9,40})`\.\s+"
@@ -39,8 +39,7 @@ def _heartbeat(gap_id, rec, desk, force=False):
             "LEASED", "RESEARCHING", "CANDIDATE_READY", "LOCAL_CHECKED"):
         return
     now = time.time()
-    last = rec.get("lease_expires_at") or 0
-    if not force and now < last - config.LEASE_TTL_SECONDS + config.BEAT_INTERVAL_SECONDS:
+    if not force and not lease_clock.due(rec, now):
         return
     try:
         status = desk.beat(rec["lease"])
@@ -48,10 +47,9 @@ def _heartbeat(gap_id, rec, desk, force=False):
         return
     if status == 410:
         state.stale_lease(gap_id, rec["lease"], "lease returned 410")
-    else:
-        exp = getattr(desk, "last_expires_at", None)
-        state.update(gap_id, lease_expires_at=exp if isinstance(exp, float) and exp > now
-                     else now + config.LEASE_TTL_SECONDS)
+    elif status == 200:
+        state.record_lease_renewal(gap_id, rec["lease"],
+                                   getattr(desk, "last_expires_at", None), now)
 
 
 def recover_fault(gap_id, rec, desk, gh):

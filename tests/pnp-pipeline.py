@@ -53,6 +53,7 @@ def new_state(status="CANDIDATE_READY", **extra):
     fields = dict(state="CANDIDATE_READY", statement=STATEMENT,
                   module=MODULE, path=PATH, imports=[],
                   lease="lease-1", lease_expires_at=time.time() + 1200,
+                  lease_beat_at=time.time(),
                   candidate_digest=hashlib.sha256(GOOD.encode()).hexdigest())
     fields.update(extra)
     fields["state"] = status
