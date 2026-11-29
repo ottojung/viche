@@ -93,7 +93,7 @@ class Tests(unittest.TestCase):
 
     def test_kind_bias_uses_three_of_four_requests_and_only_fresh_evidence(self):
         from missions.pnp import posting_kind
-        observed={"at":NOW,"positive":736,"negative":1173,"positive_match":429,"negative_match":0}
+        observed={"schema":2,"at":NOW,"prove":736,"refute":1173,"prove_match":429,"refute_match":0}
         state.atomic_write(posting_kind.path(),json.dumps(observed))
         snap={"complete":True,"observed":NOW,"ordinary":100,"offerable":100}
         d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
@@ -101,19 +101,40 @@ class Tests(unittest.TestCase):
         self.assertEqual(d.kinds,["prove","prove","prove",None,"prove"])
         self.assertIsNone(posting_kind.choose({},dict(snap,observed=NOW+200),NOW+200))
         self.assertIsNone(posting_kind.choose({},dict(snap,complete=False),NOW))
-        state.atomic_write(posting_kind.path(),json.dumps(dict(observed,negative_match=1000)))
+        state.atomic_write(posting_kind.path(),json.dumps(dict(observed,refute_match=1200)))
         self.assertIsNone(posting_kind.choose({},snap,NOW))
 
     def test_kind_summary_is_advisory_and_excludes_contested_or_unavailable(self):
         from missions.pnp import posting_kind
-        snapshot={"gaps":{str(i):{"level":"solid"} for i in range(1,7)}}
+        snapshot={"gaps":{str(i):{"level":"solid","kind":"refute" if i==2 else "prove"} for i in range(1,7)}}
         snapshot["gaps"]["6"]["level"]="open"
         def row(i, statement, **kw):
             return dict({"id":str(i),"statement":statement,"offerable_now":True},**kw)
         rows=[row(1,"True"),row(2,"¬ False"),row(3,"True",pr_open=True),
               row(4,"True",offerable_now=False),row(5,"unknown"),row(6,"True"),row(1,"True")]
         self.assertEqual(posting_kind.summarize(snapshot,rows,lambda x:x=="True"),
-                         {"positive":2,"negative":1,"positive_match":1,"negative_match":0})
+                         {"prove":2,"refute":1,"prove_match":1,"refute_match":0})
+
+    def test_kind_bias_uses_actual_kind_and_sparse_advantage(self):
+        from missions.pnp import posting_kind
+        snap={"complete":True,"observed":NOW}
+        observed={"schema":2,"at":NOW,"prove":415,"refute":168,
+                  "prove_match":66,"refute_match":0}
+        state.atomic_write(posting_kind.path(),json.dumps(observed))
+        mem={}
+        self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
+                         ["prove","prove","prove",None])
+        state.atomic_write(posting_kind.path(),json.dumps(dict(
+            observed,prove_match=0,refute_match=24)))
+        self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
+                         ["refute","refute","refute",None])
+        state.atomic_write(posting_kind.path(),json.dumps(dict(observed,schema=1)))
+        self.assertIsNone(posting_kind.choose(mem,snap,NOW))
+        rows=[{"id":"L-meta-1","statement":"¬ False","offerable_now":True}]
+        raw={"gaps":[{"id":"L-meta-1","level":"solid","kind":"prove"}],"open_gaps":1}
+        normalized=allocator.frontier.normalize(raw,NOW)
+        self.assertEqual(posting_kind.summarize(normalized,rows,lambda _:True),
+                         {"prove":1,"refute":0,"prove_match":1,"refute_match":0})
 
     def test_single_open_research_lease_when_high_value_available(self):
         d=Desk([(False,"L-meta-"+str(i)) for i in range(2,6)]+[(True,"L-meta-1")])

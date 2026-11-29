@@ -43,6 +43,7 @@ def normalize(raw, now):
                      "parallel": count(item.get("parallel")),
                      "points": count(item.get("points")),
                      "level": item.get("level") if item.get("level") in ("warmup","solid","hard","open") else None,
+                     "kind": item.get("kind") if item.get("kind") in ("prove","refute","search","cut","value") else None,
                      "title": item.get("title", "")[:300] if isinstance(item.get("title"), str) else ""}
     total = count(raw.get("open_gaps"))
     return {"observed": now, "source_updated_at": raw.get("updated_at"), "complete": total == len(rows),
