@@ -55,6 +55,11 @@ RANKS = ["ok", "watch", "short", "critical"]
 GIB = 1024 ** 3
 HISTORY_KEEP = 14 * 86400
 SAMPLE_EVERY = 600
+# A net-loss rate needs a long enough baseline: ~13-minute allocator/checkpoint
+# oscillations free and refill several GiB, and treating each short drop as a
+# sustained rate produced a false "full in about 1 h". Rates are only taken
+# between samples at least this far apart (Act 29 s.6 instrument accuracy).
+MIN_RATE_SAMPLE_SECONDS = 1800
 
 DEFAULT_POLICY = {
     "disk_used_pct": [70, 80, 90],          # watch, short, critical
@@ -368,13 +373,19 @@ def record_sample(rows, fs, mem, current):
 
 
 def _net_loss_rates(rows, label):
-    """Positive net-loss rates between consecutive samples; reclaim jumps excluded."""
+    """Positive net-loss rates between consecutive samples; reclaim jumps excluded.
+
+    Samples closer than MIN_RATE_SAMPLE_SECONDS are not used: a several-GiB
+    swing over a ~13-minute allocator/checkpoint cycle is oscillation, not a
+    sustained drain, and must not be read as one (Act 29 s.6 instrument accuracy).
+    """
     rates = []
     ordered = sorted(rows, key=lambda r: int(r.get("at", 0)))
     for a, b in zip(ordered, ordered[1:]):
-        dt = (int(b["at"]) - int(a["at"])) / 3600.0
-        if dt <= 0:
+        dt_seconds = int(b["at"]) - int(a["at"])
+        if dt_seconds < MIN_RATE_SAMPLE_SECONDS:
             continue
+        dt = dt_seconds / 3600.0
         lost = a["fs"][label]["avail"] - b["fs"][label]["avail"]
         if lost > 0:
             rates.append(lost / dt)
@@ -387,9 +398,12 @@ def forecast_hours(rows, label, avail_now, current):
     A one-off reclamation inside the lookback leaves the oldest sample's free
     space close to today's, so the naive endpoint rate looks tiny and inflates
     the forecast.  Use the median of positive sub-window rates over the most
-    recent six hours (reclaims, where free space rises, are excluded).  Fall
+    recent six hours (reclaims, where free space rises, are excluded).  Rates
+    between samples less than MIN_RATE_SAMPLE_SECONDS apart are ignored, so a
+    short-interval oscillation drop is not treated as a sustained drain.  Fall
     back to the whole lookback and then to the single-sample two-point rate so
-    sparse histories and the smoke fixtures keep working.
+    sparse histories and the smoke fixtures keep working.  All status thresholds,
+    the used_pct status and the min_free floor are unchanged.
     """
     window = [r for r in rows if 7200 <= current - int(r.get("at", 0)) <= 86400 and label in r.get("fs", {})]
     if not window:

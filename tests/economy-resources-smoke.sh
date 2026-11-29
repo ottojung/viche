@@ -86,6 +86,23 @@ printf '{"at":%s,"fs":{"state":{"avail":%s}}}\n' \
 run $NOW >/dev/null
 jq -e '.resources["disk:state"].hours_to_full > 9 and .resources["disk:state"].hours_to_full < 11' "$report" >/dev/null
 
+# Oscillation: ~13-minute allocator/checkpoint swings must not be read as a
+# sustained drain and produce a false sub-hour time-to-full (P-1795912692-7738).
+reset; fs 220 27
+NOW_EPOCH=$NOW python3 - <<'PY' > "$d/state/economy/resource-history.jsonl"
+import json, os
+GIB = 1073741824
+now = int(os.environ["NOW_EPOCH"]); n = 111
+for i in range(n):
+    base = 20 + 7.0 * i / (n - 1)          # net recovery, not a drain
+    a = base + (2.0 if i % 2 == 0 else -1.5)  # ~13-min oscillation
+    if i == n - 1:
+        a = 27.0
+    print(json.dumps({"at": now - (n - 1 - i) * 780, "fs": {"state": {"avail": int(a * GIB)}}}))
+PY
+run $NOW >/dev/null
+jq -e '.resources["disk:state"].hours_to_full == null or .resources["disk:state"].hours_to_full > 24' "$report" >/dev/null
+
 # Inodes: exhausted inodes make a roomy disk short.
 reset; printf '{"state":{"total":%s,"avail":%s,"files":1000,"ffree":50}}\n' "$(( 1000 * GIB ))" "$(( 900 * GIB ))" > "$d/fs.json"
 run $NOW | jq -e '.overall == "critical"' >/dev/null
