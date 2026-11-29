@@ -55,6 +55,17 @@ RANKS = ["ok", "watch", "short", "critical"]
 GIB = 1024 ** 3
 HISTORY_KEEP = 14 * 86400
 SAMPLE_EVERY = 300
+# Adjacent samples on this box are ~10 minutes apart while the allocator/checkpoint
+# cycle frees and refills several GiB every ~13 minutes. A net-loss rate over one
+# such short gap reads an oscillation dip as a sustained ~16 GiB/h drain and can
+# produce a false "full in about 1 h". Rates are only taken between samples at
+# least this far apart (Act 29 s.6 instrument accuracy).
+MIN_RATE_SAMPLE_SECONDS = 1800
+# Observed peak-to-trough free-space swing of that oscillation. A time-to-full is
+# only credible when free space actually fell by more than one swing over the
+# analysis window; otherwise there is no sustained drain to forecast.
+OSCILLATION_SWING_GIB = 8.0
+RECENT_SWING_GIB = 4.0  # half a swing, for the corroborating short window
 
 DEFAULT_POLICY = {
     "disk_used_pct": [70, 80, 90],          # watch, short, critical
@@ -368,67 +379,114 @@ def record_sample(rows, fs, mem, current):
 
 
 def _net_loss_rates(rows, label):
-    """Positive net-loss rates between consecutive samples; reclaim jumps excluded."""
+    """Positive net-loss rates between samples at least MIN_RATE_SAMPLE_SECONDS apart.
+
+    Each sample is compared with the most recent earlier sample far enough behind
+    it (downsampling), so a ~13-minute oscillation cycle cannot by itself be read
+    as a sustained drain. Reclaim jumps, where free space rises, are excluded.
+    """
     rates = []
     ordered = sorted(rows, key=lambda r: int(r.get("at", 0)))
-    for a, b in zip(ordered, ordered[1:]):
-        dt = (int(b["at"]) - int(a["at"])) / 3600.0
-        if dt <= 0:
-            continue
-        lost = a["fs"][label]["avail"] - b["fs"][label]["avail"]
-        if lost > 0:
-            rates.append(lost / dt)
+    for j, b in enumerate(ordered):
+        tb = int(b["at"])
+        for i in range(j - 1, -1, -1):
+            span = tb - int(ordered[i]["at"])
+            if span < MIN_RATE_SAMPLE_SECONDS:
+                continue
+            lost = int(ordered[i]["fs"][label]["avail"]) - int(b["fs"][label]["avail"])
+            if lost > 0:
+                rates.append(lost / (span / 3600.0))
+            break
     return rates
 
 
-def historical_forecast_hours(rows, label, avail_now, current):
-    """Hours until the filesystem is full at a robust recent net-loss rate.
+def _robust_rate(rows, label):
+    """Median positive downsampled net-loss rate, or None if not corroborated."""
+    rates = _net_loss_rates(rows, label)
+    if len(rates) >= 2:
+        rate = statistics.median(rates)
+        if rate > 0:
+            return rate
+    return None
 
-    A one-off reclamation inside the lookback leaves the oldest sample's free
-    space close to today's, so the naive endpoint rate looks tiny and inflates
-    the forecast.  Use the median of positive sub-window rates over the most
-    recent six hours (reclaims, where free space rises, are excluded).  Fall
-    back to the whole lookback and then to the single-sample two-point rate so
-    sparse histories and the smoke fixtures keep working.
+
+def _window_rate(rows, label, avail_now, current, swing_gib):
+    """Sustained net-loss rate, gated on a real swing-sized fall across the window."""
+    then = min(rows, key=lambda r: int(r["at"]))
+    hours = (current - int(then["at"])) / 3600.0
+    net = int(then["fs"][label]["avail"]) - avail_now
+    if hours <= 0 or net < swing_gib * GIB:
+        return None
+    rate = _robust_rate(rows, label)
+    return rate if rate is not None else net / hours
+
+
+def _rapid_rate(rows, label, avail_now, current):
+    """Rate of a fresh multi-GiB fall that is still a new window low.
+
+    The short-window detector must not wait hours of history to notice a real
+    incident, but an oscillation dip recovers: when any recent sample had no
+    more free space than today, today is not a new low and the drop is treated
+    as oscillation rather than a sustained fall.
     """
-    window = [r for r in rows if 7200 <= current - int(r.get("at", 0)) <= 86400 and label in r.get("fs", {})]
-    if not window:
-        window = [r for r in rows if 3600 <= current - int(r.get("at", 0)) <= 7200 and label in r.get("fs", {})]
-    if not window:
+    recent = [r for r in rows
+              if 300 <= current - int(r.get("at", 0)) <= 2700 and label in r.get("fs", {})]
+    if not recent:
         return None
-    for cutoff in (6 * 3600, None):
-        subset = ([r for r in window if current - int(r.get("at", 0)) <= cutoff]
-                  if cutoff is not None else window)
-        rates = _net_loss_rates(subset, label)
-        if len(rates) >= 2:
-            rate = statistics.median(rates)
-            if rate > 0:
-                return round(avail_now / rate, 1)
-    then = min(window, key=lambda r: r["at"])
-    hours = (current - then["at"]) / 3600.0
-    lost = then["fs"][label]["avail"] - avail_now
-    if hours <= 0 or lost <= 0:
+    lookback = [r for r in rows
+                if 0 < current - int(r.get("at", 0)) <= 7200 and label in r.get("fs", {})]
+    if any(int(r["fs"][label]["avail"]) <= avail_now for r in lookback):
         return None
-    return round(avail_now / (lost / hours), 1)
+    rate = None
+    for row in recent:
+        age = current - int(row["at"])
+        loss = int(row["fs"][label]["avail"]) - avail_now
+        if loss >= GIB:
+            candidate = loss / (age / 3600.0)
+            rate = candidate if rate is None else max(rate, candidate)
+    return rate
 
 
 def forecast_hours(rows, label, avail_now, current):
-    """Retain the longer-horizon forecast, but detect a new rapid fall now.
+    """Hours until full at a corroborated, oscillation-robust net-loss rate.
 
-    The historical estimator deliberately uses older samples. Without this
-    short window, a fresh multi-GiB incident is invisible for two hours.
-    Only a measured net loss of at least 1 GiB over 5–45 minutes qualifies.
+    A one-off reclaim leaves the oldest endpoint close to today's free space, so
+    the naive endpoint rate inflates the forecast; a median of positive downsampled
+    sub-window rates is used instead (Act 29 s.6). A short allocator/checkpoint
+    oscillation frees and refills several GiB every ~13 minutes, so a forecast is
+    emitted only when free space genuinely fell by more than one observed swing
+    across the window; a shorter corroborating window is gated on half a swing.
+    Status thresholds, the used_pct status and the min_free floor are unchanged.
     """
-    historical = historical_forecast_hours(rows, label, avail_now, current)
-    recent = []
-    for row in rows:
-        age = current - int(row.get("at", 0))
-        if 300 <= age <= 2700 and label in row.get("fs", {}):
-            loss = row["fs"][label]["avail"] - avail_now
-            if loss >= GIB:
-                recent.append(avail_now / (loss / (age / 3600)))
-    estimates = recent + ([historical] if historical is not None else [])
-    return round(min(estimates), 2) if estimates else None
+    candidates = []
+    window = [r for r in rows if 7200 <= current - int(r.get("at", 0)) <= 86400 and label in r.get("fs", {})]
+    if not window:
+        window = [r for r in rows if 3600 <= current - int(r.get("at", 0)) <= 7200 and label in r.get("fs", {})]
+    if window:
+        for cutoff in (6 * 3600, None):
+            subset = ([r for r in window if current - int(r.get("at", 0)) <= cutoff]
+                      if cutoff is not None else window)
+            if not subset:
+                continue
+            rate = _window_rate(subset, label, avail_now, current, OSCILLATION_SWING_GIB)
+            if rate is not None and rate > 0:
+                candidates.append(round(avail_now / rate, 1))
+                break
+    # Corroborate a fresh rapid fall without re-reading an oscillation dip.
+    recent = [r for r in rows
+              if MIN_RATE_SAMPLE_SECONDS <= current - int(r.get("at", 0)) <= 5400
+              and label in r.get("fs", {})]
+    if len(recent) >= 2:
+        rate = _window_rate(recent + [{"at": current, "fs": {label: {"avail": avail_now}}}],
+                            label, avail_now, current, RECENT_SWING_GIB)
+        if rate is not None and rate > 0:
+            candidates.append(round(avail_now / rate, 2))
+    # A fresh, still-falling incident must not wait for hours of history, but an
+    # oscillation dip that has recovered must not masquerade as one.
+    rate = _rapid_rate(rows, label, avail_now, current)
+    if rate is not None and rate > 0:
+        candidates.append(round(avail_now / rate, 2))
+    return round(min(candidates), 2) if candidates else None
 
 
 # ---- evaluation -------------------------------------------------------------

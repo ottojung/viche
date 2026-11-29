@@ -64,6 +64,40 @@ printf '{"at":%s,"fs":{"state":{"avail":%s}}}\n' "$((NOW - 300))" "$((402 * GIB)
 run $NOW | jq -e '.overall == "critical"' >/dev/null
 jq -e '.resources["disk:state"].hours_to_full < 18' "$report" >/dev/null
 
+# Oscillation: ~13-minute allocator/checkpoint swings at the production ~780 s
+# sample cadence must not be read as a sustained drain. History nets +7 GiB
+# (recovery), so there must be no sub-hour time-to-full. Requiring *consecutive*
+# gaps >=1800 s would skip every pair, silence the robust estimator and let the
+# naive endpoint fallback reintroduce the false sub-hour figure.
+reset; fs 220 27
+NOW_EPOCH=$NOW python3 - <<'PY' > "$d/state/economy/resource-history.jsonl"
+import json, os
+GIB = 1073741824
+now = int(os.environ["NOW_EPOCH"]); n = 111
+for i in range(n):
+    base = 20.0 + 7.0 * i / (n - 1)          # net recovery, not a drain
+    a = base + (2.0 if i % 2 == 0 else -1.5)  # ~13-min oscillation
+    if i == n - 1:
+        a = 27.0
+    print(json.dumps({"at": now - (n - 1 - i) * 780, "fs": {"state": {"avail": int(a * GIB)}}}))
+PY
+run $NOW >/dev/null
+jq -e '.resources["disk:state"].hours_to_full == null or .resources["disk:state"].hours_to_full > 24' "$report" >/dev/null
+
+# The estimator must NOT be dead at that cadence: a genuine sustained ~6 GiB/h
+# fall sampled every ~780 s still produces a finite time-to-full.
+reset; fs 1000 400
+NOW_EPOCH=$NOW python3 - <<'PY' > "$d/state/economy/resource-history.jsonl"
+import json, os
+GIB = 1073741824
+now = int(os.environ["NOW_EPOCH"])
+for i in range(13):
+    a = 400.0 + i * 1.3
+    print(json.dumps({"at": now - i * 780, "fs": {"state": {"avail": int(a * GIB)}}}))
+PY
+run $NOW >/dev/null
+jq -e '.resources["disk:state"].hours_to_full > 0 and .resources["disk:state"].hours_to_full < 100' "$report" >/dev/null
+
 # Under 5 GiB free is critical whatever the percentage.
 reset; fs 100000 4
 run $NOW | jq -e '.overall == "critical"' >/dev/null
