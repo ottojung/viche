@@ -132,7 +132,10 @@ def admit(gid,digest,auth):
                 or r.get("gap")!=gid):return result("rejected","exact receipt identity")
         checks.append("bytes")
         q=prelease.metadata(gid)
-        guarded=prelease.audited(q,raw)
+        scope=prelease.family_scope(q,cfg)
+        if r.get("readback_scope")!=scope:
+            return result("deferred","readback authorization changed")
+        guarded=prelease.audited(q,raw,scope=scope)
         if (r.get("guarded_sha256")!=prelease.sha(guarded)
                 or r.get("statement_sha256")!=prelease.sha(q["statement"].encode())
                 or r.get("module")!=q["module"]):
@@ -163,6 +166,8 @@ def admit(gid,digest,auth):
         if reason:return result("deferred",reason)
         checks.append("availability")
         if enabled()!=auth:return result("deferred","authorization changed before record")
+        if scope is not None and prelease.readback_scope(cfg)!=scope:
+            return result("deferred","readback authorization changed before record")
         if not ready.record(gid,r,raw,private=True):return result("deferred","record conflict")
         return result("promoted","exact private proof admitted")
     except BlockingIOError:return result("deferred","checker busy")
