@@ -11,6 +11,19 @@ from unittest.mock import patch, Mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 class Fairness(unittest.TestCase):
+    def test_known_bad_nonmono6_is_quarantined_at_discovery_and_run(self):
+        from missions.pnp.lbcert import plugins
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ("nonmono6", "working"):
+                (root/name).mkdir()
+                (root/name/"gen.py").write_text("def matches(s): return True\n")
+            with patch.object(plugins, "ROOT", d):
+                self.assertEqual(set(plugins.discover()), {"working"})
+                with patch.object(plugins.managed_process, "run") as run:
+                    self.assertEqual(plugins.run("nonmono6","L-meta-1","in","out")[0],3)
+                    run.assert_not_called()
+
     def test_runtime_fingerprint_tracks_helper_and_data_not_docs(self):
         from missions.pnp.lbcert import autosolve as a
         with tempfile.TemporaryDirectory() as d:
