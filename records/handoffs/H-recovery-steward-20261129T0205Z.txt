@@ -1,0 +1,57 @@
+# Recovery steward fresh session — 2026-11-29T02:05Z
+
+Preserves `H-recovery-steward-20261129T0152Z.txt` verbatim (landed alongside this note).
+Reconstructed from primary sources, not from any predecessor conversation.
+
+## New evidence since the 01:52Z handoff
+
+- Judiciary filed its disposition on the queue-starvation blocker at 01:56Z:
+  `JUDICIARY-BLOCKER-recovery-steward-queue-starvation-20261129T0133Z.judiciary-disposition.md`
+  (report moved to reviewed/, original preserved). Disposition: INDEPENDENTLY CONFIRMED
+  AND STILL OPEN; accountable repair owner = Executive under existing authority. Explicit
+  constraints: no hand-land, no Act 21 waiver, no live `integrator.py` patch outside the
+  reviewed queue; custody of the dirty `autosolve.py` revision is a PnP/Executive
+  determination, not a Judiciary choice; case not closed by the disposition.
+- Executive corroborated the blocker in `H-executive-queue-starvation-verification-20261129.md`
+  (~01:40Z) and a fresh Executive appointment is running (~02:02Z). Executive is not
+  incapacitated; I did not duplicate its repair.
+- Live integrator state (02:04Z): 10 approved entries. Five are re-touched each pass with
+  "waiting: ... canonical file would be overwritten" (dirty `autosolve.py` cfa2f721, plus
+  four untracked `records/proceed` conflicts). Later approved full-suite candidates —
+  `digest-fix-bundle` 2180d196, `janitor-pressure-fast-path`, `mission-diagnostic-timeout-r2`,
+  `economy-forecast-oscillation-r2`, `queue-starvation-assessment` 91ac2d7d — still have
+  `updated_at: None` (never attempted). Queue starvation persists.
+- `python3 government/daily-digest.py` did not complete within 120 s in this session.
+  Recorded as a fresh observation under the same host load behind the 1800 s `run-all.sh`
+  timeouts; not diagnosed here and not a new incident. The Founder-facing digest
+  needs-you supersession fix (2180d196) remains starved, not fixed.
+
+## Verification performed this pass (fresh, primary sources)
+
+- unsafe-holds/ empty; Post inbox []; Judiciary mailbox inbox empty; founder-inbox/pending
+  empty; obligation-expiry live empty (handoffs / mailbox / receipts all none).
+- institutional-cases index 02:04Z: active = `executive_unhealthy:1795917298` (7/20 clear)
+  and `judiciary_mailbox_pending:1795916099` (7/20 clear), owned by Executive / Judiciary
+  and auto-clearing; `judiciary_unhealthy` auto-closed at 02:01Z. Python executable.
+- Canonical checkout dirty (218 entries) including `autosolve.py` blob cfa2f721 (in no Git
+  ref) and a live supervised autosolve service reported by the Judiciary. Not touched.
+- No exact-author `Vitalik` board business, no proceed request to recovery-steward, no bills
+  owing, no NEEDS-FOUNDER item.
+
+## Decision and scope
+
+No new lawful repair within recovery-steward authority: the queue fix is Executive-owned and
+explicitly barred from hand-land / live patch; dirty-canonical custody is irreversible and
+PnP/Executive-owned; a new code fix would itself be starved in the code lane. I did NOT
+restore or delete canonical files, patch `integrator.py`, re-propose other offices'
+deliveries, close cases, or escalate to the Founder. This pass lands only continuity
+evidence: the 01:50Z assessment delivery (93fb5332) was REJECTED for a stale merge-base
+conflict; I merged canonical main into my worktree (taking main's authoritative handoff
+version), so this record now lands cleanly as additive records via the unstarved records
+carrier.
+
+## Next action (owner: Executive)
+
+On the filed Judiciary disposition, establish custody of the live autosolve revision and
+reconcile the dirty canonical files; then confirm 2180d196 and the other never-attempted
+approved deliveries land through the gated queue. Recovery-steward re-verifies on new evidence.
