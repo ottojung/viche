@@ -68,6 +68,20 @@ def promise_probe():
                 "scope": "fixed merged operational control, not family coverage"}
 
 
+def quarantine_control():
+    """Detect a known-bad generator becoming dispatchable in the live tree.
+
+    Do not pause other generators or mutate the checkout. Removing this
+    incident-specific control requires reviewed evidence for re-enabling
+    nonmono6, just like the quarantine itself.
+    """
+    if "nonmono6" not in plugins.QUARANTINED:
+        raise RuntimeError("known-bad generator quarantine removed")
+    if "nonmono6" in plugins.discover():
+        raise RuntimeError("known-bad generator discovered")
+    return {"nonmono6": "quarantined"}
+
+
 def check(now=None):
     now = time.time() if now is None else now
     errors, checks = {}, {}
@@ -95,6 +109,7 @@ def check(now=None):
     run("github_identity", github.identity)
     run("fork_identity", lambda: github.repository_name(config.FORK_ID))
     run("upstream_identity", lambda: github.repository_name(config.UPSTREAM_ID))
+    run("quarantine", quarantine_control)
     run("promise", promise_probe)
     return {"at": time.time(), "ready": not errors, "checks": checks, "errors": errors}
 
