@@ -35,6 +35,19 @@ def proc_alive(pid):
         return True
 
 
+def owner_gone(pid, marker_mtime):
+    if not proc_alive(pid):
+        return True
+    try:
+        fields=Path("/proc",str(pid),"stat").read_text().rsplit(")",1)[1].split()
+        ticks=int(fields[19])
+        boot=int(next(line.split()[1] for line in Path("/proc/stat").read_text().splitlines() if line.startswith("btime ")))
+        started=boot+ticks/os.sysconf("SC_CLK_TCK")
+        return started>marker_mtime+2
+    except (OSError,ValueError,IndexError,StopIteration):
+        return False
+
+
 def active_writers(repo):
     """Legacy uncoordinated fetches must drain before maintenance."""
     root=os.fsencode(str(repo))
@@ -88,7 +101,7 @@ def eligible(path, root, now):
             return s
         if not PACK.fullmatch(path.name):return None
         m=KEEP.fullmatch(path.read_text())
-        if not m or m[2]!=socket.gethostname() or proc_alive(int(m[1])):
+        if not m or m[2]!=socket.gethostname() or not owner_gone(int(m[1]),s.st_mtime):
             return None
         if not path.with_suffix(".pack").is_file() or not path.with_suffix(".idx").is_file():
             return None
@@ -129,16 +142,22 @@ def clean(repo, dry=False, force=False, automatic=False):
                 except (OSError,ValueError):last=0
                 if 0<=time.time()-last<600:
                     return {"status":"not-due"}
-                state.atomic_write(str(stamp),str(time.time())+"\n")
             if active_writers(repo):
                 return {"status":"deferred-legacy-writer"}
+            if automatic:
+                state.atomic_write(str(stamp),str(time.time())+"\n")
             before=available(root)
             removed=[]; saved=0
             for p in sorted(root.iterdir()):
                 s=eligible(p,root,time.time())
-                if s is None or referenced(p):continue
+                if s is None:continue
+                # Keep files are only transient lock markers, not objects.
+                # Exact owner-death plus the exclusive writer lock suffices.
+                # For partial pack data, require a live descriptor scan.
+                if TEMP.fullmatch(p.name) and referenced(p):continue
                 if not dry:
-                    if identity(p.lstat())!=identity(s) or referenced(p):continue
+                    if identity(p.lstat())!=identity(s):continue
+                    if TEMP.fullmatch(p.name) and referenced(p):continue
                     p.unlink()
                 removed.append(p.name);saved+=s.st_blocks*512
             if removed:

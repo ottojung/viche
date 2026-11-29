@@ -1174,6 +1174,10 @@ case "$mode" in
             printf '%s level=%s used_pct=%s avail_kb=%s inode_pct=%s device=%s\n' \
                 "$ts" "$level" "$fs_used_pct" "$fs_avail_kb" "$ino_used_pct" "$fs_dev" > "$_pressure_tmp"
             mv "$_pressure_tmp" "$jstate/pressure-status"
+            # Cheap producer-level observations survive a busy inventory lock.
+            if [ -f "$town/government/janitor-hotspots.py" ]; then
+                VICHE_STATE_ROOT="$state" timeout -k 1 8 python3 "$town/government/janitor-hotspots.py" >/dev/null 2>&1 || :
+            fi
         else
             exit 1
         fi
@@ -1252,6 +1256,9 @@ case "$mode" in
         if [ -f "$jstate/alerts.log" ]; then
             printf 'recent alerts:\n'
             tail -n 8 "$jstate/alerts.log"
+        fi
+        if [ -f "$jstate/hotspots.json" ]; then
+            printf 'fast producer hotspots: %s\n' "$(cat "$jstate/hotspots.json")"
         fi
         if [ -f "$jstate/growth.tsv" ]; then
             printf 'top growers (KB):\n'

@@ -93,6 +93,8 @@ def fresh(mirror, status, now=None):
 def launch():
     # The worker owns the long-running lock. The short launch lock suppresses
     # storms of detached children before any worker has acquired it.
+    if report().get("next_retry_at",0)>time.time():
+        return
     try:
         with lock("mirror-launch.lock"):
             p=cache()/"mirror-launched"
@@ -130,8 +132,18 @@ def refresh(mirror, upstream, fork):
             if fresh(mirror,previous):
                 return previous
             start=time.time()
-            write_report(status="refreshing",started_at=start,previous_revision=current(mirror))
+            if previous.get("next_retry_at",0)>start:
+                return {"status":"backoff"}
+            from . import mirror_storage
+            if mirror_storage.active_writers(Path(mirror).resolve()):
+                return {"status":"deferred-legacy-writer"}
+            old=current(mirror)
+            failures=int(previous.get("failures",0))
+            write_report(status="refreshing",started_at=start,previous_revision=old,failures=failures)
             try:
+                fs=os.statvfs(cache())
+                if fs.f_bavail*fs.f_frsize<12*GIB:
+                    raise OSError("mirror refresh deferred below 12 GiB reserve")
                 if not (Path(mirror)/"HEAD").exists():
                     checked(["git","clone","--bare","--quiet",fork,str(mirror)],600,8*GIB)
                 gd=["git","--git-dir="+str(mirror)]
@@ -143,13 +155,25 @@ def refresh(mirror, upstream, fork):
                 args=gd+["fetch","--quiet","--no-tags","--no-auto-maintenance"]
                 if old: args+=["--negotiation-tip="+REF]
                 args += [upstream,"+refs/heads/main:"+REF]
-                checked(args,900,8*GIB)
+                # A remote HEAD probe is cheap. Do not fetch a corpus which
+                # we already hold at the same verified reference.
+                remote=checked(["git","ls-remote",upstream,"refs/heads/main"],30)
+                lines=remote.splitlines()
+                if len(lines)!=1 or len(lines[0].split())!=2:
+                    raise RuntimeError("upstream main reference unavailable")
+                advertised,ref=lines[0].split()
+                if ref!="refs/heads/main" or len(advertised)!=40 or any(c not in "0123456789abcdef" for c in advertised):
+                    raise RuntimeError("invalid upstream main reference")
+                if advertised!=old:
+                    checked(args,900,8*GIB)
                 revision=current(mirror)
                 if not revision:raise RuntimeError("missing fetched main")
-                result={"status":"ok","revision":revision,"started_at":start,"finished_at":time.time()}
+                result={"status":"ok","revision":revision,"started_at":start,"finished_at":time.time(),"failures":0}
             except (OSError,RuntimeError,TimeoutError) as exc:
+                failures=min(failures+1,10)
                 result={"status":"deferred","previous_revision":current(mirror),
-                        "started_at":start,"finished_at":time.time(),"reason":str(exc)[-500:]}
+                        "started_at":start,"finished_at":time.time(),"reason":str(exc)[-500:],
+                        "failures":failures,"next_retry_at":time.time()+min(1800,90*2**(failures-1))}
             write_report(**result)
             return result
     except BlockingIOError:

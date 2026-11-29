@@ -26,7 +26,9 @@ class MirrorTest(unittest.TestCase):
             git(repo,"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false","commit","-qm","first")
             sha=git(repo,"rev-parse","HEAD")
             dest=root/"cache/fork.git"
-            with patch.object(config,"CACHE_DIR",str(dest.parent)):
+            with patch.object(config,"CACHE_DIR",str(dest.parent)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
                 self.assertEqual(mirror.refresh(dest,str(repo),str(repo))["revision"],sha)
                 self.assertEqual(mirror.ensure(dest,True),sha)
                 with mirror.lock():
