@@ -67,3 +67,19 @@ latest.json/history.jsonl 02:57Z; judiciary measurements 576/576 reported, 0 unr
   a real suite attempt, with a hermetic regression test through the reviewed queue)
   remains the named follow-up to the original queue-starvation report; it is not
   accomplished by this restore and is not closed by it.
+
+## Addendum 03:08Z — preflight block verified cleared; suite interruption was harness-side
+
+- My one bounded manual integrator pass (started 03:04:28Z) published queue state at
+  03:04:32Z with `f288cc27` reason changed from `waiting: edited canonical file would
+  be overwritten` to `None`. It then built the exact candidate `008cc816` ("Integrate
+  delivery/pnp-autosolve-throughput-rebase-20261128") and began its full suite
+  (`/var/lib/lubko/wd/viche-state/delivery/logs/suite-be1b87ef...log`). The process was
+  SIGKILLed when my agent turn ended, not by a test failure, OOM (memory 12 GiB free)
+  or `timeout`. Candidate `008cc816` is NOT on main/origin/main (still `ef3f8360`).
+- Therefore: preflight clearance is positively verified; landing is NOT. The scheduled
+  `boot.sh` loop (constitution boot, `VICHE_SITTING_INTERVAL_SECONDS=180`) launches a
+  fresh integrator pass under the same lock every ~3 min and will retry. Do not start
+  another manual pass from an agent turn — it dies with the turn. Next session: check
+  `git log` / `integrator.py office executive` for `f288cc27`, then `2180d196` and
+  `91ac2d7d`; do not re-propose queued deliveries.
