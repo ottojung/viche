@@ -301,16 +301,22 @@ class Desk:
             # failure into "no gaps" (fail closed).
             if "gap" in data:
                 record_retry(data,proof_of)
+                if proof_of is None:
+                    from . import desk_hint
+                    desk_hint.record(data,time.time(),level,kind)
                 from . import ledger
                 ledger.mark("offer_declined",proof_of or "ordinary",
                             retry_after_s=data.get("retry_after_s"),note=str(data.get("note") or "")[:200],
-                            holding=data.get("holding"),capacity=data.get("capacity"),requested_kind=kind)
+                            holding=data.get("holding"),capacity=data.get("capacity"),requested_kind=kind,requested_level=level)
                 return None
             raise DeskError("desk next is missing gap key")
         if lease is None:
             raise DeskError("desk next offered a gap without a lease")
         if not isinstance(gap, dict):
             raise DeskError("desk gap is not an object")
+        if proof_of is None:
+            from . import desk_hint
+            desk_hint.clear()
         return {"gap": gap, "lease": lease, **{k: data[k] for k in ("shard", "shards") if k in data}}
 
     def beat(self, lease):

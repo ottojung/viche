@@ -239,11 +239,33 @@ esac
 MOCK
 chmod +x "$d/bin/df"
 export DF_TARGET=$q/measured-item
+# A tiny real file may use zero allocated blocks (inline data or delayed
+# allocation). This fixture is about keeping candidate DU distinct from
+# measured DF and the stale ledger size, not about filesystem allocation.
+REAL_DU=$(command -v du)
+export REAL_DU
+cat > "$d/bin/du" <<'MOCK'
+#!/bin/sh
+if [ "${3:-}" = "$DF_TARGET" ]; then
+    printf '23\t%s\n' "$DF_TARGET"
+    exit 0
+fi
+exec "$REAL_DU" "$@"
+MOCK
+chmod +x "$d/bin/du"
 /bin/sh "$town/government/janitor.sh" reclaim-quarantined
-[ ! -d "$q/measured-item" ]
-grep -q 'candidate_du_kb=[1-9][0-9]* device_avail_before_kb=100 device_avail_after_kb=107 measured_device_delta_kb=7' \
-    "$state/janitor/actions.log"
+[ ! -d "$q/measured-item" ] || {
+    grep -F 'measured-item' "$state/janitor/actions.log" >&2 || :
+    echo 'measured fixture not reclaimed' >&2; exit 1;
+}
+grep -q 'candidate_du_kb=23 device_avail_before_kb=100 device_avail_after_kb=107 measured_device_delta_kb=7' \
+    "$state/janitor/actions.log" || {
+    grep -F 'measured-item' "$state/janitor/actions.log" >&2 || :
+    echo 'independent DU/DF measurement mismatch' >&2; exit 1;
+}
 ! grep -q 'candidate_du_kb=999999' "$state/janitor/actions.log"
+"$REAL_RM" -f "$d/bin/du"
+unset REAL_DU
 # Restore the critical-capacity df fixture for later integration coverage.
 cat > "$d/bin/df" <<'MOCK'
 #!/bin/sh

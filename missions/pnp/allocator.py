@@ -238,14 +238,24 @@ def fill(d, mem, now, snapshot):
                      and type(row.get("held")) is int and type(row.get("parallel")) is int
                      and row["held"]<row["parallel"] for row in rows.values())
             levels=snapshot.get("offerable_levels")
-            hard_fallback=(quiet_open and isinstance(levels,dict)
+            # When exact catalog counts are available, do not infer a free
+            # open unit merely from held < parallel.
+            if isinstance(levels,dict) and not levels.get("open"):
+                high=False
+            from . import desk_hint
+            hint=desk_hint.choose(mem,snapshot,now,held,batch)
+            no_solid=(isinstance(levels,dict) and not levels.get("solid")
+                      and frontier.ordinary_count(snapshot,now) is not None)
+            warmup_probe=(not batch and no_solid and bool(levels.get("warmup"))
+                          and now-mem.get("last_warmup_probe",0)>=300)
+            hard_fallback=((quiet_open or (no_solid and not levels.get("warmup"))) and isinstance(levels,dict)
                            and not levels.get("open") and type(levels.get("hard")) is int and levels["hard"]>0)
             # A bounded high-value probe may use a genuinely spare slot even
             # while another lease is live research. The desk advertises these
             # units far above a random solid posting lease; this neither
             # preempts the research lease nor fills an already full pool.
             open_probe=(not batch and (high or hard_fallback)
-                        and desk.lease_limit()>1 and (len(held)==desk.lease_limit()-1 or quiet_open)
+                        and desk.lease_limit()>1 and (len(held)==desk.lease_limit()-1 or quiet_open or hard_fallback or no_solid)
                         and now-mem.get("last_open_probe",0)>=300)
             # Value units are not ordinary solid proofs. One bounded research
             # probe when the public catalog shows a genuine available hard value
@@ -255,7 +265,7 @@ def fill(d, mem, now, snapshot):
             value_probe=(not batch and not open_probe
                          and frontier.ordinary_count(snapshot,now) is not None
                          and type(values) is int and values>0
-                         and (quiet_empty or snapshot.get("nonvalue")==0
+                         and (quiet_empty or no_solid or snapshot.get("nonvalue")==0
                               or now<mem.get("posting_retry_at",0)
                               or (values>=10 and len(held) in (0,desk.lease_limit()-1)))
                          and not any(r.get("value_packet") for r in held)
@@ -265,7 +275,7 @@ def fill(d, mem, now, snapshot):
             reserve=bool(seen and any(freshness.available(g,snapshot,seen[g])
                        and not state.load(g) and not ready.verified(g)
                        for g in seen))
-            if not batch and reserve and not open_probe and not value_probe and desk.lease_limit()>1 and len(held)>=desk.lease_limit()-1:
+            if not batch and reserve and not open_probe and not value_probe and not hint and not warmup_probe and desk.lease_limit()>1 and len(held)>=desk.lease_limit()-1:
                 break
             if stock_priority and old_target:
                 gid,old_target=old_target,None
@@ -274,22 +284,30 @@ def fill(d, mem, now, snapshot):
                     acquired.append(result)
                     continue
                 if desk.retry_until()>time.time():break
-            if open_probe:
+            if hint:
+                level=hint["level"]
+                lane="research" if level in ("hard","open") else "posting"
+                desk_hint.consume(mem,hint,now)
+            elif open_probe:
                 level,lane=("hard" if hard_fallback else "open"),"research"
                 mem["last_open_probe"]=now
             elif value_probe:
                 level,lane="hard","research"
                 mem["last_value_probe"]=now
+            elif warmup_probe:
+                level,lane="warmup","posting"
+                mem["last_warmup_probe"]=now
             else:
                 level,lane="solid","posting"
-                if quiet_empty or now < mem.get("posting_retry_at",0):
+                if quiet_empty or no_solid or now < mem.get("posting_retry_at",0):
                     if old_target:
                         result=ready_attempt(old_target,d,mem,now,held,"checked_stock")
                         if result:acquired.append(result)
                     break
             before={r["gap_id"] for r in held}
             from . import posting_kind
-            kind=posting_kind.choose(mem,snapshot,now) if lane=="posting" else "value" if value_probe else None
+            kind=(hint["kind"] if hint else "value" if value_probe else
+                  posting_kind.choose(mem,snapshot,now) if level=="solid" else None)
             result=cli.acquire(SimpleNamespace(hard=level in ("open","hard"),another=bool(held),
                                 level=level,work_lane=lane,kind=kind),d,report=False)
             new={r["gap_id"] for r in cli.held_records()}-before
@@ -301,7 +319,7 @@ def fill(d, mem, now, snapshot):
                 continue
             if result==2 or desk.retry_until()>time.time():
                 break
-            if level=="solid":
+            if level in ("solid","warmup"):
                 mem["posting_retry_at"]=now+NULL_RETRY_SECONDS
                 break
     return acquired
