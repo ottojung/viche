@@ -59,15 +59,9 @@ def fork_url():
     return "git@github.com:" + github.repository_name(config.FORK_ID) + ".git"
 
 
-def ensure_mirror():
-    os.makedirs(config.CACHE_DIR, exist_ok=True)
-    if not os.path.exists(os.path.join(MIRROR, "HEAD")):
-        run(["git", "clone", "--bare", "--quiet", fork_url(), MIRROR])
-    # Upstream objects are needed to build from a pinned public base SHA.
-    run(["git", "--git-dir=" + MIRROR, "fetch", "--quiet", upstream_url(),
-         "+refs/heads/main:refs/remotes/upstream/main"])
-    return run(["git", "--git-dir=" + MIRROR, "rev-parse",
-                "refs/remotes/upstream/main"]).stdout.strip()
+def ensure_mirror(require_fresh=False):
+    from . import mirror
+    return mirror.ensure(MIRROR, require_fresh=require_fresh)
 
 
 def remote_branch_sha(branch):

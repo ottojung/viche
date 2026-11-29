@@ -190,7 +190,7 @@ def scan(refresh=False):
     if not work:
         return {"active": 0, "matches": 0}
     if refresh:
-        gitctl.ensure_mirror()
+        gitctl.ensure_mirror(require_fresh=True)
     count = 0
     with corpus.open_index() as db:
         revision = corpus.update(db)

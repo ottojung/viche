@@ -1,0 +1,167 @@
+"""Single-flight upstream mirror refresh, independent of caller time limits."""
+import contextlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from . import config, state
+
+FRESH = 120
+RETRY = 90
+REF = "refs/remotes/upstream/main"
+GIB = 1024**3
+
+
+def cache():
+    p = Path(config.CACHE_DIR)
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def report():
+    try:
+        return json.loads((cache()/"mirror-refresh.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def write_report(**data):
+    state.atomic_write(str(cache()/"mirror-refresh.json"), json.dumps(data,sort_keys=True)+"\n")
+
+
+@contextlib.contextmanager
+def lock(name="mirror-write.lock"):
+    with (cache()/name).open("a") as fd:
+        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        yield
+
+
+def command(args, seconds=30, floor=None):
+    """Kill the complete Git subprocess group on timeout or emergency floor."""
+    p = subprocess.Popen(args,cwd=cache(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                         text=True,start_new_session=True)
+    end = time.monotonic()+seconds
+    completed=False
+    try:
+        while True:
+            try:
+                out,err = p.communicate(timeout=min(5,max(.1,end-time.monotonic())))
+                completed=True
+                return subprocess.CompletedProcess(args,p.returncode,out,err)
+            except subprocess.TimeoutExpired:
+                if time.monotonic()>=end:
+                    raise TimeoutError("mirror command exceeded deadline")
+                if floor is not None:
+                    fs=os.statvfs(cache())
+                    if fs.f_bavail*fs.f_frsize<floor:
+                        raise OSError("mirror emergency disk reserve threatened")
+    finally:
+        if not completed:
+            try: os.killpg(p.pid,signal.SIGTERM)
+            except ProcessLookupError: pass
+            try: p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                try: os.killpg(p.pid,signal.SIGKILL)
+                except ProcessLookupError: pass
+                p.communicate()
+
+
+def checked(args, seconds=30, floor=None):
+    r=command(args,seconds,floor)
+    if r.returncode:
+        raise RuntimeError("Git mirror command failed: "+r.stderr[-500:])
+    return r.stdout.strip()
+
+
+def current(mirror):
+    if not (Path(mirror)/"HEAD").exists():
+        return None
+    r=command(["git","--git-dir="+str(mirror),"rev-parse","--verify",REF+"^{commit}"],10)
+    return r.stdout.strip() if r.returncode==0 else None
+
+
+def fresh(mirror, status, now=None):
+    now=time.time() if now is None else now
+    return (status.get("status")=="ok" and 0<=now-status.get("finished_at",0)<FRESH
+            and status.get("revision")==current(mirror))
+
+
+def launch():
+    # The worker owns the long-running lock. The short launch lock suppresses
+    # storms of detached children before any worker has acquired it.
+    try:
+        with lock("mirror-launch.lock"):
+            p=cache()/"mirror-launched"
+            try:last=float(p.read_text())
+            except (OSError,ValueError):last=0
+            if 0<=time.time()-last<RETRY:
+                return
+            state.atomic_write(str(p),str(time.time())+"\n")
+            subprocess.Popen([sys.executable,"-m","missions.pnp.mirror","refresh"],
+                             cwd=Path(__file__).resolve().parents[2],
+                             stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL,start_new_session=True)
+    except BlockingIOError:
+        pass
+
+
+def ensure(mirror, require_fresh=False):
+    from .gitctl import GitError
+    revision=current(mirror)
+    status=report()
+    if revision and fresh(mirror,status):
+        return revision
+    launch()
+    # Existing pinned base is a valid Git commit, not a claim of freshness.
+    # A fresh scout must never withdraw evidence on the old snapshot.
+    if revision and not require_fresh:
+        return revision
+    raise GitError("upstream mirror refresh pending; retry later")
+
+
+def refresh(mirror, upstream, fork):
+    try:
+        with lock():
+            previous=report()
+            if fresh(mirror,previous):
+                return previous
+            start=time.time()
+            write_report(status="refreshing",started_at=start,previous_revision=current(mirror))
+            try:
+                if not (Path(mirror)/"HEAD").exists():
+                    checked(["git","clone","--bare","--quiet",fork,str(mirror)],600,8*GIB)
+                gd=["git","--git-dir="+str(mirror)]
+                # Prevent caller-triggered automatic GC from competing with the
+                # explicitly managed mirror maintenance operation.
+                checked(gd+["config","gc.auto","0"])
+                checked(gd+["config","maintenance.auto","false"])
+                old=current(mirror)
+                args=gd+["fetch","--quiet","--no-tags","--no-auto-maintenance"]
+                if old: args+=["--negotiation-tip="+REF]
+                args += [upstream,"+refs/heads/main:"+REF]
+                checked(args,900,8*GIB)
+                revision=current(mirror)
+                if not revision:raise RuntimeError("missing fetched main")
+                result={"status":"ok","revision":revision,"started_at":start,"finished_at":time.time()}
+            except (OSError,RuntimeError,TimeoutError) as exc:
+                result={"status":"deferred","previous_revision":current(mirror),
+                        "started_at":start,"finished_at":time.time(),"reason":str(exc)[-500:]}
+            write_report(**result)
+            return result
+    except BlockingIOError:
+        return {"status":"busy"}
+
+
+def interrupt(signum, frame):
+    raise InterruptedError("mirror worker interrupted")
+
+
+if __name__=="__main__":
+    from . import gitctl
+    signal.signal(signal.SIGTERM,interrupt)
+    signal.signal(signal.SIGINT,interrupt)
+    print(json.dumps(refresh(gitctl.MIRROR,gitctl.upstream_url(),gitctl.fork_url()),sort_keys=True))

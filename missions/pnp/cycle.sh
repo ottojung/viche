@@ -30,6 +30,12 @@ mkdir -p "${PNP_STATE_ROOT}/cache"
 nohup flock -n "${PNP_STATE_ROOT}/cache/retention.lock" \
     timeout 180 python3 -m missions.pnp.retention --limit 6 \
     </dev/null >"${PNP_STATE_ROOT}/cache/retention.log" 2>&1 &
+# Detached Git maintenance owns the same lock as the mirror fetch worker.
+# Its lifetime is not the lifetime of this short boot hook.
+nohup setsid python3 -m missions.pnp.mirror_storage --automatic \
+    </dev/null >"${PNP_STATE_ROOT}/cache/mirror-maintenance.log" 2>&1 &
+# Request an independently managed refresh even if no assignment needs one.
+python3 -c 'from missions.pnp import mirror; mirror.launch()' || :
 # Independent checked-proof scout. A slow fetch/index never blocks leasing,
 # publication, or the Executive. The lock prevents overlapping refreshes.
 mkdir -p "${PNP_STATE_ROOT:-/var/lib/lubko/wd/viche-state/pnp}/cache"
