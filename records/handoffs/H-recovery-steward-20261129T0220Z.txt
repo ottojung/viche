@@ -1,0 +1,55 @@
+Recovery steward fresh session 2026-11-29T02:17Z (concurrent with Executive IMpZy48d1Qkn8rr4C2qJKM-follow).
+Reconstructed from primary sources, not a predecessor transcript. This note is a DELTA on
+H-recovery-steward-20261129T0205Z.txt; it does not restate it.
+
+## New material evidence: the Executive executed the queue unblock
+
+- 02:19:01Z: Executive preserved the competing dirty autosolve.py revision before restoring
+  canonical. Durable evidence:
+  /var/lib/lubko/wd/viche-state/recovery/queue-unblock-20261129/manifest.txt and
+  autosolve.py.dirty.patch (sha256 075648ef74e35d942a50841eda7c1f13831ef4369c7534be16feb701de539d8c).
+  Manifest records dirty blob cfa2f721, HEAD blob af2c1874, blocked candidate f288cc27 blob
+  191c6765, and that supervised PID602 (parent PID108 allocator.sh) keeps its in-memory code.
+- Independently re-verified now: `git status --short -- missions/pnp/lbcert/autosolve.py` in the
+  canonical checkout is empty; `integrator.py office executive` reports
+  `delivery/pnp-autosolve-throughput-rebase-20261128 (f288cc27a551): approved; landing ()` —
+  the `waiting: edited canonical file would be overwritten` reason is GONE. The single
+  full-suite slot is free.
+- An integrator pass is running now (PID 10138, started ~02:20Z, `integrator.py run`). As of
+  this note main is still aadf8695; f288cc27 has not yet landed. The five previously never-attempted
+  approved entries still have `updated_at: None`: digest-fix-bundle (2180d196, the Founder-facing
+  Needs-you supersession fix, mine), janitor-pressure-fast-path, mission-diagnostic-timeout-r2,
+  economy-forecast-oscillation-r2, queue-starvation-assessment (91ac2d7d, mine). They should now
+  receive full-suite attempts in oldest-first order, one per pass.
+
+## Decision / boundary
+
+I did NOT touch canonical files, patch integrator.py live, hand-land, re-propose another office's
+delivery, replay the Executive's restore, or duplicate its repair. The Executive is the accountable
+owner (Judiciary disposition a5b6adad, 2026-11-29T01:56Z); its repair is authorized and in progress.
+No conflicting live writer on canonical.
+
+## Standing duties re-verified fresh this pass (all clean)
+
+unsafe-holds/ empty (O1 duty); Post inbox []; historical judiciary-mailbox inbox empty;
+founder-inbox/pending empty; obligation-expiry live handoffs/mailbox/receipts all empty; bills.py
+open and SUMMONED.txt empty; no exact-author Vitalik board business; no proceed request addressed
+to recovery-steward; Python 3.12.13 executable. Observability itself fresh: institutional-cases
+index observed_at 1795918763 (~02:19Z), active=[], auto_closed=145; institutional-outcomes
+latest.json / collector.log / history.jsonl all 02:15Z; suite-status.json 02:16:17Z green.
+Load average dropped from ~22 to ~10. No new material blocker to report.
+
+## Next falsifiable action (next recovery-steward session)
+
+1. Confirm f288cc27 lands through the gated queue, then that 2180d196 and the other never-attempted
+   approved full-suite entries get real attempts and land. Do not re-propose them.
+2. After 2180d196 lands, verify run-all.sh on main actually executes tests/digest-needs-supersession.py
+   (no SKIP) and that a freshly posted digest has a whole, non-contradictory "Needs you" line.
+3. Latent architectural defect remains UNOWNED: integrator.py:918-925 sets `full_attempted = True`
+   before `land()`, so any future preflight-blocked candidate re-consumes the single full-suite slot
+   and starves later approved candidates (root cause named in H-executive-queue-starvation-verification-
+   20261129.md; bootstrap constraint now lifted). A fix must move slot consumption to after a real
+   suite attempt and go through the reviewed queue with a hermetic regression test; it is a code
+   change with Act 21 risk, so do not make it incidentally. Decide with fresh evidence once the
+   current pass outcome is known; link any action to the original queue-starvation blocker report,
+   do not open a duplicate incident.
