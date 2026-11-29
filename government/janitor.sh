@@ -33,7 +33,7 @@ set -eu
 
 usage() {
     cat >&2 <<'EOF'
-Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches> [--dry-run]
+Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite> [--dry-run]
 EOF
 }
 
@@ -43,7 +43,7 @@ mode=${1:-}
 dry_run=0
 if [ "${2:-}" = "--dry-run" ]; then dry_run=1; fi
 case "$mode" in
-    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches) : ;;
+    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite) : ;;
     *) usage; exit 2 ;;
 esac
 
@@ -1077,6 +1077,29 @@ reclaim_idle_caches() {
     return 0
 }
 
+# Lossless archival of old audit snapshots. The producer now emits gzip;
+# this pass converts old raw snapshots under the same Janitor mutation lock.
+# It never discards logical evidence and preserves a legacy-reference reader.
+archive_suite() {
+    [ -f "$town/government/janitor-suite-archive.py" ] || return 0
+    [ "$reclaim_enabled" -eq 1 ] || return 0
+    _archive_limit=256
+    _archive_seconds=25
+    if [ "$mode" = archive-suite ]; then
+        _archive_limit=1024
+        _archive_seconds=60
+    fi
+    set -- archive --limit "$_archive_limit" --seconds "$_archive_seconds"
+    if [ "$dry_run" -eq 1 ]; then set -- "$@" --dry-run; fi
+    if _archive_result=$(VICHE_STATE_ROOT="$state" timeout -k 3 "$((_archive_seconds+10))" \
+        python3 "$town/government/janitor-suite-archive.py" "$@" 2>&1); then
+        log_append "$jstate/actions.log" "$ts suite-archive $_archive_result"
+        printf '%s\n' "$_archive_result"
+    else
+        log_append "$jstate/actions.log" "$ts suite-archive deferred reason=bounded-or-error"
+    fi
+}
+
 # --- concurrency lock ----------------------------------------------------------
 # One writer per state dir. Two janitor cycles running at once (observed
 # 2026-10-20: two inventory passes 41s apart) share $jstate/tmp/inventory.tsv
@@ -1172,6 +1195,7 @@ case "$mode" in
            && [ "$(severity "$level")" -ge 2 ]; then
             reclaim_idle_caches
         fi
+        if [ "$(severity "$level")" -ge 1 ]; then archive_suite; fi
         if due "$jstate/last-inventory" "$reclaim_interval"; then
             compute
             if [ "$level" = critical ]; then
@@ -1250,5 +1274,9 @@ case "$mode" in
     reclaim-idle-caches)
         compute
         reclaim_idle_caches
+        ;;
+    archive-suite)
+        compute
+        archive_suite
         ;;
 esac
