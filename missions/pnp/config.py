@@ -50,7 +50,7 @@ MAX_LEASES = 5
 # says beat every 5 minutes.  With the old 9/20-minute model the town renewed about every 14 min
 # and lost leases to expiry (25 of the last 41 STALE leases were 430-870 s past their last renewal).
 BEAT_INTERVAL_SECONDS = 4 * 60
-LEASE_TTL_SECONDS = 10 * 60
+LEASE_TTL_SECONDS = 10 * 60  # conservative fallback only; prefer desk expiry
 REQUEST_MIN_INTERVAL = 3.0           # be gentle with the desk
 
 # Desk gap ids are opaque but constrained (e.g. L-meta-582, L-gct-086).

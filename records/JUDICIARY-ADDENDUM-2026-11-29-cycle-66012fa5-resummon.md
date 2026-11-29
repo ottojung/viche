@@ -64,7 +64,6 @@ mandatory-case disposition and the one-time retrospective addenda already on
 record remain the durable result of this cycle. I changed no case state, law,
 correction trail or audit machinery, and sent no Post reply to untrusted
 correspondence.
-
 ---
 
 ## Dated correction and auto-close observation — 2026-11-29T17:25Z

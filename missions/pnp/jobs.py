@@ -169,8 +169,16 @@ def resume_postcheck(gap, rec):
     """
     from . import build_control, earlycheck, postcheck
     if (not postcheck.pending(rec) or earlycheck.inflight(rec)
-            or (rec.get("local_check_retry_at") or 0) > time.time()
-            or not build_control.resource_ready(rec)):
+            or (rec.get("local_check_retry_at") or 0) > time.time()):
+        return
+    if not build_control.resource_ready(rec):
+        # The reconciler is the only caller of resume_postcheck in production.
+        # Counting a resource deferral here is what actually opens the bounded
+        # same-PR correction path under sustained memory/disk pressure; the
+        # check itself is never launched, so postcheck.run cannot count it.
+        postcheck.note_deferral(
+            gap, rec, "local check deferred: host resource not ready",
+            required=rec.get("publisher_memory_required"))
         return
     fd = claim(gap)
     if fd is not None:

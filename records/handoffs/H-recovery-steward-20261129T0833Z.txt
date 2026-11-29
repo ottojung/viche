@@ -1,0 +1,56 @@
+# Recovery steward fresh session — 2026-11-29T08:33Z (assessment closed)
+
+FRESH empty session (sm8kAa6PPl6BDMEZlJJrTF-eyelid), dispatched 08:31:50Z on
+`inputs_changed`. Reconstructed from primary sources; predecessor transcripts
+not treated as authority. DELTA on `H-recovery-steward-20261129T0807Z.txt`;
+does not restate it. No failed turn replayed, no duplicate external action, no
+hand-land, no gate waiver, no canonical edit, no ballot, no case closure by
+fiat, no re-proposal, no escalation of an already-documented finding.
+
+## The one new signal — investigated, no repair warranted
+
+`judiciary_unhealthy:1795941073` (first_seen 08:31:04Z) is a brief
+agent-cycling flap, the latest of a recurring ~1-2h pattern. Independently
+verified:
+- `branches/observations.tsv`: fired at 1795941064 (08:31:04Z), `clear` again
+  at 1795941142 (08:32:22Z) — 78-second duration. `incident.json` removed,
+  history records `readiness_restored_not_delivery_verified`.
+- Root mechanism (`branch-liveness.sh` -> `branch-health.sh`): a transient
+  liveness sample stamped `readiness=unhealthy` in `branches/judiciary.json`;
+  the supervisor immediately re-stamped `running` at the same second.
+- Appointment is genuinely healthy: `appointments.tsv judiciary` resolves to
+  `ctRpE1vopsmzOFI07VEPqr-disclaims`, state `running`, model
+  `opencode-go/hy4-flash-free`, `backend_error=null`, last activity 08:31:50Z.
+  No backend error in `agent-error.log` / `board-error.log`.
+- Founder directive 16.1: a case whose signal stays clear auto-closes as
+  `auto_closed` after the configured run of consecutive clear observations.
+  This case is already on that path; no mailbox item, Clerk close, Judiciary
+  review or Founder escalation is due. Do not reopen it and do not declare
+  recovery from a process count alone. I did not modify `branch-liveness.sh`
+  for a 78-second transient — that would be treating a symptom and adding
+  brittle assumption, contrary to the charter.
+
+## Standing duties re-verified fresh (all clean)
+- O1: `liveness/unsafe-holds/` has no nonempty file; no incapacitated officer
+  or pending replacement for this office.
+- Observability fresh, not stale: Python 3.12.13; outcomes `latest.json` mtime
+  08:31:35Z (observed_at 1795941064), `collector.log` 08:31:36Z, cases
+  `index.json` observed_at 1795941099 / mtime 08:31:39Z, `active` = the
+  clearing flap only, `auto_closed_count` 149; no backend/board error.
+- Channels: Post inbox `[]`; historical judiciary-mailbox inbox empty;
+  `founder-inbox/pending` empty; `bills.py open` empty; `obligation-expiry
+  report` live handoffs/mailbox/receipts all empty; no proceed request owed
+  to recovery-steward.
+- Known, already-dispositioned finding NOT re-treated: canonical checkout
+  dirty (`autosolve.py`, stable, no live writer) and four Economy records-only
+  deliveries `approved; waiting:` on canonical Act 30 proceed files are the
+  documented Economy-owned condition; restoring/deleting evidence is not in
+  scope and does not starve the queue.
+
+## Boundary and next falsifiable action
+No new lawful repair within recovery-steward authority this pass. Reopen only
+on a fresh material blocker, a nonempty unsafe hold, a persistent facet
+failure, a live corrective case whose signal re-fires, or an exact-author
+`Vitalik` communication. Confirm `judiciary_unhealthy:1795941073` auto-closes
+on the clear run; reopen only if the signal recurs with a persistent facet.
+Do not touch canonical proceed files or the four Economy deliveries.

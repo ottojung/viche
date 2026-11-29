@@ -379,8 +379,8 @@ def tick(d=None, now=None, cached=False):
         state.atomic_write(memory_path(), json.dumps(mem, sort_keys=True)+"\n")
         if released:
             print("released by evaluator", released, flush=True)
-        # Renew due leases every tick (30 s cadence): the separate heartbeat loop sleeps 7 min,
-        # longer than half the desk's 10-minute lease.  _heartbeat only calls the desk when due.
+        # Renew due leases on every tick. Cadence is independent of the
+        # desk's changing TTL; _heartbeat only calls the desk when due.
         try:
             from . import reconcile
             for rec in cli.held_records():
