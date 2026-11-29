@@ -233,18 +233,32 @@ def allocated_free(path):
     return fs.f_bavail * fs.f_frsize
 
 
-def reclaim_compiled(path, max_files=1024):
+def reclaim_compiled(path, max_files=1024, publisher=False):
     """Reclaim only old, ignored generated outputs of terminal exact bindings."""
     path = Path(path)
-    root = Path(config.GAPS_DIR).resolve()
+    root = Path(config.WORKTREES_DIR if publisher else config.GAPS_DIR).resolve()
     if path.resolve() != path:
         return 0
     gap = path.relative_to(root).parts[0]
+    if not config.GAP_ID_RE.fullmatch(gap):
+        return 0
+    if publisher and path.parent != root:
+        return 0
     base = path / "lean/.lake/build"
     if not base.is_dir() or base.resolve() != base:
         return 0
     with staff.staffing_lock(), gap_lock(gap):
-        if not terminal(state.load(gap)) or not assignment.binding(path):
+        rec = state.load(gap)
+        if not terminal(rec):
+            return 0
+        if publisher:
+            if rec.get("worktree") != str(path):
+                return 0
+            head = git(path, "rev-parse", "HEAD").decode().strip()
+            if head not in (rec.get("commit_sha"), rec.get("base_sha")):
+                return 0
+            git(path, "cat-file", "-e", head + "^{commit}")
+        elif not assignment.binding(path):
             return 0
         if not idle(path) or git(path, "ls-files", "--", "lean/.lake/build"):
             return 0
@@ -326,10 +340,12 @@ def extra_clear(path):
     return True
 
 
-def pressure_turn(scan_limit=128, seconds=35):
-    """Bounded, cursor-based maintenance turn between staffing reconciliations."""
+def pressure_turn(scan_limit=512, seconds=35):
+    """Advance through individual worktrees, even inside a large gap."""
     free = build_control.disk_headroom()
-    if free is None or free >= 30 * build_control.GIB:
+    if free is None:
+        return {"status": "unknown-pressure", "saved_bytes": 0}
+    if free >= build_control.DISK_MAINTENANCE_TARGET:
         return {"status": "no-pressure", "saved_bytes": 0}
     root = Path(config.GAPS_DIR).resolve()
     if not root.is_dir():
@@ -340,15 +356,51 @@ def pressure_turn(scan_limit=128, seconds=35):
     gaps = sorted(p.name for p in root.iterdir() if config.GAP_ID_RE.fullmatch(p.name))
     if not gaps:
         return {"status": "no-gaps", "saved_bytes": 0}
-    prev = cursor.read_text().strip() if cursor.exists() else ""
-    index = bisect.bisect_right(gaps, prev)
+    raw = cursor.read_text().strip() if cursor.exists() else ""
+    try:
+        prev = json.loads(raw)
+        gap_before, path_before = prev["gap"], prev["path"]
+    except (ValueError, KeyError, TypeError):
+        gap_before, path_before = raw, None
+    index = bisect.bisect_left(gaps, gap_before) if path_before else bisect.bisect_right(gaps, gap_before)
     order = gaps[index:] + gaps[:index]
     end = time.monotonic() + seconds
     saved = checked = 0
     counts = collections.Counter()
+    position = {"gap":gap_before,"path":path_before}
+
+    def save_position(gap, path=None):
+        position.update(gap=gap,path=path)
+        state.atomic_write(str(cursor), json.dumps(position,sort_keys=True)+"\n")
+
+    def finish(status):
+        save_position(position["gap"],position["path"])
+        return {"status":status,"checked":checked,"saved_bytes":saved,
+                "counts":dict(counts),"cursor":dict(position)}
+
+    # Terminal publication worktrees are a distinct ownership class. Keep
+    # their Git/source and candidate intact, remove only known build outputs.
+    pub = Path(config.WORKTREES_DIR).resolve()
+    if pub.is_dir():
+        for path in sorted(pub.iterdir()):
+            if time.monotonic()>=end or saved >= 512*1024**2:
+                break
+            if not config.GAP_ID_RE.fullmatch(path.name) or not (path/"lean/.lake/build").is_dir():
+                continue
+            try:
+                n = reclaim_compiled(path,publisher=True)
+                saved += n
+                if n:
+                    counts["publisher_compiled"] += 1
+            except BlockingIOError:
+                counts["busy"] += 1
+                return finish("busy")
+            except (OSError,ValueError,subprocess.SubprocessError,backend.Uncertain):
+                counts["error"] += 1
+
     for gap in order[:scan_limit]:
         if time.monotonic() >= end:
-            break
+            return finish("bounded")
         try:
             rec = state.load(gap)
             if terminal(rec):
@@ -356,24 +408,41 @@ def pressure_turn(scan_limit=128, seconds=35):
                 paths = sorted(p for pat in ("attempts/*/workers/*/path", "attempts/*/path", "path")
                                for p in gd.glob(pat) if (p / ".git").is_file())
                 for path in paths:
+                    key = str(path.relative_to(gd))
+                    if gap == gap_before and path_before and key <= path_before:
+                        continue
                     if time.monotonic() >= end:
-                        # Do not advance past this partially inspected gap.
-                        return {"status": "bounded", "checked": checked, "saved_bytes": saved, "counts": dict(counts)}
+                        return finish("bounded")
                     n = reclaim_compiled(path)
                     saved += n
                     if n:
                         counts["compiled"] += 1
+                    # Durable progress for a gap with multiple attempts.
+                    position.update(gap=gap,path=key)
+                    if n:
+                        save_position(gap,key)
                 counts["terminal"] += 1
             checked += 1
-            state.atomic_write(str(cursor), gap + "\n")
+            position.update(gap=gap,path=None)
+            if checked % 16 == 0:
+                save_position(gap)
         except BlockingIOError:
             counts["busy"] += 1
-            break
+            return finish("busy")
         except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain):
             counts["error"] += 1
-            # Continue to other gaps; a damaged one cannot starve the scan.
-            state.atomic_write(str(cursor), gap + "\n")
-    return {"status": "complete", "checked": checked, "saved_bytes": saved, "counts": dict(counts)}
+            position.update(gap=gap,path=None)
+    return finish("complete")
+
+
+def record_pressure(result, before, after):
+    path = Path(config.CACHE_DIR, "retention-pressure-history.jsonl")
+    try:
+        previous = path.read_text().splitlines()[-511:]
+    except FileNotFoundError:
+        previous = []
+    row = {"at":time.time(),"before_available":before,"after_available":after,**result}
+    state.atomic_write(str(path),"\n".join([*previous,json.dumps(row,sort_keys=True)])+"\n")
 
 
 def sweep(limit=3):
@@ -412,4 +481,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not 1 <= args.limit <= 30:
         parser.error("limit must be 1..30")
-    print(json.dumps(pressure_turn() if args.pressure_turn else sweep(args.limit), sort_keys=True))
+    if args.pressure_turn:
+        before = build_control.disk_headroom()
+        result = pressure_turn()
+        record_pressure(result,before,build_control.disk_headroom())
+    else:
+        result = sweep(args.limit)
+    print(json.dumps(result,sort_keys=True))

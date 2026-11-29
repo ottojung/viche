@@ -23,7 +23,7 @@ while [ -f missions/pnp/staffing/controller.py ]; do
     now=$(date -u +%s)
     last=$(cat "$dir/last-retention-turn" 2>/dev/null || printf 0)
     case "$last" in ''|*[!0-9]*) last=0;; esac
-    if [ "$((now - last))" -ge 180 ]; then
+    if [ "$((now - last))" -ge 120 ]; then
         mkdir -p "$PNP_STATE_ROOT/cache"
         if flock -n "$PNP_STATE_ROOT/cache/retention.lock" \
             timeout -k 3 45 python3 -m missions.pnp.retention --pressure-turn \
