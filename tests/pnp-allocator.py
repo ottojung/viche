@@ -676,6 +676,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(mem["focus"],list(focus.key(c)))
         self.assertEqual(state.load(a["gap_id"])["state"],"LEASED")
 
+    def test_portfolio_can_switch_from_posting_lane_correction(self):
+        # focus.choose() keeps any eligible correction focus forever; the only
+        # escape is portfolio switch. REJECTED corrections are posting-lane
+        # records, so the exact correction identity must remain switchable or
+        # the mission stalls on an exhausted correction with no way out.
+        a,b,mem = self.portfolio_fixture()
+        c = state.create("L-meta-3", state="REJECTED", lease="old-correction",
+                         statement="False", pr_number=99, commit_sha="a"*40,
+                         local_check_status="failed", external_verdict="REJECTED",
+                         work_lane="posting", lease_expires_at=0)
+        att = support.attempt(c)
+        self.assertTrue(focus.correction(c))
+        self.assertEqual(portfolio.record("L-meta-3", att, allow_correction=True)["gap_id"], "L-meta-3")
+        mem["focus"] = list(focus.key(c))
+        state.atomic_write(allocator.memory_path(), json.dumps(mem))
+        self.assertEqual(focus.key(focus.current()), focus.key(c))
+        portfolio.submit("switch", b["gap_id"], support.attempt(b),
+                         "checked witness", "live research lease is provable",
+                         c["gap_id"], att)
+        portfolio.apply_switch(mem, time.time())
+        self.assertEqual(mem["focus"], list(focus.key(b)))
+        self.assertEqual(mem["last_switch"]["outcome"], "applied")
+
     def test_portfolio_rejects_switch_after_source_reacquired(self):
         a,b,mem=self.portfolio_fixture()
         portfolio.submit("switch",b["gap_id"],support.attempt(b),"lemma","b substantially easier",
