@@ -1,0 +1,14 @@
+{
+  "pigeons": 3,
+  "holes": 2,
+  "steps": 2,
+  "width": 3,
+  "pinned": 0,
+  "status": true,
+  "clauses": [
+    [
+      4
+    ],
+    []
+  ]
+}
