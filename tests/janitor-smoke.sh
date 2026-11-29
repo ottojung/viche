@@ -151,6 +151,14 @@ young_stamp=$((now - grace + 30))
 printf 'safe_reclaim_enabled=1\nreclaim_enabled=1\n' >> "$town/government/janitor.conf"
 /bin/sh "$town/government/janitor.sh" reclaim-quarantined
 [ ! -d "$q/old-item" ]
+# Verified compressed historical audit evidence is not disposable when grace expires.
+mkdir -p "$q/suite-compliance-archive-20261124T0357Z"
+printf 'historical audit\n' > "$q/suite-compliance-archive-20261124T0357Z/keep"
+printf '2026-01-01T00:00:00Z\t%s/branches\t%s/suite-compliance-archive-20261124T0357Z\t1\t%s\n' "$state" "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -f "$q/suite-compliance-archive-20261124T0357Z/keep" ]
+grep -q 'deferred=durable-audit-evidence' "$state/janitor/actions.log"
+grep -q 'suite-compliance-archive-20261124T0357Z' "$state/janitor/quarantined.tsv"
 [ -d "$q/new-item" ]
 [ -d "$q/bad-time-item" ]
 [ -d "$q/huge-time-item" ]

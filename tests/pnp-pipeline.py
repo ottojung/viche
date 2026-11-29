@@ -81,7 +81,8 @@ class TestGitRunCwd(unittest.TestCase):
             captured["cwd"] = cwd
             return FakeResult()
 
-        with mock.patch.object(gitctl.subprocess, "run", fake_run):
+        from missions.pnp import mirror
+        with mock.patch.object(mirror, "command", fake_run):
             gitctl.run(["git", "ls-remote", "--heads", "url", "refs/heads/x"])
         self.assertEqual(captured["cwd"], config.CACHE_DIR)
         self.assertTrue(os.path.isdir(config.CACHE_DIR))
@@ -98,7 +99,8 @@ class TestGitRunCwd(unittest.TestCase):
             captured["cwd"] = cwd
             return FakeResult()
 
-        with mock.patch.object(gitctl.subprocess, "run", fake_run):
+        from missions.pnp import mirror
+        with mock.patch.object(mirror, "command", fake_run):
             gitctl.run(["git", "rev-parse", "HEAD"], cwd="/example/worktree")
         self.assertEqual(captured["cwd"], "/example/worktree")
 

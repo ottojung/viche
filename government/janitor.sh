@@ -941,6 +941,15 @@ reclaim_quarantined() {
             printf '%s\t%s\t%s\t%s\t%s\n' "$row_ts" "$src" "$dest" "$size" "$qat" >> "$tmp"
             continue
         fi
+        # A compressed historical audit is still durable evidence, not a
+        # disposable quarantine artifact. Preserve the ledger row so the
+        # legacy-reference reader can locate its verified compressed bytes.
+        case "$src:$dest" in
+            "$state/branches:$quarantine_dir"/suite-compliance-archive-*)
+                log_append "$jstate/actions.log" "$ts action=reclaim deferred=durable-audit-evidence dest=$dest"
+                printf '%s\t%s\t%s\t%s\t%s\n' "$row_ts" "$src" "$dest" "$size" "$qat" >> "$tmp"
+                continue ;;
+        esac
         age=$((now - qat))
         if [ "$age" -lt "$quarantine_grace" ]; then
             printf '%s\t%s\t%s\t%s\t%s\n' "$row_ts" "$src" "$dest" "$size" "$qat" >> "$tmp"

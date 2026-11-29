@@ -42,8 +42,11 @@ def run(argv, cwd=None, check=True, env=None):
         # git subprocess from a durable directory unless a caller pins one.
         cwd = config.CACHE_DIR
         os.makedirs(cwd, exist_ok=True)
-    p = subprocess.run(argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE, text=True, timeout=90)
+    from . import mirror
+    try:
+        p = mirror.command(argv, seconds=90, cwd=cwd, env=env)
+    except TimeoutError as exc:
+        raise subprocess.TimeoutExpired(argv, 90) from exc
     if check and p.returncode != 0:
         raise GitError("%s failed (%d): %s" %
                        (" ".join(argv[:4]), p.returncode,

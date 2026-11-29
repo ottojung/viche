@@ -40,9 +40,9 @@ def lock(name="mirror-write.lock"):
         yield
 
 
-def command(args, seconds=30, floor=None):
+def command(args, seconds=30, floor=None, cwd=None, env=None):
     """Kill the complete Git subprocess group on timeout or emergency floor."""
-    p = subprocess.Popen(args,cwd=cache(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+    p = subprocess.Popen(args,cwd=cache() if cwd is None else cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                          text=True,start_new_session=True)
     end = time.monotonic()+seconds
     completed=False

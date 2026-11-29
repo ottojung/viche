@@ -147,28 +147,35 @@ def clean(repo, dry=False, force=False, automatic=False):
             if automatic:
                 state.atomic_write(str(stamp),str(time.time())+"\n")
             before=available(root)
-            removed=[]; saved=0
+            candidates=[]
             for p in sorted(root.iterdir()):
                 s=eligible(p,root,time.time())
                 if s is None:continue
-                # Keep files are only transient lock markers, not objects.
-                # Exact owner-death plus the exclusive writer lock suffices.
-                # For partial pack data, require a live descriptor scan.
                 if TEMP.fullmatch(p.name) and referenced(p):continue
+                candidates.append((p,s))
+            if candidates:
+                log({"status":"scratch-plan","files":[p.name for p,_ in candidates],
+                     "allocated_bytes":sum(s.st_blocks*512 for _,s in candidates),
+                     "before_available":before,"dry_run":dry})
+            removed=[];saved=0
+            for p,s in candidates:
                 if not dry:
-                    if identity(p.lstat())!=identity(s):continue
-                    if TEMP.fullmatch(p.name) and referenced(p):continue
-                    p.unlink()
+                    try:
+                        if identity(p.lstat())!=identity(s):continue
+                        if TEMP.fullmatch(p.name) and referenced(p):continue
+                        p.unlink()
+                    except FileNotFoundError:continue
                 removed.append(p.name);saved+=s.st_blocks*512
-            if removed:
-                log({"status":"scratch-plan" if dry else "scratch-reclaimed","files":removed,
+            if removed and not dry:
+                log({"status":"scratch-reclaimed","files":removed,
                      "allocated_bytes":saved,"before_available":before,"after_available":available(root)})
             ids,stats=packed(root)
             result={"status":"dry-run" if dry else "complete","scratch_files":len(removed),
                     "scratch_bytes":saved,"before":stats,"before_available":before,
                     "after_available":available(root)}
             if dry:return result
-            if not force and (stats["packs"]<32 or stats["packed_entries"]<1.5*max(1,len(ids))):
+            if not force and (stats["packs"]<4 or stats["pack_bytes"]<mirror.GIB or
+                              stats["packed_entries"]<1.5*max(1,len(ids))):
                 log(result);return result
             if active_writers(repo) or available(root)<12*mirror.GIB:
                 result["status"]="repack-deferred"
@@ -186,7 +193,7 @@ def clean(repo, dry=False, force=False, automatic=False):
                 # every such object to be readable before declaring success.
                 q=subprocess.run(gd+["cat-file","--batch-check"],
                     input="".join(x.hex()+"\n" for x in missing),text=True,capture_output=True,timeout=60)
-                if q.returncode or any(line.endswith(" missing") for line in q.stdout.splitlines()):
+                if q.returncode or len(q.stdout.splitlines())!=len(missing) or any(line.endswith(" missing") for line in q.stdout.splitlines()):
                     raise RuntimeError("formerly packed object unavailable after repack")
             result.update(status="repacked",after=after_stats,after_available=available(root),
                           packed_objects_preserved=len(ids),formerly_packed_now_loose=len(missing))

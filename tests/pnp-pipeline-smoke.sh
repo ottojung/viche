@@ -26,6 +26,7 @@ python3 tests/pnp-host-boundary.py
 python3 tests/pnp-real-smoke.py
 python3 tests/pnp-watchdog-smoke.py
 python3 tests/pnp-retention.py
+python3 tests/pnp-mirror.py
 python3 tests/pnp-proof-tools.py
 python3 tests/pnp-bench.py
 

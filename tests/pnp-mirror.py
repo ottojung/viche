@@ -56,6 +56,43 @@ class MirrorTest(unittest.TestCase):
                 self.assertFalse(p.exists())
                 self.assertTrue(fresh.exists() and unknown.exists())
 
+    def test_repack_keeps_unreachable_objects(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git";root.mkdir(exist_ok=True)
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            gd=["git","--git-dir="+str(repo)]
+            def blob(text):
+                return subprocess.check_output(gd+["hash-object","-w","--stdin"],input=text,text=True).strip()
+            a,b,c=map(blob,("shared object","unique first","unique second"))
+            pack=repo/"objects/pack"
+            for ids in ((a,b),(a,c)):
+                subprocess.run(gd+["pack-objects",str(pack/"pack")],input="\n".join(ids)+"\n",text=True,check=True,stdout=subprocess.DEVNULL)
+            subprocess.run(gd+["prune-packed"],check=True)
+            old=mirror_storage.packed(pack)[0]
+            self.assertEqual(len(old),3)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                result=mirror_storage.clean(repo,force=True)
+            self.assertEqual(result["status"],"repacked")
+            self.assertEqual(mirror_storage.packed(pack)[0],old)
+            self.assertEqual(result["after"]["packs"],1)
+            for oid in (a,b,c):
+                subprocess.run(gd+["cat-file","-e",oid],check=True)
+
+    def test_failed_refresh_backoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                result=mirror.refresh(repo,str(root/"absent"),str(repo))
+                self.assertEqual(result["status"],"deferred")
+                self.assertEqual(result["failures"],1)
+                self.assertGreater(result["next_retry_at"],time.time())
+                self.assertEqual(mirror.refresh(repo,str(root/"absent"),str(repo))["status"],"backoff")
+
     def test_timeout_stops_child_group(self):
         with tempfile.TemporaryDirectory() as d,patch.object(config,"CACHE_DIR",d):
             marker=Path(d)/"child-finished"
