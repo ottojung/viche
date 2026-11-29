@@ -1187,6 +1187,10 @@ case "$mode" in
             if [ -f "$town/government/janitor-hotspots.py" ]; then
                 VICHE_STATE_ROOT="$state" timeout -k 1 8 python3 "$town/government/janitor-hotspots.py" >/dev/null 2>&1 || :
             fi
+            if [ "$mode" = cycle ] && [ -f "$town/government/janitor-space-map.py" ]; then
+                # Never hold the Janitor mutation lock during a slow scan.
+                VICHE_STATE_ROOT="$state" nohup setsid python3 "$town/government/janitor-space-map.py" </dev/null >/dev/null 2>&1 &
+            fi
         else
             exit 1
         fi
@@ -1269,12 +1273,15 @@ case "$mode" in
         if [ -f "$jstate/hotspots.json" ]; then
             printf 'fast producer hotspots: %s\n' "$(cat "$jstate/hotspots.json")"
         fi
+        if [ -f "$jstate/space-map.json" ]; then
+            printf 'incremental space map: %s\n' "$jstate/space-map.json"
+        fi
         if [ -f "$jstate/growth.tsv" ]; then
             printf 'top growers (KB):\n'
             head -n 11 "$jstate/growth.tsv"
         fi
         if [ -f "$jstate/territorial.tsv" ]; then
-            printf 'territorial (last inventory): device_used_kb box_visible_kb outside_box_kb\n'
+            printf 'territorial (last inventory): device_used_kb inventoried_kb unattributed_kb (includes unmeasured paths)\n'
             tail -n 2 "$jstate/territorial.tsv"
         fi
         if [ -f "$jstate/scratch.tsv" ]; then
