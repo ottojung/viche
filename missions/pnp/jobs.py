@@ -72,6 +72,12 @@ def submit(gap, source, expected_lease=None, contributors=None,
                 except OSError:marker=""
                 if not cache_policy.eligible(gap,marker,rec["statement"],data):
                     raise publish.StopPublish("stale or quarantined cached plugin output")
+            from . import publication_history
+            if publication_history.replayed(rec,data):
+                raise publish.StopPublish("previously published identical bytes; fresh research required")
+            if (not rec.get("pr_number") and not rec.get("pending_pr_number")
+                    and publication_history.published(gap)):
+                raise publish.StopPublish("historical PR: review closed-PR retry policy before resubmission")
             if rec["state"] in ("SIGNED", "PUSHED") and digest != rec["candidate_digest"]:
                 raise publish.StopPublish("signed proof is immutable")
             before = rec["state"]

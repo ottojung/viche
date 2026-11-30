@@ -115,6 +115,9 @@ def offers(snapshot, mem, now, uncontested=False):
         rec=state.load(gid)
         if rec and (rec.get("pr_number") or rec["state"] not in ("RELEASED","STALE")):
             continue
+        from .. import publication_history
+        if publication_history.published(gid):
+            continue
         if snapshot.get("complete") and gid not in snapshot.get("gaps",{}):
             continue
         row=rows.get(gid,{})

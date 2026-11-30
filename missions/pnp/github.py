@@ -173,6 +173,10 @@ def validate_created(number, expected_sha, expected_path,
         problems.append("PR head SHA differs from the signed revision")
     if pr.get("base_ref") != config.BASE_REF:
         problems.append("base ref is not main")
+    # Do not query commits on an unrelated PR or a head that never landed.
+    # This also prevents a missing SHA (422) from masking the actual mismatch.
+    if problems:
+        return pr, problems
     expected = expected_commits or [expected_sha]
     # Independent reads: run them together (each is one gh round trip of about 1-2 s).
     from concurrent.futures import ThreadPoolExecutor

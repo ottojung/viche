@@ -134,6 +134,9 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
     if (rec.get("candidate_digest") and
             rec["candidate_digest"] != digest and not correction):
         _candidate_failed(gap_id, "candidate digest changed since local check")
+    from . import publication_history
+    if not correction and not resume and publication_history.replayed(rec,data):
+        _candidate_failed(gap_id, "previously published identical bytes; fresh research required")
     state.update(gap_id, candidate_digest=digest)
 
     # Renew the lease before submitting; 410 means someone else settled it.
@@ -154,6 +157,10 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
 
     branch = rec.get("branch") or config.branch_for(gap_id)
     if not resume:
+        # A prior publication needs an explicit closed-PR retry policy. Do not
+        # create a new signed commit on its occupied deterministic branch.
+        if not correction and publication_history.published(gap_id):
+            _candidate_failed(gap_id, "historical PR: review closed-PR retry policy before resubmission")
         base_sha = rec.get("base_sha")
         worktree = rec.get("worktree")
         try:
