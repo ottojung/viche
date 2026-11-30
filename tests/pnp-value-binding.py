@@ -128,6 +128,16 @@ class ValueTests(unittest.TestCase):
         self.assertIsNone(frontier.positive_value_count(dict(partial,observed=0,hard_value_offers=1),100))
         self.assertEqual(frontier.positive_value_count(dict(partial,observed=99,hard_value_offers=1),100),1)
 
+    def test_partial_aggregate_value_probe_evidence(self):
+        now=100
+        snap={"complete":False,"observed":99,"offerable":2346,"nonvalue":391,"gaps":{}}
+        self.assertEqual(frontier.positive_value_count(snap,now),1955)
+        self.assertEqual(frontier.positive_value_count(dict(snap,hard_value_offers=4),now),1955)
+        for edits in ({"observed":39},{"observed":101},{"nonvalue":None},
+                      {"nonvalue":2346},{"nonvalue":2347},{"offerable":True},
+                      {"nonvalue":-1},{"offerable":None}):
+            self.assertIsNone(frontier.positive_value_count(dict(snap,**edits),now))
+
     def test_quiet_backoff_value_probe_one_bounded_research_lease(self):
         class Desk:
             calls=[]
@@ -139,7 +149,7 @@ class ValueTests(unittest.TestCase):
                 return None
         now=time.time();d=Desk();mem={"posting_retry_at":now+60}
         snap={"complete":False,"observed":now,"ordinary":20,"offerable":20,
-              "hard_value_offers":19,"gaps":{GID:{"kind":"value","level":"hard","held":0,"parallel":1,"points":121}}}
+              "nonvalue":1,"gaps":{}}
         with patch.object(allocator.posting,"launch") as launch, patch.object(allocator.posting,"paused",return_value=False),patch.object(allocator.surge,"update",return_value=False):
             self.assertIn(GID,allocator.fill(d,mem,now,snap))
             self.assertEqual(d.calls[0]["kind"],"value")
