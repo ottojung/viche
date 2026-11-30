@@ -113,6 +113,10 @@ class ValueTests(unittest.TestCase):
         self.acquire()
         with patch.object(d,"_next_gap",return_value=None) as call,patch.object(allocator.posting,"paused",return_value=False),patch.object(allocator.surge,"update",return_value=False):
             allocator.fill(d,{},now,snap)
+            self.assertEqual(sum(c.kwargs.get("kind")=="value" for c in call.call_args_list),1)
+        state.update(GID,work_lane="posting")
+        with patch.object(d,"_next_gap",return_value=None) as call,patch.object(allocator.posting,"paused",return_value=False),patch.object(allocator.surge,"update",return_value=False):
+            allocator.fill(d,{},now,snap)
             self.assertTrue(all(c.kwargs.get("kind")!="value" for c in call.call_args_list))
 
     def test_actual_offer_intersection(self):
