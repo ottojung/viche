@@ -24,7 +24,7 @@ class Tests(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
         p=patch.multiple(config,STATE_ROOT=tmp.name,GAPS_DIR=tmp.name+"/gaps",CACHE_DIR=tmp.name+"/cache")
         p.start();self.addCleanup(p.stop)
-        self.now=time.time()
+        self.now=int(time.time())
         self.snap=dict(observed=self.now,complete=False,gaps={})
         self.packet=packet()
         path=Path(tmp.name)/"lbcert"/"gaps-cache.json";path.parent.mkdir()
