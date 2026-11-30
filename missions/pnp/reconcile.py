@@ -52,11 +52,12 @@ def _heartbeat(gap_id, rec, desk, force=False):
                                    getattr(desk, "last_expires_at", None), now)
 
 
-def recover_fault(gap_id, rec, desk, gh):
+def recover_fault(gap_id, rec, desk, gh, git=None):
     """Recover only an existing, fully validated PR; never create one here."""
     if rec["state"] != "FAULT" or not rec.get("commit_sha"):
         return False
     from . import jobs, publish
+    git = git or gitctl
     fd = jobs.claim(gap_id)
     if fd is None:
         return False
@@ -73,6 +74,40 @@ def recover_fault(gap_id, rec, desk, gh):
         pr, problems = gh.validate_created(number, sha, rec["path"],
                                            expected_commits=rec.get("expected_commits") or [sha])
         if problems:
+            # The prior successful push/PR event plus a verified closed,
+            # unmerged PR establishes that this stale signed attempt cannot
+            # be recovered by adopting that PR. Leave the original branch
+            # untouched. Once its lease has expired, retire only the local
+            # attempt; no desk release or GitHub mutation.
+            from . import publication_history
+            history=publication_history.published(gap_id)
+            expiry=rec.get("lease_expires_at")
+            past=next((h for h in reversed(history) if h["pr"]==number
+                       and h["sha"]==pr.get("head_sha")
+                       and h["sha"]!=sha
+                       and h["digest"]==rec.get("candidate_digest")),None)
+            if (past and not rec.get("pr_number") and type(expiry) in (float,int) and expiry<=time.time()
+                    and pr.get("state")=="closed" and pr.get("merged") is False
+                    and pr.get("author_id")==config.CONTRIBUTOR_ID
+                    and pr.get("head_repo_id")==config.FORK_ID
+                    and pr.get("base_repo_id")==config.UPSTREAM_ID
+                    and pr.get("base_ref")==config.BASE_REF
+                    and pr.get("head_ref")==rec.get("branch")
+                    and pr.get("title")==gap_id
+                    and git.remote_branch_sha(rec["branch"])==past["sha"]):
+                # No concurrent publisher owns the lock. Recheck state under
+                # the state lock, and retain both the historic and new SHA.
+                with state.lock(gap_id):
+                    current=state.load(gap_id)
+                    if (current["state"]=="FAULT" and current.get("commit_sha")==sha
+                            and current.get("lease")==rec.get("lease")):
+                        current.update(state="RELEASED",queued_lease=None,
+                            pending_pr_number=None,intent=None,
+                            failure_reason="expired duplicate of closed historical PR",
+                            retired_publication=past)
+                        state.save(current)
+                        state.event(gap_id,"retired_publication",past)
+                        return True
             state.update(gap_id, pending_pr_number=number,
                          failure_reason="PR recovery validation failed: " + "; ".join(problems))
             return False
@@ -136,7 +171,7 @@ def reconcile_gap(gap_id, desk=None, gh=None, git=None, observed=None):
         return {"gap": gap_id, "result": "terminal", "state": rec["state"]}
 
     if rec["state"] == "FAULT":
-        if not recover_fault(gap_id, rec, desk, gh):
+        if not recover_fault(gap_id, rec, desk, gh, git):
             if not recover_pushed_fault(gap_id, rec, git):
                 return {"gap": gap_id, "result": "unresolved-fault", "state": "FAULT"}
         rec = state.load(gap_id)
