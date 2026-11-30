@@ -165,6 +165,37 @@ class Tests(unittest.TestCase):
         self.assertEqual(state.load("L-meta-9")["work_lane"], "research")
         self.launch.assert_not_called()
 
+    def test_value_wave_uses_spare_capacity_before_random_posting(self):
+        self.add("L-meta-1",work_lane="research")
+        d=Desk([(True,"L-meta-9")])
+        mem={}
+        snap={"complete":False,"observed":NOW,"offerable":30,
+              "ordinary":30,"nonvalue":20,"hard_value_offers":10,"gaps":{}}
+        with patch.object(allocator.surge,"update",return_value=False):
+            self.assertIn("L-meta-9",allocator.fill(d,mem,NOW,snap))
+            self.assertEqual(d.kinds[0],"value")
+            self.assertEqual(mem["last_value_probe"],NOW)
+            self.assertEqual(d.calls[0],(True,True,"hard"))
+            d2=Desk()
+            allocator.fill(d2,{},NOW,dict(snap,observed=NOW-61))
+            self.assertNotIn("value",d2.kinds)
+            d3=Desk()
+            allocator.fill(d3,mem,NOW+1,snap)
+            self.assertNotIn("value",d3.kinds)
+
+    def test_value_wave_preserves_held_value_and_productive_surge(self):
+        snap={"complete":False,"observed":NOW,"offerable":30,
+              "ordinary":30,"nonvalue":20,"hard_value_offers":10,"gaps":{}}
+        with patch.object(allocator.surge,"update",return_value=True):
+            d=Desk()
+            allocator.fill(d,{},NOW,snap)
+            self.assertNotIn("value",d.kinds)
+        self.add("L-meta-1",work_lane="research",value_packet={"id":"L-meta-1"})
+        with patch.object(allocator.surge,"update",return_value=False):
+            d=Desk()
+            allocator.fill(d,{},NOW,snap)
+            self.assertNotIn("value",d.kinds)
+
     def quiet_snapshot(self, **kw):
         return dict({"complete":True,"observed":NOW-5,"ordinary":0,"offerable":12,
             "gaps":{"L-meta-1":{"points":900,"level":"open","held":0,"parallel":1}}},**kw)

@@ -17,15 +17,17 @@ N=7
 MONO=HERE.parent/'nonmono6'/'helpers.lean'
 
 class Emitter:
-    def __init__(self):
-        self.names={};self.lines=[]
+    def __init__(self, negated=True):
+        self.names={};self.lines=[];self.negated=negated
     def dec(self,head,body):
         self.lines.append('set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\nlemma '+head+' := '+body+'\n')
     def emit(self,f):
         if f in self.names:return self.names[f]
         B,plan=ge.bounds.lower(f);v='v'+str(len(self.names)+1)
         self.names[f]=v
-        self.lines.append(f'def {v} : BF 7 := fun x => !({ge.expression(f)})\n')
+        expr=ge.expression(f)
+        if self.negated:expr='!('+expr+')'
+        self.lines.append(f'def {v} : BF 7 := fun x => {expr}\n')
         kind=plan[0]
         if kind=='zero':
             self.lines.append(f'lemma {v}_lb : LB {v} 0 := fun t _ => Nat.zero_le t\n')
@@ -62,11 +64,15 @@ class Emitter:
         return v
 
 def build(q):
-    t=q['table'];m=FULL^t
-    if not (0<t<FULL) or any(m>>x&1 and not m>>(x|1<<i)&1 for x in range(128) for i in range(7)):
-        raise ValueError('not a decreasing nonconstant table')
+    t=q['table']
+    if not 0<t<FULL:raise ValueError('not a nonconstant table')
+    def increasing(m):
+        return not any(m>>x&1 and not m>>(x|1<<i)&1 for x in range(128) for i in range(7))
+    negated=increasing(FULL^t)
+    m=FULL^t if negated else t
+    if not increasing(m):raise ValueError('not an increasing or decreasing table')
     terms=ge.bounds.normalize(x for x in range(128) if m>>x&1)
-    B,_=ge.bounds.lower(terms);k=B+1
+    B,_=ge.bounds.lower(terms);k=B+int(negated)
     if q['upper']!=k:raise ValueError('upper does not meet binary plus NOT lower')
     meta=bind(q,k);root=meta['module']+'_aux'
     g,o=q['witness']
@@ -80,18 +86,10 @@ def build(q):
     if not mono.startswith('namespace PEqualNP.Outside._AUX_') or 'lemma eval_mono' not in mono:
         raise ValueError('monotonicity helper shape')
     mono=mono.replace('namespace PEqualNP.Outside._AUX_', 'namespace Mono',1)+'\nend Mono\n'
-    em=Emitter();v=em.emit(terms)
+    em=Emitter(negated);v=em.emit(terms)
     gl=', '.join('⟨GateOp.'+op+', ['+', '.join(map(str,args))+']⟩' for op,args in g)
-    tail=f"""
-{mono}
-{chr(10).join(em.lines)}
-def target : BF 7 := fun x => ({t} : ℕ).testBit (tableIndex x)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma targetEq : ∀ x, {v} x = target x := by decide +kernel
-
-lemma binary_lt (gs : List Gate) (h : ∃ g ∈ gs, g.op = GateOp.not) : bc gs < gs.length := by
+    if negated:
+        lower_body=f"""lemma binary_lt (gs : List Gate) (h : ∃ g ∈ gs, g.op = GateOp.not) : bc gs < gs.length := by
   obtain ⟨g, mem, op⟩ := h
   exact (List.length_filter_lt_length_iff_exists (p := isBinary)).mpr
     ⟨g, mem, by simp [isBinary, op]⟩
@@ -117,6 +115,28 @@ lemma lower (s : Nat) (h : HasCircuitSize 7 target s) : {k} ≤ s := by
   have hl := binary_lt C.gates hn
   change C.gates.length ≤ s at hsize
   omega
+"""
+    else:
+        mono=''
+        lower_body=f"""
+lemma lower (s : Nat) (h : HasCircuitSize 7 target s) : {k} ≤ s := by
+  obtain ⟨C, hfan, hsize, he⟩ := h
+  have hb := bound_of_LB {v} {B} {v}_lb C.gates C.output (fun g hg => hfan g hg)
+    (fun x => (he x).trans (targetEq x).symm)
+  have hc : bc C.gates ≤ C.gates.length := List.length_filter_le _ _
+  change C.gates.length ≤ s at hsize
+  omega
+"""
+    tail=f"""
+{mono}
+{chr(10).join(em.lines)}
+def target : BF 7 := fun x => ({t} : ℕ).testBit (tableIndex x)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma targetEq : ∀ x, {v} x = target x := by decide +kernel
+
+{lower_body}
 
 def targetWitness : Circuit := ⟨[{gl}], {o}⟩
 
@@ -139,7 +159,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=True)
     d=json.loads(a.results.read_text());out=[]
     for q in d['rows']:
-        if q.get('upper') is None or q.get('polarity')!=[1]*7:continue
+        if q.get('upper') is None or q.get('polarity') not in ([1]*7,[0]*7):continue
         try:
             m,data,digest=build(q);f=a.out/Path(m['file']).name;f.write_bytes(data)
             out.append(dict(gid=q['gid'],k=q['upper'],digest=digest,bytes=len(data),file=str(f)))

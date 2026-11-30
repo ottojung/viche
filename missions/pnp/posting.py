@@ -221,7 +221,7 @@ def run(gid, attempt):
         # Checked stock for this exact held unit is a useful immediate answer.
         from . import fastlane
         probed = False
-        if not paused() and ready.verified(gid):
+        if not rec.get("value_packet") and not paused() and ready.verified(gid):
             if older_rival(rec):
                 status(gid,attempt,"contested",detail="indexed older rival")
                 return
@@ -231,7 +231,12 @@ def run(gid, attempt):
                 status(gid, attempt, "submitted", method="checked stock")
                 return
         with tempfile.TemporaryDirectory(prefix="posting-", dir=state.gap_dir(gid)) as tmp:
-            result, path = generate(rec, Path(tmp))
+            k = None
+            if rec.get("value_packet"):
+                from . import value_fast
+                result, path, k = value_fast.generate(rec, Path(tmp))
+            else:
+                result, path = generate(rec, Path(tmp))
             seconds = round(time.monotonic()-start,3)
             ledger.mark("posting_generated",gid,result=result,seconds=seconds)
             if result != "generated":
@@ -247,6 +252,9 @@ def run(gid, attempt):
                 return
             # No extra compilation before the PR; existing publisher checks
             # exact bytes concurrently and never bypasses official verification.
+            if k is not None:
+                from . import value
+                value.bind(gid,rec["lease"],k,expected_lane="posting")
             jobs.submit(gid,str(path),expected_lease=rec["lease"])
             status(gid,attempt,"submitted" if not current(state.load(gid),attempt)
                    else "interrupted",seconds=seconds)
@@ -303,6 +311,11 @@ def maintain(d, mem, now, snapshot, records):
     for old in active:
         gid = old["gap_id"]
         if old.get("work_lane") != "posting":
+            # Value research has an unbound numerical statement until its
+            # proof is found. Do not bounce a failed quick trial back to
+            # posting or discard an ongoing value researcher.
+            if old.get("value_packet"):
+                continue
             if gid == keep:
                 if not old.get("work_lane"):
                     set_lane(old,"research")
@@ -331,6 +344,9 @@ def maintain(d, mem, now, snapshot, records):
             continue
         outcome = (rec.get("posting") or {}).get("result")
         if outcome in ("unsupported","unknown","contested"):
+            if rec.get("value_packet"):
+                set_lane(rec,"research")
+                continue
             value = points(rec,snapshot)
             if not batch and outcome != "contested" and value is not None and value >= MIN_RESEARCH_POINTS and keep is None:
                 if set_lane(rec,"research"):

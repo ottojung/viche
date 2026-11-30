@@ -3,7 +3,7 @@ import argparse,collections,hashlib,json,re,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'value_exact'))
-from census import accepted,Floors,restrict,active
+from census import accepted,Floors,restrict,active,compress
 sys.path.insert(0,str(HERE.parents[1]/'onenot'))
 import monotone_witness
 
@@ -23,6 +23,8 @@ def offered(doc):
     return out
 
 def low(f,t):
+    z,n,_=compress(t,N)
+    if n<N:return f.lower(z,n)
     best=(len(active(t,N))-1,[])
     for i in active(t,N):
         for b in (False,True):

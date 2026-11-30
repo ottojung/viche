@@ -85,12 +85,14 @@ def unbound(rec):
     return bool(rec.get("value_packet") and rec.get("value") is None)
 
 
-def bind(gid,lease,k):
+def bind(gid,lease,k,expected_lane=None):
     """Exact one-way binding, fenced by live lease under the normal state lock."""
     with state.lock(gid):
         rec=state.load(gid)
         if not support.active(rec) or rec.get("lease")!=lease or not rec.get("value_packet"):
             raise ValueError("live value assignment required")
+        if expected_lane is not None and rec.get("work_lane")!=expected_lane:
+            raise ValueError("assignment lane changed")
         if rec.get("queued_lease") or rec.get("candidate_digest") or rec.get("intent") or rec.get("pr_number"):
             raise ValueError("publication owns the candidate")
         p=rec["value_packet"]
