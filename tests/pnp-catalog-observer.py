@@ -30,6 +30,38 @@ class Observer(unittest.TestCase):
             observe(405, ["f"])
             mark.assert_called_once_with("seen", "e")
 
+    def test_explicit_release_from_partial_catalog(self):
+        from datetime import datetime,timezone
+        def stamp(t):return datetime.fromtimestamp(t,timezone.utc).isoformat()
+        def row(gid,posted,**kw):
+            return dict(id=gid,posted_at=stamp(posted),offerable_now=True,
+                        pr_open=0,statement="True",**kw)
+        rows=[row("L-meta-1",950),row("L-meta-2",600),
+              row("L-meta-3",950),row("L-meta-3",950),row("L-meta-4",1001)]
+        rows[0]["kind"]="prove"
+        rows.append(dict(row("L-meta-5",950),pr_open=1))
+        rows.append(dict(row("L-meta-6",950),statement=None))
+        rows.append(dict(row("L-meta-7",950),posted_at="1970-01-01"))
+        rows.append(dict(row("L-meta-8",950),offerable_now=False))
+        doc={"updated_at":stamp(990),"gaps":rows}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(config,"STATE_ROOT",tmp),patch.object(observation.ledger,"mark") as mark:
+            observation.record_posted(doc,now=1000)
+            mark.assert_called_once_with("seen","L-meta-1",source="catalog-posted-at",posted_at=950)
+            observation.record_posted(doc,now=1010)
+            self.assertEqual(mark.call_count,1)
+            observation.record({"complete":True,"observed":1015,"gaps":{"L-meta-1":{}}},now=1015)
+            self.assertEqual(mark.call_count,1)
+            self.assertEqual(observation.posted_arrivals(doc,now=1400),[])
+
+    def test_posted_time_not_http_refresh_time(self):
+        from missions.pnp import freshness
+        events=[dict(stage="seen",gid="L-meta-1",t=990,
+                     source="catalog-posted-at",posted_at=710),
+                dict(stage="seen",gid="L-meta-2",t=990)]
+        with patch.object(freshness.ledger,"read",return_value=events):
+            self.assertEqual(freshness.recent(1000),{"L-meta-1":710,"L-meta-2":990})
+            self.assertEqual(freshness.recent(1011),{"L-meta-2":990})
+
     def test_shared_fresh_cache(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(live, "GAPS_CACHE", os.path.join(tmp, "catalog.json")), patch.object(live.time, "time", return_value=100), patch.object(live, "_fetch_gaps") as fetch:
             with open(live.GAPS_CACHE, "wb") as f:
