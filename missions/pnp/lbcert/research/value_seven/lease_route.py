@@ -54,12 +54,36 @@ def portfolio(t, seconds, target=None):
     return w
 
 
-def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=None):
+def decomposition(t, target, seconds):
+    """Additional bounded constructive search; only exact audited matches."""
+    if target is None or seconds <= 0:
+        return None
+    folder=Path(__file__).resolve().parent.parent/'functional_decomp'
+    if str(folder) not in sys.path:sys.path.insert(0,str(folder))
+    import decomp
+    import two_bit
+    end=time.monotonic()+seconds
+    for cls in (decomp.Solver,two_bit.Solver):
+        left=end-time.monotonic()
+        if left<.03:break
+        w=cls().witness(7,t,min(seconds/2,left))
+        if w:
+            w=rewrite.rewrite(7,*w,seconds=min(.08,max(0,end-time.monotonic())))
+            if not audit(t,*w):raise ValueError("decomposition replay failed")
+            if len(w[0])<target:raise ValueError("inconsistent decomposition upper")
+            if len(w[0])==target:return w
+    return None
+
+
+def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=None, fallback_seconds=0):
     p=value.packet(packet)
     q=dict(gid=p['id'],table=t,max=p['value_max'],imports=p['imports'],
            template=p['template'],file_form=p['file_form'],value_holes=p['value_holes'])
     b=binary_bound(t)
     w=portfolio(t,seconds,b)
+    if b is not None and (w is None or len(w[0])>b) and fallback_seconds>0:
+        extra=decomposition(t,b,min(fallback_seconds,2.0))
+        if extra is not None:w=extra
     k=len(w[0]) if w is not None else None
     detail=dict(status="unknown",upper=k,binary_lower=b,revision=revision,
                 local_lean_checked=False)

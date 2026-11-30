@@ -26,7 +26,7 @@ def generate(rec,work):
     if str(seven) not in sys.path:sys.path.insert(0,str(seven))
     import lease_route
     t=value_research.table_of(p,7)
-    report,data=lease_route.candidate(p,t,None,None,.6,binary_only=True)
+    report,data=lease_route.candidate(p,t,None,None,.6,binary_only=True,fallback_seconds=.9)
     if data is None:
         ledger.mark("posting_route",rec["gap_id"],engine="value-binary",rc=3)
         return "unknown",None,None

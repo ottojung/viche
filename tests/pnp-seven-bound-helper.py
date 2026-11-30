@@ -38,4 +38,21 @@ class Tests(unittest.TestCase):
             r,raw=lease_route.candidate(packet(1<<127),1<<127,"/no","fixture",.1)
             self.assertIsNone(raw);self.assertEqual(r["status"],"unknown")
 
+    def test_bounded_fallback_only_after_baseline_miss(self):
+        root=Path(value_research.__file__).parent/"lbcert/research/value_seven"
+        sys.path.insert(0,str(root))
+        import lease_route
+        t=1<<127
+        w=lease_route.portfolio(t,.3,6)
+        self.assertIsNotNone(w)
+        with patch.object(lease_route,"portfolio",return_value=None),patch.object(lease_route,"decomposition",return_value=w) as extra:
+            r,raw=lease_route.candidate(packet(t),t,"/no","fixture",.1,binary_only=True,fallback_seconds=.9)
+            self.assertEqual(r["status"],"candidate")
+            self.assertEqual(r["value"],6)
+            extra.assert_called_once_with(t,6,.9)
+        with patch.object(lease_route,"decomposition") as extra:
+            r,raw=lease_route.candidate(packet(t),t,"/no","fixture",.3,binary_only=True,fallback_seconds=.9)
+            self.assertEqual(r["status"],"candidate")
+            extra.assert_not_called()
+
 if __name__=="__main__":unittest.main()
