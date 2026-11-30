@@ -259,10 +259,9 @@ def fill(d, mem, now, snapshot):
             # probe when the public catalog shows a genuine available hard value
             # wave and the posting lane is quiet/backing off. Never displace
             # another lease, claim an exact unit, or bypass desk pacing.
-            values=snapshot.get("hard_value_offers")
+            values=frontier.positive_value_count(snapshot,now)
             value_probe=(not batch and not open_probe
-                         and frontier.ordinary_count(snapshot,now) is not None
-                         and type(values) is int and values>0
+                         and values is not None
                          and (quiet_empty or snapshot.get("nonvalue")==0
                               or now<mem.get("posting_retry_at",0)
                               or (values>=10 and len(held) in (0,desk.lease_limit()-1)))

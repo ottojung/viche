@@ -90,7 +90,7 @@ def offer_levels(snapshot, rows):
 
 def value_offers(snapshot, rows):
     """Count only observed hard value units without an open PR."""
-    if snapshot.get("complete") is not True or not isinstance(rows,list):
+    if not isinstance(rows,list):
         return None
     found=set()
     for row in rows:
@@ -102,7 +102,17 @@ def value_offers(snapshot, rows):
                 and snapshot.get("gaps",{}).get(gid,{}).get("kind")=="value"
                 and snapshot["gaps"][gid].get("level")=="hard"):
             found.add(gid)
-    return len(found)
+    # An incomplete status listing can corroborate a positive observation,
+    # but cannot establish that all value offers are absent.
+    return len(found) if found or snapshot.get("complete") is True else None
+
+
+def positive_value_count(snapshot, now):
+    at=snapshot.get("observed")
+    n=count(snapshot.get("hard_value_offers"))
+    if type(at) in (int,float) and 0<=now-at<=60 and n:
+        return n
+    return None
 
 
 def cached_value_offers(snapshot, now):
