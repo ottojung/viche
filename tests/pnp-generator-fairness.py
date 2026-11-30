@@ -44,19 +44,23 @@ class Fairness(unittest.TestCase):
             with patch.object(a,"START_HASH",h),patch.object(a,"runtime_hash",return_value=h2):
                 self.assertTrue(a.source_changed())
 
-    def test_runtime_hash_ignores_research_but_tracks_actual_runtime(self):
+    def test_default_runtime_hash_tracks_imported_sibling_packages(self):
         from missions.pnp.lbcert import autosolve as a
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); lb=root/"lbcert"; lb.mkdir()
-            (lb/"research").mkdir(); (lb/"generators").mkdir()
+            for path in ("lbcert/research", "lbcert/generators", "research", "proofs"):
+                (root/path).mkdir()
             with patch.object(a,"HERE",str(lb)):
                 h=a.runtime_hash()
-                (lb/"research"/"large.json").write_text("research output")
+                (lb/"research"/"README.md").write_text("notes")
                 self.assertEqual(a.runtime_hash(),h)
-                (lb/"generators"/"gen.py").write_text("generator")
-                h2=a.runtime_hash();self.assertNotEqual(h,h2)
-                (root/"host_boundary.py").write_text("guard")
-                self.assertNotEqual(a.runtime_hash(),h2)
+                for path in ("lbcert/research/helper.py", "research/obligations.py",
+                             "proofs/corpus.py", "lbcert/generators/gen.py",
+                             "host_boundary.py", "lbcert/research/seed.json"):
+                    (root/path).write_text("changed")
+                    h2=a.runtime_hash()
+                    self.assertNotEqual(h,h2,path)
+                    h=h2
 
     def test_settled_plugin_can_retry_after_upgrade(self):
         from missions.pnp.lbcert import autosolve as a

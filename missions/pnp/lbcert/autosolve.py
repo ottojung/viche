@@ -34,20 +34,12 @@ LOCAL_FALLBACK = threading.BoundedSemaphore(1)
 # Include runtime sources and generator data; ignore docs, tests and bytecode.
 # A clean restart is required for the registry and imported helpers to agree.
 def runtime_hash(root=None):
-    parent = Path(HERE).parent
-    if root is not None:
-        paths = sorted(p for p in Path(root).rglob("*")
-                       if p.suffix in (".py",".c",".sh",".json",".lean") and p.is_file())
-        base = Path(root)
-    else:
-        # Research artifacts are not imported by the autosolver. All runtime
-        # generators, shared helpers and safety modules remain in the fingerprint.
-        research = Path(HERE) / 'research'
-        paths = sorted(p for p in Path(HERE).rglob("*")
-                       if research not in p.parents
-                       and p.suffix in (".py",".c",".sh",".json",".lean") and p.is_file())
-        paths += sorted(p for p in parent.glob("*.py") if p.is_file())
-        base = parent
+    # Preserve recursive coverage: imported sibling packages and research
+    # helpers may be executable dependencies. Do not guess which JSON or
+    # Lean sources are inert. Restart debounce bounds deployment churn.
+    base = Path(root) if root is not None else Path(HERE).parent
+    paths = sorted(p for p in base.rglob("*")
+                   if p.suffix in (".py",".c",".sh",".json",".lean") and p.is_file())
     h = hashlib.sha256()
     for path in paths:
         h.update(str(path.relative_to(base)).encode()+b"\0")
