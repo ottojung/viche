@@ -356,14 +356,14 @@ def fast_signed_commit(base_sha, branch, path, candidate_bytes, message,
     return sha
 
 
-def sync_fork_base(latest=None):
+def sync_fork_base(latest=None, seconds=90):
     """Keep the fork's object store current with upstream main by advancing one fork branch
     (pnp/upstream-sync, never a PR head) to upstream main, off the critical path.  A proof
-    branch then pushes three new objects instead of every upstream commit since our last push
-    (the mirror's main was 9123 commits behind upstream on 2026-11-26)."""
+    branch can reuse objects already reachable in the fork rather than renegotiating
+    and transferring the same upstream history on every proof publication."""
     latest = latest or run(["git", "--git-dir=" + MIRROR, "rev-parse", "refs/remotes/upstream/main"]).stdout.strip()
     p = run(["git", "--git-dir=" + MIRROR, "push", "--quiet", fork_url(),
-             latest + ":refs/heads/" + SYNC_BRANCH], check=False)
+             latest + ":refs/heads/" + SYNC_BRANCH], check=False, seconds=seconds)
     if p.returncode != 0:
         raise GitError("fork sync push failed: " + p.stderr.strip()[:300])
     return latest

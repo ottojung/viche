@@ -40,6 +40,21 @@ class MirrorTest(unittest.TestCase):
                         mirror.ensure(dest,True)
                     self.assertEqual(launch.call_count,2)
 
+    def test_fork_sync_fixed_ref_and_backoff(self):
+        from missions.pnp import github
+        rev="a"*40; old="b"*40
+        with tempfile.TemporaryDirectory() as tmp,patch.object(config,"CACHE_DIR",tmp),patch.object(mirror,"current",return_value=rev),patch.object(github,"identity"),patch.object(gitctl,"remote_branch_sha",side_effect=[old,rev]) as remote,patch.object(gitctl,"sync_fork_base") as push:
+            self.assertEqual(mirror.sync_fork()["status"],"ok")
+            push.assert_called_once_with(rev,seconds=300)
+            self.assertEqual([c.args for c in remote.call_args_list],[(gitctl.SYNC_BRANCH,)]*2)
+            self.assertEqual(mirror.sync_fork()["status"],"unchanged")
+            with mirror.lock():
+                self.assertEqual(mirror.sync_fork()["status"],"busy")
+        with tempfile.TemporaryDirectory() as tmp,patch.object(config,"CACHE_DIR",tmp),patch.object(mirror,"current",return_value=rev),patch.object(github,"identity"),patch.object(gitctl,"remote_branch_sha",return_value=old),patch.object(gitctl,"sync_fork_base",side_effect=gitctl.GitError("timeout")) as push:
+            self.assertEqual(mirror.sync_fork()["status"],"deferred")
+            self.assertEqual(mirror.sync_fork()["status"],"backoff")
+            push.assert_called_once()
+
     def test_abandoned_file_allowlist_and_no_loss(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);repo=root/"repo.git"
