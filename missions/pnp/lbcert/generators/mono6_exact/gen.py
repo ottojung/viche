@@ -16,10 +16,13 @@ def parse(statement):
 
 def signature(t):
     return t.bit_count(),tuple(sorted(sum(t>>x&1 for x in range(64) if x>>i&1) for i in range(6)))
+def dual(t):
+    return ((1<<64)-1)^sum((t>>x&1)<<(63-x) for x in range(64))
+
 SIGNATURES={signature(f['table']) for f in INDEX['facts']}
 def matches(statement):
     t=parse(statement)
-    return t is not None and signature(t) in SIGNATURES
+    return t is not None and (signature(t) in SIGNATURES or signature(dual(t)) in SIGNATURES)
 
 def engines():
     research=HERE.parents[1]/'research'
@@ -43,7 +46,12 @@ def compact_base(mirror,rev,fact,root):
     scope=re.search(r'(?m)^open [^\n]+ in\s*\Z',prefix)
     scoped=scope[0].strip()+'\n' if scope else ''
     if scope:prefix=prefix[:scope.start()]
-    def rename(text):return text.replace(old+'_aux',nested+'.Aux').replace(old,nested)
+    def rename(text):
+        text=text.replace(old+'_aux',nested+'.Aux').replace(old,nested)
+        short=old.rsplit('.',1)[-1]
+        for name,target in ((short+'_aux',nested+'.Aux'),(short,nested)):
+            text=re.sub(r'(?<![\w.])'+re.escape(name)+r'(?=\.)',lambda _:target,text)
+        return text
     leaf=rename(prefix)+'\nnamespace '+nested+'\n'+rename(scoped)+'lemma exactBase :'+rename(src[m.end():]).rstrip()+'\nend '+nested
     gpath='lean/PEqualNP/Outside/V_meta_9949__k9.lean'
     generic=subprocess.check_output(git+['show',rev+':'+gpath],text=True)
@@ -69,7 +77,22 @@ def build(q,row,mirror,rev):
     if len(g)!=k or any(op not in ('and','or') for op,_ in g) or extend.replay(6,g,o)!=t:raise ValueError('monotone witness mismatch')
     root=q['module']+'_aux'
     base=compact_base(mirror,rev,f,root)
-    pm=emit.general_permutation(t,f['table'],6)
+    flip=row.get('dual') is True
+    u=dual(t) if flip else t
+    pm=emit.general_permutation(u,f['table'],6)
+    transition=''
+    h='h'
+    if flip:
+        helper=(HERE.parents[1]/'research'/'value_dual'/'Dual.lean').read_text()
+        helper=helper.replace('import PEqualNP.Defs\n','').replace('#print axioms VicheDual.dual_iff','')
+        helper=re.sub(r'(?m)^theorem\b','lemma',helper)
+        base+='\n'+helper+'\n'
+        h='hd'
+        transition=f'''  have hd := VicheDual.transfer (f := tableFn {t}) ⟨fun _ => true, by decide⟩ h
+  have eqDual : VicheDual.dualFn (tableFn {t}) = tableFn {u} :=
+    equalSix (by decide)
+  rw [eqDual] at hd
+'''
     body=PAT.fullmatch(' '.join(q['statement'].split()))['body']
     gl=', '.join('⟨GateOp.'+op+', ['+', '.join(map(str,args))+']⟩' for op,args in g)
     tail=f"""
@@ -80,11 +103,11 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma monoLower (s : Nat) (h : HasCircuitSize 6 monoTarget s) : {k} ≤ s := by
   rw [monoTarget_eq] at h
-  let r : Fin 6 → Fin 6 := ![{', '.join(map(str,pm))}]
-  have eqLeaf : (fun x : Fin 6 → Bool => tableFn {t} (x ∘ r)) =
+{transition}  let r : Fin 6 → Fin 6 := ![{', '.join(map(str,pm))}]
+  have eqLeaf : (fun x : Fin 6 → Bool => tableFn {u} (x ∘ r)) =
       (fun x : Fin 6 → Bool => ({f['table']} : ℕ).testBit (tableIndex x)) :=
     equalSix (by decide)
-  have mapped := yn r (tableFn {t}) s h
+  have mapped := yn r (tableFn {u}) s {h}
   rw [eqLeaf] at mapped
   exact Base.exactBase.2 s mapped
 
@@ -119,22 +142,28 @@ def candidate(q,mirror):
     census,emit,extend=engines()
     rev=INDEX['revision']; git=['git','--git-dir='+str(mirror)]
     subprocess.run(git+['merge-base','--is-ancestor',rev,'refs/remotes/upstream/main'],check=True,timeout=5)
-    for f in INDEX['facts']:
-        if signature(t)!=signature(f['table']):continue
-        try:pm=emit.general_permutation(t,f['table'],6)
-        except ValueError:continue
-        path=f['source'];blob=f['blob'];k=f['lower']
-        if subprocess.check_output(git+['rev-parse',rev+':'+path],text=True,timeout=5).strip()!=blob:continue
-        src=subprocess.check_output(git+['cat-file','blob',blob],text=True,timeout=5)
-        facts,_=census.extract(src,len(src.encode()),blob,path,Path(path).stem,k)
-        if not facts or facts[0]!=f:continue
-        inv={j:i for i,j in enumerate(pm)}
-        for g,o in extend.extract(src,6,f['table'],k):
-            if any(op not in ('and','or') for op,_ in g):continue
-            w=[(op,[inv.get(x,x) for x in args]) for op,args in g]
-            out=inv.get(o,o)
-            if extend.replay(6,w,out)!=t:continue
-            return build(q,dict(table=t,upper=k,exact_floor=k,chain=[dict(kind='source',fact=f)],witness=(w,out)),mirror,rev)
+    for flip in (False,True):
+        u=dual(t) if flip else t
+        for f in INDEX['facts']:
+            if signature(u)!=signature(f['table']):continue
+            try:pm=emit.general_permutation(u,f['table'],6)
+            except ValueError:continue
+            path=f['source'];blob=f['blob'];k=f['lower']
+            if subprocess.check_output(git+['rev-parse',rev+':'+path],text=True,timeout=5).strip()!=blob:continue
+            src=subprocess.check_output(git+['cat-file','blob',blob],text=True,timeout=5)
+            if re.search(r'[\u0400-\u052f]',src):continue
+            facts,_=census.extract(src,len(src.encode()),blob,path,Path(path).stem,k)
+            if not facts or facts[0]!=f:continue
+            inv={j:i for i,j in enumerate(pm)}
+            for g,o in extend.extract(src,6,f['table'],k):
+                if any(op not in ('and','or') for op,_ in g):continue
+                w=[(('or' if op=='and' else 'and') if flip else op,[inv.get(x,x) for x in args]) for op,args in g]
+                out=inv.get(o,o)
+                if extend.replay(6,w,out)!=t:continue
+                try:
+                    return build(q,dict(table=t,upper=k,exact_floor=k,chain=[dict(kind='source',fact=f)],witness=(w,out),dual=flip),mirror,rev)
+                except (ValueError,validate.InvalidCandidate):
+                    continue
     raise ValueError('no independently replayed exact orbit')
 
 def main():
