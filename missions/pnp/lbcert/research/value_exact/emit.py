@@ -155,7 +155,22 @@ def general_permutation(t,source,n):
             return p
     raise ValueError("no exact input map")
 
-def build(mirror,rev,row,gap):
+def replay_literal(table,bound,certificate):
+    gates,out=certificate
+    if len(gates)!=bound:raise ValueError("literal size mismatch")
+    for x in range(64):
+        v=[bool(x>>i&1) for i in range(6)]
+        for op,args in gates:
+            if any(type(i) is not int or not 0<=i<len(v) for i in args):raise ValueError("invalid wire")
+            if op=="and" and len(args)==2:v.append(v[args[0]] and v[args[1]])
+            elif op=="or" and len(args)==2:v.append(v[args[0]] or v[args[1]])
+            elif op=="not" and len(args)==1:v.append(not v[args[0]])
+            else:raise ValueError("invalid gate")
+        if type(out) is not int or not 0<=out<len(v) or v[out]!=bool(table>>x&1):
+            raise ValueError("literal witness does not replay")
+    return gates,out
+
+def build(mirror,rev,row,gap,certificate=None):
     k=row["lower"];t=row["table"]
     if row["upper"]!=k or not row["chain"] or row["chain"][-1]["kind"]!="source":
         raise ValueError("no matching bound chain")
@@ -207,7 +222,8 @@ def build(mirror,rev,row,gap):
         lower=f"Base.exactBase.2 {cur_size} mapped"
     if fact["lower"]+len(decl)//6!=k:raise ValueError("lower arithmetic mismatch")
     pm="!["+", ".join(map(str,p))+"]"
-    gates,out=witness(t,k,row.get("improved_witness"))
+    gates,out=(witness(t,k,row.get("improved_witness")) if certificate is None
+               else replay_literal(t,k,certificate))
     gl=",\n    ".join("⟨GateOp."+op+", ["+", ".join(map(str,a))+"]⟩" for op,a in gates)
     final="\n".join([
         "",f"lemma targetLower (t : Nat) (h : HasCircuitSize 6 (tableFn {t}) t) : {k} ≤ t := by",

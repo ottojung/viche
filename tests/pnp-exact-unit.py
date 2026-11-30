@@ -66,6 +66,32 @@ class Tests(unittest.TestCase):
         self.assertTrue(value.unbound(state.load(GID)))
         launch.assert_called_once_with(GID)
 
+    def test_six_stock_exact_permutation_replays_literal_and_bytes(self):
+        from missions.pnp.lbcert import value_audit
+        _,_,census,_=value_audit.engines()
+        import emit
+        t=1<<63
+        f=f"PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => ({t} : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x))"
+        p=dict(self.packet,template=f+" @@VALUE@@ ∧ ∀ t : ℕ, "+f+" t → @@VALUE@@ ≤ t")
+        fact=dict(n=6,table=t,lower=5,kind="exact",source="lean/PEqualNP/Outside/V_meta_42__k5.lean",blob="b"*40)
+        row=dict(gid=GID,table=t,lower=5,upper=5,chain=[dict(kind="source",n=6,table=t,fact=fact)])
+        witness=([("and",[0,1])]+[("and",[i,i+4]) for i in range(2,6)],10)
+        def fixture(mirror,rev,source,root):
+            # Static-emitter fixture only; never send to Lean or the desk.
+            return "import PEqualNP.Defs\n-- Exact base "+source["source"]+" blob "+source["blob"]+".\nnamespace "+root+"\n"
+        with patch.object(emit,"read_exact_base",side_effect=fixture),patch.object(value_audit,"source_fact",return_value=fact),patch.object(exact_target.subprocess,"run"):
+            _,raw,_=emit.build("fixture","a"*40,row,p,certificate=witness)
+            exact_target.stage(p,raw,"fixture","a"*40)
+            self.assertEqual(exact_target.value_source(p),(5,raw))
+            self.assertIsNone(ready.verified(GID))
+            with self.assertRaises(ValueError):
+                value_audit.audit(p,raw+b"\n","fixture","a"*40)
+            with self.assertRaises(ValueError):
+                emit.build("fixture","a"*40,row,p,certificate=(witness[0],0))
+            with patch.object(value_audit,"source_fact",return_value=dict(fact,table=t|1)):
+                with self.assertRaises(ValueError):
+                    value_audit.audit(p,raw,"fixture","a"*40)
+
     def test_stock_reproduces_and_routes_without_receipt(self):
         work=Path(config.STATE_ROOT)
         result,path,k=value_fast.generate(dict(value_packet=self.packet,gap_id=GID),work)
