@@ -19,20 +19,30 @@ def replay(n,gates,out):
     return w[out]
 
 def extract(src,n,t,k):
-    """Read literal named Circuit declarations; trust only full row replay."""
+    """Recognize literal named circuits and gate lists; replay every row."""
     if re.search(r'[\u0400-\u052f]',src):return []
-    pat=r'(?m)^\s*(?:private\s+)?def\s+\w+\s*:\s*Circuit\s*:=\s*⟨\[(.*?)\]\s*,\s*(\d+)\s*⟩'
+    prefix=r'(?:PEqualNP\.CircuitLowerBounds\.)?'
+    pat=r'(?m)^\s*(?:private\s+)?def\s+\w+\s*:\s*'+prefix+r'Circuit\s*:=\s*⟨\[(.*?)\]\s*,\s*(\d+)\s*⟩'
+    gate=r'⟨\s*(?:'+prefix+r'GateOp)?\.(and|or|not)\s*,\s*\[([\d,\s]*)\]\s*⟩'
     out=[]
-    for m in re.finditer(pat,src,re.S):
-        gates=[];parts=m[1].strip()
-        pat2=r'⟨\s*(?:GateOp)?\.(and|or|not)\s*,\s*\[([\d,\s]*)\]\s*⟩'
-        if re.sub(pat2,'',parts).replace(',','').strip():continue
-        for a in re.finditer(pat2,parts):
-            gates.append((a[1],tuple(map(int,a[2].split(','))) if a[2].strip() else ()))
+    def add(parts,output):
+        if re.sub(gate,'',parts).replace(',','').strip():return
         try:
-            if len(gates)==k and replay(n,gates,int(m[2]))==t:out.append((tuple(gates),int(m[2])))
-        except ValueError:pass
+            gates=[(m[1],tuple(map(int,m[2].split(','))) if m[2].strip() else ())
+                   for m in re.finditer(gate,parts)]
+            o=int(output)
+            if len(gates)==k and replay(n,gates,o)==t:out.append((tuple(gates),o))
+        except (ValueError,OverflowError):pass
+    for m in re.finditer(pat,src,re.S):add(m[1],m[2])
+    # Accepted files sometimes define a literal List Gate and construct the
+    # Circuit directly at the theorem's upper witness. No Lean evaluation:
+    # even an ambiguous reference cannot pass without exact independent replay.
+    lists=r'(?m)^\s*(?:private\s+)?def\s+(\w+)\s*:\s*List\s+'+prefix+r'Gate\s*:=\s*\[(.*?)\]\s*(?=\n|$)'
+    for m in re.finditer(lists,src,re.S):
+        for output in set(re.findall(r'⟨\s*'+re.escape(m[1])+r'\s*,\s*(\d+)\s*⟩',src)):
+            add(m[2],output)
     return list(dict.fromkeys(out))
+
 
 def lift(n,gates,out,target,p,deadline):
     """Map the n-1 source inputs to target positions except the new input p."""

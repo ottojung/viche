@@ -8,6 +8,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(extract(src,2,14,1),[])
         self.assertEqual(extract(src.replace('[0, 1]','[0, 2]'),2,8,1),[])
         self.assertEqual(extract(src.replace('.and','.xor'),2,8,1),[])
+    def test_qualified_and_list_witnesses(self):
+        q="def witness : PEqualNP.CircuitLowerBounds.Circuit := ⟨[⟨PEqualNP.CircuitLowerBounds.GateOp.and, [0, 1]⟩], 2⟩"
+        l="def gates : List Gate := [⟨.and, [0, 1]⟩]\nlemma h : True := by\n  have C := ⟨gates, 2⟩\n"
+        for src in (q,l):
+            self.assertEqual(extract(src,2,8,1),[((("and",(0,1)),),2)])
+            self.assertEqual(extract(src,2,14,1),[])
+        self.assertEqual(extract(l.replace("gates, 2","gates, 0"),2,8,1),[])
+        self.assertEqual(extract(l.replace("[0, 1]","[0, 99]"),2,8,1),[])
+        self.assertEqual(extract(l.replace("⟨.and","⟨.xor"),2,8,1),[])
+
     def test_permuted_input_insertion(self):
         # f=(x0 OR x2) AND x1, restricting x2=false gives two-input AND.
         t=(masks(3)[0]|masks(3)[2])&masks(3)[1]
