@@ -14,7 +14,7 @@ def normalize(terms):
         if not any(y&x==y for y in a):a.append(x)
     return tuple(sorted(a))
 
-def synthesize(table,n,seconds=.12,trials=24):
+def synthesize(table,n,seconds=.12,trials=24,all_variants=False):
     if not 1<=n<=8:return None
     full=(1<<(1<<n))-1
     if not 0<table<full:return None
@@ -49,6 +49,7 @@ def synthesize(table,n,seconds=.12,trials=24):
     # NB evaluate after emit recursion (the list is mutated in place).
     dualtable=sum((1^(table>>(((1<<n)-1)^x)&1))<<x for x in range(1<<n))
     best=None
+    variants=[]
     for trial in range(trials):
         if trial and time.monotonic()>stop:break
         dual=bool(trial%2);base=dualtable if dual else table
@@ -84,8 +85,9 @@ def synthesize(table,n,seconds=.12,trials=24):
             return combine('or',combine('and',literal(f),inside),other)
         g,o=emit(factor(normalize(minterms(base,n))),dual)
         if not replay(table,n,g,o):raise AssertionError('invalid witness')
+        if all_variants and (g,o) not in variants:variants.append((g,o))
         if best is None or len(g)<len(best[0]):best=(g,o)
-    return best
+    return variants if all_variants else best
 
 def replay(t,n,gates,out):
     full=(1<<(1<<n))-1
