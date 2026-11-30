@@ -251,6 +251,28 @@ def fresh(gap=GAP):
         os.unlink(events)
 
 
+class TestBuildDiagnostic(unittest.TestCase):
+    def test_early_error_survives_many_trailing_warnings(self):
+        import io
+        data=(b"warning: before\nerror: PEqualNP/Outside/V_meta_42.lean:17:3: unknown identifier\n  badName\n"
+              + b"warning: ignored linter diagnostic\n"*1000 + b"error: build failed\n")
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(data),True)
+        self.assertTrue(proof_error)
+        self.assertIn("unknown identifier",log)
+        self.assertIn("badName",log)
+        self.assertNotIn("ignored linter",log)
+        self.assertLessEqual(len(log),2000)
+    def test_interruption_not_proof_error(self):
+        import io
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(b"error: process killed\n"),True)
+        self.assertFalse(proof_error);self.assertIn("killed",log)
+    def test_success_keeps_tail(self):
+        import io
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(b"x"*20000+b"Build completed successfully"),False)
+        self.assertFalse(proof_error);self.assertTrue(log.endswith("Build completed successfully"))
+        self.assertLessEqual(len(log),2000)
+
+
 class TestValidate(unittest.TestCase):
     def test_good_candidate(self):
         self.assertEqual(len(validate.validate(gap_meta(), GOOD.encode())), 64)
