@@ -73,7 +73,7 @@ def fingerprint(gen):
         files.extend(parent.parent.parent/f for f in ("lbassemble.py","lbgen.py","lbparse.py"))
     if parent.name=="mono6_exact":
         research=parent.parent.parent/"research"
-        files.extend([research/"value_exact"/"census.py",research/"value_exact"/"emit.py",research/"restriction_extension"/"extend.py"])
+        files.extend([research/"value_exact"/"census.py",research/"value_exact"/"emit.py",research/"restriction_extension"/"extend.py",research/"value_dual"/"Dual.lean"])
     if parent.name=="gateelim_residual":
         files.extend(p for p in sorted((parent.parent/"gateelim").rglob("*"))
                      if p.is_file() and p.suffix in (".py",".json",".lean"))
