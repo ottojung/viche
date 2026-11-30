@@ -105,16 +105,25 @@ def read_exact_base(mirror,rev,fact,root):
     if re.search(r"[\u0400-\u052f]",src):raise ValueError("unsupported language")
     old="PEqualNP.Outside."+Path(path).stem
     end=re.search(r"(?m)^end "+re.escape(old)+r"\s*$",src)
-    if end is None:raise ValueError("cannot delimit exact base namespace")
-    # Keep helpers and proof body unchanged, only move the final theorem
-    # into the new helper namespace as a local lemma.
-    nested=root+".Base"
-    imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
-    prefix=src[:end.end()].replace(old,nested)
-    prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",prefix)
-    tail=src[end.end():].replace("theorem "+old+" :", "lemma exactBase :",1).replace(old,nested)
-    if "lemma exactBase :" not in tail:raise ValueError("exact base theorem absent")
-    source=prefix+"\n\nnamespace "+nested+"\n"+tail.rstrip()+"\nend "+nested
+    if end is not None:
+        # Keep helpers and proof body unchanged, only move the final theorem
+        # into the new helper namespace as a local lemma.
+        nested=root+".Base"
+        imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
+        prefix=src[:end.end()].replace(old,nested)
+        prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",prefix)
+        tail=src[end.end():].replace("theorem "+old+" :", "lemma exactBase :",1).replace(old,nested)
+        if "lemma exactBase :" not in tail:raise ValueError("exact base theorem absent")
+        source=prefix+"\n\nnamespace "+nested+"\n"+tail.rstrip()+"\nend "+nested
+    else:
+        hit=list(re.finditer(r"(?m)^theorem "+re.escape(old)+r"\s*:",src))
+        if len(hit)!=1:raise ValueError("ambiguous exact theorem")
+        m=hit[0];nested=root+".Base"
+        imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
+        prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",src[:m.start()])
+        def rename(text):
+            return text.replace(old+"_aux",nested+".Aux").replace(old,nested)
+        source=rename(prefix)+"\nnamespace "+nested+"\nlemma exactBase :"+rename(src[m.end():]).rstrip()+"\nend "+nested
     # Pin the independently checked generic restriction helper, not the
     # instance-specific leaf proof that follows it.
     generic_path="lean/PEqualNP/Outside/V_meta_9949__k9.lean"
@@ -133,7 +142,7 @@ def read_exact_base(mirror,rev,fact,root):
     imports=list(dict.fromkeys(["PEqualNP.Defs"]+imports))
     body="".join("import "+x+"\n" for x in imports)+"\n"+note+source+"\n\n"+generic.rstrip()
     body=re.sub(r"(?m)^(\s*)(private |protected )?theorem\b",r"\1\2lemma",body)
-    return body
+    return body if end is not None else re.sub(r"(?m)^(set_option [A-Za-z.]+ [0-9]+ in) +(?=set_option )",r"\1\n",body)
 
 def general_permutation(t,source,n):
     a=active(t,6);b=active(source,n)
