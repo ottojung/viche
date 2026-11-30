@@ -245,6 +245,23 @@ class TestValidate(unittest.TestCase):
             with self.assertRaises(validate.InvalidCandidate):
                 validate.validate(gap_meta(),bad.encode())
 
+    def test_noncomputable_section_scope(self):
+        for section,end in (("noncomputable section","end"),
+                            ("noncomputable section core","end core")):
+            src=GOOD.replace("lemma helper",section+"\nlemma helper").replace(
+                "end "+MODULE,end+"\nend "+MODULE)
+            self.assertEqual(len(validate.validate(gap_meta(),src.encode())),64)
+            for bad in (
+                src.replace(end+"\nend "+MODULE,"end Wrong\nend "+MODULE),
+                src.replace(section+"\n",""),
+                src.replace(end+"\nend "+MODULE,"end "+MODULE),
+                src.replace("lemma helper","axiom evil : False\nlemma helper"),
+                src+"\nnoncomputable section\n",
+                "import Mathlib\n"+section+"\n"+src.split("\n",1)[1],
+            ):
+                with self.assertRaises(validate.InvalidCandidate):
+                    validate.validate(gap_meta(),bad.encode())
+
     def test_size_and_encoding(self):
         with self.assertRaises(validate.InvalidCandidate):
             validate.validate(gap_meta(), GOOD.encode() + b"x" * (513 * 1024))
