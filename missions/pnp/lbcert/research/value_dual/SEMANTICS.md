@@ -38,7 +38,7 @@ nonconstant, and uses Boolean complement involution. Constants must not
 be silently included: the missing-output zero-gate circuit represents
 false, but not true.
 
-## Formalization route
+## Formalization route (completed in Dual.lean)
 
 Prove the per-gate lemma for equal-length lists w and v with v=map not w;
 use List.getD for valid versus invalid indices, case splits on the at-most-two
