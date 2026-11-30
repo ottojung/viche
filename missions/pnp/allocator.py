@@ -257,14 +257,14 @@ def fill(d, mem, now, snapshot):
                         and now-mem.get("last_open_probe",0)>=300)
             # Value units are not ordinary solid proofs. One bounded research
             # probe when the public catalog shows a genuine available hard value
-            # wave and the posting lane is quiet/backing off. Never displace
+            # wave, even if the posting lane is still busy. Never displace
             # another lease, claim an exact unit, or bypass desk pacing.
             values=frontier.positive_value_count(snapshot,now)
             value_probe=(not batch and not open_probe
                          and values is not None
                          and (quiet_empty or snapshot.get("nonvalue")==0
                               or now<mem.get("posting_retry_at",0)
-                              or (values>=10 and len(held) in (0,desk.lease_limit()-1)))
+                              or values>=10)
                          and not any(r.get("value_packet") for r in held)
                          and now-mem.get("last_value_probe",0)>=300)
             # Reserve only when genuinely new units are still being solved.
