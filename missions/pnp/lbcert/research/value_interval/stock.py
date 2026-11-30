@@ -18,8 +18,9 @@ def rows(catalog):
 def candidate(q,floor,facts,mirror,rev,solver):
     t=q['table'];b=lr.binary_bound(t);l,chain=low(floor,t)
     lower=max(l,b or 0)
+    lower,chain=lr.emit7.diagonal_bound(t,floor,lower,chain)
     w=lr.portfolio(t,.6,lower);baseline=len(w[0]) if w else None
-    method='portfolio'
+    method='diagonal' if chain and chain[0]['kind']=='diagonal' else 'portfolio'
     if baseline!=lower:
         u=solver.witness(7,t,seconds=1.2)
         if u:
