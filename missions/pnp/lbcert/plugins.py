@@ -59,6 +59,10 @@ def fingerprint(gen):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("monosix.py","monotone_witness.py","onenot.py","dontcare.py"))
         files.append(parent.parent.parent/"lbparse.py")
+    if parent.name == "mono7_binary":
+        research = parent.parent.parent/"research"
+        for path in (research/"mono7_binary",research/"value_factor",research/"value_interval",parent.parent/"gateelim"):
+            files.extend(p for p in sorted(path.rglob("*")) if p.is_file() and p.suffix in (".py",".json",".lean") and p.name not in ("test.py","bench.py","evidence.json"))
     # These adapters share the promise parser, semantic evaluator and Lean
     # emitter. A repair there must invalidate previous refusals as well.
     if parent.name in ("matrixsmall", "matrix8", "readback_matrix"):
