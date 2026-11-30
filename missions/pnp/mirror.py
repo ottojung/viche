@@ -180,6 +180,49 @@ def refresh(mirror, upstream, fork):
         return {"status":"busy"}
 
 
+def sync_fork(now=None):
+    """Best-effort, non-force sync of only the dedicated fork history ref.
+
+    Separate from lease publication. Reuse the mirror lock and the existing
+    fixed-repository helper; never change a proof head or upstream ref.
+    """
+    from . import gitctl, github
+    now=time.time() if now is None else now
+    path=cache()/"fork-sync.json"
+    try:
+        with lock():
+            try:previous=json.loads(path.read_text())
+            except (OSError,ValueError):previous={}
+            if not isinstance(previous,dict):previous={}
+            if now<previous.get("next_retry_at",0):
+                return {"status":"backoff"}
+            rev=current(gitctl.MIRROR)
+            if not rev:return {"status":"no-mirror"}
+            if previous.get("status")=="ok" and previous.get("revision")==rev:
+                return {"status":"unchanged"}
+            # Record attempt before network activity, so interrupted cycles
+            # do not immediately start another large pack upload.
+            start=time.time()
+            state.atomic_write(str(path),json.dumps(dict(status="syncing",revision=rev,
+                started_at=start,next_retry_at=start+600))+"\n")
+            try:
+                github.identity()
+                remote=gitctl.remote_branch_sha(gitctl.SYNC_BRANCH)
+                if remote!=rev:
+                    gitctl.sync_fork_base(rev,seconds=300)
+                    remote=gitctl.remote_branch_sha(gitctl.SYNC_BRANCH)
+                if remote!=rev:raise RuntimeError("sync ref does not match pinned base")
+                result=dict(status="ok",revision=rev,remote_revision=remote)
+            except (OSError,RuntimeError,ValueError,subprocess.SubprocessError,gitctl.GitError,github.GitHubError) as exc:
+                result=dict(status="deferred",revision=rev,reason=str(exc)[-350:],
+                            next_retry_at=time.time()+600)
+            result.update(started_at=start,finished_at=time.time())
+            state.atomic_write(str(path),json.dumps(result,sort_keys=True)+"\n")
+            return result
+    except BlockingIOError:
+        return {"status":"busy"}
+
+
 def interrupt(signum, frame):
     raise InterruptedError("mirror worker interrupted")
 
@@ -188,4 +231,10 @@ if __name__=="__main__":
     from . import gitctl
     signal.signal(signal.SIGTERM,interrupt)
     signal.signal(signal.SIGINT,interrupt)
-    print(json.dumps(refresh(gitctl.MIRROR,gitctl.upstream_url(),gitctl.fork_url()),sort_keys=True))
+    if sys.argv[1:]==["sync-fork"]:
+        result=sync_fork()
+    else:
+        result=refresh(gitctl.MIRROR,gitctl.upstream_url(),gitctl.fork_url())
+        if result.get("status")=="ok":
+            sync_fork()
+    print(json.dumps(result,sort_keys=True))
