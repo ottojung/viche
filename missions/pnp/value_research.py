@@ -48,7 +48,7 @@ def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
     import emit
     import improve
     rev,files,facts,skips=census.accepted(mirror,revision,cache=cache)
-    floor=census.Floors(facts)
+    floor=census.QueryFloors(facts)
     lower,chain=floor.lower(t,6)
     upper=census.upper(t,seconds)
     row=dict(gid=p["id"],table=t,lower=lower,upper=upper,chain=chain)

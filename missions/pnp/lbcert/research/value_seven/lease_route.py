@@ -8,7 +8,7 @@ import sys
 import time
 
 from census7 import FULL, audit, low, unate, upper
-from census import Floors, accepted
+from census import QueryFloors, accepted
 import binary
 import emit7
 
@@ -97,7 +97,7 @@ def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=Non
         routes.append(("binary",lambda:binary.build(q)))
     if not routes and not binary_only:
         rev,num,facts,skips=accepted(mirror,revision,cache=cache)
-        floors=Floors(facts)
+        floors=QueryFloors(facts)
         lower,chain=low(floors,t)
         detail.update(revision=rev,lower=lower,source_files=num,
                       source_facts=len(facts),skipped=skips)
