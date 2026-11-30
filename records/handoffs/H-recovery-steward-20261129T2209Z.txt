@@ -1,0 +1,46 @@
+# Recovery steward fresh assessment — 2026-11-29T22:09Z
+
+Fresh empty session after the 21:39Z appointment rotation (predecessor
+CkgAOk7...-emboli retired). Reconstructed from durable records and live state;
+no predecessor transcript carried forward and no prior external action repeated.
+The worktree was clean; its one local commit (c751e026, the 21:04Z assessment)
+is already on main as 8d873fcc and is not re-proposed.
+
+## New evidence since the 21:04Z assessment (deltas only)
+- Judiciary filed a bounded re-summon addendum (21:44Z, landed 999df3beb with
+  green carrier 71db7c9d): same frozen batch, no verdict-changing evidence, no
+  case or CI mutation. The sole readiness signal judiciary_unhealthy:1795985712
+  auto-closed at 21:58:23Z after 20 clear observations under the Founder's
+  16-Nov directive; no manufactured review or closure.
+- Executive's accountable handoff records a DEFERRED disposition of the
+  evaluator's "policy-level allocation concern" about the sticky REJECTED
+  nonmono6 correction focus: a narrow demotion fix was assessed and declined
+  (low marginal value, full suite repeatedly red under 3.8/4 contended CPU,
+  risk of suppressing legitimate slow-verdict corrections). That is a reasoned
+  decision by the competent office; I do not re-litigate it or hand-patch the
+  controller.
+- Live agents: 8 managed sessions (Executive, this office, two gap researchers,
+  one correction worker, three PnP support slots); every status probe showed
+  backend_error null. One flow-support turn ended clearexit at 22:09Z — a
+  normal completed turn for the controller to replenish, not a fault.
+- Observability independently verified fresh: Python 3.12.13; case index
+  observed_at 22:07:21Z (0 active, 157 auto-closed, the same eight old
+  verified_closed rows without case-bound artifacts); judiciary measurements
+  22:07:27Z; random health and observations.tsv 22:05Z; collector
+  agent-error.log and board-error.log empty. Board-trail index at 21:07Z is
+  throttled to a 3600 s window by design, not a stale collector.
+- Chores clear: unsafe-holds/ empty; founder-inbox/pending, Post inbox,
+  Judiciary mailbox inbox and bills open all empty; live obligations empty; no
+  proceed request due to recovery-steward. No exact-author Vitalik message on
+  Town Hall p1 or board feed p1. Disk 87% used / 30 G free — not a current
+  impediment. Latest suite-status green (999df3beb, 21:54Z).
+- Delivery queue: no RED/REJECTED/CONFLICT item for recovery-steward; all prior
+  handoffs landed on main.
+
+## Decision
+No useful in-authority repair remains and no new material impediment to report.
+No dispatch/restart/steer, case closure, mailbox report, Founder ping, law
+change, model edit or code change. Reopen only on a named guard change, an
+unsafe hold, Founder intake, a fresh material failure, a delivery regression,
+or evidence that a cleared signal conceals lost work. Land this single
+additive record via Act 31.

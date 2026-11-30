@@ -33,7 +33,13 @@ def check_commit_fields(fmt):
         raise GitError("wrong committer: %r" % fmt[4:6])
 
 
-def run(argv, cwd=None, check=True, env=None):
+# A publication checkout materialises the full pinned corpus into a fresh
+# worktree. On a contended host that can exceed the ordinary 90 s git budget;
+# a premature timeout leaves a half-built checkout that blocks every retry.
+WORKTREE_CHECKOUT_SECONDS = 600
+
+
+def run(argv, cwd=None, check=True, env=None, seconds=90):
     if cwd is None:
         # A publisher or reconciler may inherit the cwd of a worktree that was
         # removed after publication. Git resolves its repository from the
@@ -44,9 +50,9 @@ def run(argv, cwd=None, check=True, env=None):
         os.makedirs(cwd, exist_ok=True)
     from . import mirror
     try:
-        p = mirror.command(argv, seconds=90, cwd=cwd, env=env)
+        p = mirror.command(argv, seconds=seconds, cwd=cwd, env=env)
     except TimeoutError as exc:
-        raise subprocess.TimeoutExpired(argv, 90) from exc
+        raise subprocess.TimeoutExpired(argv, seconds) from exc
     if check and p.returncode != 0:
         raise GitError("%s failed (%d): %s" %
                        (" ".join(argv[:4]), p.returncode,
@@ -86,18 +92,33 @@ def fresh_worktree(gap_id, base_sha, branch):
         raise GitError("unsafe branch name")
     path = os.path.join(config.WORKTREES_DIR, gap_id)
     os.makedirs(config.WORKTREES_DIR, exist_ok=True)
-    if os.path.exists(os.path.join(path, ".git")):
-        run(["git", "--git-dir=" + MIRROR, "worktree", "remove", "--force",
-             path], check=False)
+    # A prior attempt may have left a locked worktree behind. Unlock it,
+    # force-remove it (locked worktrees need two --force flags), then prune
+    # stale administrative metadata. If it stays registered, the branch is
+    # still "checked out elsewhere" and the decision below cannot reuse it.
+    if os.path.exists(path):
+        run(["git", "--git-dir=" + MIRROR, "worktree", "unlock", path],
+            check=False, seconds=WORKTREE_CHECKOUT_SECONDS)
+        run(["git", "--git-dir=" + MIRROR, "worktree", "remove",
+             "--force", "--force", path], check=False,
+            seconds=WORKTREE_CHECKOUT_SECONDS)
         shutil.rmtree(path, ignore_errors=True)
-    branches = run(["git", "--git-dir=" + MIRROR, "branch", "--list",
-                    branch]).stdout.strip()
-    if branches == branch:
+    run(["git", "--git-dir=" + MIRROR, "worktree", "prune"], check=False,
+        seconds=WORKTREE_CHECKOUT_SECONDS)
+    # `git branch --list` prefixes a branch checked out in another worktree
+    # with '+ ', so an exact string comparison misreads it as absent and a
+    # later `worktree add -b` fails with "a branch named ... already exists".
+    # Query the ref directly instead of parsing human-oriented branch output.
+    exists = run(["git", "--git-dir=" + MIRROR, "show-ref", "--verify",
+                  "--quiet", "refs/heads/" + branch],
+                 check=False).returncode == 0
+    if exists:
         run(["git", "--git-dir=" + MIRROR, "worktree", "add", "--quiet",
-             path, branch])
+             path, branch], seconds=WORKTREE_CHECKOUT_SECONDS)
     else:
         run(["git", "--git-dir=" + MIRROR, "worktree", "add", "--quiet",
-             "-b", branch, path, base_sha])
+             "-b", branch, path, base_sha],
+            seconds=WORKTREE_CHECKOUT_SECONDS)
     run(["git", "-C", path, "config", "core.hooksPath", "/dev/null"])
     return path
 
@@ -240,24 +261,55 @@ def coauthors_of(sha, worktree=None):
 
 
 def fast_signed_commit(base_sha, branch, path, candidate_bytes, message,
-                       contributors=None):
-    """The same single signed commit as fresh_worktree + pin_candidate + signed_commit, built with
-    plumbing in the bare mirror (temporary index, no checkout of the whole repository): about 1 s
-    instead of 15-20 s on billy-dev.  Only for a new proof file on a pinned base; corrections keep
-    the worktree path.  The local branch ref is (re)pointed at the new commit; the remote branch
-    is checked by the publisher before any push, exactly as before."""
+                       contributors=None, correction_from=None):
+    """Build one signed proof commit in the bare mirror, without a checkout.
+
+    New proofs extend the pinned upstream base. Corrections extend the exact
+    existing PR head, replace its one proof blob, and preserve its co-author
+    trailers. This is the same commit shape produced by the worktree path, but
+    avoids materializing the large proof corpus under a short caller deadline.
+    The publisher still verifies the remote head before any push.
+    """
     import re
     if not config.BRANCH_RE.match(branch):
         raise GitError("unsafe branch name")
     if not re.fullmatch(r"[0-9a-f]{40}", base_sha or ""):
         raise GitError("base is not a full SHA")
+    if correction_from is not None and not re.fullmatch(r"[0-9a-f]{40}", correction_from):
+        raise GitError("correction head is not a full SHA")
     if not path.startswith("lean/") or ".." in path.split("/"):
         raise GitError("candidate path is outside lean/")
-    final = attribution.build(message, contributors)
-    idents = attribution.expected(contributors)
     gd = "--git-dir=" + MIRROR
-    if run(["git", gd, "cat-file", "-e", base_sha + ":" + path], check=False).returncode == 0:
+    parent = correction_from or base_sha
+    if correction_from:
+        if run(["git", gd, "merge-base", "--is-ancestor", base_sha,
+                correction_from], check=False).returncode != 0:
+            raise GitError("correction head does not descend from pinned base")
+    prior_body = None
+    prior = ()
+    if correction_from:
+        fmt = run(["git", gd, "log", "-1", "--format=%G?%n%GF%n%an%n%ae%n%cn%n%ce",
+                   correction_from]).stdout.splitlines()
+        check_commit_fields(fmt)
+        prior_body = run(["git", gd, "log", "-1", "--format=%B", correction_from]).stdout
+        prior = attribution.parse(prior_body)
+    exists = run(["git", gd, "cat-file", "-e", parent + ":" + path],
+                 check=False).returncode == 0
+    if correction_from and not exists:
+        raise GitError("correction requires the existing proof file")
+    if not correction_from and exists:
         raise GitError("candidate path already exists at base")
+    if correction_from and run(["git", gd, "cat-file", "-t", parent + ":" + path],
+                               check=False).stdout.strip() != "blob":
+        raise GitError("correction target is not a proof blob")
+    mode = "100644"
+    if correction_from:
+        entry = run(["git", gd, "ls-tree", parent, "--", path]).stdout.split()
+        if len(entry) != 4 or entry[0] != "100644" or entry[1] != "blob" or entry[3] != path:
+            raise GitError("correction target is not a regular proof file")
+        mode = entry[0]
+    final = attribution.build(message, contributors, prior_body)
+    idents = attribution.expected(contributors, prior)
     p = subprocess.run(["git", gd, "hash-object", "-w", "--stdin"], input=candidate_bytes,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, cwd=config.CACHE_DIR)
     if p.returncode != 0:
@@ -275,26 +327,32 @@ def fast_signed_commit(base_sha, branch, path, candidate_bytes, message,
             raise GitError("git %s failed: %s" % (argv[0], q.stderr.strip()[:400]))
         return q.stdout.strip()
     try:
-        g("read-tree", base_sha)
-        g("update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, path))
+        g("read-tree", parent)
+        g("update-index", "--add", "--cacheinfo", "%s,%s,%s" % (mode, blob, path))
         tree = g("write-tree")
-        sha = g("-c", "user.signingkey=" + config.SIGNING_KEY, "commit-tree", tree, "-p", base_sha,
+        sha = g("-c", "user.signingkey=" + config.SIGNING_KEY, "commit-tree", tree, "-p", parent,
                 "-S" + config.SIGNING_KEY, "-m", final)
     finally:
         try:
             os.unlink(index)
         except OSError:
             pass
-    changed = run(["git", gd, "diff-tree", "--no-commit-id", "--name-status", "-r", base_sha, sha]).stdout.splitlines()
-    if changed != ["A\t" + path]:
-        raise GitError("commit is not exactly one added proof file: %r" % changed)
+    status = "M" if correction_from else "A"
+    changed = run(["git", gd, "diff-tree", "--no-commit-id", "--name-status", "-r",
+                   parent, sha]).stdout.splitlines()
+    if changed != [status + "\t" + path]:
+        raise GitError("commit is not exactly one %s proof file: %r" %
+                       ("modified" if correction_from else "added", changed))
     fmt = run(["git", gd, "log", "-1", "--format=%G?%n%GF%n%an%n%ae%n%cn%n%ce", sha]).stdout.splitlines()
     check_commit_fields(fmt)
     body = run(["git", gd, "log", "-1", "--format=%B", sha]).stdout
     attribution.verify(body, idents)
     if run(["git", gd, "verify-commit", sha], check=False).returncode != 0:
         raise GitError("git verify-commit failed")
-    run(["git", gd, "update-ref", "refs/heads/" + branch, sha])
+    if correction_from:
+        run(["git", gd, "update-ref", "refs/heads/" + branch, sha, correction_from])
+    else:
+        run(["git", gd, "update-ref", "refs/heads/" + branch, sha])
     return sha
 
 
@@ -327,23 +385,49 @@ def push_branch(branch, pusher=None):
     return remote_branch_sha(branch)
 
 
-def new_commits(worktree, base_sha):
-    """All commits introduced above the pinned base, oldest first."""
-    return list(reversed(run(["git", "-C", worktree, "rev-list",
-                              base_sha + "..HEAD"]).stdout.split()))
+def new_commits(worktree, base_sha, head="HEAD"):
+    """All commits above the pinned base, oldest first; mirror-safe if no worktree."""
+    cmd = ["git"] + (["-C", worktree] if worktree else ["--git-dir=" + MIRROR])
+    return list(reversed(run(cmd + ["rev-list", base_sha + ".." + head]).stdout.split()))
 
 
-def all_new_commits_signed(worktree, base_sha):
+def all_new_commits_signed(worktree, base_sha, head="HEAD"):
     """For corrections: every PR commit beyond base must be signed/attributed."""
-    shas = new_commits(worktree, base_sha)
+    shas = new_commits(worktree, base_sha, head=head)
+    cmd = ["git"] + (["-C", worktree] if worktree else ["--git-dir=" + MIRROR])
     for sha in shas:
-        fmt = run(["git", "-C", worktree, "log", "-1", "--format=" +
-                   "%G?%n%GF%n%an%n%ae%n%cn%n%ce", sha]).stdout.splitlines()
+        fmt = run(cmd + ["log", "-1", "--format=" +
+                         "%G?%n%GF%n%an%n%ae%n%cn%n%ce", sha]).stdout.splitlines()
         try:
             check_commit_fields(fmt)
         except GitError:
             return False
     return bool(shas)
+
+
+def prepare_unpublished_ref(branch, previous):
+    """Reconcile an unpublished correction ref after a pre-SIGNED crash.
+
+    The remote PR head is authoritative. A local descendant may be left behind
+    when the process died after commit/ref update but before durable SIGNED
+    state. Rewind only that local ref, with compare-and-swap, after verifying
+    both remote ground truth and ancestry; never rewrite the remote branch.
+    """
+    import re
+    if not config.BRANCH_RE.match(branch) or not re.fullmatch(r"[0-9a-f]{40}", previous or ""):
+        raise GitError("unsafe unpublished correction ref")
+    if remote_branch_sha(branch) != previous:
+        raise GitError("unexpected remote branch before correction commit")
+    ref = "refs/heads/" + branch
+    local = run(["git", "--git-dir=" + MIRROR, "rev-parse", "--verify", ref],
+                check=False).stdout.strip()
+    if not local or local == previous:
+        return previous
+    if run(["git", "--git-dir=" + MIRROR, "merge-base", "--is-ancestor",
+            previous, local], check=False).returncode != 0:
+        raise GitError("local correction ref is not an unpublished descendant")
+    run(["git", "--git-dir=" + MIRROR, "update-ref", ref, previous, local])
+    return previous
 
 
 def prepare_unpublished(worktree, branch, base, previous=None):

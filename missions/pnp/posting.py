@@ -169,6 +169,10 @@ def generate(rec, work):
     if data is None:
         data=cached_candidate(rec)
         engine="generated-stock"
+    from . import publication_history
+    if data is not None and publication_history.replayed(rec,data):
+        ledger.mark("posting_historical_replay",rec["gap_id"],engine=engine)
+        data=None
     if data is not None:
         out=work/"candidate.lean"
         out.write_bytes(data)
@@ -190,7 +194,11 @@ def generate(rec, work):
         return "unknown", None
     meta = {"id":rec["gap_id"], "file":rec["path"], "module":rec["module"],
             "statement":rec["statement"], "imports":rec["imports"]}
-    validate.validate(meta, out.read_bytes())
+    data=out.read_bytes()
+    validate.validate(meta, data)
+    if publication_history.replayed(rec,data):
+        ledger.mark("posting_historical_replay",rec["gap_id"],engine=provider)
+        return "unknown", None
     return "generated", out
 
 
@@ -204,6 +212,11 @@ def run(gid, attempt):
     try:
         if rival(rec, ready.competition(time.time())):
             status(gid, attempt, "contested")
+            return
+        from . import publication_history
+        if publication_history.published(gid):
+            ledger.mark("posting_historical_pr",gid)
+            status(gid,attempt,"unknown",detail="historical PR needs approved retry policy")
             return
         # Checked stock for this exact held unit is a useful immediate answer.
         from . import fastlane

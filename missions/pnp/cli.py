@@ -146,8 +146,19 @@ def acquire(args, d, report=True):
     if not isinstance(gid, str) or not config.GAP_ID_RE.match(gid):
         print("desk returned a gap id failing the grammar", file=sys.stderr)
         return 2
-    if not all(isinstance(gap.get(k), str) and gap[k].strip()
-               for k in ("statement", "module", "file")):
+    value_packet = None
+    if gap.get("kind") == "value":
+        from missions.pnp import value
+        try:
+            value_packet = value.packet(gap)
+        except ValueError as exc:
+            print("desk returned invalid value packet: "+str(exc),file=sys.stderr)
+            return 2
+        # A value step has no Lean module until a researcher binds k.
+        gap = dict(gap, statement=value_packet["template"], module=None, file=None)
+        lane = "research"
+    elif not all(isinstance(gap.get(k), str) and gap[k].strip()
+                 for k in ("statement", "module", "file")):
         print("desk returned incomplete assignment metadata", file=sys.stderr)
         return 2
     from missions.pnp import brief
@@ -164,6 +175,7 @@ def acquire(args, d, report=True):
             rec = state.reacquire(
                 gid, statement=gap.get("statement"),
                 module=gap.get("module"), path=gap.get("file"),
+                value_packet=value_packet, value=None,
                 imports=gap.get("imports") or [],
                 gap_title=gap.get("title"),
                 context=gap.get("context"), dead=gap.get("dead"), desk_notes=desk_notes,
@@ -195,6 +207,7 @@ def acquire(args, d, report=True):
     rec = state.create(gid, state="LEASED",
                        statement=gap.get("statement"),
                        module=gap.get("module"), path=gap.get("file"),
+                       value_packet=value_packet, value=None,
                        imports=gap.get("imports") or [],
                        gap_title=gap.get("title"),
                        context=gap.get("context"), dead=gap.get("dead"), desk_notes=desk_notes,
@@ -272,6 +285,20 @@ def cmd_release(args):
         return 0
     finally:
         os.close(fd)
+
+
+def cmd_bind_value(args):
+    from missions.pnp import value
+    try:
+        # Only an exact immutable workspace binding may choose k.
+        bound = assignment.binding(Path.cwd())
+        if not bound:
+            raise ValueError("use your live bound value workspace")
+        _printer(value.bind(bound[0],bound[1],args.k))
+        return 0
+    except (OSError,ValueError) as exc:
+        print("VALUE BINDING REFUSED: "+str(exc),file=sys.stderr)
+        return 1
 
 
 def cmd_submit(args):
@@ -367,6 +394,7 @@ def main(argv=None):
     acq = sub.add_parser("acquire")
     acq.add_argument("--hard", action="store_true")
     acq.add_argument("--another", action="store_true")
+    acq.add_argument("--kind",choices=("prove","refute","search","cut","value"))
     acq.set_defaults(fn=cmd_acquire)
     beat = sub.add_parser("beat")
     beat.add_argument("gap")
@@ -378,6 +406,9 @@ def main(argv=None):
     rel.add_argument("--attempt",help="exact current attempt from portfolio inspect")
     rel.add_argument("--evidence",help="substantive reason for exceptional operator repair")
     rel.set_defaults(fn=cmd_release)
+    val = sub.add_parser("bind-value")
+    val.add_argument("k",type=int)
+    val.set_defaults(fn=cmd_bind_value)
     subp = sub.add_parser("submit")
     subp.add_argument("gap")
     subp.add_argument("candidate")

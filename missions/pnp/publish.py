@@ -107,6 +107,7 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
         raise StopPublish("state %s is not publishable" % rec["state"])
     correction = rec["state"] == "REJECTED" or bool(rec.get("correction_from_sha"))
     resume = rec["state"] in ("SIGNED", "PUSHED")
+    fast_publication = False
     # Only explicitly declared, validated contributors are credited. Candidate
     # bytes, worker prompts and desk metadata are unauthenticated inputs and
     # never become co-authors. Existing trailers are carried into corrections.
@@ -134,6 +135,9 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
     if (rec.get("candidate_digest") and
             rec["candidate_digest"] != digest and not correction):
         _candidate_failed(gap_id, "candidate digest changed since local check")
+    from . import publication_history
+    if not correction and not resume and publication_history.replayed(rec,data):
+        _candidate_failed(gap_id, "previously published identical bytes; fresh research required")
     state.update(gap_id, candidate_digest=digest)
 
     # Renew the lease before submitting; 410 means someone else settled it.
@@ -154,6 +158,10 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
 
     branch = rec.get("branch") or config.branch_for(gap_id)
     if not resume:
+        # A prior publication needs an explicit closed-PR retry policy. Do not
+        # create a new signed commit on its occupied deterministic branch.
+        if not correction and publication_history.published(gap_id):
+            _candidate_failed(gap_id, "historical PR: review closed-PR retry policy before resubmission")
         base_sha = rec.get("base_sha")
         worktree = rec.get("worktree")
         try:
@@ -174,9 +182,11 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
                     _stop(gap_id, "correction requires the original open PR head")
                 state.update(gap_id, correction_from_sha=previous)
             state.update(gap_id, base_sha=base_sha, branch=branch)
-            # A new proof needs no checkout: build the signed commit with plumbing in the
-            # mirror (gitctl.fast_signed_commit, ~1 s instead of ~17 s of worktree work).
-            fast = not correction and signer is None and hasattr(git, "fast_signed_commit")
+            # New proofs and corrections use the same no-checkout plumbing. A
+            # correction must extend the exact PR head, not materialize the
+            # whole proof corpus under the publisher's 90-second deadline.
+            fast = signer is None and hasattr(git, "fast_signed_commit")
+            fast_publication = fast
             if fast:
                 worktree = None
                 state.update(gap_id, worktree=None)
@@ -195,7 +205,8 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
                 git.prepare_unpublished(worktree, branch, base_sha,
                                         previous if correction else None)
             if fast:
-                pass
+                if correction and hasattr(git, "prepare_unpublished_ref"):
+                    git.prepare_unpublished_ref(branch, previous)
             elif correction:
                 git.pin_candidate(worktree, rec["path"], data, correction=True)
             else:
@@ -230,13 +241,14 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
         state.intent(gap_id, "signed_commit",
                      {"base": base_sha, "path": rec["path"]})
         try:
-            if correction:
+            if worktree is None:
+                sha = git.fast_signed_commit(base_sha, branch, rec["path"], data,
+                                             gap_id, contributors=coauthors,
+                                             correction_from=(previous if correction else None))
+            elif correction:
                 sha = git.signed_commit(worktree, base_sha, gap_id,
                                         signer=signer, correction=True,
                                         contributors=coauthors)
-            elif worktree is None:
-                sha = git.fast_signed_commit(base_sha, branch, rec["path"], data,
-                                             gap_id, contributors=coauthors)
             else:
                 sha = git.signed_commit(worktree, base_sha, gap_id,
                                         signer=signer, contributors=coauthors)
@@ -244,10 +256,12 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
             _stop(gap_id, "signed commit failed: %s" % e)
         state.clear_intent(gap_id)
         timer.lap("beat+commit")
-        if correction and not git.all_new_commits_signed(worktree, base_sha):
+        if correction and not git.all_new_commits_signed(
+                worktree, base_sha, **({"head": sha} if worktree is None else {})):
             _stop(gap_id, "a PR-range commit is unsigned or misattributed")
-        expected_commits = (git.new_commits(worktree, base_sha) if correction
-                            and hasattr(git, "new_commits") else [sha])
+        expected_commits = (git.new_commits(
+            worktree, base_sha, **({"head": sha} if worktree is None else {}))
+            if correction and hasattr(git, "new_commits") else [sha])
         state.transition(gap_id, "SIGNED", commit_sha=sha,
                          expected_commits=expected_commits,
                          coauthors=coauthors)
@@ -353,7 +367,8 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
     timer.lap("validate")
     record_pr(gap_id, state.load(gap_id), number, pr, desk)
     ledger.mark("pr_opened", gap_id, pr=number)
-    ledger.mark("publish_timing", gap_id, laps=timer.laps, total=timer.total(), fast=not correction and not resume)
+    ledger.mark("publish_timing", gap_id, laps=timer.laps, total=timer.total(),
+                fast=fast_publication and not resume)
     return {"gap": gap_id, "sha": sha, "pr": number, "url": pr.get("url"),
             "digest": digest}
 

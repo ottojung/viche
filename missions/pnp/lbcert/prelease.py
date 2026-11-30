@@ -21,10 +21,11 @@ import sys
 import tempfile
 import time
 
-from .. import config, frontier, freshness, gitctl, host_boundary, research_workspace, state, validate
+from .. import config, frontier, freshness, gitctl, host_boundary, research_workspace, state, validate, publication_history
 from ..research.obligations import axiom_guard, verify_report
 from . import ready
 from .generators.promise import gen
+from .generators.readback_matrix import gen as readback
 
 TOWN = Path("/var/lib/lubko/wd/viche")
 PRODUCTION = Path("/var/lib/lubko/wd/viche-state/pnp")
@@ -80,6 +81,30 @@ def enablement():
         return cfg
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+def readback_scope(cfg):
+    """Additional Executive opt-in, bound to the current checker pin."""
+    try:
+        flag = private_json("readback.json")
+        if (set(flag) == {"base", "checker_authorization", "authorization", "enabled"}
+                and flag["enabled"] is True and flag["base"] == cfg["base"]
+                and flag["checker_authorization"] == cfg["authorization"]
+                and isinstance(flag["authorization"], str) and flag["authorization"].strip()):
+            return flag
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def family_scope(q, cfg):
+    if gen.parse(q.get("statement") or ""):
+        return None
+    if readback.parse(q.get("statement") or ""):
+        scope = readback_scope(cfg)
+        if scope is not None:
+            return scope
+    raise ValueError("unsupported or unauthorized proof family")
 
 
 def lock():
@@ -183,7 +208,7 @@ def metadata(gid):
     return rows[0]
 
 
-def audited(q, raw):
+def audited(q, raw, *, scope=None):
     """Admit only exact bytes reproduced by our literal-circuit emitter."""
     if len(raw) > config.MAX_FILE_BYTES or not raw:
         raise ValueError("candidate byte bound")
@@ -192,16 +217,27 @@ def audited(q, raw):
     except validate.InvalidCandidate as e:
         raise ValueError("invalid candidate: "+str(e)) from e
     p = gen.parse(q["statement"])
-    if p is None:
-        raise ValueError("unsupported proof family")
     source = raw.decode("utf-8")
-    sol = gen.lean_witness(p, source)
-    if sol is None or not gen.valid(p, sol):
-        raise ValueError("independent circuit audit failed")
-    n, _, _ = gen.domain(p)
-    if not 0 <= sol[1] < n+len(sol[0]):
-        raise ValueError("output wire outside witness")
-    if gen.emit(q["id"], q["statement"], p, sol).encode() != raw:
+    if p is None:
+        r = readback.parse(q["statement"]) if scope is not None else None
+        if r is None:
+            raise ValueError("unsupported proof family")
+        p, reads = r
+        sol = readback.lean_witness(p, source)
+        if sol is None or not readback.valid(p,sol):
+            raise ValueError("independent readback audit failed")
+        expected = readback.emit(q["id"], q["statement"], p, reads, sol)
+    else:
+        if scope is not None:
+            raise ValueError("unexpected readback scope")
+        sol = gen.lean_witness(p, source)
+        if sol is None or not gen.valid(p, sol):
+            raise ValueError("independent circuit audit failed")
+        n, _, _ = gen.domain(p)
+        if not 0 <= sol[1] < n+len(sol[0]):
+            raise ValueError("output wire outside witness")
+        expected = gen.emit(q["id"], q["statement"], p, sol)
+    if expected.encode() != raw:
         raise ValueError("noncanonical proof bytes")
     return raw + axiom_guard(q["module"]).encode()
 
@@ -268,9 +304,18 @@ def compiler_context(args, cwd):
         if not data.endswith(guard):
             raise ValueError("missing trusted axiom guard")
         raw = data[:-len(guard)]
-        if sha(raw) != job.get("sha256") or audited(q, raw) != data:
+        scope = family_scope(q,cfg)
+        if scope != job.get("readback_scope"):
+            raise ValueError("readback authorization changed")
+        if sha(raw) != job.get("sha256") or audited(q, raw, scope=scope) != data:
             raise ValueError("exact candidate changed")
-    return cfg, budget
+    return (cfg,budget,scope) if scratch and scope is not None else (cfg,budget)
+
+
+def compiler_authorized(context):
+    cfg=context[0]
+    return (enablement()==cfg and
+            (len(context)==2 or readback_scope(cfg)==context[2]))
 
 
 def managed(args, lean, cfg, job, budget):
@@ -337,7 +382,8 @@ def check(gid, path):
         q = metadata(gid)
         with open(path,"rb") as f:
             raw = f.read(config.MAX_FILE_BYTES+1)
-        guarded = audited(q, raw)
+        scope = family_scope(q,cfg)
+        guarded = audited(q, raw, scope=scope)
         digest = sha(raw)
         lean = workspace(cfg["base"])
         name = "Prelease_"+digest+".lean"
@@ -346,11 +392,14 @@ def check(gid, path):
             f.write(guarded)
         try:
             rc, log = managed(["lake","env","lean",name], lean, cfg,
-                {"kind":"check","gap":gid,"sha256":digest,"file":name},CHECK_BUDGET)
+                {"kind":"check","gap":gid,"sha256":digest,"file":name,
+                 "readback_scope":scope},CHECK_BUDGET)
             unchanged = scratch.read_bytes() == guarded
         finally:
             scratch.unlink(missing_ok=True)
         workspace(cfg["base"])
+        if scope is not None and readback_scope(cfg)!=scope:
+            return {"status":"deferred","reason":"readback authorization changed"}
         if rc or not unchanged or enablement()!=cfg:
             return {"status":"deferred" if rc==75 or enablement()!=cfg else "unavailable",
                     "reason":"no exact successful check"}
@@ -367,6 +416,8 @@ def check(gid, path):
                  "axiom_report":log.strip().splitlines()[-1].strip(),
                  "compiler_log":log,"compiler_log_sha256":sha(log.encode()),
                  "authorization":cfg["authorization"],"at":time.time()}
+        if scope is not None:
+            receipt["readback_scope"]=scope
         if not ready.exact_receipt(receipt,raw):
             raise ValueError("receipt identity mismatch")
         out = PRIVATE/"receipts"/cfg["base"]
@@ -382,6 +433,20 @@ def check(gid, path):
         os.close(fd)
 
 
+def confirmed_available(q,snap,now):
+    """Positive evidence for one row; omitted rows never count as free."""
+    at=snap.get("observed")
+    if type(at) not in (int,float) or not 0<=now-at<=45:
+        return False
+    rows=snap.get("gaps")
+    row=rows.get(q.get("id")) if isinstance(rows,dict) else None
+    return bool(isinstance(row,dict)
+                and type(row.get("held")) is int and row["held"]==0
+                and type(row.get("parallel")) is int and row["parallel"]>0
+                and q.get("offerable_now") is True and q.get("held_now") is False
+                and type(q.get("pr_open")) is int and q["pr_open"]==0)
+
+
 def staged_candidates(cfg, now=None):
     """Read-only intake of staged local bytes. No stock promotion or claims."""
     now=time.time() if now is None else now
@@ -390,32 +455,28 @@ def staged_candidates(cfg, now=None):
     if not 0<=now-meta["at"]<=120:
         return []
     snap=frontier.load(now)
-    if not snap.get("complete"):
-        return []
-    rows=snap["gaps"]; seen=freshness.recent(now)
+    rows=snap.get("gaps",{}); seen=freshness.recent(now)
     eligible={}
     for q in json.loads(cache.read_text())["gaps"]:
-        gid=q.get("id"); row=rows.get(gid,{})
+        gid=q.get("id")
         if not isinstance(gid,str) or not config.GAP_ID_RE.fullmatch(gid):
             continue
-        if (not row or q.get("pr_open")!=0
-                or q.get("offerable_now") is not True
-                or type(row.get("held")) is not int or type(row.get("parallel")) is not int
-                or row["held"]>=row["parallel"] or row["held"]!=0):
+        if not confirmed_available(q,snap,now) or publication_history.published(gid):
             continue
-        if not gen.parse(q.get("statement") or ""):
-            continue
+        try:scope=family_scope(q,cfg)
+        except ValueError:continue
         r=state.load(gid)
         if r and (r.get("pr_number") or r.get("state") not in ("RELEASED","STALE")):
             continue
         if ready.verified(gid):
             continue
-        eligible[gid]=q
+        eligible[gid]=(q,scope)
     options={}
     def add(gid, raw, observed):
-        q=eligible.get(gid)
-        if not q or not raw or len(raw)>config.MAX_FILE_BYTES:
+        entry=eligible.get(gid)
+        if not entry or not raw or len(raw)>config.MAX_FILE_BYTES:
             return
+        q,scope=entry
         digest=sha(raw);key=(gid,digest)
         receipt=PRIVATE/"receipts"/cfg["base"]/(gid+"-"+digest+".json")
         attempt=PRIVATE/"attempts"/(gid+"-"+digest+".json")
@@ -427,7 +488,7 @@ def staged_candidates(cfg, now=None):
                 return
         except (OSError,ValueError,KeyError,TypeError):
             pass
-        try:audited(q,raw)
+        try:audited(q,raw,scope=scope)
         except (ValueError,KeyError,TypeError):
             return
         rank=(gid not in seen, -seen.get(gid,0), -observed,

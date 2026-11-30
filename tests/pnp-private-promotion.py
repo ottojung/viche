@@ -44,7 +44,7 @@ class Tests(unittest.TestCase):
         self.stack.enter_context(patch.object(m.cli,"held_records",return_value=[]))
         self.stack.enter_context(patch.object(m.desk,"lease_limit",return_value=4))
         self.stack.enter_context(patch.object(m.desk,"retry_until",return_value=0))
-        self.stack.enter_context(patch.object(m.frontier,"load",side_effect=lambda now:{"complete":True,"observed":now,"gaps":{GID:{"held":0,"parallel":1}}}))
+        self.stack.enter_context(patch.object(m.frontier,"load",side_effect=lambda now:{"complete":False,"observed":now,"gaps":{GID:{"held":0,"parallel":1}}}))
         self.stack.enter_context(patch.object(p,"metadata",return_value=dict(Q)))
         self.stack.enter_context(patch.object(m,"observations",return_value={GID:0}))
         self.stack.enter_context(patch.object(m.state,"load",return_value=None))
@@ -112,6 +112,14 @@ class Tests(unittest.TestCase):
             with patch.object(m,"observations",return_value=counts):
                 self.assertEqual(self.admit()["status"],"deferred")
                 self.assertNotPromoted()
+    def test_unknown_rows_stale_and_history(self):
+        for snap in ({"observed":time.time(),"gaps":{}},
+                     {"observed":time.time()-46,"gaps":{GID:{"held":0,"parallel":1}}}):
+            with patch.object(m.frontier,"load",return_value=snap):
+                self.assertEqual(self.admit()["status"],"deferred")
+        with patch.object(m.publication_history,"published",return_value=[{"pr":1}]):
+            self.assertEqual(self.admit()["status"],"deferred")
+        self.assertNotPromoted()
     def test_catalog_offerable_not_just_unheld(self):
         with patch.object(p,"metadata",return_value={**Q,"offerable_now":False}):
             self.assertEqual(self.admit()["status"],"deferred")

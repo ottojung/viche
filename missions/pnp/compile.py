@@ -40,7 +40,7 @@ def run(args, cwd=None, heavy=True, publication=False,
     with control.slot(timeout=wait, heavy=heavy, publication=publication) as fds:
         if prelease:
             from .lbcert import prelease as private_check
-            if private_check.enablement()!=prelease[0] or time.monotonic()>=deadline:
+            if not private_check.compiler_authorized(prelease) or time.monotonic()>=deadline:
                 raise control.BuildDeferred("pre-lease authorization ended")
         initial = control.headroom()
         oom = control.oom_count()
@@ -49,7 +49,7 @@ def run(args, cwd=None, heavy=True, publication=False,
                                 pass_fds=inherited + fds)
         try:
             while True:
-                if prelease and (private_check.enablement()!=prelease[0] or time.monotonic()>=deadline):
+                if prelease and (not private_check.compiler_authorized(prelease) or time.monotonic()>=deadline):
                     raise control.BuildDeferred("pre-lease budget or authorization ended")
                 if control.obsolete():
                     raise control.BuildDeferred("compilation assignment ended")

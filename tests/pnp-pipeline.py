@@ -245,6 +245,23 @@ class TestValidate(unittest.TestCase):
             with self.assertRaises(validate.InvalidCandidate):
                 validate.validate(gap_meta(),bad.encode())
 
+    def test_noncomputable_section_scope(self):
+        for section,end in (("noncomputable section","end"),
+                            ("noncomputable section core","end core")):
+            src=GOOD.replace("lemma helper",section+"\nlemma helper").replace(
+                "end "+MODULE,end+"\nend "+MODULE)
+            self.assertEqual(len(validate.validate(gap_meta(),src.encode())),64)
+            for bad in (
+                src.replace(end+"\nend "+MODULE,"end Wrong\nend "+MODULE),
+                src.replace(section+"\n",""),
+                src.replace(end+"\nend "+MODULE,"end "+MODULE),
+                src.replace("lemma helper","axiom evil : False\nlemma helper"),
+                src+"\nnoncomputable section\n",
+                "import Mathlib\n"+section+"\n"+src.split("\n",1)[1],
+            ):
+                with self.assertRaises(validate.InvalidCandidate):
+                    validate.validate(gap_meta(),bad.encode())
+
     def test_size_and_encoding(self):
         with self.assertRaises(validate.InvalidCandidate):
             validate.validate(gap_meta(), GOOD.encode() + b"x" * (513 * 1024))
@@ -411,6 +428,47 @@ class TestPublish(unittest.TestCase):
         self.assertEqual(d.releases, [])
         self.assertEqual(state.load(GAP)["commit_sha"], new_sha)
         self.assertEqual(state.load(GAP)["local_check_status"], "pending")
+
+    def test_fast_correction_uses_no_checkout_and_same_pr(self):
+        new_state("REJECTED", pr_number=123, pr_url="u", commit_sha=SHA,
+                  base_sha="base1", branch=config.branch_for(GAP))
+        new_sha = "c" * 40
+        class FastCorrectionGit(FakeGit):
+            def fresh_worktree(self, *args):
+                raise AssertionError("correction must not materialize a worktree")
+            def prepare_unpublished_ref(self, branch, previous):
+                self.calls.append(("recover-unpublished", branch, previous))
+                return previous
+            def fast_signed_commit(self, base, branch, path, data, message,
+                                   contributors=None, correction_from=None):
+                self.calls.append(("fast", correction_from, contributors))
+                return new_sha
+            def all_new_commits_signed(self, wt, base, head="HEAD"):
+                self.calls.append(("signed-range", wt, head))
+                return True
+            def new_commits(self, wt, base, head="HEAD"):
+                self.calls.append(("range", wt, head))
+                return [SHA, new_sha]
+            def push_branch(self, branch, pusher=None):
+                self.remote = new_sha
+                return new_sha
+        g = FastCorrectionGit(remote=SHA)
+        h = FakeGH()
+        h.get_pr = lambda n: {"state": "open", "head_sha": g.remote}
+        h.commit_verification = lambda sha: {"sha": sha, "verified": True,
+            "name": config.AUTHOR_NAME, "email": config.AUTHOR_EMAIL}
+        h.validate_created = lambda n, sha, path, expected_commits=None: (
+            {"url": "u"}, [] if expected_commits == [SHA, new_sha] else ["wrong range"])
+        r = publish.publish(GAP, candidate_file(GOOD.replace("norm_num", "decide")),
+                            desk=FakeDesk(), git=g, gh=h)
+        self.assertEqual(r["pr"], 123)
+        self.assertIn(("recover-unpublished", config.branch_for(GAP), SHA), g.calls)
+        self.assertLess(g.calls.index(("recover-unpublished", config.branch_for(GAP), SHA)),
+                        g.calls.index(("fast", SHA, [])))
+        self.assertIn(("fast", SHA, []), g.calls)
+        self.assertIn(("range", None, new_sha), g.calls)
+        self.assertIsNone(state.load(GAP)["worktree"])
+        self.assertEqual(h.created, 0)
 
     def test_gap_settled_during_build_never_pushes(self):
         new_state()

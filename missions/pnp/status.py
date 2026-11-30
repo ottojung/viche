@@ -12,9 +12,9 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from missions.pnp import leaderboard, frontier, assignment, support, focus
+    from missions.pnp import leaderboard, frontier, assignment, support, focus, drought
 else:
-    from . import leaderboard, frontier, assignment, support, focus
+    from . import leaderboard, frontier, assignment, support, focus, drought
 
 STATE = Path(os.environ.get("VICHE_STATE_ROOT",
                             "/var/lib/lubko/wd/viche-state"))
@@ -213,14 +213,21 @@ def snapshot():
     if controller_health.get("state") in ("unknown","stale"):
         staffing_alerts.append("controller "+controller_health["state"])
     publication_alerts=actionable_publication_alerts(rows)
-    executive_signal={"staffing_alerts":sorted(set(staffing_alerts)),
+    throughput=drought.snapshot()
+    # A lack of posting is not actionable when the observed frontier is empty
+    # or unavailable; do not manufacture an incident from missing offers.
+    if throughput["alert"]=="no_posting_activity" and not (observed and observed.get("ordinary")):
+        throughput["alert"]=None
+    executive_signal={"throughput_alert":throughput["alert"],
+                      "staffing_alerts":sorted(set(staffing_alerts)),
                       "publication_alerts":publication_alerts,
                       "leaderboard":[score.get("rank"),score.get("our_points")],
                       "corrections":corrections}
 
     return {"staffing_controller":controller_health,
         "executive_dispatch_signal":executive_signal,
-        "executive_coordination_due":bool(staffing_alerts or publication_alerts),
+        "executive_coordination_due":bool(staffing_alerts or publication_alerts or throughput["alert"]),
+        "throughput":throughput,
         "observed": len(rows), "by_state": by_state, "recent": rows[-12:],
         "leaderboard": score, "workers": w,
         "research_support": {"agents": scouts, "completed_current_evidence": sorted(complete), "coverage_missing": missing_support,

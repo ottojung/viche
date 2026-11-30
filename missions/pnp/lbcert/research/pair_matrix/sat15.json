@@ -1,0 +1,13 @@
+{
+  "status": null,
+  "seconds": 203.511,
+  "stats": {
+    "restarts": 33084,
+    "conflicts": 400000,
+    "decisions": 2192152,
+    "propagations": 48897364
+  },
+  "n": 4,
+  "k": 15,
+  "mask": 862
+}

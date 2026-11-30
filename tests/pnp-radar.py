@@ -66,6 +66,31 @@ class Tests(unittest.TestCase):
         self.assertFalse(radar.advisory_offer(row,{**snap["gaps"]["L-meta-1"],"held":1}))
         self.assertFalse(radar.aligned_observations(doc,{**snap,"source_updated_at":"2026-11-27T23:58:00Z"}))
         self.assertFalse(radar.aligned_observations({},snap))
+    def test_partial_status_value_template_is_advisory_not_confirmed(self):
+        row={"id":"L-meta-1","kind":"value","title":"7-input table 123",
+             "template":"HasCircuitSize 7 f @@VALUE@@","offerable_now":True,
+             "pr_open":0,"held_now":False,"holders_now":0,"parallel":1,
+             "sketch":True}
+        doc={"gaps":[row],"updated_at":"2026-11-28T00:00:00Z"}
+        snap={"observed":time.time(),"complete":False,"offerable":5,"open_gaps":200,
+              "source_updated_at":doc["updated_at"],
+              "gaps":{"L-meta-1":{"kind":"value","level":"hard","points":100,"held":0,"parallel":1}}}
+        with patch.object(live,"gaps_bytes",return_value=json.dumps(doc).encode()), \
+             patch.object(frontier,"load",return_value=snap),patch.object(frontier,"cached_offer_levels",return_value=None), \
+             patch.object(radar.sibling,"index",return_value=("head",{})),patch.object(radar.sibling,"skeleton",side_effect=lambda x:x), \
+             patch.object(radar.plugins,"discover",return_value={}),patch.object(radar.plugins,"family_of") as plugin, \
+             patch.object(radar,"recent_merges",side_effect=OSError("offline")),patch.object(radar,"status",return_value=None):
+            r=radar.build()
+            self.assertFalse(r["offers_known"]);self.assertTrue(r["partial_frontier"])
+            self.assertEqual(r["history_evidence"],"unavailable")
+            self.assertEqual(r["families"][0]["advisory_uncovered"],1)
+            self.assertEqual(r["families"][0]["free_points"],0)
+            self.assertIn("7 inputs",r["families"][0]["label"])
+            self.assertEqual(r["families"][0]["examples"][0]["sketch"],"")
+            plugin.assert_not_called()
+        self.assertFalse(radar.advisory_offer(row,dict(snap["gaps"]["L-meta-1"],kind="prove")))
+        self.assertNotEqual(radar.family_key(dict(row,statement="HasCircuitSize 7 f @@VALUE@@")),
+                            radar.family_key(dict(row,statement="HasCircuitSize 6 f @@VALUE@@")))
     def test_live_priority_over_merges_and_closed_refusals(self):
         def f(name, **kw):
             return dict(label=name, coverage='', coverage_counts={}, merged_6h=0,

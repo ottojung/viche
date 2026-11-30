@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .. import cli, config, desk, frontier, ledger, state
+from .. import cli, config, desk, frontier, ledger, state, publication_history
 from ..research.obligations import verify_report
 from . import prelease, ready
 
@@ -88,16 +88,9 @@ def observations(now):
     except (OSError,ValueError,TypeError,KeyError):return {}
 
 def availability(gid,q,snap,now):
-    if (not snap.get("complete") or type(snap.get("observed")) not in (int,float)
-            or not 0<=now-snap["observed"]<=45):
-        return "frontier stale or incomplete"
-    row=snap.get("gaps",{}).get(gid)
-    if (not row or type(row.get("held")) is not int or row["held"]!=0
-            or type(row.get("parallel")) is not int or row["parallel"]<=0):
-        return "unit not confirmed unheld/open"
-    if (q.get("offerable_now") is not True or q.get("held_now") is not False
-            or type(q.get("pr_open")) is not int or q["pr_open"]!=0):
-        return "catalog not confirmed offerable/uncontested"
+    if not prelease.confirmed_available(q,snap,now):
+        return "unit lacks fresh positive unheld/offerable evidence"
+    if publication_history.published(gid):return "prior publication"
     if observations(now).get(gid)!=0:return "direct competition unknown or contested"
     rec=state.load(gid)
     if rec and (rec.get("pr_number") or rec["state"] not in ("RELEASED","STALE")
@@ -132,7 +125,10 @@ def admit(gid,digest,auth):
                 or r.get("gap")!=gid):return result("rejected","exact receipt identity")
         checks.append("bytes")
         q=prelease.metadata(gid)
-        guarded=prelease.audited(q,raw)
+        scope=prelease.family_scope(q,cfg)
+        if r.get("readback_scope")!=scope:
+            return result("deferred","readback authorization changed")
+        guarded=prelease.audited(q,raw,scope=scope)
         if (r.get("guarded_sha256")!=prelease.sha(guarded)
                 or r.get("statement_sha256")!=prelease.sha(q["statement"].encode())
                 or r.get("module")!=q["module"]):
@@ -163,6 +159,8 @@ def admit(gid,digest,auth):
         if reason:return result("deferred",reason)
         checks.append("availability")
         if enabled()!=auth:return result("deferred","authorization changed before record")
+        if scope is not None and prelease.readback_scope(cfg)!=scope:
+            return result("deferred","readback authorization changed before record")
         if not ready.record(gid,r,raw,private=True):return result("deferred","record conflict")
         return result("promoted","exact private proof admitted")
     except BlockingIOError:return result("deferred","checker busy")

@@ -43,6 +43,10 @@ def _read(name, default):
 
 def cand_ready(gap, allow_generated=True):
     from .lbcert import ready
+    from . import publication_history
+    rec=state.load(gap)
+    if rec and not rec.get("pr_number") and publication_history.published(gap):
+        return None
     receipt=ready.verified(gap)
     if receipt and receipt.get("origin")=="private-prelease":
         return str(ready.directory()/(gap+".lean"))
@@ -63,7 +67,7 @@ def submit_ready(gap):
     The normal jobs lock handles a concurrent allocator tick or worker.
     """
     rec = state.load(gap)
-    if not support.active(rec) or rec.get("queued_lease") or rec.get("candidate_digest"):
+    if not support.active(rec) or not rec.get("module") or rec.get("queued_lease") or rec.get("candidate_digest"):
         return None
     if rec.get("work_lane") == "posting":
         from . import posting

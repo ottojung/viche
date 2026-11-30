@@ -98,4 +98,46 @@ cat > "$d/state/delivery/office/wake.json" <<'JSON'
 JSON
 check wake 86400 'stable inputs'; test "$rc" -eq 0; test "$out" = inputs_changed
 
+# Incident health snapshots: audit-accountability.py rewrites evidence_ref
+# prose (fresh cycle ids and timestamps) every cycle. Only a new signal kind
+# or incident identity is actionable (Act 30 s.8); prose churn must not wake
+# every office. A broken probe still fails open to the raw file.
+inc="$d/state/incident.json"
+cat > "$inc" <<'JSON'
+{"first_seen":null,"id":null,"at":1000,"signals":[{"type":"unresolved_finding","case_id":"abc","evidence_ref":"Cycle one. prose A"}]}
+JSON
+sig_a=$($gate incident-signature "$inc")
+cat > "$inc" <<'JSON'
+{"first_seen":null,"id":null,"at":2000,"signals":[{"type":"unresolved_finding","case_id":"xyz","evidence_ref":"Cycle two. prose B"}]}
+JSON
+test "$sig_a" = "$($gate incident-signature "$inc")"          # prose/case churn is stable
+cat > "$inc" <<'JSON'
+{"first_seen":11,"id":"i1","signals":["executive_inactive","telemetry_unavailable"]}
+JSON
+sig_str=$($gate incident-signature "$inc")
+printf '%s' "$sig_str" | jq -e '.first_seen == 11 and .signals == ["executive_inactive","telemetry_unavailable"]' >/dev/null
+cat > "$inc" <<'JSON'
+{"first_seen":11,"id":"i1","signals":["executive_inactive","telemetry_unavailable","agent_failed"]}
+JSON
+test "$sig_str" != "$($gate incident-signature "$inc")"        # a new kind is a change
+printf 'not json' > "$inc"
+test "$(cat "$inc")" = "$($gate incident-signature "$inc")"    # malformed fails open
+
+cat > "$inc" <<'JSON'
+{"first_seen":null,"id":null,"signals":[{"type":"unresolved_finding","case_id":"abc","evidence_ref":"prose A"}]}
+JSON
+feed=$($gate incident-signature "$inc")
+check wakeinc 86400 "$feed"; test "$rc" -eq 0; test "$out" = first_pass
+$gate commit wakeinc
+cat > "$inc" <<'JSON'
+{"first_seen":null,"id":null,"signals":[{"type":"unresolved_finding","case_id":"zzz","evidence_ref":"fresh prose"}]}
+JSON
+feed=$($gate incident-signature "$inc")
+check wakeinc 86400 "$feed"; test "$rc" -eq 10                  # prose churn alone skips
+cat > "$inc" <<'JSON'
+{"first_seen":null,"id":null,"signals":[{"type":"repeated_finding","case_id":"zzz","evidence_ref":"fresh prose"}]}
+JSON
+feed=$($gate incident-signature "$inc")
+check wakeinc 86400 "$feed"; test "$rc" -eq 0; test "$out" = inputs_changed
+
 echo 'dispatch gate smoke passed'

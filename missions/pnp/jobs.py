@@ -60,9 +60,21 @@ def submit(gap, source, expected_lease=None, contributors=None,
                 raise publish.StopPublish("assignment superseded")
             if rec["state"] not in ("LEASED", "RESEARCHING", "PR_OPEN") + READY:
                 raise publish.StopPublish("gap not publishable: " + rec["state"])
+            if rec.get("value_packet"):
+                from . import value
+                if value.unbound(rec):
+                    raise publish.StopPublish("bind the exact value before submission")
+                if any(rec.get(k)!=v for k,v in value.concrete(rec["value_packet"],rec["value"]).items()):
+                    raise publish.StopPublish("bound value metadata changed")
             meta = {"id": gap, "file": rec["path"], "module": rec["module"],
                     "statement": rec["statement"], "imports": rec["imports"]}
             digest = validate.validate(meta, data)
+            from . import publication_history
+            if publication_history.replayed(rec,data):
+                raise publish.StopPublish("previously published identical bytes; fresh research required")
+            if (not rec.get("pr_number") and not rec.get("pending_pr_number")
+                    and publication_history.published(gap)):
+                raise publish.StopPublish("historical PR: review closed-PR retry policy before resubmission")
             if rec["state"] in ("SIGNED", "PUSHED") and digest != rec["candidate_digest"]:
                 raise publish.StopPublish("signed proof is immutable")
             before = rec["state"]

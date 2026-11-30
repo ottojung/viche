@@ -40,6 +40,9 @@ def normalize_skeleton(sk):
 
 def family_key(g):
     title = g.get('title') or ''
+    if g.get("kind")=="value":
+        width=re.search(r"HasCircuitSize\s+(\d+)\s",g.get("statement",""))
+        return "value:"+(width[1]+" inputs: " if width else "")+re.sub(r"\d+","#"," ".join(title.split()))
     if title:
         return 'title:'+re.sub(r'\d+', '#', ' '.join(title.split()))
     return 'statement:'+normalize_skeleton(sibling.skeleton(g['statement']))
@@ -58,9 +61,13 @@ def recent_merges(hours=HOURS, ref='refs/remotes/upstream/main'):
     each lemma at most once. This is a learning signal, not a credit receipt.
     """
     git = ['git', '--git-dir=' + gitctl.MIRROR]
+    # A bounded count plus a load-tolerant timeout: on busy billy-dev the
+    # 20s/whole-history walk timed out and the whole 10-minute radar refresh
+    # was lost (sweep error TimeoutExpired). Recent first-parent subjects are
+    # advisory only, so a bounded tail is sufficient and deterministic.
     p = subprocess.run(git + ['log', '--first-parent', '--since=%d hours ago' % hours,
-                              '--format=%at%x00%an%x00%s', ref],
-                       capture_output=True, text=True, timeout=20, check=True)
+                              '--max-count=200', '--format=%at%x00%an%x00%s', ref],
+                       capture_output=True, text=True, timeout=45, check=True)
     out, seen = [], set()
     for line in p.stdout.splitlines():
         fields = line.split('\0', 2)
@@ -126,7 +133,8 @@ def advisory_offer(g,s):
             and g["holders_now"]==0 and type(s.get("held")) is int and s["held"]==0
             and type(s.get("parallel")) is int and s["parallel"]>0
             and g.get("parallel")==s["parallel"]
-            and g.get("level")==s.get("level")
+            and (g.get("level") is None or g.get("level")==s.get("level"))
+            and (g.get("kind") is None or g.get("kind")==s.get("kind"))
             and s.get("level") in ("warmup","solid","hard","open"))
 
 
@@ -134,7 +142,9 @@ def build():
     from .lbcert import live
     doc = json.loads(live.gaps_bytes(timeout=60))
     rows = doc['gaps']
-    gaps = [g for g in rows if isinstance(g.get('statement'), str)]
+    gaps = [g if isinstance(g.get("statement"),str) else dict(g,statement=g["template"])
+            for g in rows if isinstance(g.get("statement"),str) or
+            (g.get("kind")=="value" and isinstance(g.get("template"),str))]
     head, idx = sibling.index(gitctl.MIRROR, os.path.join(config.STATE_ROOT, 'lbcert'))
     mod_sk = {m: normalize_skeleton(sk) for sk, ms in idx.items() for m in ms}
     sk_mods = collections.defaultdict(set)
@@ -146,11 +156,12 @@ def build():
     from .lbcert import live
     now=time.time()
     snap=frontier.load(now)
-    if not snap.get('complete') or not 0<=now-snap.get('observed',0)<=90:
-        raise RuntimeError('fresh complete frontier unavailable; preserve prior radar')
+    if not isinstance(snap.get("gaps"),dict) or not 0<=now-snap.get("observed",0)<=90:
+        raise RuntimeError("fresh frontier unavailable; preserve prior radar")
+    partial=snap.get("complete") is not True
     lg=snap['gaps']
     levels=frontier.cached_offer_levels(snap,now)
-    offers_known=levels is not None and levels==frontier.offer_levels(snap,rows)
+    offers_known=not partial and levels is not None and levels==frontier.offer_levels(snap,rows)
     advisory_known=not offers_known and aligned_observations(doc,snap)
     attempts, latest = posting_evidence(ledger.read(HOURS))
     fams = {}
@@ -178,9 +189,14 @@ def build():
         st = status(g['id'])
         if st:
             f['statuses'][st] += 1
-        fam = lbparse.family(g['statement'])
-        hit = None if fam else plugins.family_of(g['statement'], found)
-        coverage = fam or (hit and 'plugin:' + hit[0]) or ''
+        if g.get("kind")=="value":
+            # Values are a distinct bound-template interface, not ordinary
+            # statement plugins. Never report syntactic plugin coverage.
+            coverage=""
+        else:
+            fam = lbparse.family(g['statement'])
+            hit = None if fam else plugins.family_of(g['statement'], found)
+            coverage = fam or (hit and 'plugin:' + hit[0]) or ''
         f['_coverage'][coverage]+=1
         f['posting_attempts'].update(attempts.get(g['id'], {}))
         # Prefer recent direct posting evidence over an older candidate status.
@@ -203,13 +219,22 @@ def build():
             elif refused:
                 f["advisory_refused"]+=1
                 f["advisory_refused_points"]+=weight
+        # desk gaps.json now carries a boolean sketch on some rows; slicing it
+        # raised TypeError and discarded the whole 10-minute radar refresh.
+        sketch = g.get("sketch")
         example={"id":g["id"],"statement":g["statement"][:1500],
-                 "sketch":(g.get("sketch") or "")[:400],"offered":bool(offered),
+                 "sketch":sketch[:400] if isinstance(sketch, str) else "",
+                 "offered":bool(offered),
                  "coverage":coverage, "refused":refused, "advisory":bool(advisory)}
         f["examples"].append(example)
         f["examples"].sort(key=lambda x:(not (x["offered"] or x["advisory"]),bool(x["coverage"]),not x["refused"],-int(re.sub(r"\D","",x["id"]) or 0)))
         del f["examples"][3:]
-    for mod, who, at in recent_merges(ref=head):
+    try:
+        history=recent_merges(ref=head)
+        history_ok=True
+    except (OSError,subprocess.SubprocessError):
+        history=[];history_ok=False
+    for mod, who, at in history:
         keys=sk_families.get(mod_sk.get(mod),set())
         f = fams.get(next(iter(keys))) if len(keys)==1 else None
         if f:
@@ -235,7 +260,7 @@ def build():
         f['statuses'] = dict(f['statuses'])
         f['posting_attempts'] = dict(f['posting_attempts'])
     ranked = sorted(fams.values(), key=lambda f: -f['score'])
-    return {'at': time.time(), 'corpus': head, 'history_evidence': 'first-parent subjects matched to indexed proof modules', 'offers_known':offers_known,'advisory_known':advisory_known,'families': ranked}
+    return {'at': time.time(), 'corpus': head, 'history_evidence': 'bounded first-parent subjects matched to indexed proof modules' if history_ok else 'unavailable', 'partial_frontier':partial, 'observed_rows':len(lg), 'reported_open':snap.get('open_gaps'), 'offers_known':offers_known,'advisory_known':advisory_known,'families': ranked}
 
 
 CONTRACT = """## How to deliver a generator (plugin contract)
@@ -304,7 +329,8 @@ def write(r):
     lines = ['# PnP family radar (%s, corpus %s)' % (time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(r['at'])), r['corpus'][:12]),
              '', 'score = actual offerable desk points / 100 (no rival PR; verified catalog/status agreement) + 0.5 x merges in the last %d h.'
              ' coverage: built-in family, plugin, or none.' % HOURS,
-             'Recent merge counts are advisory: first-parent merge subjects matched to indexed proof modules; ambiguous subjects omitted, not official credits.',
+             'Recent merge counts are advisory: bounded first-parent merge subjects matched to indexed proof modules; ambiguous subjects omitted, not official credits.',
+             'Partial frontier: %s; observed rows %s, reported total %s. Unseen rows are unknown.' % (r.get('partial_frontier'),r.get('observed_rows'),r.get('reported_open')),
              '', '| score | free pts | unclaimed | open | merged %dh | top authors | coverage | our statuses | family |' % HOURS,
              '|---|---|---|---|---|---|---|---|---|']
     for f in r['families'][:30]:
@@ -318,7 +344,7 @@ def write(r):
     b = ['# Generator backlog (written by missions/pnp/radar.py; refreshed every 10 minutes)', '',
          'Actual offers are cross-checked against the public catalog/status; unknown offerability is not zero work.',
          'Credits go to the first accepted PR. Competitors win batches with per-family generators that open a PR',
-         'seconds after a step is posted. Build the generator for the top family below that nobody in the town',
+         'seconds after a step is posted. For value units, use the exact value-research interface and acquired packet; never emit an ordinary plugin from an unbound template. Build the generator for the top family below that nobody in the town',
          'is already building (claim it by creating its generators/NAME directory in your delivery).', '']
     for i, f in enumerate(todo, 1):
         b += ['## %d. %s' % (i, f['label']),
@@ -335,7 +361,7 @@ def write(r):
         b += ['No verified currently offerable uncovered family. Do not interpret this as a solved frontier.', '']
     if advisory:
         b += ['## Provisional research leads (NOT confirmed handle offers)', '',
-              'The public catalog and handle status disagree on totals, but their source revisions are close and these individual rows agree on zero holders. Use for research planning only; do not claim a lease based on this list.', '']
+              'The public catalog and handle status may disagree on totals or be partial, but their source revisions are close and these individual rows agree on zero holders. Use for research planning only; do not claim a lease based on this list.', '']
         for f in advisory:
             b += ['## '+f['label'], '%d provisional rows, %d weighted points; examples: '%(f['advisory_uncovered'],f['advisory_uncovered_points'])+
                   ', '.join(e['id'] for e in f['examples'] if e.get('advisory')), '']

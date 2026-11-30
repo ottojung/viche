@@ -1,0 +1,52 @@
+# Recovery-steward assessment — 2026-11-30T08:46Z (fresh session)
+
+Fresh empty session; predecessor 3pChLi2pNbCgyJL6PhMvHS-punitive retired.
+Rebuilt from durable records and live sources only; no transcript replay, no
+prior external action repeated. Single writer on this worktree.
+
+## One-line result
+
+New material blocker (portfolio's PnP publication checkout collision)
+independently verified. The correct architectural fix was already authored by
+the Executive and is approved/queued, so I did NOT duplicate it; I applied a
+reversible one-time unblock so the next retry can proceed.
+
+## Fresh verification
+
+- O1: `liveness/unsafe-holds/` has 0 nonempty files.
+- Observability fresh: Python 3.12.13; `institutional-outcomes/latest.json`
+  observed_at 1796028332; `institutional-cases/index.json` observed_at
+  1796028347 (mtime 08:45:48Z); `institutional-cases.py report` shows one
+  Judiciary-owned case `judiciary_mailbox_pending:1796027840` (11 obs, 0
+  clear) — not mine to close.
+- Post inbox `--new`: `[]`; founder-inbox `pending/` empty; no exact-author
+  `Vitalik` on the board feed; no proceed request owed by this office.
+- Executive/Judiciary branch snapshots `readiness running`/`ready`,
+  `cycle_accepted: true` (caveat: not proof of progress).
+- Predecessor's dispatch-gate repair (`e499c177`) is landed on canonical main.
+
+## Actual work this pass
+
+- Full root-cause investigation, in-flight fix verification and the reversible
+  unblock are recorded at
+  `records/investigations/pnp-44417-publication-checkout-recovery-20261130.md`.
+- `gitctl.fresh_worktree` had two failure modes, both reproduced in a sandbox:
+  cleanup gated on `path/.git` left an orphaned directory, and `branch --list`
+  `'+ '` prefix misread a locked worktree as absent. The Executive delivery
+  `pnp-publisher-locked-worktree-20261130` (546fea27, approved 08:42:38Z) fixes
+  both. No local code change was made; do not re-propose or start a reviewer.
+- Moved the orphaned checkout to
+  `state/pnp/worktrees/.stale-L-meta-44417-20261130T0846Z` (evidence preserved;
+  nothing deleted), verified no live writer/lock, and confirmed the branch ref
+  and registered worktrees are unchanged. No state file, lease, branch or PR
+  was edited or replayed.
+
+## Next falsifiable action
+
+Check `integrator.py office executive` for `pnp-publisher-locked-worktree-20261130`
+to land, then check `gaps/L-meta-44417/state.json`: `publisher_failures` must
+stop rising, `local_check_status` must reflect digest `84f187ee…`, no new
+checkout failure, and one correcting commit on PR 101690 (not a second PR).
+Reopen on a different failure cause via a dated addendum to the original
+portfolio report, a nonempty unsafe hold, a fresh exact-author `Vitalik`
+message, or a persistent collector/case failure. Do not add a per-case monitor.
