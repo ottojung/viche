@@ -96,7 +96,12 @@ def audit(packet, raw, mirror=None, base=None):
     meta, info = identity(packet, raw)
     p = value.packet(packet)
     k = info["value"]
-    t = value_research.table_of(p, 7)
+    try:
+        t = value_research.table_of(p, 6)
+    except ValueError:
+        t = value_research.table_of(p, 7)
+    else:
+        return audit_six(p, raw, mirror, base, meta, info, t)
     binary, c7, census, emit7 = engines()
     src = raw.decode("utf-8")
     w = witness(src, k)
@@ -135,3 +140,24 @@ def audit(packet, raw, mirror=None, base=None):
             if expected_meta == meta and expected == raw:
                 return meta, info
     raise ValueError("not canonical pinned restriction bytes")
+
+def audit_six(p, raw, mirror, base, meta, info, t):
+    """A direct six-input permutation of one checked exact source only."""
+    _, _, census, _ = engines()
+    import emit
+    src = raw.decode()
+    k = info["value"]
+    hits = list(re.finditer(SOURCE, src))
+    if len(hits)!=1 or mirror is None or base is None:
+        raise ValueError("ambiguous or unpinned six-input source")
+    f = source_fact(mirror, base, hits[0], census)
+    if f["lower"]!=k or len(census.active(t,6))!=6 or len(census.active(f["table"],6))!=6:
+        raise ValueError("not a full-support exact six-input permutation")
+    emit.general_permutation(t, f["table"], 6)
+    w = witness(src, k)
+    row = dict(gid=p["id"],table=t,lower=k,upper=k,
+               chain=[dict(kind="source",table=t,n=6,fact=f)])
+    expected_meta, expected, _ = emit.build(mirror,base,row,p,certificate=w)
+    if expected!=raw or any(expected_meta[key]!=meta[key] for key in meta):
+        raise ValueError("not canonical six-input permutation bytes")
+    return meta,info
