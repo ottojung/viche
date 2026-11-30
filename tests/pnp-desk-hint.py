@@ -35,7 +35,8 @@ class Tests(unittest.TestCase):
         for retry in (0,-1,901,float("inf"),float("nan"),True,"300"):
             self.assertIsNone(desk_hint.parse(NOTE,retry,NOW))
         self.assertIsNone(desk_hint.parse(NOTE,300,NOW,"hard","refute"))
-        self.assertIsNone(desk_hint.parse(NOTE.replace("refute","value"),300,NOW))
+        self.assertEqual(desk_hint.parse(NOTE.replace("refute","value"),300,NOW)["kind"],"value")
+        self.assertIsNone(desk_hint.parse(NOTE.replace("refute","value").replace("hard","solid"),300,NOW))
     def test_once_after_retry_and_current_status(self):
         self.record()
         mem={}
@@ -53,6 +54,18 @@ class Tests(unittest.TestCase):
             self.assertIsNone(desk_hint.choose({},snap,NOW,[],False))
         self.assertIsNone(desk_hint.choose({},self.snap,NOW,[],True))
         self.assertIsNone(desk_hint.choose({},dict(self.snap,observed=NOW+121),NOW+121,[],False))
+    def test_value_hint_requires_spare_value_lane(self):
+        note=NOTE.replace("refute","value")
+        desk_hint.record(dict(note=note,retry_after_s=300),NOW-300,"open",None)
+        snap=dict(self.snap,complete=False,gaps={GID:dict(level="hard",kind="value",held=0,parallel=1)})
+        q=desk_hint.choose({},snap,NOW,[],False)
+        self.assertEqual(q["kind"],"value")
+        self.assertIsNone(desk_hint.choose({},snap,NOW,[{"gap_id":"L-meta-5","value_packet":{"id":"L-meta-5"}}],False))
+        self.assertIsNone(desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,[],False))
+        mem={}
+        desk_hint.consume(mem,q,NOW)
+        self.assertEqual(mem["last_value_probe"],NOW)
+
     def test_follows_hint_once_without_override_or_proof_of(self):
         self.record()
         calls=[]

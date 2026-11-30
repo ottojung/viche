@@ -33,7 +33,7 @@ def parse(note, retry, now, requested_level=None, requested_kind=None):
         return None
     # Don't repeat the identical rejected selector as a recommendation.
     if level==requested_level and kind==requested_kind:return None
-    if kind=="value":return None  # requires the separate value-binding delivery
+    if kind=="value" and level!="hard":return None
     return dict(gap=gid,level=level,kind=kind,points=int(points),at=now,
                 not_before=now+retry,until=now+retry+TTL_GRACE)
 
@@ -68,7 +68,9 @@ def choose(mem,snapshot,now,held,batch):
             return None
         if level in ("hard","open") and now-mem.get("last_open_probe",0)<300:
             return None
-        if kind=="value":
+        if kind=="value" and (level!="hard" or
+                any(r.get("value_packet") for r in held) or
+                now-mem.get("last_value_probe",0)<300):
             return None
         rows=snapshot["gaps"]
         if any(r.get("gap_id")==q["gap"] for r in held):return None
@@ -92,5 +94,6 @@ def consume(mem,hint,now):
     mem["last_desk_hint"]=hint["at"]
     if hint["level"] in ("hard","open"):
         mem["last_open_probe"]=now
+    if hint["kind"]=="value":mem["last_value_probe"]=now
     # Persist consumption before a network call to avoid retry after restart.
     clear()
