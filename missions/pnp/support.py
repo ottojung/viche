@@ -26,9 +26,10 @@ def active(rec, now=None):
 
 
 def attempt(rec):
-    # Bind evidence to both lease and exact statement, never expose the lease.
+    # Bind advisory evidence to the lease and its immutable desk statement or
+    # value template. Exact candidate/receipt validation separately binds k.
     return assignment.attempt_id(rec["lease"]) + "-" + hashlib.sha256(
-        rec["statement"].encode()).hexdigest()[:16]
+        (rec.get("value_packet") or {}).get("template", rec["statement"]).encode()).hexdigest()[:16]
 
 
 def directory(rec):

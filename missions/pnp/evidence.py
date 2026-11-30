@@ -8,6 +8,8 @@ from . import assignment, state
 
 def snapshot(rec, cwd, args):
     """Ignore scratch builds, dirty inputs or custom caches."""
+    if not rec.get("module") or not rec.get("path"):
+        return None
     if args not in (["lake", "build", rec["module"]],
                     ["lake", "build", "+" + rec["module"]]):
         return None

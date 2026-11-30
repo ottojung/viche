@@ -1,0 +1,109 @@
+"""Value packet binding; the acquired desk template is the only authority.
+
+Before binding, no Lean module or candidate path exists. Once bound, the
+same lease cannot change k. Reacquisition resets the binding. This module
+never contacts the desk, compiles or publishes.
+"""
+import re
+import unicodedata
+
+from . import config, state, support
+
+TOKEN = "@@VALUE@@"
+ID = re.compile(r"L-[a-z]+-\d+")
+# Guard follows the public tools/pnp.sh statement/value guards, adapted
+# from open-goat/pequalnp-proofs (Apache-2.0).
+FORBIDDEN = set(("by by_elab run_tac run_cmd run_elab run_meta native_decide native unsafe implemented_by extern initialize builtin_initialize "
+ "macro macro_rules syntax elab elab_rules notation notation3 infix infixl infixr prefix postfix def theorem lemma example abbrev instance axiom opaque "
+ "structure class inductive attribute set_option open import namespace section end mutual deriving simproc dsimproc termination_by decreasing_by "
+ "Lean IO EIO BaseIO System reduceBool reduceNat ofReduceBool ofReduceNat evalExpr unsafeIO unsafeBaseIO unsafeEIO unsafeCast").split())
+CLOSE = {"(":")","[":"]","{":"}","⟨":"⟩","⦃":"⦄","⟦":"⟧","‹":"›"}
+
+
+def statement_guard(s):
+    if not isinstance(s,str) or not s.strip() or len(s)>20000:
+        raise ValueError("empty or oversized value statement")
+    flat=s.replace("\n"," ")
+    if re.search(r'[#"`$«»]|--|/-|-/|@\[|[A-Za-z0-9_]%',flat):
+        raise ValueError("unsafe value statement syntax")
+    if any(unicodedata.category(c) in ("Cc","Cf","Zl","Zp","Co") for c in flat):
+        raise ValueError("unsafe value statement character")
+    stack=[]
+    for i,c in enumerate(flat):
+        if c=="'" and (i==0 or not(flat[i-1].isalnum() or flat[i-1] in "_'!?")):
+            raise ValueError("character literal in value statement")
+        if c in CLOSE:stack.append(CLOSE[c])
+        elif c in CLOSE.values() and (not stack or stack.pop()!=c):
+            raise ValueError("unbalanced value statement")
+    if stack or FORBIDDEN.intersection(re.findall(r"[A-Za-z_][A-Za-z0-9_'!?]*",flat)):
+        raise ValueError("unsafe value statement term")
+
+
+def file_for(gid,k):
+    if not isinstance(gid,str) or not ID.fullmatch(gid):
+        raise ValueError("invalid value unit id")
+    return "lean/PEqualNP/Outside/V_"+gid[2:].replace("-","_")+"__k"+str(k)+".lean"
+
+
+def packet(gap):
+    """Return a minimal immutable copy, refusing malformed wire metadata."""
+    gid=gap.get("id"); t=gap.get("template")
+    holes=gap.get("value_holes"); vmax=gap.get("value_max")
+    imports=gap.get("imports") or []
+    if gap.get("kind")!="value" or not isinstance(t,str) or not 0<len(t)<=20000:
+        raise ValueError("invalid value template")
+    if type(holes) is not int or not 1<=holes<=16 or type(vmax) is not int or not 0<=vmax<=9999:
+        raise ValueError("invalid value limits")
+    if gap.get("file_form")!=file_for(gid,"<k>"):
+        raise ValueError("invalid value filename form")
+    if not isinstance(imports,list) or any(not isinstance(i,str) or not re.fullmatch(r"(PEqualNP|Mathlib)(\.[A-Za-z0-9_]+)*",i) for i in imports):
+        raise ValueError("invalid value imports")
+    parts=t.split(TOKEN)
+    if len(parts)!=holes+1 or "@@" in "".join(parts):
+        raise ValueError("invalid hole count")
+    for i in range(holes):
+        before=parts[i][-1:] or (" " if i==0 else "")
+        after=parts[i+1][:1] or (" " if i+1==holes else "")
+        if before not in (" ","\n","(") or after not in (" ","\n",")"):
+            raise ValueError("value hole must be a whole term")
+    statement_guard("0".join(parts))
+    return dict(id=gid,kind="value",template=t,value_holes=holes,value_max=vmax,
+                file_form=gap["file_form"],imports=list(imports))
+
+
+def concrete(p,k):
+    p=packet(p)
+    if type(k) is not int or not 0<=k<=p["value_max"]:
+        raise ValueError("value outside acquired range")
+    statement=p["template"].replace(TOKEN,str(k))
+    statement_guard(statement)
+    path=file_for(p["id"],k)
+    return dict(statement=statement,path=path,module=path[5:-5].replace("/","."),value=k)
+
+
+def unbound(rec):
+    return bool(rec.get("value_packet") and rec.get("value") is None)
+
+
+def bind(gid,lease,k):
+    """Exact one-way binding, fenced by live lease under the normal state lock."""
+    with state.lock(gid):
+        rec=state.load(gid)
+        if not support.active(rec) or rec.get("lease")!=lease or not rec.get("value_packet"):
+            raise ValueError("live value assignment required")
+        if rec.get("queued_lease") or rec.get("candidate_digest") or rec.get("intent") or rec.get("pr_number"):
+            raise ValueError("publication owns the candidate")
+        p=rec["value_packet"]
+        if p.get("id")!=gid or p.get("imports")!=rec.get("imports"):
+            raise ValueError("value packet identity changed")
+        result=concrete(p,k)
+        if rec.get("value") is not None:
+            if any(rec.get(a)!=b for a,b in result.items()):
+                raise ValueError("value already bound; cannot change it on this lease")
+            return result
+        if rec.get("statement")!=p["template"] or rec.get("path") is not None or rec.get("module") is not None:
+            raise ValueError("unbound value metadata changed")
+        rec.update(result)
+        state.save(rec)
+        state.event(gid,"value_bound",{"value":k,"path":result["path"],"attempt":support.attempt(rec)})
+        return result

@@ -16,6 +16,8 @@ EMPTY = {
     "gap_id": None,
     "state": "DISCOVERED",
     "statement": None,
+    "value_packet": None,
+    "value": None,
     "module": None,
     "path": None,
     "imports": [],
@@ -174,6 +176,7 @@ def reacquire(gap_id, **fields):
         rec["lease_beat_at"] = fields.get("lease_beat_at")
         lease_fields = ("lease", "lease_obtained_at", "lease_expires_at")
         meta_fields = ("statement", "module", "path", "imports", "gap_title",
+                       "value_packet", "value",
                        "context", "dead", "desk_notes", "acquisition_hard", "acquisition_prs", "lease_terms", "acquisition_level", "work_lane")
         for key in lease_fields + meta_fields:
             if key in fields:
