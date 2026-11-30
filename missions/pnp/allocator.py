@@ -310,8 +310,9 @@ def fill(d, mem, now, snapshot):
             new={r["gap_id"] for r in cli.held_records()}-before
             if result==0 and new:
                 acquired.extend(sorted(new))
-                if lane=="posting":
-                    for gid in sorted(new):posting.launch(gid)
+                for gid in sorted(new):
+                    if (state.load(gid) or {}).get("work_lane")=="posting":
+                        posting.launch(gid)
                 mem.pop("posting_retry_at",None)
                 continue
             if result==2 or desk.retry_until()>time.time():

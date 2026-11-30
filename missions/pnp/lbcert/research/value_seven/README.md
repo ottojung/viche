@@ -64,3 +64,15 @@ candidate digest and the concrete module/path/statement against the value binder
 No automatic value binding, lease mutation, compiler or PR action is introduced.
 Workers retain the normal exact candidate submission path and must not report a
 static result as kernel-checked. Width-six behavior is unchanged.
+
+## Fast acquired-value route
+The existing posting worker may now try the exact seven-input monotone or
+antitone template immediately after ordinary authorized value acquisition.
+It runs only the bounded binary certificate route (no full corpus scan).
+A complete, replayed and statically validated upper/lower proof is bound
+to its exact live lease and queued through the ordinary publisher. Unknown,
+unsupported and contested work returns to research without release or
+a repeated posting trial. There is no proof-of use and no unheld checker.
+The ordinary publisher and upstream kernel remain the authorities.
+At 06:24 UTC, 119/259 historical offers yielded static binary candidates
+(41.1s search plus 43.75s source generation), not kernel receipts.
