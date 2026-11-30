@@ -44,7 +44,7 @@ class Tests(unittest.TestCase):
         mem={}
         with patch.object(exact_target.freshness,"recent",return_value={GID:self.now}),patch.object(exact_target.competition,"observe",return_value={GID:0}) as query:
             target=exact_target.choose(self.snap,mem,self.now)
-        self.assertEqual(target["gid"],GID);query.assert_called_once_with([GID])
+        self.assertEqual(target["gid"],GID);query.assert_called_once_with([GID],diagnostic={})
         self.assertTrue(exact_target.recheck(target,self.snap,self.now))
         self.assertFalse(exact_target.recheck(target,self.snap,self.now+31))
         self.assertFalse(exact_target.recheck(target,dict(self.snap,complete=True),self.now))

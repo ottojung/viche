@@ -144,7 +144,15 @@ def choose(snapshot,mem,now,fresh_only=False):
     options=offers(snapshot,mem,now,fresh_only)[:competition.MAX_BATCH]
     if not options:return None
     mem["last_competition_probe"]=now
-    counts=competition.observe([q["gid"] for q in options])
+    diagnostic={}
+    started=time.monotonic()
+    counts=competition.observe([q["gid"] for q in options],diagnostic=diagnostic)
+    from . import ledger
+    ledger.mark("exact_unit_observation","ordinary",
+                targets=[q["gid"] for q in options],counts=counts,
+                reason=diagnostic.get("reason","unknown"),
+                seconds=round(time.monotonic()-started,3),
+                snapshot_age=round(time.time()-snapshot["observed"],3))
     probed=mem.setdefault("exact_unit_probed",{})
     for q in options:
         gid=q["gid"]
