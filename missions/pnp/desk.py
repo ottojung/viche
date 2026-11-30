@@ -263,11 +263,20 @@ class Desk:
         raise DeskError("next is a mutating acquisition, not a diagnostic. "
                         "Use status; the automatic allocator records every claim.")
 
-    def _next_gap(self, hard=False, another=False, proof_of=None, level=None, kind=None):
+    def _next_gap(self, hard=False, another=False, proof_of=None, level=None, kind=None, unit=None, value_capable=False):
         """Private wire operation; only the locked, recording broker calls it."""
-        if retry_until(proof_of) > time.time():
+        if unit is not None:
+            if (not config.GAP_ID_RE.fullmatch(unit) or proof_of is not None
+                    or level is not None or kind is not None or hard):
+                raise DeskError("invalid exact-unit selector")
+        if retry_until(proof_of or unit) > time.time():
             return None
         params = {"handle": config.DESK_HANDLE,"model":"unknown"}
+        if unit is not None:
+            # Upstream tools/pnp.sh next --unit: exact unit or no lease.
+            # Unlike proof-of this deliberately does NOT send have=proof.
+            params["gap"]=unit
+            if value_capable:params["value"]="1"
         if level is not None:
             if level not in ("warmup", "solid", "hard", "open") or proof_of is not None:
                 raise DeskError("invalid level for next")
@@ -300,12 +309,12 @@ class Desk:
             # malformed shape stays a protocol error: never turn a parser
             # failure into "no gaps" (fail closed).
             if "gap" in data:
-                record_retry(data,proof_of)
-                if proof_of is None:
+                record_retry(data,proof_of or unit)
+                if proof_of is None and unit is None:
                     from . import desk_hint
                     desk_hint.record(data,time.time(),level,kind)
                 from . import ledger
-                ledger.mark("offer_declined",proof_of or "ordinary",
+                ledger.mark("offer_declined",proof_of or unit or "ordinary",
                             retry_after_s=data.get("retry_after_s"),note=str(data.get("note") or "")[:200],
                             holding=data.get("holding"),capacity=data.get("capacity"),requested_kind=kind,requested_level=level)
                 return None
@@ -314,7 +323,9 @@ class Desk:
             raise DeskError("desk next offered a gap without a lease")
         if not isinstance(gap, dict):
             raise DeskError("desk gap is not an object")
-        if proof_of is None:
+        if unit is not None and gap.get("id")!=unit:
+            raise DeskError("exact-unit reply named another gap; not recording it")
+        if proof_of is None and unit is None:
             from . import desk_hint
             desk_hint.clear()
         return {"gap": gap, "lease": lease, **{k: data[k] for k in ("shard", "shards") if k in data}}

@@ -218,6 +218,10 @@ def fill(d, mem, now, snapshot):
     if (not urgent and (stock_priority or quiet_empty or now<mem.get("posting_retry_at",0))
             and snapshot.get("complete") and len(cli.held_records())<desk.lease_limit()):
         old_target=competition.fallback_target(ready.offers(snapshot,mem,now,uncontested=True),mem,now)
+    from . import exact_target
+    unit=None
+    if not urgent and not old_target and len(cli.held_records())<desk.lease_limit():
+        unit=exact_target.choose(snapshot,mem,now,fresh_only=batch)
     with cli.acquisition_lock():
         for _ in range(desk.lease_limit()):
             held=cli.held_records()
@@ -232,6 +236,24 @@ def fill(d, mem, now, snapshot):
                 if desk.retry_until()>time.time():break
                 # One targeted miss per tick; ordinary can use remaining
                 # capacity, but never spin against a server cooldown.
+            if unit is not None:
+                target,unit=unit,None
+                gid=target["gid"]
+                mem.setdefault("exact_unit_probed",{})[gid]=now
+                if exact_target.recheck(target,snapshot,time.time()):
+                    try:
+                        result=cli.acquire(SimpleNamespace(hard=False,another=bool(held),
+                            unit=gid,value_capable=target["value"],work_lane="posting"),d,report=False)
+                    except desk.DeskError:
+                        result=2
+                    ledger.mark("exact_unit_attempt",gid,result=result)
+                    if result==0:
+                        new={r["gap_id"] for r in cli.held_records()}-{r["gap_id"] for r in held}
+                        if gid in new:
+                            acquired.append(gid)
+                            if state.load(gid).get("work_lane")=="posting":posting.launch(gid)
+                            continue
+                    if result==2 or desk.retry_until()>time.time():break
             rows=snapshot.get("gaps",{})
             high=any(row.get("level")=="open" and type(row.get("points")) is int
                      and row["points"]>=posting.MIN_RESEARCH_POINTS
