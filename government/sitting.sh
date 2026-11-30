@@ -308,7 +308,7 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
          for incident_file in "$gate_state/oversight/incident.json" "$gate_state/oversight/random/incident.json" \
                               "${VICHE_SENTINEL_STATE:-/var/lib/lubko/wd/viche-sentinel-state}/incident.json" \
                               "$gate_state/branches/incident.json"; do
-             if [ -s "$incident_file" ]; then jq -cS '{first_seen,signals,id}' "$incident_file" 2>/dev/null || cat "$incident_file"; fi
+             if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
          done
          /bin/sh "$town/government/terminal-continuity.sh" instruction "$seat" 2>/dev/null || :
          echo "$proceed_block"
