@@ -180,6 +180,11 @@ def validate(gap, candidate_bytes):
     if tokens(m.group(1)) != tokens(statement):
         _reject("theorem statement differs from the posted statement")
 
+    from . import matrix_literal
+    issue = matrix_literal.issue(statement, module, code)
+    if issue:
+        _reject(issue)
+
     # Upstream permits relative nested namespaces, but the root must
     # belong to the module. Lean namespace names are relative, so forcing
     # every nested name to be fully qualified duplicates the root.

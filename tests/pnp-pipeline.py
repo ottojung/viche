@@ -67,6 +67,50 @@ def candidate_file(content=GOOD):
     return p
 
 
+class TestLiteralMatrixWitness(unittest.TestCase):
+    def check(self, bound=1, rows="0x1, 0x0", codes="(false,0,2)", out=4):
+        statement = ("∃ C : PEqualNP.CircuitLowerBounds.Circuit, "
+            "PEqualNP.MetaComplexity.FanInTwo C ∧ C.size ≤ " + str(bound) +
+            " ∧ PEqualNP.Represents.Represents (fun u v : Fin 2 => "
+            "(([" + rows + "] : List ℕ).getD u.val 0).testBit v.val) C")
+        aux = MODULE + "_aux"
+        source = f"""import Mathlib
+import PEqualNP.Defs
+namespace {aux}
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
+def asGate (t : Bool × Nat × Nat) : Gate :=
+  ⟨if t.1 then .or else .and, [t.2.1,t.2.2]⟩
+def codes : List (Bool × Nat × Nat) := [{codes}]
+def circuit : Circuit := ⟨codes.map asGate, {out}⟩
+lemma fan : FanInTwo circuit := by
+  intro g hg
+  obtain ⟨⟨b,i,j⟩, _, rfl⟩ := List.mem_map.mp (show g ∈ codes.map asGate from hg)
+  cases b <;> simp [asGate]
+end {aux}
+theorem {MODULE} : {statement} := by
+  refine ⟨{aux}.circuit, {aux}.fan, by decide +kernel, by decide +kernel⟩
+"""
+        meta = dict(gap_meta(), statement=statement, imports=["PEqualNP.Defs"])
+        return validate.validate(meta,source.encode())
+
+    def test_correct_literal_passes(self):
+        self.assertEqual(len(self.check()),64)
+
+    def test_overbound_fails_before_publication(self):
+        with self.assertRaisesRegex(validate.InvalidCandidate,"1 gates, bound 0"):
+            self.check(bound=0)
+
+    def test_incorrect_truth_table_fails(self):
+        with self.assertRaisesRegex(validate.InvalidCandidate,"one-hot truth table"):
+            self.check(rows="0x0, 0x1")
+        with self.assertRaisesRegex(validate.InvalidCandidate,"one-hot truth table"):
+            self.check(codes="(true,0,2)")
+
+    def test_unknown_expression_remains_ordinary_validation(self):
+        self.assertEqual(len(self.check(codes="(false,0,2), (true,4,4)",out=5,bound=2)),64)
+        self.assertEqual(len(self.check(codes="(false,0,2 + 0)")),64)
+
+
 class TestGitRunCwd(unittest.TestCase):
     def test_remote_only_git_uses_durable_cwd_when_unspecified(self):
         # A deleted launcher worktree must not break `git ls-remote`, which
