@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 
-from .. import config, frontier, freshness, gitctl, host_boundary, research_workspace, state, validate
+from .. import config, frontier, freshness, gitctl, host_boundary, research_workspace, state, validate, publication_history
 from ..research.obligations import axiom_guard, verify_report
 from . import ready
 from .generators.promise import gen
@@ -433,6 +433,20 @@ def check(gid, path):
         os.close(fd)
 
 
+def confirmed_available(q,snap,now):
+    """Positive evidence for one row; omitted rows never count as free."""
+    at=snap.get("observed")
+    if type(at) not in (int,float) or not 0<=now-at<=45:
+        return False
+    rows=snap.get("gaps")
+    row=rows.get(q.get("id")) if isinstance(rows,dict) else None
+    return bool(isinstance(row,dict)
+                and type(row.get("held")) is int and row["held"]==0
+                and type(row.get("parallel")) is int and row["parallel"]>0
+                and q.get("offerable_now") is True and q.get("held_now") is False
+                and type(q.get("pr_open")) is int and q["pr_open"]==0)
+
+
 def staged_candidates(cfg, now=None):
     """Read-only intake of staged local bytes. No stock promotion or claims."""
     now=time.time() if now is None else now
@@ -441,18 +455,13 @@ def staged_candidates(cfg, now=None):
     if not 0<=now-meta["at"]<=120:
         return []
     snap=frontier.load(now)
-    if not snap.get("complete"):
-        return []
-    rows=snap["gaps"]; seen=freshness.recent(now)
+    rows=snap.get("gaps",{}); seen=freshness.recent(now)
     eligible={}
     for q in json.loads(cache.read_text())["gaps"]:
-        gid=q.get("id"); row=rows.get(gid,{})
+        gid=q.get("id")
         if not isinstance(gid,str) or not config.GAP_ID_RE.fullmatch(gid):
             continue
-        if (not row or q.get("pr_open")!=0
-                or q.get("offerable_now") is not True
-                or type(row.get("held")) is not int or type(row.get("parallel")) is not int
-                or row["held"]>=row["parallel"] or row["held"]!=0):
+        if not confirmed_available(q,snap,now) or publication_history.published(gid):
             continue
         try:scope=family_scope(q,cfg)
         except ValueError:continue
