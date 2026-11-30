@@ -80,6 +80,23 @@ class FreshWorktreeTest(unittest.TestCase):
             self.assertEqual(git("rev-parse", "HEAD", cwd=second), self.base)
             self.assertTrue(os.path.isfile(os.path.join(second, "README")))
 
+    def test_worktree_add_uses_extended_timeout(self):
+        from missions.pnp import mirror
+        a, b = self._patch()
+        seen = []
+        real = mirror.command
+
+        def spy(argv, **kwargs):
+            if "worktree" in argv and "add" in argv:
+                seen.append(kwargs.get("seconds"))
+            return real(argv, **kwargs)
+
+        with a, b, patch.object(mirror, "command", side_effect=spy):
+            gitctl.fresh_worktree("L-meta-timeout", self.base,
+                                  "pnp/l_meta_timeout")
+        self.assertTrue(seen, "no worktree add observed")
+        self.assertGreaterEqual(seen[0], 600)
+
 
 if __name__ == "__main__":
     unittest.main()
