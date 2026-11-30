@@ -108,11 +108,20 @@ def value_offers(snapshot, rows):
 
 
 def positive_value_count(snapshot, now):
+    """Positive evidence for one bounded kind=value request, not a gap claim.
+
+    The desk also reports offerable_now and offerable_now_without_value
+    from the same status response. Their positive difference is useful even
+    when the per-gap listing is partial and cannot corroborate catalog rows.
+    Do not turn missing, inconsistent or zero aggregates into an offer.
+    """
     at=snapshot.get("observed")
+    if type(at) not in (int,float) or not 0<=now-at<=60:
+        return None
     n=count(snapshot.get("hard_value_offers"))
-    if type(at) in (int,float) and 0<=now-at<=60 and n:
-        return n
-    return None
+    total,other=count(snapshot.get("offerable")),count(snapshot.get("nonvalue"))
+    aggregate=total-other if total is not None and other is not None and other<=total else 0
+    return max(n or 0,aggregate) or None
 
 
 def cached_value_offers(snapshot, now):
