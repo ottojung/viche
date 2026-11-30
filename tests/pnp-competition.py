@@ -34,6 +34,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(obs.call_count,1)
         with patch.object(c,"observe",return_value={"L-meta-2":0}):
             self.assertEqual(c.fallback_target(["L-meta-2"],mem,131),"L-meta-2")
+    def test_diagnostic_distinguishes_timeout_from_contested(self):
+        import subprocess
+        report={}
+        def timeout(*a):
+            raise subprocess.TimeoutExpired("fixture",8)
+        self.assertEqual(c.observe(["L-meta-1"],timeout,report),{})
+        self.assertEqual(report["reason"],"repository_TimeoutExpired")
+        report={}
+        self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":0,"nodes":[]}}),report),{"L-meta-1":0})
+        self.assertEqual(report["reason"],"complete")
+        report={}
+        self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":101,"nodes":[]}}),report),{})
+        self.assertEqual(report["reason"],"partial")
     def test_api_error(self):
         self.assertEqual(c.observe(["L-meta-1"],lambda *a:{"errors":[{"message":"bad"}]}),{})
 if __name__=="__main__":unittest.main()
