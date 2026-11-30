@@ -60,6 +60,15 @@ class Batch(unittest.TestCase):
         self.assertFalse(surge.yield_evidence(events,1600-1)["stalled"])
         self.assertFalse(surge.yield_evidence(events+[{"t":1700,"stage":"pr_opened"}],1750)["stalled"])
         self.assertFalse(surge.yield_evidence(events+[{"t":1700,"stage":"posting_generated","result":"generated"}],1750)["stalled"])
+        # Old generation is not credit, and a newer rival veto terminates
+        # the short publication grace even for a recent generated candidate.
+        self.assertTrue(surge.yield_evidence(events+[{"t":1500,"stage":"posting_generated","result":"generated"}],1750)["stalled"])
+        raced=[{"t":1000+i*16,"stage":"posting_generated","result":"generated","gid":"race-"+str(i)} for i in range(40)]
+        veto=[{"t":e["t"]+1,"stage":"posting_rival_observed","open_prs":1,"gid":e["gid"]} for e in raced]
+        result=surge.yield_evidence(raced+veto,1750)
+        self.assertTrue(result["stalled"])
+        self.assertEqual(result["successes"],0)
+        self.assertEqual(result["failed_gaps"],40)
 
     def test_recovery_revoked_when_observation_stale(self):
         row={"active":True,"recovery":True,"observed":1000}

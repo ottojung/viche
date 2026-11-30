@@ -11,6 +11,7 @@ OBSERVATION_MAX_AGE = 60
 RECOVERY_WINDOW = 900
 RECOVERY_MIN_SPAN = 600
 RECOVERY_MIN_GAPS = 40
+PUBLICATION_GRACE = 120
 # A handful of newly seen witness-hint gaps is ordinary frontier churn, not a
 # posting burst. Without a real threshold, once surge is active the steady
 # trickle of arrivals refreshes last_busy every cycle and surge never clears,
@@ -70,17 +71,34 @@ def yield_evidence(events, now):
     """Separate raw supply from productive posting; no inference from missing data."""
     recent = [e for e in events if type(e.get("t")) in (int, float)
               and 0 <= now-e["t"] <= RECOVERY_WINDOW]
-    successes = sum(e.get("stage") == "pr_opened" or
-                    (e.get("stage") == "posting_generated" and e.get("result") == "generated")
-                    for e in recent)
-    failures = [e for e in recent if e.get("stage") == "posting_generated"
-                and e.get("result") in ("unsupported", "unknown")
-                and isinstance(e.get("gid"), str)]
+    # Generation is not publication. Older-rival vetoes and failed
+    # outcomes must not keep the town in a fictitiously productive surge.
+    successes = sum(e.get("stage") == "pr_opened" for e in recent)
+    failure_results = {"unsupported", "unknown", "contested"}
+    failures = [e for e in recent if isinstance(e.get("gid"), str) and (
+        (e.get("stage") in ("posting_generated", "posting_outcome")
+         and e.get("result") in failure_results)
+        or (e.get("stage") == "posting_rival_observed"
+            and type(e.get("open_prs")) is int and e["open_prs"] > 0))]
+    terminal = {}
+    for e in recent:
+        if e.get("stage") == "posting_outcome" or e.get("stage") == "posting_rival_observed":
+            if isinstance(e.get("gid"), str):
+                terminal[e["gid"]] = max(terminal.get(e["gid"], 0), e["t"])
+    # Give a fresh generated/submitted candidate a short opportunity to
+    # publish, but no indefinite success credit. A later veto ends the grace.
+    pending = sum(e.get("stage") in ("posting_generated", "posting_outcome")
+                  and e.get("result") in ("generated", "submitted")
+                  and now-e["t"] < PUBLICATION_GRACE
+                  and (e.get("result") == "submitted"
+                       or terminal.get(e.get("gid"), 0) < e["t"])
+                  for e in recent)
     distinct = len({e["gid"] for e in failures})
     span = now-min((e["t"] for e in failures), default=now)
     return {"failed_gaps": distinct, "successes": successes,
-            "span": int(span), "stalled": distinct >= RECOVERY_MIN_GAPS
-            and span >= RECOVERY_MIN_SPAN and successes == 0}
+            "pending": pending, "span": int(span),
+            "stalled": distinct >= RECOVERY_MIN_GAPS
+            and span >= RECOVERY_MIN_SPAN and successes == 0 and pending == 0}
 
 
 def recent_yield(now):

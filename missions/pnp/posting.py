@@ -83,6 +83,7 @@ def status(gid, attempt, result, **fields):
                           "at": time.time()}
         state.save(rec)
         state.event(gid, "posting", {"result": result, **fields})
+        ledger.mark("posting_outcome",gid,result=result,attempt=attempt)
     return True
 
 
