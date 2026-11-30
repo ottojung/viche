@@ -31,7 +31,7 @@ def table_of(p,width=6):
     return int(m[1])
 
 
-def make_candidate(p,mirror,revision,seconds=1.0):
+def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
     """Pure read-only research. Return status and optional statically checked bytes."""
     p=value.packet(p)
     try:
@@ -41,13 +41,13 @@ def make_candidate(p,mirror,revision,seconds=1.0):
         seven=ENGINE.parent/"value_seven"
         if str(seven) not in sys.path:sys.path.insert(0,str(seven))
         import lease_route
-        return lease_route.candidate(p,t,mirror,revision,seconds)
+        return lease_route.candidate(p,t,mirror,revision,seconds,cache=cache)
     for x in (str(ENGINE),str(ONENOT)):
         if x not in sys.path:sys.path.insert(0,x)
     import census
     import emit
     import improve
-    rev,files,facts,skips=census.accepted(mirror,revision)
+    rev,files,facts,skips=census.accepted(mirror,revision,cache=cache)
     floor=census.Floors(facts)
     lower,chain=floor.lower(t,6)
     upper=census.upper(t,seconds)
@@ -98,7 +98,7 @@ def main():
         # The workspace must be based on checked upstream main, not a fork
         # or a candidate branch containing unreviewed proof sources.
         subprocess.run(["git","--git-dir="+gitctl.MIRROR,"merge-base","--is-ancestor",base,"refs/remotes/upstream/main"],check=True,timeout=5)
-        report,data=make_candidate(rec["value_packet"],Path(gitctl.MIRROR),base,a.seconds)
+        report,data=make_candidate(rec["value_packet"],Path(gitctl.MIRROR),base,a.seconds,cache=Path(config.CACHE_DIR)/"value-corpus.json")
         latest=state.load(gid)
         if not support.active(latest) or latest["lease"]!=lease or latest.get("value_packet")!=rec["value_packet"]:
             p.error("assignment changed during research")

@@ -54,7 +54,7 @@ def portfolio(t, seconds, target=None):
     return w
 
 
-def candidate(packet, t, mirror, revision, seconds, binary_only=False):
+def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=None):
     p=value.packet(packet)
     q=dict(gid=p['id'],table=t,max=p['value_max'],imports=p['imports'],
            template=p['template'],file_form=p['file_form'],value_holes=p['value_holes'])
@@ -72,7 +72,7 @@ def candidate(packet, t, mirror, revision, seconds, binary_only=False):
     if k==b:
         routes.append(("binary",lambda:binary.build(q)))
     if not routes and not binary_only:
-        rev,num,facts,skips=accepted(mirror,revision)
+        rev,num,facts,skips=accepted(mirror,revision,cache=cache)
         lower,chain=low(Floors(facts),t)
         detail.update(revision=rev,lower=lower,source_files=num,
                       source_facts=len(facts),skipped=skips)
