@@ -280,7 +280,7 @@ def fill(d, mem, now, snapshot):
             # Value units are not ordinary solid proofs. One bounded research
             # probe when the public catalog shows a genuine available hard value
             # wave, even if the posting lane is still busy. Never displace
-            # another lease or bypass desk pacing.
+            # another lease, claim an exact unit, or bypass desk pacing.
             values=frontier.positive_value_count(snapshot,now)
             value_probe=(not batch and not open_probe
                          and values is not None
