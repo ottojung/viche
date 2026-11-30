@@ -33,7 +33,13 @@ def check_commit_fields(fmt):
         raise GitError("wrong committer: %r" % fmt[4:6])
 
 
-def run(argv, cwd=None, check=True, env=None):
+# A publication checkout materialises the full pinned corpus into a fresh
+# worktree. On a contended host that can exceed the ordinary 90 s git budget;
+# a premature timeout leaves a half-built checkout that blocks every retry.
+WORKTREE_CHECKOUT_SECONDS = 600
+
+
+def run(argv, cwd=None, check=True, env=None, seconds=90):
     if cwd is None:
         # A publisher or reconciler may inherit the cwd of a worktree that was
         # removed after publication. Git resolves its repository from the
@@ -44,9 +50,9 @@ def run(argv, cwd=None, check=True, env=None):
         os.makedirs(cwd, exist_ok=True)
     from . import mirror
     try:
-        p = mirror.command(argv, seconds=90, cwd=cwd, env=env)
+        p = mirror.command(argv, seconds=seconds, cwd=cwd, env=env)
     except TimeoutError as exc:
-        raise subprocess.TimeoutExpired(argv, 90) from exc
+        raise subprocess.TimeoutExpired(argv, seconds) from exc
     if check and p.returncode != 0:
         raise GitError("%s failed (%d): %s" %
                        (" ".join(argv[:4]), p.returncode,
@@ -92,11 +98,13 @@ def fresh_worktree(gap_id, base_sha, branch):
     # still "checked out elsewhere" and the decision below cannot reuse it.
     if os.path.exists(path):
         run(["git", "--git-dir=" + MIRROR, "worktree", "unlock", path],
-            check=False)
+            check=False, seconds=WORKTREE_CHECKOUT_SECONDS)
         run(["git", "--git-dir=" + MIRROR, "worktree", "remove",
-             "--force", "--force", path], check=False)
+             "--force", "--force", path], check=False,
+            seconds=WORKTREE_CHECKOUT_SECONDS)
         shutil.rmtree(path, ignore_errors=True)
-    run(["git", "--git-dir=" + MIRROR, "worktree", "prune"], check=False)
+    run(["git", "--git-dir=" + MIRROR, "worktree", "prune"], check=False,
+        seconds=WORKTREE_CHECKOUT_SECONDS)
     # `git branch --list` prefixes a branch checked out in another worktree
     # with '+ ', so an exact string comparison misreads it as absent and a
     # later `worktree add -b` fails with "a branch named ... already exists".
@@ -106,10 +114,11 @@ def fresh_worktree(gap_id, base_sha, branch):
                  check=False).returncode == 0
     if exists:
         run(["git", "--git-dir=" + MIRROR, "worktree", "add", "--quiet",
-             path, branch])
+             path, branch], seconds=WORKTREE_CHECKOUT_SECONDS)
     else:
         run(["git", "--git-dir=" + MIRROR, "worktree", "add", "--quiet",
-             "-b", branch, path, base_sha])
+             "-b", branch, path, base_sha],
+            seconds=WORKTREE_CHECKOUT_SECONDS)
     run(["git", "-C", path, "config", "core.hooksPath", "/dev/null"])
     return path
 
