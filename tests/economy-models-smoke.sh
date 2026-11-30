@@ -152,6 +152,15 @@ printf '{"agent_id":"agent-two","model":"opencode/alpha-free","at":1794837550}\n
 VICHE_ECONOMY_NOW=1794837600 $eco refresh --probe-limit 0 | jq -e '.funding_risk == "none" and .free_available_now == 2' >/dev/null
 jq -e '.soft_unhealthy["opencode/alpha-free"].agents == ["agent-one","agent-two"]' "$r" >/dev/null
 jq -e '[.order[].model | select(. == "opencode/alpha-free")] | length == 1' "$r" >/dev/null
+# Old success plus multi-agent failure is not recent healthy evidence.
+jq -e '.free_recent_successes == ["opencode/beta-free"] and .free_health_evidence_risk == "elevated"' "$r" >/dev/null
+n=$(wc -l < "$d/probes.log")
+VICHE_ECONOMY_NOW=1794837600 $eco refresh --probe-limit 1 >/dev/null
+test "$(wc -l < "$d/probes.log")" -eq "$((n + 1))"
+test "$(tail -1 "$d/probes.log")" = 'opencode/alpha-free#low'
+# Rate-limit repeated health probes even when failure signals persist.
+VICHE_ECONOMY_NOW=1794837601 $eco refresh --probe-limit 1 >/dev/null
+test "$(wc -l < "$d/probes.log")" -eq "$((n + 1))"
 rm -f "$d/health"/*.json "$d/cool"/*.json
 
 # The catalogue disappearing never damages the list.
