@@ -117,6 +117,17 @@ def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=Non
                 q.update(upper=k,witness=w)
                 detail.update(upper=k)
                 method="restriction-extension"
+        # Optional constructive fallback; never on binary-only posting.
+        if k==lower+1 and seconds>=2 and chain and chain[-1]['kind']=="source":
+            folder=Path(__file__).resolve().parent.parent/'sat_prefix'
+            if str(folder) not in sys.path:sys.path.insert(0,str(folder))
+            from sat_prefix import improve
+            extra=improve(7,t,w,lower,seconds=min(seconds,12),seed=1001)
+            if extra:
+                if len(extra[0])!=lower or not audit(t,*extra):
+                    raise ValueError("SAT completion replay failed")
+                w=extra;k=lower;method="sat-prefix"
+                q.update(upper=k,witness=w);detail.update(upper=k)
         if k==lower and chain and chain[-1]['kind']=="source":
             q.update(lower=lower,chain=chain)
             routes.append((method,lambda:emit7.build(mirror,rev,q)))
