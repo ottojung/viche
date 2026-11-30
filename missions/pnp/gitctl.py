@@ -86,13 +86,25 @@ def fresh_worktree(gap_id, base_sha, branch):
         raise GitError("unsafe branch name")
     path = os.path.join(config.WORKTREES_DIR, gap_id)
     os.makedirs(config.WORKTREES_DIR, exist_ok=True)
-    if os.path.exists(os.path.join(path, ".git")):
-        run(["git", "--git-dir=" + MIRROR, "worktree", "remove", "--force",
-             path], check=False)
+    # A prior attempt may have left a locked worktree behind. Unlock it,
+    # force-remove it (locked worktrees need two --force flags), then prune
+    # stale administrative metadata. If it stays registered, the branch is
+    # still "checked out elsewhere" and the decision below cannot reuse it.
+    if os.path.exists(path):
+        run(["git", "--git-dir=" + MIRROR, "worktree", "unlock", path],
+            check=False)
+        run(["git", "--git-dir=" + MIRROR, "worktree", "remove",
+             "--force", "--force", path], check=False)
         shutil.rmtree(path, ignore_errors=True)
-    branches = run(["git", "--git-dir=" + MIRROR, "branch", "--list",
-                    branch]).stdout.strip()
-    if branches == branch:
+    run(["git", "--git-dir=" + MIRROR, "worktree", "prune"], check=False)
+    # `git branch --list` prefixes a branch checked out in another worktree
+    # with '+ ', so an exact string comparison misreads it as absent and a
+    # later `worktree add -b` fails with "a branch named ... already exists".
+    # Query the ref directly instead of parsing human-oriented branch output.
+    exists = run(["git", "--git-dir=" + MIRROR, "show-ref", "--verify",
+                  "--quiet", "refs/heads/" + branch],
+                 check=False).returncode == 0
+    if exists:
         run(["git", "--git-dir=" + MIRROR, "worktree", "add", "--quiet",
              path, branch])
     else:
