@@ -20,6 +20,16 @@ def supports(packet):
 
 def generate(rec,work):
     p=rec["value_packet"]
+    from . import exact_target
+    stocked=exact_target.value_source(p)
+    if stocked is not None:
+        k,data=stocked
+        if rec.get("value") is not None and rec["value"]!=k:return "unknown",None,None
+        from . import publication_history
+        if publication_history.replayed(rec,data):return "unknown",None,None
+        path=work/"candidate.lean";path.write_bytes(data)
+        ledger.mark("posting_route",rec["gap_id"],engine="value-target-stock",rc=0)
+        return "generated",path,k
     if not supports(p):
         return "unsupported",None,None
     seven=value_research.ENGINE.parent/"value_seven"
