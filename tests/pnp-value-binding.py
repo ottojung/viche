@@ -104,7 +104,7 @@ class ValueTests(unittest.TestCase):
 
     def test_probe_respects_productive_batch_and_existing_value(self):
         now=time.time()
-        snap={"complete":True,"observed":now,"ordinary":20,"offerable":20,
+        snap={"complete":False,"observed":now,"ordinary":20,"offerable":20,
               "hard_value_offers":19,"gaps":{GID:{"kind":"value","level":"hard","held":0,"parallel":1,"points":121}}}
         d=SimpleNamespace(docs=lambda:"fixture",_next_gap=lambda **kw:None)
         with patch.object(d,"_next_gap",return_value=None) as call,patch.object(allocator.posting,"paused",return_value=False),patch.object(allocator.surge,"update",return_value=True):
@@ -122,6 +122,11 @@ class ValueTests(unittest.TestCase):
         self.assertEqual(frontier.value_offers(snap,[dict(PACKET,offerable_now=True,pr_open=1)]),0)
         self.assertEqual(frontier.value_offers(snap,[dict(PACKET,offerable_now=True)]),0)
         self.assertIsNone(frontier.value_offers(dict(snap,complete=False),[]))
+        partial=dict(snap,complete=False)
+        self.assertEqual(frontier.value_offers(partial,[dict(PACKET,offerable_now=True,pr_open=0)]),1)
+        self.assertIsNone(frontier.value_offers(dict(partial,gaps={}),[dict(PACKET,offerable_now=True,pr_open=0)]))
+        self.assertIsNone(frontier.positive_value_count(dict(partial,observed=0,hard_value_offers=1),100))
+        self.assertEqual(frontier.positive_value_count(dict(partial,observed=99,hard_value_offers=1),100),1)
 
     def test_quiet_backoff_value_probe_one_bounded_research_lease(self):
         class Desk:
@@ -133,7 +138,7 @@ class ValueTests(unittest.TestCase):
                     return {"gap":PACKET,"lease":{"id":"first","expires_at":"2099-01-01T00:00:00Z","terms":{"kind":"value","level":"hard"}}}
                 return None
         now=time.time();d=Desk();mem={"posting_retry_at":now+60}
-        snap={"complete":True,"observed":now,"ordinary":20,"offerable":20,
+        snap={"complete":False,"observed":now,"ordinary":20,"offerable":20,
               "hard_value_offers":19,"gaps":{GID:{"kind":"value","level":"hard","held":0,"parallel":1,"points":121}}}
         with patch.object(allocator.posting,"launch") as launch, patch.object(allocator.posting,"paused",return_value=False),patch.object(allocator.surge,"update",return_value=False):
             self.assertIn(GID,allocator.fill(d,mem,now,snap))
