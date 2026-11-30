@@ -325,6 +325,45 @@ class TestPublish(unittest.TestCase):
         self.assertEqual(h.created, 0)
         self.assertNotIn(("push", config.branch_for(GAP)), g.calls)
 
+    def test_push_timeout_recovers_same_signed_candidate(self):
+        import subprocess
+        for landed in (False, True):
+            with self.subTest(landed=landed):
+                fresh()
+                new_state()
+                g, h, d = FakeGit(), FakeGH(), FakeDesk()
+                def interrupted(branch, pusher=None):
+                    g.calls.append(("push", branch))
+                    if landed:
+                        g.remote = SHA
+                    raise subprocess.TimeoutExpired(["git", "push"], 90)
+                with mock.patch.object(g, "push_branch", side_effect=interrupted):
+                    with self.assertRaises(publish.StopPublish):
+                        publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                r = state.load(GAP)
+                self.assertEqual(r["state"], "SIGNED")
+                self.assertEqual(r["commit_sha"], SHA)
+                self.assertEqual(r["intent"]["what"], "push")
+                self.assertEqual(h.created, 0)
+                publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                self.assertEqual(state.load(GAP)["state"], "PR_OPEN")
+                self.assertEqual(h.created, 1)
+                self.assertEqual(sum(c[0] == "commit" for c in g.calls), 1)
+                self.assertEqual(sum(c[0] == "push" for c in g.calls), 1 if landed else 2)
+
+    def test_retry_push_checks_lease_and_remote_identity(self):
+        for remote, beat in ((None, 410), ("b"*40, 200)):
+            with self.subTest(remote=remote):
+                fresh()
+                new_state("SIGNED", commit_sha=SHA, base_sha="base1",
+                          branch=config.branch_for(GAP))
+                d, g, h = FakeDesk(beat=beat), FakeGit(remote=remote), FakeGH()
+                with self.assertRaises(publish.StopPublish):
+                    publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                self.assertEqual(state.load(GAP)["state"], "FAULT")
+                self.assertFalse(any(c[0] == "push" for c in g.calls))
+                self.assertEqual(h.created, 0)
+
     def test_pr_creation_network_error_keeps_recoverable_push(self):
         class Outage(FakeGH):
             def create_pr(self, branch, gap, lease=None):
