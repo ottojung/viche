@@ -257,15 +257,16 @@ def fill(d, mem, now, snapshot):
                         and now-mem.get("last_open_probe",0)>=300)
             # Value units are not ordinary solid proofs. One bounded research
             # probe when the public catalog shows a genuine available hard value
-            # wave, even if the posting lane is still busy. Never displace
-            # another lease, claim an exact unit, or bypass desk pacing.
+            # wave, even if earlier value leases are in research. Never
+            # displace another lease, claim an exact unit, or bypass pacing.
+            # A still-racing value posting worker takes precedence.
             values=frontier.positive_value_count(snapshot,now)
             value_probe=(not batch and not open_probe
                          and values is not None
                          and (quiet_empty or snapshot.get("nonvalue")==0
                               or now<mem.get("posting_retry_at",0)
                               or values>=10)
-                         and not any(r.get("value_packet") for r in held)
+                         and desk_hint.value_lane_open(held,values)
                          and now-mem.get("last_value_probe",0)>=300)
             # Reserve only when genuinely new units are still being solved.
             # A due open probe is the deliberate use of that reserved slot.

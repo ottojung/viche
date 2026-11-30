@@ -190,11 +190,25 @@ class Tests(unittest.TestCase):
             d=Desk()
             allocator.fill(d,{},NOW,snap)
             self.assertNotIn("value",d.kinds)
-        self.add("L-meta-1",work_lane="research",value_packet={"id":"L-meta-1"})
+        self.add("L-meta-1",work_lane="posting",value_packet={"id":"L-meta-1"})
         with patch.object(allocator.surge,"update",return_value=False):
             d=Desk()
             allocator.fill(d,{},NOW,snap)
             self.assertNotIn("value",d.kinds)
+        state.update("L-meta-1",work_lane="research")
+        with patch.object(allocator.surge,"update",return_value=False):
+            d=Desk([(True,"L-meta-9")])
+            mem={}
+            self.assertIn("L-meta-9",allocator.fill(d,mem,NOW,snap))
+            self.assertEqual(d.kinds[0],"value")
+            self.assertEqual(state.load("L-meta-1")["state"],"LEASED")
+            self.assertEqual(d.releases,[])
+            d2=Desk()
+            allocator.fill(d2,mem,NOW+1,snap)
+            self.assertNotIn("value",d2.kinds)
+            d3=Desk()
+            allocator.fill(d3,{},NOW,dict(snap,offerable=21,hard_value_offers=1))
+            self.assertNotIn("value",d3.kinds)
 
     def quiet_snapshot(self, **kw):
         return dict({"complete":True,"observed":NOW-5,"ordinary":0,"offerable":12,

@@ -66,6 +66,18 @@ class Tests(unittest.TestCase):
         desk_hint.consume(mem,q,NOW)
         self.assertEqual(mem["last_value_probe"],NOW)
 
+    def test_value_hint_partial_aggregate_and_live_research(self):
+        note=NOTE.replace("refute","value")
+        desk_hint.record(dict(note=note,retry_after_s=300),NOW-300,"open",None)
+        snap=dict(self.snap,complete=False,gaps={},offerable=100,nonvalue=20)
+        held=[{"gap_id":"L-meta-5","work_lane":"research","value_packet":{"id":"L-meta-5"}}]
+        self.assertIsNotNone(desk_hint.choose({},snap,NOW,held,False))
+        self.assertIsNone(desk_hint.choose({},dict(snap,complete=True),NOW,held,False))
+        self.assertIsNone(desk_hint.choose({},dict(snap,nonvalue=100),NOW,held,False))
+        self.assertIsNone(desk_hint.choose({},dict(snap,gaps={GID:dict(level="hard",kind="value",held=1,parallel=1)}),NOW,held,False))
+        self.assertIsNone(desk_hint.choose({},snap,NOW,[dict(held[0],work_lane="posting")],False))
+        self.assertIsNone(desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,held,False))
+
     def test_follows_hint_once_without_override_or_proof_of(self):
         self.record()
         calls=[]

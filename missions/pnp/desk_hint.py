@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from . import config, state
+from . import config, state, frontier
 
 PATTERN = re.compile(
     r"No (?:open|solid|warmup|hard) step is free right now\. "
@@ -52,6 +52,18 @@ def clear():
     except OSError:pass
 
 
+def value_lane_open(held, values):
+    """Do not serialize all value research behind one hard lease.
+
+    A positive large wave can use an earned spare slot while earlier value
+    research continues. A value still in posting (or unknown lane) must
+    finish its short race first. The caller owns the capacity and pacing.
+    """
+    live=[r for r in held if r.get("value_packet")]
+    return not live or (type(values) is int and values>=10
+                        and all(r.get("work_lane")=="research" for r in live))
+
+
 def choose(mem,snapshot,now,held,batch):
     if batch:
         return None
@@ -69,19 +81,26 @@ def choose(mem,snapshot,now,held,batch):
         if level in ("hard","open") and now-mem.get("last_open_probe",0)<300:
             return None
         if kind=="value" and (level!="hard" or
-                any(r.get("value_packet") for r in held) or
+                not value_lane_open(held,frontier.positive_value_count(snapshot,now)) or
                 now-mem.get("last_value_probe",0)<300):
             return None
         rows=snapshot["gaps"]
         if any(r.get("gap_id")==q["gap"] for r in held):return None
-        row=rows.get(q["gap"],{})
-        if row.get("level")!=level or row.get("kind")!=kind:
-            return None
-        # A desk recommendation is positive evidence, but if newer status
-        # reports the unit closed or fully held, do not follow it.
-        if (type(row.get("held")) is not int or type(row.get("parallel")) is not int
-                or row["held"]>=row["parallel"]):
-            return None
+        row=rows.get(q["gap"])
+        if row is None:
+            # The recommendation is a non-targeted selector, not a claim on
+            # the named unit. A partial listing can omit its hard value row;
+            # the fresh desk aggregate must independently show a value offer.
+            if (snapshot.get("complete") is not False or kind!="value"
+                    or frontier.positive_value_count(snapshot,now) is None):
+                return None
+        else:
+            if row.get("level")!=level or row.get("kind")!=kind:
+                return None
+            # An observed contradictory row still vetoes the recommendation.
+            if (type(row.get("held")) is not int or type(row.get("parallel")) is not int
+                    or row["held"]>=row["parallel"]):
+                return None
         levels=snapshot.get("offerable_levels")
         if isinstance(levels,dict) and not levels.get(level):
             return None
