@@ -26,6 +26,18 @@ class Seven(unittest.TestCase):
         self.assertEqual(len(digest),64)
         self.assertEqual(binary.build(q)[1],raw)
         with self.assertRaises(ValueError):binary.build(dict(q,witness=(gates,12)))
+    def test_binary_increasing_and(self):
+        t=1<<127
+        gates=[('and',[0,1])]+[('and',[7+i-2,i]) for i in range(2,7)]
+        q=self.packet(t,6,(gates,12))
+        self.assertTrue(census7.audit(t,gates,12))
+        meta,raw,digest=binary.build(q)
+        self.assertEqual(meta['module'],'PEqualNP.Outside.V_meta_123__k6')
+        self.assertIn(b'List.length_filter_le',raw)
+        self.assertNotIn(b'lemma binary_lt',raw)
+        self.assertEqual(len(digest),64)
+        with self.assertRaises(ValueError):binary.build(dict(q,upper=7))
+
     def test_template_refusal(self):
         q=self.packet(1,7,([],0))
         for edits in ({'max':6},{'value_holes':1},{'file_form':'bad'},{'table':2}):
