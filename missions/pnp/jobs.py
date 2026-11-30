@@ -63,6 +63,15 @@ def submit(gap, source, expected_lease=None, contributors=None,
             meta = {"id": gap, "file": rec["path"], "module": rec["module"],
                     "statement": rec["statement"], "imports": rec["imports"]}
             digest = validate.validate(meta, data)
+            # Recheck the digest-bound marker on the exact bytes copied
+            # from cache, not a path observed earlier by fastlane.
+            from pathlib import Path
+            from .lbcert import ready, cache_policy
+            if Path(source).resolve()==(ready.directory()/(gap+".lean")).resolve():
+                try:marker=(ready.directory()/(gap+".status")).read_text()
+                except OSError:marker=""
+                if not cache_policy.eligible(gap,marker,rec["statement"],data):
+                    raise publish.StopPublish("stale or quarantined cached plugin output")
             if rec["state"] in ("SIGNED", "PUSHED") and digest != rec["candidate_digest"]:
                 raise publish.StopPublish("signed proof is immutable")
             before = rec["state"]

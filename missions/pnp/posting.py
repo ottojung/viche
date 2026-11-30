@@ -155,6 +155,9 @@ def cached_candidate(rec):
         meta = {"id":gid, "file":rec["path"], "module":rec["module"],
                 "statement":rec["statement"], "imports":rec["imports"]}
         validate.validate(meta, data)
+        from .lbcert import cache_policy
+        if not cache_policy.eligible(gid," ".join(status),rec["statement"],data):
+            return None
         return data
     except (OSError, UnicodeError, validate.InvalidCandidate):
         return None

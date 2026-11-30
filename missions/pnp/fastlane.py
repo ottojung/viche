@@ -53,7 +53,18 @@ def cand_ready(gap, allow_generated=True):
     except OSError:
         return None
     path = os.path.join(CANDS, gap + ".lean")
-    return path if ok and os.path.exists(path) else None
+    if not ok or not os.path.isfile(path):return None
+    from .lbcert import cache_policy
+    if cache_policy.fields(" ".join(marker)):
+        rec=state.load(gap)
+        if not rec:return None
+        try:
+            with open(path,"rb") as f:data=f.read(config.MAX_FILE_BYTES+1)
+        except OSError:return None
+        if len(data)>config.MAX_FILE_BYTES or not cache_policy.eligible(
+                gap," ".join(marker),rec.get("statement"),data):
+            return None
+    return path
 
 
 def submit_ready(gap):
