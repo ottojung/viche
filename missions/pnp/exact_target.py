@@ -15,6 +15,10 @@ import time
 from . import competition, config, desk, freshness, publication_history, state, value, validate
 from .lbcert import ready, value_audit
 
+# Scheduling history, not rival evidence. A 30-minute desk cooldown must
+# not erase the rotation across a large backlog of old stock.
+PROBE_HISTORY_SECONDS = 24 * 3600
+
 
 def directory():
     return Path(config.STATE_ROOT)/"lbcert"/"value-targets"
@@ -108,20 +112,34 @@ def identity(q):
                                      ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
 
 
-def offers(snapshot,mem,now,fresh_only=False):
+def offers(snapshot,mem,now,fresh_only=False,limit=None):
+    """Return the same priority order, optionally validating only the needed prefix."""
     from . import fastlane, value_fast
     seen=freshness.recent(now)
     stock={p.stem for p in directory().glob("*.json")}
     ordinary={p.stem for p in ready.directory().glob("*.status")}
     if not (seen or stock or ordinary):return []
     cat=catalogue(now)
-    out=[]
+    out=[];pending=[]
+    if limit is not None and limit<=0:return []
     probed=mem.setdefault("exact_unit_probed",{})
-    mem["exact_unit_probed"]={g:v for g,v in probed.items() if 0<=now-v<600}
+    probed={g:v for g,v in probed.items()
+            if type(v) in (int,float) and 0<=now-v<PROBE_HISTORY_SECONDS}
+    mem["exact_unit_probed"]=probed
     for gid in (seen.keys() if fresh_only else seen.keys()|stock|ordinary):
         q=cat.get(gid)
         if not q or not available(q,snapshot,now) or not local_eligible(gid,now):continue
         if now-probed.get(gid,0)<120:continue
+        points=snapshot.get("gaps",{}).get(gid,{}).get("points")
+        points=points if type(points) is int else 0
+        # Optimistically assume stock is valid. The only possible rank change
+        # after validation is to the worse (not-stocked) bucket.
+        key=(gid not in seen,-seen.get(gid,0),False,probed.get(gid,0),-points,gid)
+        pending.append((key,q))
+    for key,q in sorted(pending,key=lambda x:x[0]):
+        gid=q["id"]
+        if limit is not None and len(out)>=limit and key>out[-1][0]:
+            break
         try:
             isvalue=q.get("kind")=="value"
             stocked=(value_source(q) is not None if isvalue else ordinary_source(q))
@@ -132,16 +150,16 @@ def offers(snapshot,mem,now,fresh_only=False):
                 elif not fastlane.concrete(q):continue
             item=dict(gid=gid,value=isvalue,identity=identity(q))
         except (ValueError,TypeError,KeyError,validate.InvalidCandidate):continue
-        points=snapshot.get("gaps",{}).get(gid,{}).get("points")
-        points=points if type(points) is int else 0
-        out.append((gid not in seen, -seen.get(gid,0), not stocked,
-                    probed.get(gid,0),-points,gid,item))
-    return [x[-1] for x in sorted(out,key=lambda x:x[:-1])]
+        out.append((key[:2]+(not stocked,)+key[3:],item))
+        if limit is not None:
+            out.sort(key=lambda x:x[0])
+            del out[limit:]
+    return [item for _,item in sorted(out,key=lambda x:x[0])]
 
 
 def choose(snapshot,mem,now,fresh_only=False):
     if now-mem.get("last_competition_probe",0)<30:return None
-    options=offers(snapshot,mem,now,fresh_only)[:competition.MAX_BATCH]
+    options=offers(snapshot,mem,now,fresh_only,limit=competition.MAX_BATCH)
     if not options:return None
     mem["last_competition_probe"]=now
     diagnostic={}

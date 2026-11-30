@@ -49,6 +49,46 @@ class Tests(unittest.TestCase):
         self.assertFalse(exact_target.recheck(target,self.snap,self.now+31))
         self.assertFalse(exact_target.recheck(target,dict(self.snap,complete=True),self.now))
         self.assertFalse(exact_target.recheck(target,dict(self.snap,gaps={GID:dict(held=1,parallel=1)}),self.now))
+    def test_top_k_has_exact_full_order_with_invalid_stock(self):
+        import random
+        rng=random.Random(113)
+        for _ in range(30):
+            ids=[f"L-meta-{i}" for i in range(100,150)]
+            cat={g:dict(id=g,kind="ordinary",offerable_now=True,held_now=False,pr_open=0) for g in ids}
+            snap=dict(self.snap,gaps={g:dict(held=0,parallel=1,points=rng.randrange(10)) for g in ids})
+            seen={g:self.now-rng.randrange(4) for g in ids if rng.randrange(3)==0}
+            stocked={g for g in ids if rng.randrange(2)}
+            # Equal first-observation times and invalid markers exercise the
+            # demotion from optimistically stocked to unstocked.
+            with patch.object(exact_target,"catalogue",return_value=cat),patch.object(exact_target.freshness,"recent",return_value=seen),patch.object(exact_target,"local_eligible",return_value=True),patch.object(exact_target,"identity",side_effect=lambda q:q["id"]),patch.object(exact_target,"ordinary_source",side_effect=lambda q:q["id"] in stocked),patch.object(ready,"directory") as ordinary,patch.object(exact_target,"directory") as value_dir,patch("missions.pnp.fastlane.concrete",return_value=True):
+                ordinary.return_value.glob.return_value=[Path(g+".status") for g in ids]
+                value_dir.return_value.glob.return_value=[]
+                expected=sorted((g for g in ids if g in seen or g in stocked),
+                    key=lambda g:(g not in seen,-seen.get(g,0),g not in stocked,0,-snap["gaps"][g]["points"],g))
+                full=exact_target.offers(snap,{},self.now)
+                self.assertEqual([q["gid"] for q in full],expected)
+                for limit in (1,5,12):
+                    self.assertEqual(exact_target.offers(snap,{},self.now,limit=limit),full[:limit])
+                fresh=exact_target.offers(snap,{},self.now,True)
+                self.assertEqual(exact_target.offers(snap,{},self.now,True,limit=5),fresh[:5])
+
+    def test_old_probe_history_survives_multiple_desk_cooldowns(self):
+        ids=[f"L-meta-{i}" for i in range(100,120)]
+        cat={g:dict(id=g,kind="ordinary",offerable_now=True,held_now=False,pr_open=0) for g in ids}
+        snap=dict(self.snap,gaps={g:dict(held=0,parallel=1,points=120-i) for i,g in enumerate(ids)})
+        mem={};observed=[]
+        def probe(gids,diagnostic=None):
+            observed.extend(gids)
+            return {g:1 for g in gids}
+        with patch.object(exact_target,"catalogue",return_value=cat),patch.object(exact_target.freshness,"recent",return_value={}),patch.object(exact_target,"local_eligible",return_value=True),patch.object(exact_target,"identity",side_effect=lambda q:q["id"]),patch.object(exact_target,"ordinary_source",return_value=True),patch.object(ready,"directory") as ordinary,patch.object(exact_target,"directory") as value_dir,patch.object(exact_target.competition,"observe",side_effect=probe):
+            ordinary.return_value.glob.return_value=[Path(g+".status") for g in ids]
+            value_dir.return_value.glob.return_value=[]
+            for step in range(4):
+                now=self.now+step*1801
+                self.assertIsNone(exact_target.choose(dict(snap,observed=now),mem,now))
+            self.assertEqual(observed,ids)
+            self.assertEqual(len(mem["exact_unit_probed"]),20)
+
     def test_no_unknown_or_contested(self):
         for counts in ({},{GID:1},{GID:False}):
             mem={}
