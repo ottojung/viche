@@ -102,6 +102,12 @@ inventory_min_kb=$(confval inventory_min_kb 102400)
 quarantine_dir=$(confval quarantine_dir "$state/quarantine")
 quarantine_grace=$(confval quarantine_grace_seconds 604800)
 lock_stale=$(confval lock_stale_seconds 900)
+# Bound each per-directory du probe. Under load a single huge tree can exceed a
+# long timeout and stall the entire pass; an over-budget probe is logged and
+# skipped instead of aborting inventory. Reversible policy default, not law.
+inv_du_seconds=$(confval inventory_du_seconds 30)
+is_num "$inv_du_seconds" || inv_du_seconds=30
+[ "$inv_du_seconds" -gt 0 ] || inv_du_seconds=30
 # Inventory roots (Act 12.2 whole-box jurisdiction). Overridable for hermetic
 # tests; the defaults cover the writable territory plus the observed-only
 # host-managed Guix store.
@@ -399,8 +405,15 @@ incident() {
 # Record one inventory row for a directory into $tmp_inv (read-only probe).
 record_inv_dir() {
     d=$1
-    size=$(timeout 60 du -s -k "$d" 2>/dev/null | awk 'NR==1{print $1; exit}')
-    is_num "$size" || return 0
+    size=$(timeout -k 2 "$inv_du_seconds" du -s -k "$d" 2>/dev/null | awk 'NR==1{print $1; exit}')
+    if ! is_num "$size"; then
+        # A probe that cannot finish inside its budget must not freeze the
+        # whole inventory. Record the miss honestly and move on; the next
+        # pass will probe again. Rows are never fabricated.
+        log_append "$jstate/actions.log" \
+            "$ts inventory du-timeout path=$d budget_s=$inv_du_seconds"
+        return 0
+    fi
     [ "$size" -ge "$inventory_min_kb" ] || return 0
     mtime=$(stat -c %Y "$d" 2>/dev/null || printf '0')
     is_num "$mtime" || mtime=0
@@ -1153,6 +1166,19 @@ acquire_lock() {
             printf '%s\n' "$$" > "$lock_dir/pid" 2>/dev/null || true
             trap 'rm -rf "$lock_dir"' EXIT HUP INT TERM
             return 0
+        fi
+        # A run killed by a hard timeout (SIGKILL) cannot run the EXIT trap,
+        # so its lock can outlive the process while still looking fresh.
+        # Reclaim as soon as the recorded owner is gone, independent of the
+        # lock directory's mtime; a live owner is never disturbed.
+        _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
+        if is_num "$_owner" && [ "$_owner" -gt 0 ] && ! kill -0 "$_owner" 2>/dev/null; then
+            log_append "$jstate/actions.log" \
+                "$ts lock-stale removed dead_owner_pid=$_owner dir=$lock_dir"
+            rm -rf "$lock_dir" 2>/dev/null || true
+            _tries=$((_tries + 1))
+            [ "$_tries" -lt 3 ] || return 1
+            continue
         fi
         _lmt=$(stat -c %Y "$lock_dir" 2>/dev/null || printf '0')
         is_num "$_lmt" || _lmt=0
