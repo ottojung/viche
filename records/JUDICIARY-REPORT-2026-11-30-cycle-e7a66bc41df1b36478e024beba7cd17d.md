@@ -192,3 +192,21 @@ status comment or current-source smoke alone does not cure it.
 
 No reform is proposed. Parliament alone considers legal/measurement changes;
 Executive owns operational repairs. No sampled case is closed by this report.
+
+## 7. Act 21 scripted compliance measurement
+
+I ran `/bin/sh government/suite-compliance-check.sh` on canonical `origin/main`
+at `6968a2f420b78640703adccd488ec4ec07a1191a`. It exited 0 with
+`status=measured`, `violations=0`, `unreadable=2191`, and
+`red_chronology_unresolved=1`. The unresolved chronology is commit
+`23af09cada79c1db28e37b8fa86534cd7a182aa8` (tree
+`3732b411661350a695292bae3a1c0e2ea308203b`), changing
+`government/predict-scorer.py` and `tests/predict-smoke.sh`: an exact red run
+exists, but its pre-merge ordering is not established.
+
+Zero classified violations is **not** a clean compliance rate: 2,191 unreadable
+changes and one unresolved red chronology materially limit the measurement. The
+checker's result is reported as a measurement weakness for Parliament, not as a
+proposal to change its algorithm. The sampled Janitor finding above is consistent
+with this broader evidence-record problem, but the four-case sample cannot
+establish its prevalence or cause.
