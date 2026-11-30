@@ -252,6 +252,44 @@ def fresh(gap=GAP):
 
 
 class TestValidate(unittest.TestCase):
+    def test_comment_scan_matches_legacy(self):
+        import random
+        def old(text):
+            out=[];i=0;block=False
+            while i<len(text):
+                if block:
+                    if text.startswith("-}",i):
+                        block=False;i+=2;continue
+                    out.append("\n" if text[i]=="\n" else " ");i+=1;continue
+                if text.startswith("{-",i):
+                    block=True;i+=2;continue
+                if text.startswith("--",i):
+                    while i<len(text) and text[i]!="\n":i+=1
+                    continue
+                out.append(text[i]);i+=1
+            if block:raise validate.InvalidCandidate("unterminated block comment")
+            return "".join(out)
+        rng=random.Random(113)
+        words=["a","{-","-}","--","\n","\r","λ"," ","/-","-/","-", "sorry"]
+        for _ in range(10000):
+            text="".join(rng.choice(words) for _ in range(rng.randrange(40)))
+            try:
+                expected=old(text)
+            except validate.InvalidCandidate:
+                with self.assertRaisesRegex(validate.InvalidCandidate,"unterminated"):
+                    validate.strip_comments(text)
+            else:
+                self.assertEqual(validate.strip_comments(text),expected)
+
+    def test_combined_banned_scan_preserves_first_rejection(self):
+        for bad,why in [
+            (GOOD+"\n-- sorry macro\n","banned word macro in comment"),
+            (GOOD.replace("norm_num","by run_tac macro"),"forbidden declaration: macro"),
+            (GOOD+"\n-- native_decide initialize\n","banned word initialize in comment"),
+        ]:
+            with self.assertRaisesRegex(validate.InvalidCandidate,why):
+                validate.validate(gap_meta(),bad.encode())
+
     def test_good_candidate(self):
         self.assertEqual(len(validate.validate(gap_meta(), GOOD.encode())), 64)
 
