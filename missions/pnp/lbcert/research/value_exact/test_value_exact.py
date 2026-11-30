@@ -6,6 +6,14 @@ from census import active, compress, expand, restrict, Orbits, Floors, QueryFloo
 from emit import fixed, permuted, permutation, general_permutation, bind
 
 class TestValue(unittest.TestCase):
+    def test_namespace_relative_and_absolute_transport(self):
+        from emit import rename_exact_namespace,split_scoped_open
+        old="PEqualNP.Outside.V_meta_42__k3";new="PEqualNP.Outside.Target.Base"
+        text=old+".X V_meta_42__k3.X "+old+"_aux.Y V_meta_42__k3_aux.Y Other.V_meta_42__k3.X LongerV_meta_42__k3.X"
+        self.assertEqual(rename_exact_namespace(text,old,new),
+            new+".X "+new+".X "+new+".Aux.Y "+new+".Aux.Y Other.V_meta_42__k3.X LongerV_meta_42__k3.X")
+        self.assertEqual(split_scoped_open("end A\n\nopen A B in\n"),("end A\n\n","open A B in\n"))
+
     def test_compress_expand(self):
         rng=random.Random(711)
         for n in range(1,7):
