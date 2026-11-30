@@ -88,3 +88,45 @@ def solve(n,t,p,b,source,witness,seconds=.5):
         if w:return w
         if time.monotonic()>end:break
     return None
+
+
+def matching(mirror, t, lower, floors, facts, seconds=.6):
+    """Return a replayed matching witness and its direct restriction chain.
+
+    Only used for acquired research, never in the time-critical binary path.
+    Source proof bodies are separately verified by the existing emitter.
+    """
+    import subprocess
+    from census import active, restrict
+    if seconds<=0 or len(active(t,7))!=7:
+        return None
+    end=time.monotonic()+seconds
+    children={}
+    for p in range(7):
+        for b in (False,True):
+            child=restrict(t,p,b,7)
+            if len(active(child,6))!=6:continue
+            key=floors.orbits.canon(child,6)
+            children.setdefault(key,[]).append((p,b,child))
+    for f in facts:
+        left=end-time.monotonic()
+        if left<=0:return None
+        if f['kind']!='exact' or f['n']!=6 or f['lower']+1!=lower:continue
+        key=floors.orbits.canon(f['table'],6)
+        if key not in children:continue
+        try:
+            src=subprocess.check_output(['git','--git-dir='+str(mirror),'cat-file','blob',f['blob']],text=True,timeout=max(.01,left))
+        except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
+            continue
+        for w in extract(src,6,f['table'],f['lower']):
+            for p,b,child in children[key]:
+                left=end-time.monotonic()
+                if left<=0:return None
+                lifted=solve(7,t,p,b,f['table'],w,seconds=min(.08,left))
+                if lifted is None:continue
+                if len(lifted[0])!=lower or replay(7,*lifted)!=t:
+                    raise ValueError('restriction extension replay failed')
+                chain=[dict(kind='restriction',table=t,n=7,i=p,b=b,child=child),
+                       dict(kind='source',table=child,n=6,fact=f)]
+                return lifted,chain
+    return None

@@ -55,4 +55,25 @@ class Tests(unittest.TestCase):
             self.assertEqual(r["status"],"candidate")
             extra.assert_not_called()
 
+    def test_restriction_extension_never_on_binary_fast_path(self):
+        import lease_route
+        root=Path(value_research.__file__).parent/"lbcert/research/restriction_extension"
+        sys.path.insert(0,str(root))
+        import extend
+        t=1<<127
+        w=lease_route.portfolio(t,.3,6)
+        # A deliberately redundant but valid upper bound.
+        extra=([*w[0],("and",[w[1],w[1]])],7+len(w[0]))
+        f=dict(kind="exact",n=6,table=1<<63,lower=5,bytes=1,blob="fixture")
+        chain=[dict(kind="source",fact=f)]
+        with patch.object(lease_route,"portfolio",return_value=extra),patch.object(lease_route,"accepted",return_value=("fixture",1,[f],{})),patch.object(lease_route,"low",return_value=(6,chain)),patch.object(extend,"matching",return_value=(w,chain)) as lift,patch.object(lease_route.emit7,"build",side_effect=lambda m,r,q:lease_route.binary.build(q)):
+            r,raw=lease_route.candidate(packet(t),t,"/no","fixture",.3,binary_only=True)
+            self.assertIsNone(raw)
+            lift.assert_not_called()
+            r,raw=lease_route.candidate(packet(t),t,"/no","fixture",.3)
+            self.assertEqual(r["method"],"restriction-extension",r)
+            self.assertEqual(r["value"],6)
+            self.assertTrue(raw)
+            lift.assert_called_once()
+
 if __name__=="__main__":unittest.main()
