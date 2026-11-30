@@ -235,6 +235,48 @@ def update_catalogue(ids, current):
     return models, new_free, gone
 
 
+def probe_result(done):
+    """Classify structured errors without persisting provider payloads or secrets."""
+    errors, texts = [], []
+    for line in done.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        part = event.get("part", {})
+        if event.get("type") == "error":
+            err = event.get("error", {})
+            data = err.get("data", {}) if isinstance(err, dict) else {}
+            msg = str(data.get("message", "") if isinstance(data, dict) else "")
+            msg += " " + str(err.get("message", "") if isinstance(err, dict) else "")
+            msg += " " + str(part.get("message", "") if isinstance(part, dict) else "")
+            low = msg.lower()
+            if "variant unavailable" in low:
+                kind = "required low variant unavailable"
+            elif "deprecated" in low:
+                kind = "model deprecated"
+            elif "not included" in low or "isn't included" in low:
+                kind = "model not included in plan"
+            elif "unavailable" in low:
+                kind = "model unavailable"
+            elif "quota" in low or "rate limit" in low:
+                kind = "quota or rate limit"
+            else:
+                kind = "provider error event"
+            errors.append(kind)
+        if event.get("type") == "text" and isinstance(part, dict) and isinstance(part.get("text"), str):
+            texts.append(part["text"])
+    if errors:
+        return False, "; ".join(dict.fromkeys(errors))[:160]
+    if done.returncode != 0:
+        return False, "exit %d without classified provider event" % done.returncode
+    if any(t.strip().upper() == "OK" for t in texts):
+        return True, "answered OK"
+    return False, "no usable answer"
+
+
 def probe(model):
     prompt = "Reply with the single word OK and nothing else."
     try:
@@ -242,23 +284,7 @@ def probe(model):
                               capture_output=True, text=True, timeout=PROBE_TIMEOUT, cwd="/tmp", env=service_env())
     except subprocess.TimeoutExpired:
         return False, "timeout after %ds" % PROBE_TIMEOUT
-    out = done.stdout
-    if done.returncode != 0:
-        return False, ("exit %d: %s" % (done.returncode, done.stderr.strip()[:160]))
-    if '"type":"error"' in out:
-        return False, "provider error event"
-    texts = []
-    for line in out.splitlines():
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        part = event.get("part", {})
-        if event.get("type") == "text" and isinstance(part.get("text"), str):
-            texts.append(part["text"])
-    if any("OK" in t.upper() for t in texts):
-        return True, "answered OK"
-    return False, "no usable answer"
+    return probe_result(done)
 
 
 def run_probes(candidates, limit, current):

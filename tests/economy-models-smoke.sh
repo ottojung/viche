@@ -40,6 +40,26 @@ export PATH="$d/bin:$PATH" MOCK_PROBES="$d/probes.log" HOME="$d/home" \
   VICHE_STATE_ROOT="$d/state" VICHE_ANTONINA_CONFIG="$d/cfg/config.json" \
   VICHE_ANTONINA_COOLDOWNS="$d/cool" VICHE_ANTONINA_MODEL_HEALTH="$d/health" \
   VICHE_OPENCODE_MODELS="$d/catalogue.txt" VICHE_ECONOMY_NOW=1794830400
+python3 - "$repo" <<'PYTEST'
+import importlib.util,sys,json,subprocess
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy-models.py")
+eco=importlib.util.module_from_spec(spec);spec.loader.exec_module(eco)
+for msg,want in [
+    ("Variant unavailable for opencode/model-free: low","required low variant unavailable"),
+    ("Model has been deprecated","model deprecated"),
+    ("Model isn't included in OpenCode Go","model not included in plan"),
+    ("Upstream request failed: Model is unavailable","model unavailable"),
+    ("quota exhausted","quota or rate limit"),
+    ("arbitrary sensitive provider payload","provider error event"),
+]:
+    r=subprocess.CompletedProcess([],1,json.dumps({"type":"error","error":{"data":{"message":msg}}}),"")
+    assert eco.probe_result(r)==(False,want),eco.probe_result(r)
+r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"NOT OK"}}',"")
+assert eco.probe_result(r)==(False,"no usable answer")
+r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"OK"}}',"")
+assert eco.probe_result(r)==(True,"answered OK")
+PYTEST
 : > "$d/probes.log"
 eco="python3 $repo/government/economy-models.py"
 order() { jq -r '[.models[].model] | join(",")' "$VICHE_ANTONINA_CONFIG"; }
