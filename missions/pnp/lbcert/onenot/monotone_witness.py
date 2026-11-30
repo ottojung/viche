@@ -15,7 +15,7 @@ def synthesize(n, f, width=3, budget=None, decompose=False):
     def check_budget():
         if deadline is not None and time.monotonic() >= deadline:
             raise TimeoutError
-    if not 1 <= n <= 6 or len(f) != 1 << n or any(v not in (0, 1) for v in f):
+    if not 1 <= n <= 7 or len(f) != 1 << n or any(v not in (0, 1) for v in f):
         return None
     if any(f[r] and not f[r | (1 << i)] for r in range(1 << n) for i in range(n)):
         return None
