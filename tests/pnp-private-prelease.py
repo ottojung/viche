@@ -111,7 +111,7 @@ class Tests(unittest.TestCase):
     def test_read_only_staged_intake(self):
         self.enable();now=time.time()
         lb=self.prod/"lbcert";lb.mkdir()
-        (lb/"gaps-cache.json").write_text(json.dumps({"gaps":[{**Q,"pr_open":0,"offerable_now":True}]}))
+        (lb/"gaps-cache.json").write_text(json.dumps({"gaps":[{**Q,"pr_open":0,"offerable_now":True,"held_now":False}]}))
         (lb/"gaps-cache.json.meta").write_text(json.dumps({"at":now}))
         db=lb/"promise-batch.sqlite"
         with contextlib.closing(sqlite3.connect(db)) as c:
@@ -119,16 +119,24 @@ class Tests(unittest.TestCase):
             c.execute("INSERT INTO attempt VALUES(?,?,?,?)",(GID,RAW.decode(),now,"staged"))
             c.commit()
         initial={str(f.relative_to(self.prod)):f.read_bytes() for f in self.prod.rglob("*") if f.is_file()}
-        snap={"complete":True,"gaps":{GID:{"held":0,"parallel":1,"points":50}}}
+        snap={"complete":False,"observed":now,"gaps":{GID:{"held":0,"parallel":1,"points":50}}}
         with patch.object(p.frontier,"load",return_value=snap),patch.object(p.freshness,"recent",return_value={GID:now}),patch.object(p.state,"load",return_value=None),patch.object(p.ready,"verified",return_value=None):
             result=p.staged_candidates(CFG,now)
             self.assertEqual([(gid,raw) for _,gid,raw in result],[(GID,RAW)])
             cache=lb/"gaps-cache.json"
             before=cache.read_bytes()
-            for offer in ({"offerable_now":False}, {}):
+            for offer in ({"offerable_now":False}, {}, {"offerable_now":True,"held_now":True}):
                 cache.write_text(json.dumps({"gaps":[{**Q,"pr_open":0,**offer}]}))
                 self.assertEqual(p.staged_candidates(CFG,now),[])
             cache.write_bytes(before)
+            snap["observed"]=now-46
+            self.assertEqual(p.staged_candidates(CFG,now),[])
+            snap["observed"]=now
+            row=snap["gaps"].pop(GID)
+            self.assertEqual(p.staged_candidates(CFG,now),[])
+            snap["gaps"][GID]=row
+            with patch.object(p.publication_history,"published",return_value=[{"pr":1}]):
+                self.assertEqual(p.staged_candidates(CFG,now),[])
             snap["gaps"][GID]["held"]=1
             self.assertEqual(p.staged_candidates(CFG,now),[])
         self.assertEqual({str(f.relative_to(self.prod)):f.read_bytes() for f in self.prod.rglob("*") if f.is_file()},initial)
