@@ -18,6 +18,13 @@ def recent(now=None):
     for row in ledger.read(hours=24):
         if row.get("stage") == "seen":
             gid, t = row.get("gid"), row.get("t")
+            if row.get("source")=="catalog-posted-at":
+                posted=row.get("posted_at")
+                if type(posted) not in (int,float) or type(t) not in (int,float) or not 0<=t-posted<=WINDOW:
+                    continue
+                # Never restart the fresh-race clock when a delayed catalog
+                # finally shows an explicitly timestamped release.
+                t=posted
             if isinstance(gid,str) and type(t) in (int,float):
                 seen.setdefault(gid,t)
     return {g:t for g,t in seen.items() if 0<=now-t<=WINDOW}
