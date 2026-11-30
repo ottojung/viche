@@ -436,6 +436,9 @@ class TestPublish(unittest.TestCase):
         class FastCorrectionGit(FakeGit):
             def fresh_worktree(self, *args):
                 raise AssertionError("correction must not materialize a worktree")
+            def prepare_unpublished_ref(self, branch, previous):
+                self.calls.append(("recover-unpublished", branch, previous))
+                return previous
             def fast_signed_commit(self, base, branch, path, data, message,
                                    contributors=None, correction_from=None):
                 self.calls.append(("fast", correction_from, contributors))
@@ -459,6 +462,9 @@ class TestPublish(unittest.TestCase):
         r = publish.publish(GAP, candidate_file(GOOD.replace("norm_num", "decide")),
                             desk=FakeDesk(), git=g, gh=h)
         self.assertEqual(r["pr"], 123)
+        self.assertIn(("recover-unpublished", config.branch_for(GAP), SHA), g.calls)
+        self.assertLess(g.calls.index(("recover-unpublished", config.branch_for(GAP), SHA)),
+                        g.calls.index(("fast", SHA, [])))
         self.assertIn(("fast", SHA, []), g.calls)
         self.assertIn(("range", None, new_sha), g.calls)
         self.assertIsNone(state.load(GAP)["worktree"])

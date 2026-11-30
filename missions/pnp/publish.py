@@ -205,7 +205,8 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
                 git.prepare_unpublished(worktree, branch, base_sha,
                                         previous if correction else None)
             if fast:
-                pass
+                if correction and hasattr(git, "prepare_unpublished_ref"):
+                    git.prepare_unpublished_ref(branch, previous)
             elif correction:
                 git.pin_candidate(worktree, rec["path"], data, correction=True)
             else:

@@ -140,6 +140,36 @@ class FastCorrectionTest(unittest.TestCase):
             self._commit(b"corrected\n", contributors=[])
         self.assertEqual(git("rev-parse", self.branch, cwd=self.mirror), self.base)
 
+    def test_interrupted_before_signed_rewinds_unpublished_local_descendant(self):
+        # Simulate death after the signed commit/ref update but before SIGNED
+        # state. The remote/PR remains at previous; the next attempt must reset
+        # the local descendant and successfully build a fresh correction.
+        interrupted = self._commit(b"interrupted\n", contributors=[])
+        self.assertEqual(git("rev-parse", self.branch, cwd=self.mirror), interrupted)
+        with patch.object(config, "CACHE_DIR", str(self.cache)), \
+                patch.object(gitctl, "MIRROR", str(self.mirror)), \
+                patch.object(gitctl, "remote_branch_sha", return_value=self.previous):
+            self.assertEqual(gitctl.prepare_unpublished_ref(self.branch, self.previous),
+                             self.previous)
+        self.assertEqual(git("rev-parse", self.branch, cwd=self.mirror), self.previous)
+        resumed = self._commit(b"corrected\n", contributors=[])
+        self.assertEqual(git("rev-parse", self.branch + "^", cwd=self.mirror), self.previous)
+        self.assertEqual(git("show", resumed + ":lean/Proof.lean", cwd=self.mirror), "corrected")
+
+    def test_unpublished_ref_recovery_refuses_remote_change_or_unrelated_local_ref(self):
+        with patch.object(config, "CACHE_DIR", str(self.cache)), \
+                patch.object(gitctl, "MIRROR", str(self.mirror)), \
+                patch.object(gitctl, "remote_branch_sha", return_value="f" * 40):
+            with self.assertRaises(gitctl.GitError):
+                gitctl.prepare_unpublished_ref(self.branch, self.previous)
+        git("update-ref", "refs/heads/" + self.branch, self.base, cwd=self.mirror)
+        with patch.object(config, "CACHE_DIR", str(self.cache)), \
+                patch.object(gitctl, "MIRROR", str(self.mirror)), \
+                patch.object(gitctl, "remote_branch_sha", return_value=self.previous):
+            with self.assertRaises(gitctl.GitError):
+                gitctl.prepare_unpublished_ref(self.branch, self.previous)
+        self.assertEqual(git("rev-parse", self.branch, cwd=self.mirror), self.base)
+
 
 if __name__ == "__main__":
     unittest.main()

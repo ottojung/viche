@@ -396,6 +396,31 @@ def all_new_commits_signed(worktree, base_sha, head="HEAD"):
     return bool(shas)
 
 
+def prepare_unpublished_ref(branch, previous):
+    """Reconcile an unpublished correction ref after a pre-SIGNED crash.
+
+    The remote PR head is authoritative. A local descendant may be left behind
+    when the process died after commit/ref update but before durable SIGNED
+    state. Rewind only that local ref, with compare-and-swap, after verifying
+    both remote ground truth and ancestry; never rewrite the remote branch.
+    """
+    import re
+    if not config.BRANCH_RE.match(branch) or not re.fullmatch(r"[0-9a-f]{40}", previous or ""):
+        raise GitError("unsafe unpublished correction ref")
+    if remote_branch_sha(branch) != previous:
+        raise GitError("unexpected remote branch before correction commit")
+    ref = "refs/heads/" + branch
+    local = run(["git", "--git-dir=" + MIRROR, "rev-parse", "--verify", ref],
+                check=False).stdout.strip()
+    if not local or local == previous:
+        return previous
+    if run(["git", "--git-dir=" + MIRROR, "merge-base", "--is-ancestor",
+            previous, local], check=False).returncode != 0:
+        raise GitError("local correction ref is not an unpublished descendant")
+    run(["git", "--git-dir=" + MIRROR, "update-ref", ref, previous, local])
+    return previous
+
+
 def prepare_unpublished(worktree, branch, base, previous=None):
     """Recover a crash before recording SIGNED, never rewrite a remote head."""
     remote = remote_branch_sha(branch)

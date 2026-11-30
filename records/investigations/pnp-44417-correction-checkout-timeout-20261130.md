@@ -2,9 +2,12 @@
 
 ## Status
 
-Candidate repair authored and targeted tests pass. Independent Act 31 review,
-exact-candidate integration, deployment, and real publication verification are
-still pending. This record does not claim the blocker resolved.
+Candidate repair authored and targeted tests pass. The first Act 31 review
+rejected a pre-SIGNED crash-recovery gap; the revised candidate reconciles an
+unpublished local descendant against verified remote ground truth before
+rebuilding. Independent review, exact-candidate integration, deployment, and
+real publication verification are still pending. This record does not claim
+the blocker resolved.
 
 ## Independent evidence
 
@@ -37,6 +40,9 @@ This candidate extends the existing bare-mirror plumbing to corrections:
 - the prior head's signature/identity and co-author trailers are checked;
 - the existing regular proof blob is replaced in a temporary index;
 - the signed commit changes exactly that one path and extends the prior head;
+- before rebuilding, an unpublished local descendant left by a pre-SIGNED
+  crash is rewound with compare-and-swap, but only after the remote PR head is
+  verified unchanged and local ancestry from that head is established;
 - the local branch ref is updated with compare-and-swap against the prior head;
 - PR-range signature and expected-commit checks run directly against the mirror;
 - the publisher still verifies remote/PR ground truth before any push and uses
@@ -49,9 +55,10 @@ action is introduced.
 
 Run from this source worktree through canonical `government/suite-env.sh`:
 
-- `tests/pnp-fast-correction-smoke.sh`: 4 tests pass (new-proof compatibility,
+- `tests/pnp-fast-correction-smoke.sh`: 6 tests pass (new-proof compatibility,
   correction parent/tree/trailers, missing target/wrong ancestry, stale local
-  ref refusal).
+  ref refusal, interrupted-before-SIGNED recovery, remote/unrelated-ref
+  refusal).
 - `tests/pnp-pipeline.py`: 65 tests pass, including no-checkout same-PR
   correction and exact expected commit range.
 - `tests/pnp-gitctl-worktree.py`: 2 tests pass.
