@@ -1,0 +1,41 @@
+"""Offline integration of the seven-input research portfolio and value binder."""
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from missions.pnp import value, value_research, validate
+
+def packet(t):
+    f=f"PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 → Bool => ({t} : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x))"
+    return dict(id="L-meta-123",kind="value",template=f+" @@VALUE@@ ∧ ∀ t : ℕ, "+f+" t → @@VALUE@@ ≤ t",
+                value_holes=2,value_max=20,file_form="lean/PEqualNP/Outside/V_meta_123__k<k>.lean",imports=["PEqualNP.Defs"])
+
+class Tests(unittest.TestCase):
+    def test_binary_both_polarities_no_corpus_needed(self):
+        for t,k in ((1<<127,6),((1<<127)-1,7)):
+            p=packet(t)
+            r,raw=value_research.make_candidate(p,"/nonexistent","fixture",.3)
+            self.assertEqual(r["status"],"candidate",r)
+            self.assertEqual(r["value"],k)
+            self.assertEqual(r["method"],"binary")
+            self.assertFalse(r["local_lean_checked"])
+            exact=value.concrete(p,k)
+            self.assertEqual(validate.validate(dict(exact,id=p["id"],file=exact["path"],imports=p["imports"]),raw),r["sha256"])
+    def test_mismatched_packet_and_range(self):
+        p=packet(1<<127)
+        with self.assertRaises(ValueError):value_research.make_candidate(dict(p,template=p["template"].replace("7","6",1)),"/no","fixture",.2)
+        r,raw=value_research.make_candidate(dict(p,value_max=5),"/no","fixture",.2)
+        self.assertIsNone(raw)
+        self.assertEqual(r["status"],"unknown")
+    def test_unproved_not_candidate(self):
+        # The branch must not guess a value just because no certificate exists.
+        value_research.table_of(packet(1<<127),7)
+        root=Path(value_research.__file__).parent/"lbcert/research/value_seven"
+        sys.path.insert(0,str(root))
+        import lease_route
+        with patch.object(lease_route,"portfolio",return_value=None):
+            r,raw=lease_route.candidate(packet(1<<127),1<<127,"/no","fixture",.1)
+            self.assertIsNone(raw);self.assertEqual(r["status"],"unknown")
+
+if __name__=="__main__":unittest.main()

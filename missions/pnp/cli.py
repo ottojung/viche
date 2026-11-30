@@ -156,7 +156,8 @@ def acquire(args, d, report=True):
             return 2
         # A value step has no Lean module until a researcher binds k.
         gap = dict(gap, statement=value_packet["template"], module=None, file=None)
-        lane = "research"
+        from missions.pnp import value_fast
+        lane = "posting" if value_fast.supports(value_packet) else "research"
     elif not all(isinstance(gap.get(k), str) and gap[k].strip()
                  for k in ("statement", "module", "file")):
         print("desk returned incomplete assignment metadata", file=sys.stderr)
