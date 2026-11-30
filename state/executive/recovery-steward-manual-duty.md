@@ -12,7 +12,7 @@ hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery
 | Role | Holder |
 |---|---|
 | Accountable owner | Standing **Executive office** (the office, not a session) |
-| Current Executive coordinator on point | `E8pNeMdQkp7T2DBqlIBE4Z-variation` (2026-11-30 fresh Executive appointment; confirmed against appointments.tsv; hand over by name on rotation, never leave unnamed) |
+| Current Executive coordinator on point | `h4CGSlB0zI4s8t7dEDUBUB-abuse` (2026-11-30 fresh Executive appointment; confirmed against appointments.tsv with `appointments.sh resolve executive`; hand over by name on rotation, never leave unnamed) |
 
 ## Trigger and cadence
 
