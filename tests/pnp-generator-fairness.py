@@ -44,6 +44,31 @@ class Fairness(unittest.TestCase):
             with patch.object(a,"START_HASH",h),patch.object(a,"runtime_hash",return_value=h2):
                 self.assertTrue(a.source_changed())
 
+    def test_runtime_hash_ignores_research_but_tracks_actual_runtime(self):
+        from missions.pnp.lbcert import autosolve as a
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); lb=root/"lbcert"; lb.mkdir()
+            (lb/"research").mkdir(); (lb/"generators").mkdir()
+            with patch.object(a,"HERE",str(lb)):
+                h=a.runtime_hash()
+                (lb/"research"/"large.json").write_text("research output")
+                self.assertEqual(a.runtime_hash(),h)
+                (lb/"generators"/"gen.py").write_text("generator")
+                h2=a.runtime_hash();self.assertNotEqual(h,h2)
+                (root/"host_boundary.py").write_text("guard")
+                self.assertNotEqual(a.runtime_hash(),h2)
+
+    def test_settled_plugin_can_retry_after_upgrade(self):
+        from missions.pnp.lbcert import autosolve as a
+        with tempfile.TemporaryDirectory() as d, patch.object(a,"CANDS",d):
+            gid="L-meta-42"
+            p=Path(d)/(gid+".status")
+            for status in ("settled plugin test old timeout x2 bounded",
+                           "deferred plugin test old timeout x1"):
+                p.write_text(status)
+                self.assertFalse(a.fresh(gid,"old"))
+                self.assertTrue(a.fresh(gid,"new"))
+
     def test_reload_drains_mutations_before_releasing_owner(self):
         from missions.pnp.lbcert import autosolve as a
         order=[]
@@ -94,6 +119,9 @@ class Fairness(unittest.TestCase):
             a.gen_plugin(g,"test","123")
             self.assertEqual((Path(d)/"L-meta-42.lean").read_text(),"candidate")
             self.assertTrue(a.status(g["id"]).startswith("generated plugin"))
+            self.assertIn("provider=test provider_version=123",a.status(g["id"]))
+            import hashlib
+            self.assertIn("digest="+hashlib.sha256(b"candidate").hexdigest(),a.status(g["id"]))
             self.assertFalse(a.fresh(g["id"],"123"))
 
     def test_independent_lanes(self):
@@ -130,9 +158,10 @@ class Fairness(unittest.TestCase):
                  patch.object(a,"status",side_effect=lambda g:{"L-meta-101":"generated test","L-meta-102":"unsupported old-assembler"}.get(g)), \
                  patch.object(cli,"held_records",return_value=[]), \
                  patch.object(ready,"verified",return_value=None), \
-                 patch.object(plugins,"discover",return_value={"x":1}), \
+                 patch.object(plugins,"discover",return_value={"x":("gen.py","v1",lambda s:True)}), \
                  patch.object(plugins,"family_of",side_effect=lambda s,_:("x","v1") if s in ("constructive","mono") else None), \
                  patch.object(a.time,"sleep",side_effect=stop), \
+                 patch.object(a,"bound_here",return_value=True), \
                  patch.object(a.managed_process,"stop_all"):
                 self.assertEqual(a.main(),0)
             self.assertEqual([p.limit for p in pools],[1,2,1])

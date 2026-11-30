@@ -34,12 +34,24 @@ LOCAL_FALLBACK = threading.BoundedSemaphore(1)
 # Include runtime sources and generator data; ignore docs, tests and bytecode.
 # A clean restart is required for the registry and imported helpers to agree.
 def runtime_hash(root=None):
-    root=Path(root) if root is not None else Path(HERE).parent
-    h=hashlib.sha256()
-    for path in sorted(root.rglob("*")):
-        if path.suffix in (".py",".c",".sh",".json",".lean") and path.is_file():
-            h.update(str(path.relative_to(root)).encode()+b"\0")
-            h.update(hashlib.sha256(path.read_bytes()).digest())
+    parent = Path(HERE).parent
+    if root is not None:
+        paths = sorted(p for p in Path(root).rglob("*")
+                       if p.suffix in (".py",".c",".sh",".json",".lean") and p.is_file())
+        base = Path(root)
+    else:
+        # Research artifacts are not imported by the autosolver. All runtime
+        # generators, shared helpers and safety modules remain in the fingerprint.
+        research = Path(HERE) / 'research'
+        paths = sorted(p for p in Path(HERE).rglob("*")
+                       if research not in p.parents
+                       and p.suffix in (".py",".c",".sh",".json",".lean") and p.is_file())
+        paths += sorted(p for p in parent.glob("*.py") if p.is_file())
+        base = parent
+    h = hashlib.sha256()
+    for path in paths:
+        h.update(str(path.relative_to(base)).encode()+b"\0")
+        h.update(hashlib.sha256(path.read_bytes()).digest())
     return h.hexdigest()
 
 
@@ -79,6 +91,8 @@ LB_MAX_INPUTS = 12   # see generate(): no lb_cert has ever succeeded above 11 in
 MAXSTATES = 4800       # keep local candidate generation below the 512 KiB certificate bound
 RECOVERY_TIMEOUT = 60  # maximum wall time for a held-only recovery generator
 GEN_TIMEOUT = 300      # bounded local CPU work; generation never invokes Lean
+GEN_TIMEOUT_LIMIT = 3
+PLUGIN_TIMEOUT_LIMIT = 2
 os.makedirs(CANDS, exist_ok=True)
 
 
@@ -131,6 +145,44 @@ def status(gid):
     return open(p).read().strip() if os.path.exists(p) else None
 
 
+def bound_here():
+    from missions.pnp import assignment
+    return bool(assignment.binding(Path.cwd()))
+
+
+def gen_timeout_count(gid, increment=False, reset=False):
+    path = os.path.join(CANDS, gid + '.gentimeouts')
+    try:
+        n = int(open(path).read().strip() or 0)
+    except (OSError, ValueError):
+        n = 0
+    if increment or reset:
+        n = n + 1 if increment else 0
+        tmp = path + '.tmp'
+        open(tmp, 'w').write(str(n))
+        os.replace(tmp, path)
+    return n
+
+
+def plugin_timeout_count(gid, key, increment=False, reset=False):
+    path = os.path.join(CANDS, gid + '.plugintimeouts')
+    try:
+        data = json.load(open(path))
+        if not isinstance(data, dict):
+            data = {}
+    except (OSError, ValueError):
+        data = {}
+    if increment or reset:
+        if reset:
+            data.pop(key, None)
+        else:
+            data[key] = int(data.get(key) or 0) + 1
+        tmp = path + '.tmp'
+        json.dump(data, open(tmp, 'w'))
+        os.replace(tmp, path)
+    return int(data.get(key) or 0)
+
+
 def write_status(gid, text):
     tmp = os.path.join(CANDS, gid + '.status.tmp')
     open(tmp, 'w').write(text)
@@ -144,6 +196,25 @@ def write_status(gid, text):
 
 
 QUEUED = set()
+_FAMILY_MISSING = object()
+
+RADAR_STAMP = os.path.join(WORK, 'radar-stamp.json')
+
+
+def _radar_stamp():
+    try:
+        return float(json.load(open(RADAR_STAMP))['at'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0
+
+
+def _set_radar_stamp(at):
+    try:
+        tmp = RADAR_STAMP + '.tmp'
+        json.dump({'at': at}, open(tmp, 'w'))
+        os.replace(tmp, RADAR_STAMP)
+    except (OSError, TypeError, ValueError):
+        pass
 
 
 RETRY_DELAY = 1800
@@ -189,15 +260,20 @@ def generate(g, engines, timeout=None):
                             '--maxstates', str(MAXSTATES), '--chunks', '40'],
                            cwd=HERE, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        # A hung local generator must not monopolize the bounded worker.
-        write_status(gid, 'deferred generation timeout %ss' % timeout)
+        n = gen_timeout_count(gid, increment=True)
         from missions.pnp import ledger
         ledger.mark('generated', gid, status='timeout', secs=timeout, where='billy-dev')
-        log('generated', gid, 'timeout', 'billy-dev', None, '%ss' % timeout)
+        if n >= GEN_TIMEOUT_LIMIT:
+            write_status(gid, 'settled generation timeout %ss x%d bounded' % (timeout, n))
+            log('generated', gid, 'timeout_bound', 'billy-dev', None, '%ss x%d' % (timeout, n))
+        else:
+            write_status(gid, 'deferred generation timeout %ss x%d' % (timeout, n))
+            log('generated', gid, 'timeout', 'billy-dev', None, '%ss x%d' % (timeout, n))
         return
     where = 'billy-dev'
     if pause.paused_directory(WORK):
         return
+    gen_timeout_count(gid, reset=True)
     r = {'status': {0: 'ok', 2: 'unsupported', 3: 'false', 4: 'toobig'}.get(p.returncode, 'error'),
          'engine': os.path.basename(engines[0]) if engines else None}
     if p.returncode == 0 and os.path.isfile(out + '.tmp'):
@@ -215,14 +291,30 @@ def generate(g, engines, timeout=None):
 
 SIB_RETRY = 300
 SIB_STATE = os.path.join(WORK, 'sibling.json')
+_SIB_HEAD = None
+_SIB_LOCK = threading.Lock()
 
 
 def sibling_pass():
-    """Refresh the local sibling index; do not generate/check via another host."""
+    with _SIB_LOCK:
+        return _sibling_pass_locked()
+
+
+def _sibling_pass_locked():
+    global _SIB_HEAD
     import sibling
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
     from missions.pnp import gitctl
+    try:
+        cur = subprocess.run(['git', '--git-dir=' + gitctl.MIRROR, 'rev-parse',
+                              'refs/remotes/upstream/main'],
+                             capture_output=True, text=True, check=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        cur = None
+    if cur is not None and cur == _SIB_HEAD:
+        return
     head, idx = sibling.index(gitctl.MIRROR, WORK)
+    _SIB_HEAD = cur or head
     log('local sibling index', head[:12], 'shapes', len(idx or {}),
         'adaptation disabled until exact bound managed check')
 
@@ -231,7 +323,7 @@ def gen_plugin(g, name, sha, timeout=None):
     """A town-written local plugin: generate and validate, then check only in bound workspaces."""
     import plugins
     from missions.pnp import state, support, validate, fastlane, ledger
-    from missions.pnp.lbcert import ready
+    from missions.pnp.lbcert import ready, cache_policy
     gid = g['id']
     sf = os.path.join(CANDS, gid + '.stmt')
     open(sf, 'w').write(g['statement'])
@@ -248,8 +340,16 @@ def gen_plugin(g, name, sha, timeout=None):
     if pause.paused_directory(WORK):
         return
     ledger.mark('generated',gid,status='ok' if rc==0 else 'failed',engine=engine,secs=round(time.time()-t0,3))
-    if rc == 124 and timeout is not None:
-        write_status(gid, 'deferred plugin %s %s bounded recovery timeout' % (name, sha))
+    if rc == 0:
+        plugin_timeout_count(gid, name + ':' + sha, reset=True)
+    if rc == 124:
+        key = name + ':' + sha
+        n = plugin_timeout_count(gid, key, increment=True)
+        if n >= PLUGIN_TIMEOUT_LIMIT:
+            write_status(gid, 'settled plugin %s %s timeout x%d bounded' % (name, sha, n))
+            log('plugin', name, gid, 'timeout_bound', '%.0fs' % (time.time() - t0))
+        else:
+            write_status(gid, 'deferred plugin %s %s bounded recovery timeout x%d' % (name, sha, n))
         return
     if rc != 0:
         write_status(gid, '%s plugin %s %s rc=%s %s' % ('unsupported' if rc == 3 else 'failed', name, sha, rc,
@@ -264,23 +364,32 @@ def gen_plugin(g, name, sha, timeout=None):
     except (OSError,validate.InvalidCandidate) as e:
         write_status(gid,'failed plugin %s %s invalid %s'%(name,sha,str(e)[:120]))
         return
+    if engine not in dict(routes) or plugins.quarantined(engine):
+        write_status(gid,'failed plugin %s %s invalid provider'%(name,sha))
+        return
+    generated=cache_policy.success_marker('generated',routes,engine,data)
     rec=state.load(gid)
     if support.active(rec) and rec['statement']==g['statement']:
         os.replace(out+'.gen',out)
-        write_status(gid,'generated plugin %s %s secs=%.0f'%(name,sha,time.time()-t0))
+        write_status(gid,generated+' secs=%.0f'%(time.time()-t0))
         fastlane.submit_ready(gid)
+        return
+    if not bound_here():
+        os.replace(out + '.gen', out)
+        write_status(gid, generated+' check deferred')
+        log('plugin', name, gid, 'check deferred', 'bound_workspace_required')
         return
     from missions.pnp.lbcert import checklocal
     crc, res = checklocal.check(out + '.gen', g['module'])
     if crc == 2:
         os.replace(out + '.gen', out)
-        write_status(gid, 'generated plugin %s %s check deferred' % (name, sha))
+        write_status(gid, generated+' check deferred')
         log('plugin', name, gid, 'check deferred', res.get('status'))
         return
     if crc == 0:
         os.replace(out + '.gen', out)
         recorded = ready.record(gid,dict(res,status='ok',compiled=True),data)
-        write_status(gid, 'ok plugin %s %s managed-local compiled secs=%.0f' % (name, sha, time.time() - t0))
+        write_status(gid, cache_policy.success_marker('ok',routes,engine,data)+' managed-local compiled secs=%.0f'%(time.time()-t0))
         if recorded:
             lease_now(gid)
     else:
@@ -306,6 +415,13 @@ def check_prepared(g):
     except (OSError,validate.InvalidCandidate) as e:
         log('prepared validation refused',gid,str(e)[:160]);return
     if ready.verified(gid):
+        return
+    from missions.pnp.lbcert import cache_policy
+    if not cache_policy.eligible(gid,status(gid) or "",g["statement"],data):
+        log("prepared stale plugin provenance",gid)
+        return
+    if not bound_here():
+        log('prepared check deferred', gid, 'bound_workspace_required')
         return
     code,result=checklocal.check(path,g['module'],timeout=600)
     if code==0:
@@ -335,13 +451,17 @@ def fresh(gid, plugin_sha=None):
     if st is None:
         return True
     if st.startswith('deferred plugin '):
-        return retryable(gid)
+        m = re.match(r'deferred plugin \S+ (\w+)', st)
+        return bool(m and plugin_sha and m.group(1) != plugin_sha) or retryable(gid)
+    from missions.pnp.lbcert import cache_policy
+    if cache_policy.needs_regeneration(gid,st,plugin_sha,Path(CANDS)/(gid+".lean")):
+        return True
     # Older releases sent mono/one-NOT statements to the lower-bound-only
     # assembler and wrote generic unsupported records. Give newly routed
     # plugins exactly one chance; their versioned result replaces that record.
     if st.split(' ')[0] in ('unsupported', 'toobig') and ' plugin ' not in st:
         return plugin_sha is not None
-    m = re.match(r'(unsupported|failed) plugin \S+ (\w+)', st)
+    m = re.match(r'(unsupported|failed|settled) plugin \S+ (\w+)', st)
     return bool(m and plugin_sha and m.group(2) != plugin_sha)
 
 
@@ -389,17 +509,26 @@ def sibling_loop():
 
 
 def sweep_loop():
-    last_radar = 0
-    while not pause.paused_directory(WORK):
-        mode = generation_mode()
-        if mode == "posting-only":
-            time.sleep(30)
-            continue
+    last_radar = _radar_stamp()
+    while True:
         try:
+            # These calls used to sit outside the try: one transient failure
+            # killed the daemon thread silently, leaving radar stale with no
+            # error logged (observed 2026-11-29 after the boolean-sketch fix).
+            if pause.paused_directory(WORK):
+                return
+            mode = generation_mode()
+            if mode == "posting-only":
+                time.sleep(30)
+                continue
             if time.time() - last_radar > 600:
-                last_radar = time.time()
+                # Only advance the timer after a successful write; otherwise a
+                # failed refresh suppressed retries for a full 10 minutes.
                 from missions.pnp import radar   # family radar + tool/method backlogs
-                radar.write(radar.build())
+                built = radar.build()
+                radar.write(built)
+                last_radar = time.time()
+                _set_radar_stamp(last_radar)
             if mode == "normal":
                 sweep_pass()
         except Exception as e:
@@ -438,13 +567,27 @@ def main():
     queued = QUEUED
     outstanding = {}
     plugin_pending = {}
+    plugin_sig = None
+    family_cache = {}
+    parse_cache = {}
     prepared = {}
     prepare_retry = {}
+    restart_since = restart_stable = restart_hash = None
     while not pause.paused_directory(WORK):
         if source_changed():
+            now = time.time()
+            h = runtime_hash()
+            if restart_since is None:
+                restart_since = now
+            if h != restart_hash:
+                restart_hash, restart_stable = h, now
+            if now - restart_stable < 10 and now - restart_since < 60:
+                time.sleep(POLL)
+                continue
             log('runtime changed; draining workers for clean restart')
             drain_workers((pool,plugin_pool,prepare_pool))
             return 0
+        restart_since = restart_stable = restart_hash = None
         try:
             for pending in (outstanding, plugin_pending):
                 for gid,future in list(pending.items()):
@@ -475,21 +618,27 @@ def main():
             concrete = [g for g in gaps if isinstance(g.get('statement'), str)]
             if open_now is not None:
                 note_seen(open_now)
-            held = held_ids()
+            current_keys = {(g['id'],g['statement']) for g in concrete}
+            family_cache = {k:v for k,v in family_cache.items() if k in current_keys}
+            parse_cache = {k:v for k,v in parse_cache.items() if k in current_keys}
             pos, twins, desk = {}, {}, {}
             fam = {}
             for g in concrete:
-                f = lbparse.family(g['statement'])
+                ck = (g['id'], g['statement'])
+                parsed = parse_cache.get(ck)
+                if parsed is None:
+                    parsed = (lbparse.family(g['statement']), lbparse.norm(g['statement']))
+                    parse_cache[ck] = parsed
+                f, norm_s = parsed
                 if f:
                     desk[g['id']] = g.get('pr_open', 0)
-                # lbassemble only accepts ordinary lower bounds. Do not
-                # reserve mono/one-NOT jobs in that incompatible lane.
                 if f == 'lb':
                     fam[g['id']] = f
-                if f == 'lb':
-                    pos[lbparse.norm(g['statement'])] = g['id']
+                    pos[norm_s] = g['id']
             for g in concrete:
-                m = re.fullmatch(r'¬ ?\((.*)\)', lbparse.norm(g['statement']))
+                parsed = parse_cache.get((g['id'], g['statement']))
+                norm_s = parsed[1] if parsed is not None else lbparse.norm(g['statement'])
+                m = re.fullmatch(r'¬ ?\((.*)\)', norm_s)
                 if m and m.group(1) in pos:
                     twins[g['id']] = pos[m.group(1)]
                     desk[g['id']] = g.get('pr_open', 0)
@@ -522,7 +671,7 @@ def main():
                 # exact currently held research assignment. No unheld check.
                 concrete = exact_held_research(concrete, records)
                 gaps = concrete
-            if mode == "normal" and len(prepared)<PREPARE_WORKERS:
+            if mode == "normal" and len(prepared)<PREPARE_WORKERS and bound_here():
                 choices=[g for g in concrete if g['id'] not in held and g['id'] not in queued
                          and g['id'] not in prepare_retry and not g.get('pr_open',0)
                          and (status(g['id']) or '').split(' ')[0] in ('ok','generated')
@@ -550,6 +699,9 @@ def main():
                 import plugins
                 found = plugins.discover()
                 if found:
+                    sig = tuple(sorted((n, s) for n, (_, s, _) in found.items()))
+                    if sig != plugin_sig:
+                        plugin_sig, family_cache = sig, {}
                     from missions.pnp.lbcert.generators.promise import batch
                     batch_active=batch.alive()
                     batch_fallback=batch.fallback_keys() if batch_active else set()
@@ -562,11 +714,16 @@ def main():
                             # Ordinary lower bounds have their own pool. Only
                             # try an alternative plugin after that pool declines.
                             st = status(g['id']) or ''
-                            if st.split(' ')[0] not in ('unsupported', 'toobig', 'failed'):
+                            if (st.split(' ')[0] not in ('unsupported', 'toobig', 'failed', 'settled')
+                                    and not st.startswith(('generated plugin ','ok plugin '))):
                                 continue
                         if batch_active and batch.claimed(g,batch_fallback):
                             continue
-                        hit = plugins.family_of(g['statement'], found)
+                        ck = (g['id'], g['statement'])
+                        hit = family_cache.get(ck, _FAMILY_MISSING)
+                        if hit is _FAMILY_MISSING:
+                            hit = plugins.family_of(g['statement'], found)
+                            family_cache[ck] = hit
                         if hit and not (g['id'] in fam and hit[0] == 'zz_lbcert') and fresh(g['id'], hit[1]):
                             queued.add(g['id'])
                             plugin_pending[g['id']] = plugin_pool.submit(gen_plugin, g, hit[0], hit[1], RECOVERY_TIMEOUT) if mode == "held-only" else plugin_pool.submit(gen_plugin, g, hit[0], hit[1])

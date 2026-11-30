@@ -68,10 +68,13 @@ class Tests(unittest.TestCase):
         cache=ready.directory();cache.mkdir(parents=True)
         marker=cache/(GID+".status")
         source=cache/(GID+".lean")
-        marker.write_text("generated plugin fixture")
+        from missions.pnp.lbcert import cache_policy
+        routes=[("fixture","v1")]
         source.write_text("cached exact source")
+        marker.write_text(cache_policy.success_marker("generated",routes,"fixture",source.read_bytes()))
         with tempfile.TemporaryDirectory() as d, \
              patch.object(batch,"staged_candidate",return_value=None), \
+             patch.object(cache_policy.plugins,"families_of",return_value=routes), \
              patch.object(posting.validate,"validate") as validate, \
              patch.object(posting.plugins,"run_chain") as generate, \
              patch.object(posting.ledger,"mark") as mark:
