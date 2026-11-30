@@ -191,17 +191,17 @@ def validate(gap, candidate_bytes):
         if not line.strip():
             continue
         if seen_theorem:
-            if re.match(r"^\s*(namespace|section|end|mutual)\b", line):
+            if re.match(r"^\s*(namespace|section|noncomputable[ \t]+section|end|mutual)\b", line):
                 _reject("scope command after theorem")
             continue
-        scope = re.match(r"^(namespace|section|end|mutual)(?:[ \t]+([A-Za-z_][A-Za-z0-9_.]*))?[ \t]*$", line)
+        scope = re.match(r"^(namespace|section|noncomputable[ \t]+section|end|mutual)(?:[ \t]+([A-Za-z_][A-Za-z0-9_.]*))?[ \t]*$", line)
         if scope:
             kind, name = scope.groups()
             if kind == "namespace":
                 if not name or name.startswith("_root_") or (not stack and not own(name)):
                     _reject("helper namespace is not derived from the module")
                 stack.append((kind, name))
-            elif kind in ("section", "mutual"):
+            elif kind in ("section", "mutual") or kind.startswith("noncomputable"):
                 if not stack or (kind == "mutual" and name):
                     _reject("scope outside helper namespace")
                 stack.append((kind, name))
@@ -210,7 +210,7 @@ def validate(gap, candidate_bytes):
                     _reject("scope end does not match")
                 stack.pop()
             continue
-        if re.match(r"^\s*(namespace|section|end|mutual)\b",line):
+        if re.match(r"^\s*(namespace|section|noncomputable[ \t]+section|end|mutual)\b",line):
             _reject("scope commands must stand alone at column zero")
         if stack:
             continue
