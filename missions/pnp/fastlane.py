@@ -67,7 +67,7 @@ def submit_ready(gap):
     The normal jobs lock handles a concurrent allocator tick or worker.
     """
     rec = state.load(gap)
-    if not support.active(rec) or rec.get("queued_lease") or rec.get("candidate_digest"):
+    if not support.active(rec) or not rec.get("module") or rec.get("queued_lease") or rec.get("candidate_digest"):
         return None
     if rec.get("work_lane") == "posting":
         from . import posting

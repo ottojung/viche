@@ -1,0 +1,108 @@
+"""Lease-bound research helper for six-input exact circuit-size value packets.
+
+No acquisition, binding, compiling or publication. It reads the immutable
+acquired packet, uses the local pinned checked corpus, and emits a scratch
+candidate only if source-backed lower and audited upper bounds coincide.
+The researcher must bind k explicitly before using the normal publisher.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from . import assignment, config, gitctl, state, support, value, validate
+
+ROOT=Path(__file__).resolve().parent
+ENGINE=ROOT/"lbcert/research/value_exact"
+ONENOT=ROOT/"lbcert/onenot"
+
+
+def table_of(p):
+    p=value.packet(p)
+    pattern=r"PEqualNP\.MetaComplexity\.HasCircuitSize 6 \(fun x : Fin 6 → Bool => \((\d+) : ℕ\)\.testBit \(PEqualNP\.MetaComplexity\.tableIndex x\)\)"
+    m=re.fullmatch(pattern+r" @@VALUE@@ ∧ ∀ t : ℕ, "+pattern+r" t → @@VALUE@@ ≤ t",
+                   " ".join(p["template"].split()))
+    if not m or m[1]!=m[2] or int(m[1]).bit_length()>64:
+        raise ValueError("not the supported literal six-input exact-value template")
+    return int(m[1])
+
+
+def make_candidate(p,mirror,revision,seconds=1.0):
+    """Pure read-only research. Return status and optional statically checked bytes."""
+    t=table_of(p)
+    for x in (str(ENGINE),str(ONENOT)):
+        if x not in sys.path:sys.path.insert(0,x)
+    import census
+    import emit
+    import improve
+    rev,files,facts,skips=census.accepted(mirror,revision)
+    floor=census.Floors(facts)
+    lower,chain=floor.lower(t,6)
+    upper=census.upper(t,seconds)
+    row=dict(gid=p["id"],table=t,lower=lower,upper=upper,chain=chain)
+    detail=dict(status="unknown",lower=lower,upper=upper,revision=rev,source_files=files,
+                source_facts=len(facts),skipped=skips,local_lean_checked=False)
+    if upper is not None and upper<lower:
+        raise ValueError("inconsistent numerical bounds")
+    if upper==lower+1 and seconds>=2:
+        w,method=improve.improve(row,seconds)
+        if w is not None:
+            inc=all(not(t>>x&1) or t>>(x|1<<i)&1 for x in range(64) for i in range(6))
+            size=len(w)+int(not inc)
+            if size<lower:raise ValueError("inconsistent improved upper")
+            if size==lower:
+                row.update(upper=size,improved_witness=w,increasing=inc)
+                detail.update(upper=size,upper_method=method)
+    if row["upper"]!=lower or not chain or chain[-1]["kind"]!="source" or lower>p["value_max"]:
+        return detail,None
+    try:
+        meta,data,digest=emit.build(mirror,rev,row,p)
+        exact=value.concrete(p,lower)
+        if (meta["module"],meta["file"],meta["statement"])!=(exact["module"],exact["path"],exact["statement"]):
+            raise ValueError("emitter and lease binder disagree")
+        validate.validate(meta,data)
+    except (ValueError,validate.InvalidCandidate) as exc:
+        detail.update(status="unsupported",reason=str(exc)[:300])
+        return detail,None
+    detail.update(status="candidate",value=lower,sha256=digest,bytes=len(data),
+                  source=chain[-1]["fact"]["source"],source_blob=chain[-1]["fact"]["blob"])
+    return detail,data
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--seconds",type=float,default=5)
+    a=p.parse_args()
+    if not 0.1<=a.seconds<=30:p.error("seconds must be within 0.1..30")
+    bound=assignment.binding(Path.cwd())
+    ws=assignment.workspace(Path.cwd())
+    if not bound or not ws:p.error("live bound research workspace required")
+    gid,lease=bound
+    rec=state.load(gid)
+    if not support.active(rec) or rec["lease"]!=lease or not rec.get("value_packet"):
+        p.error("live value assignment required")
+    try:
+        base=subprocess.check_output(["git","-C",str(ws[1]),"rev-parse","HEAD"],text=True,timeout=5).strip()
+        # The workspace must be based on checked upstream main, not a fork
+        # or a candidate branch containing unreviewed proof sources.
+        subprocess.run(["git","--git-dir="+gitctl.MIRROR,"merge-base","--is-ancestor",base,"refs/remotes/upstream/main"],check=True,timeout=5)
+        report,data=make_candidate(rec["value_packet"],Path(gitctl.MIRROR),base,a.seconds)
+        latest=state.load(gid)
+        if not support.active(latest) or latest["lease"]!=lease or latest.get("value_packet")!=rec["value_packet"]:
+            p.error("assignment changed during research")
+        if data:
+            if latest.get("value") is not None and latest["value"]!=report["value"]:
+                p.error("different value already bound on this lease")
+            folder=Path(tempfile.mkdtemp(prefix=".value-candidate-",dir=ws[1]))
+            path=folder/Path(value.file_for(gid,report["value"])).name
+            path.write_bytes(data)
+            report["candidate"]=str(path)
+            report["next"]="Inspect proof; bind-value K then use normal check and submit. No kernel receipt yet."
+        print(json.dumps(report,ensure_ascii=False,indent=2))
+    except (OSError,ValueError,subprocess.SubprocessError) as exc:
+        p.error(str(exc))
+
+if __name__=="__main__":main()

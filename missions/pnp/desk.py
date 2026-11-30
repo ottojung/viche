@@ -276,6 +276,8 @@ class Desk:
             if kind not in ("prove", "refute", "search", "cut", "value") or proof_of is not None:
                 raise DeskError("invalid kind for next")
             params["kind"] = kind
+            if kind == "value":
+                params["value"] = "1"
         if hard:
             params["hard"] = "1"
         if another:
