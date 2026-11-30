@@ -45,3 +45,13 @@ research. Recorded outputs include improved witnesses for independent replay.
 No acquisition, publication, or automatic routing changes. A smaller witness
 alone is not an accepted proof. Adopt only as a bounded optional fallback after
 review and real kernel/desk evidence.
+
+Follow-up against the actual newly landed fast portfolio (.6 seconds):
+46/240 binary-floor matches at baseline, plus 21 one-bit and 4 two-bit
+matches with .45 seconds per fallback attempt (71/240). This run reused
+solver caches across packets, unlike individual posting workers; production
+yield may be lower. The follow-up delivery attempts a bounded .9-second
+extra search only on baseline misses, never binds a numerical-only result,
+and retains the existing emitter, validator, lease and publisher checks.
+
+Seeded sample with fresh solver objects per packet (module caches still shared): 60 rows, 11 baseline matches, 8 added, 67.61s total.
