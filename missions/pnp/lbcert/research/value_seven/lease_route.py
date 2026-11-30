@@ -8,7 +8,7 @@ import sys
 import time
 
 from census7 import FULL, audit, low, unate, upper
-from census import Floors, accepted
+from census import QueryFloors, accepted
 import binary
 import emit7
 
@@ -97,14 +97,29 @@ def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=Non
         routes.append(("binary",lambda:binary.build(q)))
     if not routes and not binary_only:
         rev,num,facts,skips=accepted(mirror,revision,cache=cache)
-        lower,chain=low(Floors(facts),t)
+        floors=QueryFloors(facts)
+        lower,chain=low(floors,t)
         detail.update(revision=rev,lower=lower,source_files=num,
                       source_facts=len(facts),skipped=skips)
         if k<lower:
             raise ValueError("inconsistent restriction lower and replayed upper")
+        method="restriction"
+        if k>lower and (b is None or lower>=b):
+            folder=Path(__file__).resolve().parent.parent/'restriction_extension'
+            if str(folder) not in sys.path:sys.path.insert(0,str(folder))
+            from extend import matching
+            extra=matching(mirror,t,lower,floors,facts,seconds=min(.8,seconds))
+            if extra:
+                w,chain=extra
+                k=len(w[0])
+                if k!=lower or not audit(t,*w):
+                    raise ValueError("restriction extension inconsistent")
+                q.update(upper=k,witness=w)
+                detail.update(upper=k)
+                method="restriction-extension"
         if k==lower and chain and chain[-1]['kind']=="source":
             q.update(lower=lower,chain=chain)
-            routes.append(("restriction",lambda:emit7.build(mirror,rev,q)))
+            routes.append((method,lambda:emit7.build(mirror,rev,q)))
     for name,build in routes:
         try:
             meta,data,digest=build()

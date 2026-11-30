@@ -48,3 +48,20 @@ authorized assignment; no bypass, unleased posting or proof-of without a
 receipt. The current live town acquire path requires statement/module/file,
 whereas ordinary value packets supply template/file_form/value_holes/value_max.
 Safe support for that binding belongs in the reviewed broker workflow.
+
+### Lazy exact permutation lookup (2026-11-30)
+For one acquired value problem, eagerly enumerating every orbit in the
+checked corpus is unnecessarily expensive. QueryFloors buckets compressed
+tables by Hamming-weight counts and sorted input-one counts, then performs
+exact orbit comparison for matching buckets. Signature collisions never
+transfer a lower bound. The normal restriction recursion, source tie-breaks
+and proof emitter stay unchanged.
+
+Measured on 3747 facts at upstream 6f47abdbeb4303ab9577135245e795afc6b688e1,
+first 40 offerable literal seven-input packets in the 17:59:02Z snapshot:
+identical lower bounds AND exact proof-source chains for all 40. Eager
+index initialization 10.79s, queries 1.63s; lazy initialization 1.53s,
+queries 3.56s. 1,400,705 versus 150,974 cached orbit entries.
+Source parsing/cache loading is excluded from those times, and
+the cold cache must still be refreshed when the parser version changes.
+The eager implementation remains available for bulk census.

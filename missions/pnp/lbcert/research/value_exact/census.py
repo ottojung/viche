@@ -182,11 +182,13 @@ class Floors:
             key=self.orbits.canon(f["table"],f.get("n",6))
             old=self.index.get(key)
             if old is None or (f["lower"],-f["bytes"])>(old["lower"],-old["bytes"]):self.index[key]=f
+    def lookup(self,t,n):
+        return self.index.get(self.orbits.canon(t,n))
     @functools.lru_cache(None)
     def lower(self,t,n):
         z,n,_=compress(t,n)
         if n==0:return 0,[]
-        f=self.index.get(self.orbits.canon(z,n))
+        f=self.lookup(z,n)
         best=n-1;chain=[]
         if f and f["lower"]>best:
             best=f["lower"];chain=[dict(kind="source",table=z,n=n,fact=f)]
@@ -198,6 +200,38 @@ class Floors:
                 if l+1>best:
                     best=l+1;chain=[dict(kind="restriction",table=z,n=n,i=i,b=b,child=q)]+c
         return best,chain
+
+@functools.lru_cache(8)
+def weight_masks(n):
+    return tuple(sum(1<<x for x in range(1<<n) if x.bit_count()==w)
+                 for w in range(n+1))
+
+def orbit_signature(t,n):
+    """Necessary permutation invariants, never sufficient to transfer proof."""
+    masks=weight_masks(n)
+    weights=tuple((t&m).bit_count() for m in masks)
+    counts=tuple(sorted(sum((t>>x)&1 for x in range(1<<n) if x>>i&1)
+                        for i in range(n)))
+    return n,weights,counts
+
+class QueryFloors(Floors):
+    """Small per-query index; expand permutation orbits only on matching signatures."""
+    def __init__(self,facts):
+        self.orbits=Orbits()
+        self.buckets=collections.defaultdict(list)
+        for f in facts:
+            z,n,_=compress(f["table"],f.get("n",6))
+            self.buckets[orbit_signature(z,n)].append((z,f))
+    @functools.lru_cache(None)
+    def candidates(self,t,n):
+        z,n,_=compress(t,n)
+        rows=self.buckets.get(orbit_signature(z,n),())
+        if not rows:return ()
+        key=self.orbits.canon(z,n)
+        return tuple(f for table,f in rows if self.orbits.canon(table,n)==key)
+    def lookup(self,t,n):
+        return max(self.candidates(t,n),
+                   key=lambda f:(f["lower"],-f["bytes"]),default=None)
 
 def upper(t,seconds):
     # Audited constructive witness only. Decreasing functions use an actual

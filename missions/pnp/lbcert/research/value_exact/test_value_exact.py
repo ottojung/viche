@@ -2,7 +2,7 @@
 import itertools
 import random
 import unittest
-from census import active, compress, expand, restrict, Orbits, Floors
+from census import active, compress, expand, restrict, Orbits, Floors, QueryFloors, orbit_signature
 from emit import fixed, permuted, permutation, general_permutation, bind
 
 class TestValue(unittest.TestCase):
@@ -55,6 +55,33 @@ class TestValue(unittest.TestCase):
         self.assertEqual(f.lower(0xf6,3)[0],5)
         self.assertEqual(f.lower(0,6)[0],0)
         self.assertEqual(f.lower(0xff,3)[0],0)
+    def test_lazy_floors_exactly_match_eager(self):
+        rng=random.Random(1201)
+        facts=[dict(table=rng.getrandbits(1<<n),n=n,lower=rng.randrange(n,15),bytes=i)
+               for n in range(2,6) for i in range(12)]
+        facts.extend([dict(table=6,n=2,lower=4,bytes=100),
+                      dict(table=6,n=2,lower=4,bytes=20)])
+        eager=Floors(facts);lazy=QueryFloors(facts)
+        for f in facts:
+            n=f['n'];t=f['table']
+            self.assertEqual(lazy.lower(t,n),eager.lower(t,n))
+            self.assertEqual(lazy.lookup(t,n),eager.lookup(t,n))
+        for _ in range(25):
+            n=4;t=rng.getrandbits(1<<n)
+            self.assertEqual(lazy.lower(t,n),eager.lower(t,n))
+        self.assertEqual(QueryFloors(facts[-2:]).lookup(6,2)['bytes'],20)
+        # A signature collision must never be treated as equality.
+        seen={};orb=Orbits()
+        for t in range(1,1<<16,19):
+            key=orbit_signature(t,4)
+            if active(t,4)!=tuple(range(4)):continue
+            if key in seen and orb.canon(t,4)!=orb.canon(seen[key],4):
+                f=dict(table=seen[key],n=4,lower=9,bytes=50)
+                self.assertIsNone(QueryFloors([f]).lookup(t,4))
+                break
+            seen[key]=t
+        else:self.fail("expected invariant collision")
+
     def test_bind(self):
         t=123;k=7
         fn=f"PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => ({t} : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x))"
