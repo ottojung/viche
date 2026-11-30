@@ -84,7 +84,7 @@ if [ "$fresh" != yes ] && [ -f "$town/government/dispatch-gate.sh" ]; then
   holds=$(find "$state/liveness/unsafe-holds" -maxdepth 1 -type f -size +0 2>/dev/null | sort || :)
   if { printf '%s\n' "$holds"
        for incident_file in "$state/branches/incident.json" "$state/oversight/random/incident.json" "$state/oversight/incident.json"; do
-         if [ -s "$incident_file" ]; then jq -cS '{first_seen,signals,id}' "$incident_file" 2>/dev/null || cat "$incident_file"; fi
+         if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
        done
        if [ -f "$town/government/institutional-cases.py" ]; then
          python3 "$town/government/institutional-cases.py" report 2>/dev/null |

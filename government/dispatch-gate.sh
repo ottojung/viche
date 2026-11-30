@@ -17,6 +17,14 @@
 #       print "<issue> <updatedAt> <latest-message-id>" per issue; a cheap
 #       stable summary of Founder/agent activity. Exits 1 if any lookup fails
 #       so callers can fail open (a broken probe must never suppress work).
+#   dispatch-gate.sh incident-signature FILE
+#       print a stable, actionable summary of an incident file: first_seen,
+#       id and the sorted set of signal KINDS. Audit health snapshots carry
+#       hundreds of findings whose evidence_ref prose is rewritten every
+#       cycle; hashing that prose woke every office every audit cycle even
+#       though nothing actionable had changed (Act 30 s.8). A genuinely new
+#       signal kind or incident id still changes the fingerprint. A broken
+#       probe emits the raw file so the office is not silenced.
 #   dispatch-gate.sh stats [SINCE_EPOCH]
 #       print "<key> <dispatches> <skips>" counted from the event log.
 #
@@ -37,6 +45,18 @@ case "$cmd" in
     # government/board-signature.py. A failed lookup still exits non-zero so
     # the caller fails open rather than suppressing work on a broken probe.
     exec python3 "$town/government/board-signature.py" "$@"
+    ;;
+  incident-signature)
+    [ "$#" -ge 1 ] || exit 2
+    incident_file=$1
+    # Only stable identity is an actionable gate input. Object signals carry
+    # a volatile evidence_ref (fresh cycle ids and timestamps each audit
+    # pass); string signals are already stable tokens. Keep the kind of each
+    # signal, not its prose. jq -cS gives byte-identical output for the same
+    # set regardless of the producer's ordering.
+    jq -cS '{first_seen, id,
+      signals: ([.signals[]? | if type == "string" then . else (.type // "unknown") end] | sort | unique)}' \
+      "$incident_file" 2>/dev/null || cat "$incident_file"
     ;;
   check|commit)
     [ "$#" -ge 1 ] || exit 2

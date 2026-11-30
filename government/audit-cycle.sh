@@ -242,7 +242,7 @@ if [ -f "$town/government/dispatch-gate.sh" ]; then
   mailbox_list=$(find "$mailbox/inbox" -maxdepth 1 -type f 2>/dev/null | sort || :)
   if { printf '%s\n' "$cycle_id" "$recovery" "$proceed" "$mailbox_list"
        for incident_file in "$root/incident.json" "$root/random/incident.json"; do
-         if [ -s "$incident_file" ]; then jq -cS '{first_seen,signals,id}' "$incident_file" 2>/dev/null || cat "$incident_file"; fi
+         if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
        done
        printf '%s\n' "$cases" | jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || printf '%s\n' "$cases"; } |
      /bin/sh "$town/government/dispatch-gate.sh" check judiciary "${VICHE_JUDICIARY_GATE_MAX_AGE:-21600}" > "$root/gate.log"; then
