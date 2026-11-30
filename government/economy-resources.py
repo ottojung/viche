@@ -536,13 +536,37 @@ def overall(resources):
 
 # ---- action -----------------------------------------------------------------
 
+def janitor_budget_seconds(mode):
+    """Bounded, load-aware wall-clock budget for a Janitor mode.
+
+    The whole-box inventory issues one `du -s -k` probe per top-level directory.
+    A fixed short cap repeatedly killed that scan under load (2026-11-30: eight
+    `inventory begin` lines with no matching `end`, inventory frozen for hours).
+    Scale ONLY the inventory budget with the load this instrument already
+    measures, with a hard ceiling so a stuck scan cannot own the box; every
+    other mode keeps its original cap.
+    """
+    seconds = {"inventory": 120, "classify": 60, "archive-suite": 80,
+               "reclaim-quarantined": 120, "reclaim-idle-caches": 90,
+               "reclaim": 120, "quarantine": 90}.get(mode, 60)
+    if mode != "inventory":
+        return seconds
+    measured = load_average()
+    if measured.get("status") == "unknown":
+        return seconds
+    try:
+        load1 = max(0.0, float(measured.get("load1", 0)))
+        cpus = int(measured.get("cpus", 1)) or 1
+    except (TypeError, ValueError):
+        return seconds
+    return max(120, min(900, int(120 * (1 + load1 / cpus))))
+
+
 def janitor(mode, dry_run):
     if not JANITOR.is_file():
         return {"mode": mode, "ok": False, "detail": "janitor.sh not found"}
     # A single slow inventory must not consume the entire emergency window.
-    seconds = {"inventory": 120, "classify": 60, "archive-suite": 80,
-               "reclaim-quarantined": 120, "reclaim-idle-caches": 90,
-               "reclaim": 120, "quarantine": 90}.get(mode, 60)
+    seconds = janitor_budget_seconds(mode)
     command = ["timeout", "-k", "5", str(seconds), "/bin/sh", str(JANITOR), mode]
     if dry_run:
         command.append("--dry-run")
