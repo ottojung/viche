@@ -54,3 +54,13 @@ not stock ready for publication. Reproduce the static emission from this directo
 with the town root on PYTHONPATH. Use this family immediately on fresh catalogue
 waves after reviewed value binding, and obtain exact managed checker receipts
 under existing authority. No lease, checker scope, or production state was mutated.
+
+## Lease-bound adoption
+The integrated `missions.pnp.value_research` helper accepts only the exact
+immutable acquired packet. For width seven it runs a small factoring/rewrite
+portfolio, tries a binary certificate first (no corpus scan), then uses a pinned
+upstream restriction certificate when appropriate. It verifies both the
+candidate digest and the concrete module/path/statement against the value binder.
+No automatic value binding, lease mutation, compiler or PR action is introduced.
+Workers retain the normal exact candidate submission path and must not report a
+static result as kernel-checked. Width-six behavior is unchanged.

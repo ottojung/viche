@@ -136,7 +136,7 @@ def prompt(rec, approach, general=False, label=None):
             f"Packet: {json.dumps(rec.get('value_packet'),ensure_ascii=False)}. "
             "Before writing or checking the exact candidate, invoke python3 /var/lib/lubko/wd/viche/missions/pnp/cli.py bind-value K from this workspace. "
             "Binding is one-way for this lease; do not guess k. Use the returned exact statement, module and path. "
-            "Use PYTHONPATH=/var/lib/lubko/wd/viche python3 -m missions.pnp.value_research from this workspace for an audited six-input value candidate and its exact k. Static validation is not a kernel check. ")
+            "Use PYTHONPATH=/var/lib/lubko/wd/viche python3 -m missions.pnp.value_research from this workspace for an audited six- or seven-input value candidate and its exact k. Static validation is not a kernel check. If the helper returns a complete high-confidence candidate, inspect it, bind the exact k, and submit promptly through the normal publisher. ")
             if rec.get("value_packet") and rec.get("value") is None else "")
         + (f"CORRECTION: existing PR {rec.get('pr_url')}; inspect the exact published proof "
            f"and local diagnostic {rec.get('local_check_log', '')[-2000:]}. Correct the same "

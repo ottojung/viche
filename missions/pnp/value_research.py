@@ -1,8 +1,8 @@
-"""Lease-bound research helper for six-input exact circuit-size value packets.
+"""Lease-bound research helper for six- and seven-input exact circuit-size value packets.
 
 No acquisition, binding, compiling or publication. It reads the immutable
 acquired packet, uses the local pinned checked corpus, and emits a scratch
-candidate only if source-backed lower and audited upper bounds coincide.
+candidate only if a proof-producing lower bound and audited upper bound coincide.
 The researcher must bind k explicitly before using the normal publisher.
 """
 import argparse
@@ -20,19 +20,28 @@ ENGINE=ROOT/"lbcert/research/value_exact"
 ONENOT=ROOT/"lbcert/onenot"
 
 
-def table_of(p):
+def table_of(p,width=6):
     p=value.packet(p)
-    pattern=r"PEqualNP\.MetaComplexity\.HasCircuitSize 6 \(fun x : Fin 6 → Bool => \((\d+) : ℕ\)\.testBit \(PEqualNP\.MetaComplexity\.tableIndex x\)\)"
+    if width not in (6,7):raise ValueError("unsupported input width")
+    pattern=rf"PEqualNP\.MetaComplexity\.HasCircuitSize {width} \(fun x : Fin {width} → Bool => \((\d+) : ℕ\)\.testBit \(PEqualNP\.MetaComplexity\.tableIndex x\)\)"
     m=re.fullmatch(pattern+r" @@VALUE@@ ∧ ∀ t : ℕ, "+pattern+r" t → @@VALUE@@ ≤ t",
                    " ".join(p["template"].split()))
-    if not m or m[1]!=m[2] or int(m[1]).bit_length()>64:
-        raise ValueError("not the supported literal six-input exact-value template")
+    if not m or m[1]!=m[2] or int(m[1]).bit_length()>1<<width:
+        raise ValueError("not the supported literal exact-value template")
     return int(m[1])
 
 
 def make_candidate(p,mirror,revision,seconds=1.0):
     """Pure read-only research. Return status and optional statically checked bytes."""
-    t=table_of(p)
+    p=value.packet(p)
+    try:
+        t=table_of(p)
+    except ValueError:
+        t=table_of(p,7)
+        seven=ENGINE.parent/"value_seven"
+        if str(seven) not in sys.path:sys.path.insert(0,str(seven))
+        import lease_route
+        return lease_route.candidate(p,t,mirror,revision,seconds)
     for x in (str(ENGINE),str(ONENOT)):
         if x not in sys.path:sys.path.insert(0,x)
     import census
