@@ -86,12 +86,12 @@ TIMING_PATH = os.path.join(os.environ.get("PNP_STATE_ROOT",
                          "/var/lib/lubko/wd/viche-state/pnp"), "cache", "local-compile-timings.jsonl")
 
 
-def record_timing(args, elapsed, code):
+def record_timing(args, elapsed, code, cwd=None):
     """Append-only local compile timing evidence; never a receipt or gate."""
     try:
         import hashlib
         source = next((str(a) for a in args if str(a).endswith(".lean")), None)
-        digest = hashlib.sha256(open(source, "rb").read()).hexdigest() if source else None
+        digest = hashlib.sha256((Path(cwd or Path.cwd()) / source).read_bytes()).hexdigest() if source else None
         row = {"at": time.time(), "tool": " ".join(str(a) for a in args[:3]),
                "elapsed_s": round(elapsed, 3), "exit": code, "sha256": digest}
         os.makedirs(os.path.dirname(TIMING_PATH), exist_ok=True)
@@ -99,6 +99,33 @@ def record_timing(args, elapsed, code):
             f.write(json.dumps(row, sort_keys=True) + "\n")
     except (OSError, ValueError, TypeError):
         pass
+
+
+def project_command(args, cwd):
+    """Normalize Lake calls at the exact bound checkout root.
+
+    Leave standalone Lean, already-correct cwd and unbound/private jobs alone.
+    A source path supplied relative to the original cwd retains its meaning.
+    """
+    cwd = Path(cwd).resolve()
+    found = assignment.workspace(cwd)
+    if not found or cwd != found[1].resolve() or not args or args[0] != "lake":
+        return args, cwd
+    lean = cwd / "lean"
+    if not any((lean / f).is_file() for f in ("lakefile.toml", "lakefile.lean")):
+        return args, cwd
+    if args[:2] == ["lake", "build"]:
+        return args, lean
+    if args[:3] == ["lake", "env", "lean"] or args[:2] == ["lake", "lean"]:
+        adjusted = []
+        for arg in args:
+            if arg.endswith(".lean") and not arg.startswith("-") and not Path(arg).is_absolute():
+                original = cwd / arg
+                if original.is_file() or not (lean / arg).is_file():
+                    arg = str(original)
+            adjusted.append(arg)
+        return adjusted, lean
+    return args, cwd
 
 
 def unprepared_workspace(args, cwd=None):
@@ -117,7 +144,7 @@ def unprepared_workspace(args, cwd=None):
         if (root / ".lake" / "build" / "lib" / "lean" / "PEqualNP").exists():
             return None
         return ("UNPREPARED WORKSPACE: %s needs PEqualNP oleans absent from %s; "
-                "prepare the exact bound workspace before compiling (not a proof defect)"
+                "run managed lake build +PEqualNP.Defs (and needed imports) from its lean project before compiling (not a proof defect)"
                 % (path.name, root))
     return None
 
@@ -131,8 +158,10 @@ def main(argv=None):
     p.add_argument("args", nargs=argparse.REMAINDER)
     ns = p.parse_args(argv)
     args = ns.args[1:] if ns.args[:1] == ["--"] else ns.args
+    cwd = Path.cwd()
     if not ns.prelease:
-        reason = unprepared_workspace(args)
+        args, cwd = project_command(args, cwd)
+        reason = unprepared_workspace(args, cwd)
         if reason:
             print(reason, file=sys.stderr, flush=True)
             return 75
@@ -173,15 +202,15 @@ def main(argv=None):
     try:
         bound = assignment.binding(Path.cwd())
         rec = state.load(bound[0]) if bound else None
-        before = evidence.snapshot(rec, Path.cwd(), args) if rec and not ns.light else None
+        before = evidence.snapshot(rec, cwd, args) if rec and not ns.light else None
         if before:
             os.environ["PNP_EVIDENCE_BUILD"] = "1"
         started = time.monotonic()
-        code = run(args, heavy=not ns.light)
-        record_timing(args, time.monotonic() - started, code)
+        code = run(args, cwd=cwd, heavy=not ns.light)
+        record_timing(args, time.monotonic() - started, code, cwd)
         if code == 0 and before:
             try:
-                evidence.record(rec, before, evidence.snapshot(rec, Path.cwd(), args))
+                evidence.record(rec, before, evidence.snapshot(rec, cwd, args))
             except (OSError, ValueError) as exc:
                 print("build evidence unavailable:", exc, file=sys.stderr)
         return code
