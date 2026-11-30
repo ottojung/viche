@@ -152,6 +152,38 @@ class WatchdogTests(unittest.TestCase):
         finally:
             os.chdir(original)
 
+    def test_bound_root_lake_command_uses_project_directory(self):
+        root = self.live.parent
+        (self.live / "lakefile.toml").touch()
+        (self.live / "Inner.lean").touch()
+        (root / "Outer.lean").touch()
+        self.assertEqual(compiler.project_command(["lake", "build", "+PEqualNP.Defs"], root),
+                         (["lake", "build", "+PEqualNP.Defs"], self.live))
+        for cmd, source in ((["lake", "env", "lean"], "lean/Inner.lean"),
+                            (["lake", "lean"], "Outer.lean")):
+            self.assertEqual(compiler.project_command(cmd + [source], root),
+                             (cmd + [str(root / source)], self.live))
+        self.assertEqual(compiler.project_command(["lake", "env", "lean", "Inner.lean"], root),
+                         (["lake", "env", "lean", "Inner.lean"], self.live))
+        self.assertEqual(compiler.project_command(["lean", "Outer.lean"], root),
+                         (["lean", "Outer.lean"], root))
+        self.assertEqual(compiler.project_command(["lake", "build"], self.live),
+                         (["lake", "build"], self.live))
+        self.assertEqual(compiler.project_command(["lake", "build"], self.unrelated),
+                         (["lake", "build"], self.unrelated))
+
+    def test_normalized_root_command_still_requires_binding(self):
+        root = self.live.parent
+        (self.live / "lakefile.toml").touch()
+        original = Path.cwd()
+        try:
+            os.chdir(root)
+            with patch.object(compiler, "run") as run:
+                self.assertEqual(compiler.main(["--", "lake", "build", "+PEqualNP.Defs"]), 75)
+                run.assert_not_called()
+        finally:
+            os.chdir(original)
+
     def test_binding_survives_reacquisition_without_adopting_new_lease(self):
         state.event(LIVE, "acquired")
         prepared = assignment.prepare(LIVE, checkout=False)
