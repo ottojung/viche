@@ -77,6 +77,13 @@ class MirrorTest(unittest.TestCase):
             self.assertEqual(result["status"],"repacked")
             self.assertEqual(mirror_storage.packed(pack)[0],old)
             self.assertEqual(result["after"]["packs"],1)
+            # No-prune preservation: every unique object, ref and worktree
+            # registration survives a forced consolidation unchanged.
+            self.assertTrue(result["objects_preserved"])
+            self.assertTrue(result["refs_preserved"])
+            self.assertTrue(result["worktrees_preserved"])
+            self.assertEqual(result["packed_objects_preserved"],len(old))
+            self.assertGreaterEqual(result["duration_seconds"],0)
             for oid in (a,b,c):
                 subprocess.run(gd+["cat-file","-e",oid],check=True)
 
@@ -100,6 +107,110 @@ class MirrorTest(unittest.TestCase):
                 mirror.command(["/bin/sh","-c",'(sleep 2; touch "$1") & wait',"fixture",str(marker)],.1)
             time.sleep(2.1)
             self.assertFalse(marker.exists())
+
+
+    def test_consolidation_threshold(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            gd=["git","--git-dir="+str(repo)]
+            pack=repo/"objects/pack"
+            for i in range(3):
+                blob=subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=("pack payload %d"%i).encode(),text=False).strip().decode()
+                subprocess.run(gd+["pack-objects",str(pack/"pack")],
+                               input=(blob+"\n").encode(),check=True,stdout=subprocess.DEVNULL)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                below=mirror_storage.clean(repo)
+                self.assertEqual(below["status"],"complete")
+                self.assertEqual(below["before"]["packs"],3)
+                with patch.object(mirror_storage,"PACK_THRESHOLD",2):
+                    above=mirror_storage.clean(repo)
+                self.assertEqual(above["status"],"repacked")
+                self.assertEqual(above["after"]["packs"],1)
+                # Pack bytes can trigger independently of pack count.
+                with patch.object(mirror_storage,"PACK_THRESHOLD",1000),patch.object(mirror_storage,"BYTE_THRESHOLD",1):
+                    by_bytes=mirror_storage.clean(repo)
+                self.assertEqual(by_bytes["status"],"repacked")
+
+    def test_refs_and_worktrees_preserved(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);src=root/"src";src.mkdir()
+            git(src,"init","-q","-b","main")
+            (src/"proof").write_text("proof bytes")
+            git(src,"add",".")
+            git(src,"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false","commit","-qm","first")
+            sha=git(src,"rev-parse","HEAD")
+            repo=root/"fork.git"
+            subprocess.run(["git","clone","--bare","-q",str(src),str(repo)],check=True)
+            gd=["git","--git-dir="+str(repo)]
+            subprocess.run(gd+["update-ref","refs/heads/extra",sha],check=True)
+            wt=root/"wt"
+            subprocess.run(gd+["worktree","add","-q","-b","wtbranch",str(wt),sha],
+                           check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            pack=repo/"objects/pack"
+            for i in range(3):
+                oid=subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=("unique %d"%i).encode(),text=False).strip().decode()
+                subprocess.run(gd+["pack-objects",str(pack/"pack")],
+                               input=(oid+"\n").encode(),check=True,stdout=subprocess.DEVNULL)
+            before_refs=mirror_storage.refs_snapshot(repo)
+            before_wt=mirror_storage.worktrees_snapshot(repo)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"PACK_THRESHOLD",2),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                result=mirror_storage.clean(repo)
+            self.assertEqual(result["status"],"repacked")
+            self.assertEqual(result["refs_digest_before"],result["refs_digest_after"])
+            self.assertEqual(result["worktrees_digest_before"],result["worktrees_digest_after"])
+            self.assertEqual(mirror_storage.refs_snapshot(repo),before_refs)
+            self.assertEqual(mirror_storage.worktrees_snapshot(repo),before_wt)
+            self.assertTrue(result["objects_preserved"])
+            subprocess.run(gd+["cat-file","-e",sha],check=True)
+
+    def test_concurrent_fetch_exclusion(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False):
+                with mirror.lock():
+                    self.assertEqual(mirror_storage.clean(repo)["status"],"busy")
+
+    def test_maintenance_failure_isolation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);src=root/"source";src.mkdir()
+            git(src,"init","-q","-b","main")
+            (src/"proof").write_text("original")
+            git(src,"add",".")
+            git(src,"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false","commit","-qm","first")
+            dest=root/"cache/fork.git"
+            with patch.object(config,"CACHE_DIR",str(dest.parent)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                self.assertEqual(mirror.refresh(dest,str(src),str(src))["status"],"ok")
+                report=mirror.report()
+                gd=["git","--git-dir="+str(dest)]
+                oid=subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=b"extra pack",text=False).strip().decode()
+                subprocess.run(gd+["pack-objects",str(dest/"objects/pack/pack")],
+                               input=(oid+"\n").encode(),check=True,stdout=subprocess.DEVNULL)
+            with patch.object(config,"CACHE_DIR",str(dest.parent)),patch.object(gitctl,"MIRROR",str(dest)),patch.object(mirror_storage,"PACK_THRESHOLD",1),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror,"checked",side_effect=RuntimeError("simulated repack failure")),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                res=mirror_storage.clean(dest)
+            self.assertEqual(res["status"],"repack-failed")
+            with patch.object(config,"CACHE_DIR",str(dest.parent)):
+                self.assertEqual(mirror.report(),report)
+
+    def test_automatic_invocation_bounded(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False):
+                self.assertEqual(mirror_storage.clean(repo,automatic=True)["status"],"complete")
+                self.assertEqual(mirror_storage.clean(repo,automatic=True)["status"],"not-due")
 
 
 if __name__=="__main__":
