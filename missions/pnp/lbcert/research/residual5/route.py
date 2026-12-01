@@ -16,16 +16,22 @@ def witness(t,n,paid,goal,seconds):
         if len(w[0])<=goal:return w
     left=seconds-(time.monotonic()-start)
     if left<.05:return w
-    folder=HERE.parent/'value_interval'
-    if str(folder) not in sys.path:sys.path.insert(0,str(folder))
-    import interval
+    from missions.pnp.lbcert.research.microcircuits import library as micro
+    from missions.pnp.lbcert.research.value_interval import interval
     f=t^(((1<<(1<<n))-1) if paid else 0)
-    other=interval.Solver(width=2,interpolation=False,max_splits=5).witness(n,f,seconds=left)
-    if other:
-        if paid:
-            g,o=other;other=(g+[('not',[o])],n+len(g))
-        other=rewrite.rewrite(n,*other,seconds=.08)
-        if w is None or len(other[0])<len(w[0]):w=other
+    # Direct five-input witnesses improve recursive cofactor synthesis.
+    # Preserve the old portfolio: a different DAG may share more structure.
+    for solver,cap in ((micro.Solver(width=4,interpolation=False,max_splits=7),.35),
+                       (interval.Solver(width=2,interpolation=False,max_splits=5),float('inf'))):
+        left=seconds-(time.monotonic()-start)
+        if left<.05:break
+        other=solver.witness(n,f,seconds=min(left,cap))
+        if other:
+            if paid:
+                g,o=other;other=(g+[('not',[o])],n+len(g))
+            other=rewrite.rewrite(n,*other,seconds=min(.08,max(0,seconds-(time.monotonic()-start))))
+            if w is None or len(other[0])<len(w[0]):w=other
+            if len(w[0])<=goal:break
     return w
 
 def value_candidate(p,revision,seconds=.8):
