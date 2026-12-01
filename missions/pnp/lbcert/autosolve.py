@@ -480,13 +480,14 @@ def main():
             # Only steps open right now (desk/status): gaps.json also carries cut sub-steps,
             # waiting twins and closed steps (~25% of it), where any work is wasted.
             import live
-            open_now = live.open_ids()
-            if open_now is not None:
-                gaps = [g for g in gaps if g['id'] in open_now]
+            from missions.pnp import cli
+            records = cli.held_records()
+            observation = live.snapshot()
+            gaps = live.generation_rows(gaps, observation, records)
             concrete = [g for g in gaps if isinstance(g.get('statement'), str)]
-            if open_now is not None:
-                note_seen(open_now)
-            held = held_ids()
+            if observation and observation.get('complete') is True:
+                note_seen(set(observation['gaps']))
+            held = {r['gap_id'] for r in records}
             pos, twins, desk = {}, {}, {}
             fam = {}
             for g in concrete:
@@ -512,9 +513,6 @@ def main():
             # race (hundreds posted at once, cleared within the hour): first, and only while unclaimed.
             # Within the family, fewest edges first: those are the instances the generator can
             # do (monotone size <= 11) and the ones competitors take within minutes.
-            from missions.pnp import cli
-            records=cli.held_records()
-            held = {r['gap_id'] for r in records}
             posting_held={r['gap_id'] for r in records if r.get('work_lane')=='posting'}
             from missions.pnp import fastlane
             for gid in held-posting_held:

@@ -3,7 +3,8 @@
 data/desk/gaps.json lists ~25% more steps than are open (2026-11-26: 2359 vs 1827): sub-steps of
 cuts, waiting twins and steps already closed.  Generating, checking or asking proof-of leases for
 those is wasted work (four checked proofs sat unpublishable for hours because their steps had
-closed).  open_ids() returns the live open set, cached for CACHE_SECONDS in
+closed).  open_ids() returns positively observed IDs, not a complete set
+when status is sampled. Cached for CACHE_SECONDS in
 PNP_STATE_ROOT/lbcert/live.json; None when the desk cannot be read (callers then keep their old
 behaviour, never "nothing is open").
 """
@@ -23,26 +24,27 @@ CACHE_SECONDS = 60
 
 def snapshot(max_age=CACHE_SECONDS):
     try:
-        d = json.load(open(CACHE))
-        if 0 <= time.time() - d['at'] < max_age:
+        with open(CACHE) as f:d = json.load(f)
+        if type(d.get('complete')) is bool and 0 <= time.time() - d['at'] < max_age:
             return d
     except (OSError, ValueError, KeyError):
         pass
     try:
         s, observed = status_doc(max_age=max_age, with_time=True)
-        gaps = {g['id']: {k: g.get(k) for k in ('held', 'parallel', 'points', 'level', 'kind')}
-                for g in s.get('gaps', []) if isinstance(g, dict) and g.get('id')}
-        if not gaps:
-            return None
-        d = {'at': observed, 'updated_at': s.get('updated_at'), 'gaps': gaps}
+        from missions.pnp import frontier
+        normalized = frontier.normalize(s, observed)
+        gaps = normalized['gaps']
+        d = {'at': observed, 'updated_at': s.get('updated_at'), 'gaps': gaps,
+             'complete': normalized['complete'],
+             'issuing': s.get('issuing') if isinstance(s.get('issuing'), str) else None}
         tmp = '%s.%d.%d.tmp' % (CACHE, os.getpid(), threading.get_ident())
-        json.dump(d, open(tmp, 'w'))
+        with open(tmp, 'w') as f:json.dump(d, f)
         os.replace(tmp, CACHE)
         return d
     except Exception:
         try:
-            d = json.load(open(CACHE))      # stale but real beats nothing for up to 15 minutes
-            return d if time.time() - d['at'] < 900 else None
+            with open(CACHE) as f:d = json.load(f)  # stale but real, bounded age
+            return d if 0 <= time.time() - d['at'] < 900 else None
         except (OSError, ValueError, KeyError):
             return None
 
@@ -174,6 +176,40 @@ def _fetch_gaps(timeout):
         if os.path.exists(GAPS_CACHE) and time.time() - m.get('at', 0) < 600:
             return open(GAPS_CACHE, 'rb').read()
         raise
+
+
+def exact_held(q, rec, now=None):
+    """Local lease identity, not proof/check/publication authority."""
+    from missions.pnp import support
+    return bool(support.active(rec, now) and q.get("id") == rec.get("gap_id")
+                and isinstance(q.get("statement"), str) and q["statement"] == rec.get("statement")
+                and isinstance(q.get("module"), str) and q["module"] == rec.get("module")
+                and isinstance(q.get("file"), str) and q["file"] == rec.get("path")
+                and isinstance(q.get("imports"), list) and q["imports"] == rec.get("imports"))
+
+
+def generation_rows(gaps, snap, records, now=None):
+    """Preserve exactly bound held rows in a partial/unavailable observation.
+
+    Never treat absent unheld rows as confirmed open. No new speculative
+    generation from unknown status; an explicit fresh pause selects held
+    work only. Complete positive evidence can still select normal rows.
+    """
+    now=time.time() if now is None else now
+    records={r["gap_id"]:r for r in records if isinstance(r,dict) and "gap_id" in r}
+    recent=bool(snap and type(snap.get("at")) in (int,float) and 0<=now-snap["at"]<=120)
+    observed=snap.get("gaps",{}) if recent else {}
+    complete=recent and snap.get("complete") is True
+    paused=recent and snap.get("issuing")=="paused"
+    from missions.pnp import support
+    out=[]
+    for q in gaps:
+        gid=q.get("id");rec=records.get(gid)
+        if support.active(rec,now):
+            if exact_held(q,rec,now) and (not complete or gid in observed):out.append(q)
+        elif gid in observed and not paused:
+            out.append(q)
+    return out
 
 
 def open_ids():

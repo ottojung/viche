@@ -36,6 +36,41 @@ class Tests(unittest.TestCase):
         s=frontier.refresh();self.assertAlmostEqual(s["observed"],at,places=3)
         snap=live.snapshot();self.assertAlmostEqual(snap["at"],at,places=3)
         self.net.assert_not_called();self.pace.assert_not_called()
+    def test_partial_and_empty_observation_are_distinct(self):
+        self.raw["open_gaps"]=1000
+        self.raw["issuing"]="paused"
+        self.cache(3)
+        observed=live.snapshot()
+        self.assertFalse(observed["complete"])
+        self.assertEqual(observed["issuing"],"paused")
+        self.assertEqual(live.open_ids(),{"L-meta-1"})
+        Path(live.CACHE).unlink()
+        self.raw={"open_gaps":0,"gaps":[]}
+        self.cache(2)
+        observed=live.snapshot()
+        self.assertTrue(observed["complete"])
+        self.assertEqual(live.open_ids(),set())
+        self.net.assert_not_called()
+
+    def test_exact_held_generation_survives_sampled_or_missing_status(self):
+        now=time.time()
+        q={"id":"L-meta-2","statement":"True","module":"M","file":"M.lean","imports":[]}
+        q1={"id":"L-meta-1","statement":"True"}
+        q3={"id":"L-meta-3","statement":"True"}
+        rec=dict(gap_id=q["id"],state="LEASED",lease="fixture",
+                 lease_expires_at=now+60,statement=q["statement"],module=q["module"],
+                 path=q["file"],imports=q["imports"])
+        snap=dict(at=now,complete=False,gaps={"L-meta-1":{}})
+        self.assertEqual(live.generation_rows([q1,q,q3],snap,[rec],now),[q1,q])
+        self.assertEqual(live.generation_rows([q1,q,q3],None,[rec],now),[q])
+        self.assertEqual(live.generation_rows([q1,q,q3],dict(snap,issuing="paused"),[rec],now),[q])
+        self.assertEqual(live.generation_rows([q1,q,q3],dict(snap,complete=True),[rec],now),[q1])
+        for k,v in (("statement","False"),("module","Other"),("path","Other"),("imports",["Other"]),("lease_expires_at",now)):
+            self.assertEqual(live.generation_rows([q1,q,q3],snap,[dict(rec,**{k:v})],now),[q1])
+        self.assertEqual(live.generation_rows([q1,q,q3],dict(snap,at=now-121),[],now),[])
+        both=dict(snap,gaps={"L-meta-1":{},"L-meta-2":{}})
+        self.assertEqual(live.generation_rows([q1,q,q3],both,[dict(rec,statement="wrong")],now),[q1])
+
     def test_out_of_order_status_cannot_overwrite_newer_frontier(self):
         at=self.cache(5)
         fresh=frontier.normalize(self.raw,at+2)

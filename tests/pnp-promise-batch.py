@@ -1,3 +1,4 @@
+import json
 """Offline tests for version-bound staging and exact receipt admission."""
 import sys,tempfile,time,hashlib,unittest,io,contextlib,json
 from pathlib import Path
@@ -132,7 +133,7 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d,patch.object(config,"STATE_ROOT",d):
             b.root().mkdir()
             source,_,_=b.candidate(Q,b.gen.parse(STATEMENT))
-            closed={"at":time.time(),"gaps":{}}
+            closed={"at":time.time(),"gaps":{},"complete":True}
             with patch.object(b.live,"snapshot",return_value=closed),patch.object(b.checklocal,"check") as check:
                 status,reason=b.verify(Q,source)
                 self.assertEqual(status,"obsolete")
@@ -147,6 +148,41 @@ class Tests(unittest.TestCase):
             with patch.object(b.live,"snapshot",return_value=open_step),patch.object(b.ready,"competition",return_value={GID:0}),patch.object(b.checklocal,"check",return_value=(2,{"status":"busy"})) as check:
                 self.assertEqual(b.verify(Q,source)[0],"transient")
                 check.assert_called_once()
+
+    def test_current_recovers_exact_held_row_omitted_from_sample(self):
+        from missions.pnp import cli
+        q=dict(Q)
+        rec={"gap_id":GID,"state":"LEASED","statement":q["statement"],
+             "module":q["module"],"path":q["file"],"imports":q["imports"],
+             "lease":"fixture","lease_expires_at":time.time()+1000,"work_lane":"research"}
+        partial={"at":time.time(),"complete":False,"gaps":{}}
+        for snap in (partial,None,dict(partial,issuing="paused")):
+            with patch.object(b.live,"snapshot",return_value=snap),patch.object(b.live,"gaps_bytes",return_value=json.dumps({"gaps":[q]}).encode()),patch.object(cli,"held_records",return_value=[rec]),patch.object(b.state,"load",return_value=rec),patch.object(b.ready,"verified",return_value=None),patch.object(b.freshness,"recent",return_value={}):
+                rows=b.current("fixture")
+                self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0][1]["id"],GID)
+            with patch.object(b.live,"snapshot",return_value=snap),patch.object(b.live,"gaps_bytes",return_value=json.dumps({"gaps":[q]}).encode()),patch.object(cli,"held_records",return_value=[]),patch.object(b.state,"load",return_value=None),patch.object(b.freshness,"recent",return_value={}):
+                self.assertEqual(b.current("fixture"),[])
+
+    def test_partial_absence_is_transient_and_exact_held_work_continues(self):
+        with tempfile.TemporaryDirectory() as d,patch.object(config,"STATE_ROOT",d),patch.object(config,"GAPS_DIR",d+"/gaps"):
+            b.root().mkdir()
+            source,_,_=b.candidate(Q,b.gen.parse(STATEMENT))
+            snap={"at":time.time(),"complete":False,"gaps":{}}
+            rec={"gap_id":GID,"state":"LEASED","statement":Q["statement"],
+                 "module":Q["module"],"path":Q["file"],"imports":Q["imports"],
+                 "lease":"fixture","lease_expires_at":time.time()+1000}
+            with patch.object(b.live,"snapshot",return_value=snap),patch.object(b.state,"load",return_value=None),patch.object(b.checklocal,"check") as check:
+                status,reason=b.verify(Q,source)
+                self.assertEqual(status,"transient")
+                self.assertIn("unknown",reason)
+                check.assert_not_called()
+            with patch.object(b.live,"snapshot",return_value=snap),patch.object(b.state,"load",return_value=rec),patch.object(b.ready,"competition",return_value={}),patch.object(b.checklocal,"check",return_value=(2,{"status":"busy"})) as check:
+                self.assertEqual(b.verify(Q,source)[0],"transient")
+                check.assert_called_once()
+            with patch.object(b.live,"snapshot",return_value=snap),patch.object(b.state,"load",return_value=dict(rec,path="wrong.lean")),patch.object(b.checklocal,"check") as check:
+                self.assertEqual(b.verify(Q,source)[0],"transient")
+                check.assert_not_called()
 
     def test_leased_step_exempt_from_held_parallel_guard(self):
         """The desk counts our own lease in held; a leased step on the exact

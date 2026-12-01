@@ -182,18 +182,19 @@ def verify(q,source):
     # cached PR counts immediately before spending a compile slot; unknown stays
     # unknown.
     snap = live.snapshot(max_age=45)
-    if snap and time.time()-snap["at"] < 120:
+    if snap and 0<=time.time()-snap["at"] < 120:
         row = snap["gaps"].get(gid)
-        if row is None:
-            return "obsolete", "step closed before verification"
-        # The desk counts our own lease in ``held``. A leased/bound step on the
-        # exact statement must be exempt from the held>=parallel capacity rule,
-        # exactly as eligible() exempts it (test_current_competition_and_exact_lease);
-        # otherwise parallel=1 suppresses verification of the batch's own gap.
         lease_rec=state.load(gid)
         leased=bool(support.active(lease_rec) and
                     lease_rec.get("statement")==q.get("statement"))
-        if not leased and (row.get("held") or 0) >= (row.get("parallel") or 1):
+        if row is None:
+            if snap.get("complete") is True:
+                return "obsolete", "step closed before verification"
+            # A sampled response cannot establish closure. Only an exact
+            # held identity may reach the existing managed checker.
+            if not live.exact_held(q,lease_rec):
+                return "transient", "partial status; step availability unknown"
+        elif not leased and (row.get("held") or 0) >= (row.get("parallel") or 1):
             return "obsolete", "parallel slots full before verification"
         if ready.competition(time.time()).get(gid, 0) > 0:
             return "obsolete", "rival PR open before verification"
@@ -221,14 +222,15 @@ def verify(q,source):
 
 
 def current(v):
-    snap=live.snapshot(max_age=45)
-    if not snap or time.time()-snap["at"]>=120:return []
+    snap=live.snapshot(max_age=45) or {}
     gaps=json.loads(live.gaps_bytes(timeout=30))["gaps"]
     out=[]
     seen=freshness.recent()
-    for q in gaps:
-        gid=q.get("id");row=snap["gaps"].get(gid)
-        if not row or not isinstance(gid,str) or not config.GAP_ID_RE.fullmatch(gid):continue
+    from .... import cli
+    for q in live.generation_rows(gaps,snap,cli.held_records()):
+        gid=q.get("id")
+        row=snap.get("gaps",{}).get(gid) or {}
+        if not isinstance(gid,str) or not config.GAP_ID_RE.fullmatch(gid):continue
         p=gen.parse(q.get("statement") or "")
         if not p or not owns(q["statement"]):continue
         rec=state.load(gid)
