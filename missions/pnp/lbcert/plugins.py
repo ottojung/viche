@@ -50,12 +50,12 @@ def fingerprint(gen):
     h=hashlib.sha256()
     parent=Path(gen).parent
     files=[p for p in sorted(parent.rglob("*")) if p.is_file() and p.suffix in (".py",".json",".c",".lean")]
-    if parent.name in ("onenot_candidates", "monosix", "monosixdeep"):
+    if parent.name in ("onenot_candidates", "monosix", "monosixdeep", "monoseven"):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("onenot.py","biclique.py","lsearch.c","screen_binary.py"))
-        if parent.name in ("monosix","monosixdeep"):
+        if parent.name in ("monosix","monosixdeep","monoseven"):
             files.extend([helper/"monosix.py", helper/"monotone_witness.py", helper/"dontcare.py", parent.parent.parent/"lbparse.py"])
-    if parent.name=="monosixdeep":
+    if parent.name in ("monosixdeep","monoseven"):
         files.append(parent.parent/"monosix"/"template.lean")
     if parent.name=="rowsrep":
         files.extend(p for p in sorted((parent.parent/"lb4x4").rglob("*"))
