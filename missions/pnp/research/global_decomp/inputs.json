@@ -1,0 +1,309 @@
+[
+  {
+    "id": "L-meta-89563",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.FanInTwo C \u2227 C.size \u2264 167 \u2227 PEqualNP.Represents.Represents (fun u v : Fin 32 => (([0xf2bc7573, 0x59092a9d, 0xc443c8c2, 0x1d58483a, 0x1b7982bb, 0xa8882290, 0x74d0fd25, 0x00041402, 0x6879a8a5, 0xd65a6f1a, 0x7455fba3, 0x24508c1a, 0x3050a010, 0x68658ad5, 0x10a00735, 0x5e55690e, 0x6ab804a4, 0x00b01458, 0xf447af40, 0x00b07351, 0xa88c2290, 0x40d9d7bc, 0x40241486, 0x54058082, 0x6891afb9, 0x50ddf79e, 0x553080be, 0x28c180f8, 0x6ac8ae9e, 0xa6860e80, 0x20508c18, 0x10f01050] : List \u2115).getD u.val 0).testBit v.val) C",
+    "module": "PEqualNP.Outside.L_meta_89563",
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.Helpers.PromiseColTree"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_89563.lean"
+  },
+  {
+    "id": "L-meta-64172",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 11 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 18127938 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_64172",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_64172.lean"
+  },
+  {
+    "id": "L-meta-64220",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 11 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 18129159 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_64220",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_64220.lean"
+  },
+  {
+    "id": "L-meta-69779",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 7473185 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69779",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69779.lean"
+  },
+  {
+    "id": "L-meta-69844",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 8522817 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69844",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69844.lean"
+  },
+  {
+    "id": "L-meta-69863",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 8557667 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69863",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69863.lean"
+  },
+  {
+    "id": "L-meta-69879",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 8622211 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69879",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69879.lean"
+  },
+  {
+    "id": "L-meta-69904",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 9 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 8657985 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69904",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69904.lean"
+  },
+  {
+    "id": "L-meta-69914",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 8659107 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69914",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69914.lean"
+  },
+  {
+    "id": "L-meta-69922",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 9 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9604160 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69922",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69922.lean"
+  },
+  {
+    "id": "L-meta-69983",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 10 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9670721 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69983",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69983.lean"
+  },
+  {
+    "id": "L-meta-69993",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9671779 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69993",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69993.lean"
+  },
+  {
+    "id": "L-meta-69994",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9672736 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_69994",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_69994.lean"
+  },
+  {
+    "id": "L-meta-70034",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 10 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9705603 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70034",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70034.lean"
+  },
+  {
+    "id": "L-meta-70044",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 10 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9706626 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70044",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70044.lean"
+  },
+  {
+    "id": "L-meta-70076",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 10 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9739394 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70076",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70076.lean"
+  },
+  {
+    "id": "L-meta-70098",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 6 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 9741537 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70098",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70098.lean"
+  },
+  {
+    "id": "L-meta-70105",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 10 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 10786976 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70105",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70105.lean"
+  },
+  {
+    "id": "L-meta-70181",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 8 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 11768993 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70181",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70181.lean"
+  },
+  {
+    "id": "L-meta-70255",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 6 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 11902179 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70255",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70255.lean"
+  },
+  {
+    "id": "L-meta-70398",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 9 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 15995011 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70398",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70398.lean"
+  },
+  {
+    "id": "L-meta-70460",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 7 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 16032993 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_70460",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_70460.lean"
+  },
+  {
+    "id": "L-meta-72178",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.FanInTwo C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 11 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 22656353 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_72178",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_72178.lean"
+  },
+  {
+    "id": "L-meta-73459",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C \u2227\n  C.size \u2264 9 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 5) (j : Fin 5) => Nat.testBit 24618209 (5 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_73459",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_73459.lean"
+  },
+  {
+    "id": "L-meta-76305",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 14 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 21231567179 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_76305",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_76305.lean"
+  },
+  {
+    "id": "L-meta-76433",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 16 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 67951279370 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_76433",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_76433.lean"
+  },
+  {
+    "id": "L-meta-76502",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 14 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 829702313 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_76502",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_76502.lean"
+  },
+  {
+    "id": "L-meta-80316",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 14 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 22954967618 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_80316",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_80316.lean"
+  },
+  {
+    "id": "L-meta-80328",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 15 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 11534680834 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_80328",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_80328.lean"
+  },
+  {
+    "id": "L-meta-80622",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 16 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 13009154740 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_80622",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_80622.lean"
+  },
+  {
+    "id": "L-meta-80900",
+    "statement": "\u2203 C : PEqualNP.CircuitLowerBounds.Circuit,\n  PEqualNP.MetaComplexity.Monotone2 C \u2227\n  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2227\n  C.size \u2264 15 \u2227\n  PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 1885488332 (6 * i.val + j.val)) C",
+    "module": "PEqualNP.Outside.L_meta_80900",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_80900.lean"
+  },
+  {
+    "id": "L-meta-86777",
+    "statement": "\u2200 s : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => Nat.testBit (4008241320 * 2 ^ 32 + 3969958016) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)) s \u2192 \u2203 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2227 C.size \u2264 s \u2227 \u2200 x : Fin 6 \u2192 Bool, C.eval (List.ofFn x) = Nat.testBit (4008241320 * 2 ^ 32 + 3969958016) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)",
+    "module": "PEqualNP.Outside.L_meta_86777",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_86777.lean"
+  },
+  {
+    "id": "L-meta-87139",
+    "statement": "\u2200 s : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => Nat.testBit (4008241856 * 2 ^ 32 + 3941130368) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)) s \u2192 \u2203 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2227 C.size \u2264 s \u2227 \u2200 x : Fin 6 \u2192 Bool, C.eval (List.ofFn x) = Nat.testBit (4008241856 * 2 ^ 32 + 3941130368) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)",
+    "module": "PEqualNP.Outside.L_meta_87139",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_87139.lean"
+  },
+  {
+    "id": "L-meta-91938",
+    "statement": "\u2200 s : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => Nat.testBit (3939035272 * 2 ^ 32 + 3904938112) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)) s \u2192 \u2203 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2227 C.size \u2264 s \u2227 \u2200 x : Fin 6 \u2192 Bool, C.eval (List.ofFn x) = Nat.testBit (3939035272 * 2 ^ 32 + 3904938112) (\u2211 i : Fin 6, if x i then 2 ^ (i : \u2115) else 0)",
+    "module": "PEqualNP.Outside.L_meta_91938",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "file": "lean/PEqualNP/Outside/L_meta_91938.lean"
+  }
+]
