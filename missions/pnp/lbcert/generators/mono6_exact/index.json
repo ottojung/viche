@@ -1,0 +1,105 @@
+{
+  "revision": "5be7797892c5de7fd1d7252bc1249132ed4e8caa",
+  "facts": [
+    {
+      "table": 17215835175424933888,
+      "n": 6,
+      "lower": 10,
+      "upper": 10,
+      "source": "lean/PEqualNP/Outside/V_meta_79237__k10.lean",
+      "blob": "d254cbe0bc61c57e5d82e9a7f827d26b42559976",
+      "kind": "exact",
+      "bytes": 208943
+    },
+    {
+      "table": 16764834918856435840,
+      "n": 6,
+      "lower": 11,
+      "upper": 11,
+      "source": "lean/PEqualNP/Outside/V_meta_77171__k11.lean",
+      "blob": "562468e7958f68f0b13d4facdcab853a37a4628e",
+      "kind": "exact",
+      "bytes": 243211
+    },
+    {
+      "table": 16764834918856960000,
+      "n": 6,
+      "lower": 10,
+      "upper": 10,
+      "source": "lean/PEqualNP/Outside/V_meta_77172__k10.lean",
+      "blob": "4cb0070af3db45a6bec7f048bef4ca5f9bf196f8",
+      "kind": "exact",
+      "bytes": 367507
+    },
+    {
+      "table": 17215267861781072000,
+      "n": 6,
+      "lower": 12,
+      "upper": 12,
+      "source": "lean/PEqualNP/Outside/V_meta_79348__k12.lean",
+      "blob": "c8804e0733df8191c54cf6fc4c286a9c1d6ce589",
+      "kind": "exact",
+      "bytes": 237974
+    },
+    {
+      "table": 16927037073247488000,
+      "n": 6,
+      "lower": 11,
+      "upper": 11,
+      "source": "lean/PEqualNP/Outside/V_meta_78567__k11.lean",
+      "blob": "5dd9a32329b8836f649761a9f38da7b476a07209",
+      "kind": "exact",
+      "bytes": 244556
+    },
+    {
+      "table": 16927037348126959616,
+      "n": 6,
+      "lower": 11,
+      "upper": 11,
+      "source": "lean/PEqualNP/Outside/V_meta_78301__k11.lean",
+      "blob": "920f2ebde3d5f4ed185626add21bbdf2aef6a9bb",
+      "kind": "exact",
+      "bytes": 241640
+    },
+    {
+      "table": 17213013828518846592,
+      "n": 6,
+      "lower": 12,
+      "upper": 12,
+      "source": "lean/PEqualNP/Outside/V_meta_78967__k12.lean",
+      "blob": "6f598a3bd44c767cd5ac1211ab307d4714ca7b77",
+      "kind": "exact",
+      "bytes": 245224
+    },
+    {
+      "table": 18446461409008746216,
+      "n": 6,
+      "lower": 12,
+      "upper": 12,
+      "source": "lean/PEqualNP/Outside/V_meta_79268__k12.lean",
+      "blob": "dd376ffb2bd507d4acb1b8d95c7cfb2014a8b30c",
+      "kind": "exact",
+      "bytes": 248063
+    },
+    {
+      "table": 17215265628398077952,
+      "n": 6,
+      "lower": 11,
+      "upper": 11,
+      "source": "lean/PEqualNP/Outside/V_meta_78598__k11.lean",
+      "blob": "805b8c47a48ac526e983786d83d4224f69e44576",
+      "kind": "exact",
+      "bytes": 509083
+    },
+    {
+      "table": 18369895808706865280,
+      "n": 6,
+      "lower": 14,
+      "upper": 14,
+      "source": "lean/PEqualNP/Outside/V_meta_79874__k14.lean",
+      "blob": "a97b0ad5b7d698f4149bce649998c3fbfdd64194",
+      "kind": "exact",
+      "bytes": 413613
+    }
+  ]
+}
