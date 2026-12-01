@@ -73,21 +73,57 @@ class Tests(unittest.TestCase):
                 self.assertEqual(exact_target.offers(snap,{},self.now,True,limit=5),fresh[:5])
 
     def test_old_probe_history_survives_multiple_desk_cooldowns(self):
-        ids=[f"L-meta-{i}" for i in range(100,120)]
+        ids=[f"L-meta-{i}" for i in range(100,160)]
         cat={g:dict(id=g,kind="ordinary",offerable_now=True,held_now=False,pr_open=0) for g in ids}
-        snap=dict(self.snap,gaps={g:dict(held=0,parallel=1,points=120-i) for i,g in enumerate(ids)})
+        snap=dict(self.snap,gaps={g:dict(held=0,parallel=1,points=160-i) for i,g in enumerate(ids)})
         mem={};observed=[]
         def probe(gids,diagnostic=None):
             observed.extend(gids)
             return {g:1 for g in gids}
-        with patch.object(exact_target,"catalogue",return_value=cat),patch.object(exact_target.freshness,"recent",return_value={}),patch.object(exact_target,"local_eligible",return_value=True),patch.object(exact_target,"identity",side_effect=lambda q:q["id"]),patch.object(exact_target,"ordinary_source",return_value=True),patch.object(ready,"directory") as ordinary,patch.object(exact_target,"directory") as value_dir,patch.object(exact_target.competition,"observe",side_effect=probe):
+        with patch.object(exact_target,"catalogue",return_value=cat),patch.object(exact_target.freshness,"recent",return_value={}),patch.object(exact_target,"local_eligible",return_value=True),patch.object(exact_target,"identity",side_effect=lambda q:q["id"]),patch.object(exact_target,"ordinary_source",return_value=True),patch.object(ready,"directory") as ordinary,patch.object(exact_target,"directory") as value_dir,patch.object(exact_target.competition,"observe",side_effect=probe),patch.object(exact_target,"probe_hint",return_value=True):
             ordinary.return_value.glob.return_value=[Path(g+".status") for g in ids]
             value_dir.return_value.glob.return_value=[]
             for step in range(4):
                 now=self.now+step*1801
                 self.assertIsNone(exact_target.choose(dict(snap,observed=now),mem,now))
             self.assertEqual(observed,ids)
-            self.assertEqual(len(mem["exact_unit_probed"]),20)
+            self.assertEqual(len(mem["exact_unit_probed"]),60)
+
+    def test_probe_hint_rejects_unusable_old_stock(self):
+        key=(True,0,False,0,0,GID)
+        q=dict(id=GID,kind="ordinary")
+        root=ready.directory();root.mkdir(parents=True,exist_ok=True)
+        (root/(GID+".status")).write_text("unsupported")
+        (root/(GID+".lean")).write_text("placeholder")
+        self.assertFalse(exact_target.probe_hint(key,q))
+        (root/(GID+".status")).write_text("generated")
+        self.assertTrue(exact_target.probe_hint(key,q))
+        (root/(GID+".lean")).unlink()
+        self.assertFalse(exact_target.probe_hint(key,q))
+
+    def test_rival_first_wider_probe_avoids_contested_source_validation(self):
+        ids=[f"L-meta-{i}" for i in range(100,115)]
+        q=[((True,0,False,0,0,g),dict(id=g)) for g in ids]
+        mem={}
+        def validate_one(key,row):
+            self.assertEqual(row["id"],ids[-1])
+            return key,dict(gid=row["id"],value=False,identity="fixture")
+        with patch.object(exact_target,"pending",return_value=q),patch.object(exact_target,"probe_hint",return_value=True),patch.object(exact_target.competition,"observe",return_value={g:int(g!=ids[-1]) for g in ids}) as obs,patch.object(exact_target,"materialize",side_effect=validate_one) as valid:
+            target=exact_target.choose(self.snap,mem,self.now)
+        self.assertEqual(target["gid"],ids[-1])
+        obs.assert_called_once_with(ids,diagnostic={})
+        self.assertEqual(valid.call_count,1)
+        self.assertEqual(len(mem["exact_unit_probed"]),14)
+
+    def test_zero_rival_invalid_stock_does_not_block_valid_candidate(self):
+        ids=["L-meta-1","L-meta-2"]
+        q=[((True,0,False,0,0,g),dict(id=g)) for g in ids]
+        mem={}
+        def check(key,row):
+            return None if row["id"]==ids[0] else (key,dict(gid=row["id"],value=False,identity="fixture"))
+        with patch.object(exact_target,"pending",return_value=q),patch.object(exact_target,"probe_hint",return_value=True),patch.object(exact_target.competition,"observe",return_value=dict.fromkeys(ids,0)),patch.object(exact_target,"materialize",side_effect=check):
+            self.assertEqual(exact_target.choose(self.snap,mem,self.now)["gid"],ids[1])
+        self.assertEqual(mem["exact_unit_probed"][ids[0]],self.now)
 
     def test_no_unknown_or_contested(self):
         for counts in ({},{GID:1},{GID:False}):
