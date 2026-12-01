@@ -8,6 +8,8 @@ import signal
 import subprocess
 import sys
 import time
+import re
+import urllib.request
 from . import config, state
 
 FRESH = 120
@@ -125,6 +127,53 @@ def ensure(mirror, require_fresh=False):
     raise GitError("upstream mirror refresh pending; retry later")
 
 
+def public_head(upstream):
+    """Read the exact main ref of the already identity-pinned public upstream.
+
+    No credential is sent. This is only a cheap reference probe; changed
+    objects are always obtained via the existing locked Git fetch.
+    Unknown URLs, redirects, API errors and malformed data fall back to Git.
+    """
+    m=re.fullmatch(r"https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9_.-]+)\.git", upstream)
+    if not m:
+        return None
+    from . import github
+    try:
+        if m[1]!=github.repository_name(config.UPSTREAM_ID):
+            return None
+        url="https://api.github.com/repos/"+m[1]+"/git/ref/heads/main"
+        req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json",
+            "User-Agent":"Viche-PnP-mirror","Cache-Control":"no-cache"})
+        with urllib.request.urlopen(req,timeout=8) as response:
+            if response.geturl()!=url or response.status!=200:
+                return None
+            raw=response.read(16385)
+        if len(raw)>16384:
+            return None
+        data=json.loads(raw)
+        obj=data.get("object")
+        if data.get("ref")!="refs/heads/main" or not isinstance(obj,dict) or obj.get("type")!="commit":
+            return None
+        sha=obj.get("sha")
+        return sha if isinstance(sha,str) and re.fullmatch(r"[0-9a-f]{40}",sha) else None
+    except (OSError,ValueError,AttributeError,TypeError,github.GitHubError,subprocess.SubprocessError):
+        return None
+
+
+def probe_head(upstream):
+    sha=public_head(upstream)
+    if sha is not None:
+        return sha,"public-ref-api"
+    remote=checked(["git","-c","protocol.version=2","ls-remote",upstream,"refs/heads/main"],30)
+    lines=remote.splitlines()
+    if len(lines)!=1 or len(lines[0].split())!=2:
+        raise RuntimeError("upstream main reference unavailable")
+    advertised,ref=lines[0].split()
+    if ref!="refs/heads/main" or not re.fullmatch(r"[0-9a-f]{40}",advertised):
+        raise RuntimeError("invalid upstream main reference")
+    return advertised,"git-ls-remote"
+
+
 def refresh(mirror, upstream, fork):
     try:
         with lock():
@@ -140,12 +189,15 @@ def refresh(mirror, upstream, fork):
             old=current(mirror)
             failures=int(previous.get("failures",0))
             write_report(status="refreshing",started_at=start,previous_revision=old,failures=failures)
+            stage="reserve"
             try:
                 fs=os.statvfs(cache())
                 if fs.f_bavail*fs.f_frsize<12*GIB:
                     raise OSError("mirror refresh deferred below 12 GiB reserve")
                 if not (Path(mirror)/"HEAD").exists():
+                    stage="clone"
                     checked(["git","clone","--bare","--quiet",fork,str(mirror)],600,8*GIB)
+                stage="setup"
                 gd=["git","--git-dir="+str(mirror)]
                 # Prevent caller-triggered automatic GC from competing with the
                 # explicitly managed mirror maintenance operation.
@@ -157,22 +209,22 @@ def refresh(mirror, upstream, fork):
                 args += [upstream,"+refs/heads/main:"+REF]
                 # A remote HEAD probe is cheap. Do not fetch a corpus which
                 # we already hold at the same verified reference.
-                remote=checked(["git","ls-remote",upstream,"refs/heads/main"],30)
-                lines=remote.splitlines()
-                if len(lines)!=1 or len(lines[0].split())!=2:
-                    raise RuntimeError("upstream main reference unavailable")
-                advertised,ref=lines[0].split()
-                if ref!="refs/heads/main" or len(advertised)!=40 or any(c not in "0123456789abcdef" for c in advertised):
-                    raise RuntimeError("invalid upstream main reference")
+                stage="probe"
+                probe_started=time.monotonic()
+                advertised,probe_method=probe_head(upstream)
+                probe_seconds=round(time.monotonic()-probe_started,3)
                 if advertised!=old:
+                    stage="fetch"
                     checked(args,900,8*GIB)
+                stage="verify"
                 revision=current(mirror)
                 if not revision:raise RuntimeError("missing fetched main")
-                result={"status":"ok","revision":revision,"started_at":start,"finished_at":time.time(),"failures":0}
+                result={"status":"ok","revision":revision,"started_at":start,"finished_at":time.time(),"failures":0,
+                        "probe_method":probe_method,"probe_seconds":probe_seconds}
             except (OSError,RuntimeError,TimeoutError) as exc:
                 failures=min(failures+1,10)
                 result={"status":"deferred","previous_revision":current(mirror),
-                        "started_at":start,"finished_at":time.time(),"reason":str(exc)[-500:],
+                        "started_at":start,"finished_at":time.time(),"reason":str(exc)[-500:],"stage":stage,
                         "failures":failures,"next_retry_at":time.time()+min(1800,90*2**(failures-1))}
             write_report(**result)
             return result

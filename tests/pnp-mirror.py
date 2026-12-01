@@ -40,6 +40,57 @@ class MirrorTest(unittest.TestCase):
                         mirror.ensure(dest,True)
                     self.assertEqual(launch.call_count,2)
 
+    def test_pinned_public_ref_probe_and_fallback(self):
+        import json
+        from missions.pnp import github
+        from unittest.mock import MagicMock
+        url="https://github.com/owner/repo.git"
+        api="https://api.github.com/repos/owner/repo/git/ref/heads/main"
+        sha="a"*40
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.geturl.return_value=api;response.status=200
+        response.read.return_value=json.dumps({"ref":"refs/heads/main","object":{"type":"commit","sha":sha}}).encode()
+        with patch.object(github,"repository_name",return_value="owner/repo") as identity,patch.object(mirror.urllib.request,"urlopen",return_value=response) as get,patch.object(mirror,"checked") as gitprobe:
+            self.assertEqual(mirror.probe_head(url),(sha,"public-ref-api"))
+            identity.assert_called_once_with(config.UPSTREAM_ID)
+            req=get.call_args.args[0]
+            self.assertEqual(req.full_url,api)
+            self.assertIsNone(req.get_header("Authorization"))
+            gitprobe.assert_not_called()
+            for bad in (b"{}",b"null",b"[]",b"x"*16385,json.dumps({"ref":"refs/heads/other","object":{"type":"commit","sha":sha}}).encode()):
+                response.read.return_value=bad
+                gitprobe.return_value=sha+"\trefs/heads/main"
+                self.assertEqual(mirror.probe_head(url),(sha,"git-ls-remote"))
+            response.geturl.return_value=api+"-redirect"
+            self.assertIsNone(mirror.public_head(url))
+        with patch.object(github,"repository_name",return_value="owner/different"),patch.object(mirror.urllib.request,"urlopen") as get:
+            self.assertIsNone(mirror.public_head(url));get.assert_not_called()
+
+    def test_refresh_probe_and_fetch_stages(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs,patch.object(mirror,"current",return_value="a"*40),patch.object(mirror,"checked") as run:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                with patch.object(mirror,"probe_head",side_effect=TimeoutError("probe")):
+                    self.assertEqual(mirror.refresh(repo,"fixture","fixture")["stage"],"probe")
+                mirror.write_report(status="deferred",failures=1)
+                def checked(args,*a,**kw):
+                    if "fetch" in args:raise TimeoutError("fetch")
+                    return ""
+                run.side_effect=checked
+                with patch.object(mirror,"probe_head",return_value=("b"*40,"public-ref-api")):
+                    self.assertEqual(mirror.refresh(repo,"fixture","fixture")["stage"],"fetch")
+                mirror.write_report(status="deferred",failures=1)
+                run.side_effect=None;run.reset_mock()
+                with patch.object(mirror,"probe_head",return_value=("a"*40,"public-ref-api")):
+                    report=mirror.refresh(repo,"fixture","fixture")
+                    self.assertEqual(report["probe_method"],"public-ref-api")
+                    self.assertEqual(report["status"],"ok")
+                    self.assertFalse(any("fetch" in c.args[0] for c in run.call_args_list))
+
     def test_fork_sync_fixed_ref_and_backoff(self):
         from missions.pnp import github
         rev="a"*40; old="b"*40
