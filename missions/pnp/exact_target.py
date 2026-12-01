@@ -189,8 +189,24 @@ def probe_hint(key,q):
     return not key[0] and fastlane.concrete(q)
 
 
+# Seconds between direct rival probes. One probe covers up to EXACT_BATCH units,
+# so a faster cadence is the main lever for being first on a fresh wave.
+PROBE_GAP=15
+
+
 def choose(snapshot,mem,now,fresh_only=False):
-    if now-mem.get("last_competition_probe",0)<30:return None
+    """Best single target (kept for callers that claim one unit per tick)."""
+    found=choose_all(snapshot,mem,now,fresh_only)
+    return found[0] if found else None
+
+
+def choose_all(snapshot,mem,now,fresh_only=False):
+    """Every viable, rival-free target from one probe, best first.
+
+    The caller claims as many as it has free lease slots; a wave of fresh
+    units is otherwise leased one per tick while rivals take the rest.
+    """
+    if now-mem.get("last_competition_probe",0)<PROBE_GAP:return []
     # Catalogue zeroes can be hours out of date. Do not parse and validate
     # large candidate files for already-contested units before checking PRs.
     # One bounded query widens coverage without adding a request to the desk.
@@ -198,7 +214,7 @@ def choose(snapshot,mem,now,fresh_only=False):
     for key,q in pending(snapshot,mem,now,fresh_only):
         if probe_hint(key,q):options.append((key,q))
         if len(options)>=competition.EXACT_BATCH:break
-    if not options:return None
+    if not options:return []
     ids=[q["id"] for _,q in options]
     mem["last_competition_probe"]=now
     diagnostic={}
@@ -222,11 +238,8 @@ def choose(snapshot,mem,now,fresh_only=False):
             probed[gid]=now
             continue
         viable.append(item)
-        # Pending order is optimistic. Once a stocked candidate is found,
-        # later candidates cannot outrank it.
-        if item[0]==key:break
-    if not viable:return None
-    return dict(min(viable,key=lambda x:x[0])[1],rival_observed=now)
+    viable.sort(key=lambda x:x[0])
+    return [dict(item,rival_observed=now) for _,item in viable]
 
 
 def recheck(target,snapshot,now):

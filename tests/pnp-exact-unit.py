@@ -146,6 +146,18 @@ class Tests(unittest.TestCase):
             self.assertEqual(exact_target.choose(self.snap,mem,self.now)["gid"],ids[1])
         self.assertEqual(mem["exact_unit_probed"][ids[0]],self.now)
 
+    def test_choose_all_returns_every_rival_free_unit_best_first(self):
+        ids=["L-meta-%d"%i for i in range(1,6)]
+        q=[((False,i,False,0,0,g),dict(id=g)) for i,g in enumerate(ids)]
+        mem={}
+        counts={g:(1 if g==ids[1] else 0) for g in ids}
+        with patch.object(exact_target,"pending",return_value=q),patch.object(exact_target,"probe_hint",return_value=True),patch.object(exact_target.competition,"observe",return_value=counts),patch.object(exact_target,"materialize",side_effect=lambda key,row:(key,dict(gid=row["id"],value=False,identity="x"))):
+            found=exact_target.choose_all(self.snap,mem,self.now)
+        self.assertEqual([t["gid"] for t in found],[ids[0]]+ids[2:])
+        self.assertTrue(all(t["rival_observed"]==self.now for t in found))
+        # The probe cadence is the faster one but still enforced.
+        self.assertEqual(exact_target.choose_all(self.snap,mem,self.now+exact_target.PROBE_GAP-1),[])
+
     def test_no_unknown_or_contested(self):
         for counts in ({},{GID:1},{GID:False}):
             mem={}

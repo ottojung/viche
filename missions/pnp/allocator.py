@@ -221,9 +221,9 @@ def fill(d, mem, now, snapshot):
             and snapshot.get("complete") and len(cli.held_records())<desk.lease_limit()):
         old_target=competition.fallback_target(ready.offers(snapshot,mem,now,uncontested=True),mem,now)
     from . import exact_target
-    unit=None
+    units=[]
     if not urgent and not old_target and len(cli.held_records())<desk.lease_limit():
-        unit=exact_target.choose(snapshot,mem,now,fresh_only=batch)
+        units=exact_target.choose_all(snapshot,mem,now,fresh_only=batch)
     with cli.acquisition_lock():
         for _ in range(desk.lease_limit()):
             held=cli.held_records()
@@ -238,8 +238,8 @@ def fill(d, mem, now, snapshot):
                 if desk.retry_until()>time.time():break
                 # One targeted miss per tick; ordinary can use remaining
                 # capacity, but never spin against a server cooldown.
-            if unit is not None:
-                target,unit=unit,None
+            if units:
+                target=units.pop(0)
                 gid=target["gid"]
                 mem.setdefault("exact_unit_probed",{})[gid]=now
                 if exact_target.recheck(target,snapshot,time.time()):
