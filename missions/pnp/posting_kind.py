@@ -104,8 +104,14 @@ def choose(mem, snapshot, now):
         preferred = "refute"
     else:
         return None
+    # Exploration costs a lease on the unmatched lane. When that lane has no
+    # matches at all in a real sample and the preferred lane is mostly
+    # matched, explore one request in 16 instead of one in four.
+    loser_match, loser_n = (nm, n) if preferred == "prove" else (pm, p)
+    win_match, win_n = (pm, p) if preferred == "prove" else (nm, n)
+    period = 16 if loser_match == 0 and win_match * 2 >= win_n else 4
     counter = mem.get("posting_kind_counter", 0)
-    if type(counter) is not int or not 0 <= counter < 4:
+    if type(counter) is not int or not 0 <= counter < period:
         counter = 0
-    mem["posting_kind_counter"] = (counter + 1) % 4
-    return preferred if counter < 3 else None
+    mem["posting_kind_counter"] = (counter + 1) % period
+    return preferred if counter < period - 1 else None

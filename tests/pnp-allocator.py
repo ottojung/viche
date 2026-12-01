@@ -131,7 +131,8 @@ class Tests(unittest.TestCase):
         snap={"complete":True,"observed":NOW,"ordinary":100,"offerable":100}
         d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
         self.assertEqual(len(allocator.fill(d,{},NOW,snap)),5)
-        self.assertEqual(d.kinds,["prove","prove","prove",None,"prove"])
+        # 58% matched vs 0%: exploration drops to one request in sixteen.
+        self.assertEqual(d.kinds,["prove"]*5)
         self.assertIsNone(posting_kind.choose({},dict(snap,observed=NOW+200),NOW+200))
         self.assertIsNone(posting_kind.choose({},dict(snap,complete=False),NOW))
         state.atomic_write(posting_kind.path(),json.dumps(dict(observed,refute_match=1200)))
@@ -157,6 +158,11 @@ class Tests(unittest.TestCase):
         mem={}
         self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
                          ["prove","prove","prove",None])
+        extreme=dict(observed,prove=100,prove_match=60)
+        state.atomic_write(posting_kind.path(),json.dumps(extreme))
+        mem2={}
+        self.assertEqual([posting_kind.choose(mem2,snap,NOW) for _ in range(16)],
+                         ["prove"]*15+[None])
         state.atomic_write(posting_kind.path(),json.dumps(dict(
             observed,prove_match=0,refute_match=24)))
         self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
