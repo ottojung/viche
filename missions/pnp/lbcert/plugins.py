@@ -50,11 +50,16 @@ def fingerprint(gen):
     h=hashlib.sha256()
     parent=Path(gen).parent
     files=[p for p in sorted(parent.rglob("*")) if p.is_file() and p.suffix in (".py",".json",".c",".lean")]
-    if parent.name in ("onenot_candidates", "monosix"):
+    if parent.name in ("onenot_candidates", "monosix", "monosixdeep"):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("onenot.py","biclique.py","lsearch.c","screen_binary.py"))
-        if parent.name=="monosix":
+        if parent.name in ("monosix","monosixdeep"):
             files.extend([helper/"monosix.py", helper/"monotone_witness.py", helper/"dontcare.py", parent.parent.parent/"lbparse.py"])
+    if parent.name=="monosixdeep":
+        files.append(parent.parent/"monosix"/"template.lean")
+    if parent.name=="rowsrep":
+        files.extend(p for p in sorted((parent.parent/"lb4x4").rglob("*"))
+                     if p.is_file() and p.suffix in (".py",".json",".c",".lean"))
     if parent.name=="cofactor_lb":
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("monosix.py","monotone_witness.py","onenot.py","dontcare.py"))
@@ -132,7 +137,10 @@ def families_of(statement, found=None):
 
 
 def family_of(statement, found=None):
-    matches = list(families_of(statement, found))
+    return route_identity(list(families_of(statement, found)))
+
+
+def route_identity(matches):
     if not matches:
         return None
     if len(matches) == 1:

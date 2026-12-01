@@ -231,7 +231,7 @@ def gen_plugin(g, name, sha, timeout=None):
     """A town-written local plugin: generate and validate, then check only in bound workspaces."""
     import plugins
     from missions.pnp import state, support, validate, fastlane, ledger
-    from missions.pnp.lbcert import ready
+    from missions.pnp.lbcert import ready, cache_policy
     gid = g['id']
     sf = os.path.join(CANDS, gid + '.stmt')
     open(sf, 'w').write(g['statement'])
@@ -264,23 +264,27 @@ def gen_plugin(g, name, sha, timeout=None):
     except (OSError,validate.InvalidCandidate) as e:
         write_status(gid,'failed plugin %s %s invalid %s'%(name,sha,str(e)[:120]))
         return
+    if engine not in dict(routes) or plugins.quarantined(engine):
+        write_status(gid,'failed plugin %s %s invalid provider'%(name,sha))
+        return
+    generated=cache_policy.success_marker('generated',routes,engine,data)
     rec=state.load(gid)
     if support.active(rec) and rec['statement']==g['statement']:
         os.replace(out+'.gen',out)
-        write_status(gid,'generated plugin %s %s secs=%.0f'%(name,sha,time.time()-t0))
+        write_status(gid,generated+' secs=%.0f'%(time.time()-t0))
         fastlane.submit_ready(gid)
         return
     from missions.pnp.lbcert import checklocal
     crc, res = checklocal.check(out + '.gen', g['module'])
     if crc == 2:
         os.replace(out + '.gen', out)
-        write_status(gid, 'generated plugin %s %s check deferred' % (name, sha))
+        write_status(gid, generated+' check deferred')
         log('plugin', name, gid, 'check deferred', res.get('status'))
         return
     if crc == 0:
         os.replace(out + '.gen', out)
         recorded = ready.record(gid,dict(res,status='ok',compiled=True),data)
-        write_status(gid, 'ok plugin %s %s managed-local compiled secs=%.0f' % (name, sha, time.time() - t0))
+        write_status(gid, cache_policy.success_marker('ok',routes,engine,data)+' managed-local compiled secs=%.0f'%(time.time()-t0))
         if recorded:
             lease_now(gid)
     else:
@@ -306,6 +310,10 @@ def check_prepared(g):
     except (OSError,validate.InvalidCandidate) as e:
         log('prepared validation refused',gid,str(e)[:160]);return
     if ready.verified(gid):
+        return
+    from missions.pnp.lbcert import cache_policy
+    if not cache_policy.eligible(gid,status(gid) or "",g["statement"],data):
+        log("prepared stale plugin provenance",gid)
         return
     code,result=checklocal.check(path,g['module'],timeout=600)
     if code==0:
@@ -336,6 +344,9 @@ def fresh(gid, plugin_sha=None):
         return True
     if st.startswith('deferred plugin '):
         return retryable(gid)
+    from missions.pnp.lbcert import cache_policy
+    if cache_policy.needs_regeneration(gid,st,plugin_sha,Path(CANDS)/(gid+".lean")):
+        return True
     # Older releases sent mono/one-NOT statements to the lower-bound-only
     # assembler and wrote generic unsupported records. Give newly routed
     # plugins exactly one chance; their versioned result replaces that record.
@@ -562,7 +573,8 @@ def main():
                             # Ordinary lower bounds have their own pool. Only
                             # try an alternative plugin after that pool declines.
                             st = status(g['id']) or ''
-                            if st.split(' ')[0] not in ('unsupported', 'toobig', 'failed'):
+                            if (st.split(' ')[0] not in ('unsupported', 'toobig', 'failed')
+                                    and not st.startswith(('generated plugin ','ok plugin '))):
                                 continue
                         if batch_active and batch.claimed(g,batch_fallback):
                             continue
