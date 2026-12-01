@@ -24,6 +24,13 @@ class Tests(unittest.TestCase):
         rows=[pr(1,"Prove L-meta-1 (edge_detect_prove)"),
               pr(2,"L-meta-10"),pr(3,"L-meta-1-2"),pr(4,"L-meta-1")]
         self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":4,"nodes":rows}})),{"L-meta-1":2})
+    def test_wide_exact_batch_still_checks_every_alias(self):
+        ids=[f"L-meta-{i}" for i in range(1,17)]
+        rows={f"a{i}":dict(issueCount=0,nodes=[]) for i in range(15)}
+        del rows["a7"]
+        out=c.observe(ids,self.req(rows))
+        self.assertEqual(out,{g:0 for i,g in enumerate(ids[:15]) if i!=7})
+
     def test_wrong_identity(self):
         self.assertEqual(c.observe(["L-meta-1"],lambda *a:{"id":1,"full_name":"test/repo"}),{})
     def test_unknown_never_acquire_and_paced(self):

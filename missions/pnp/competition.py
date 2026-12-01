@@ -10,6 +10,7 @@ import subprocess
 from . import config, github
 
 MAX_BATCH = 5
+EXACT_BATCH = 15
 
 
 def _gh(*args):
@@ -24,7 +25,7 @@ def matches_title(title, gid):
 
 
 def observe(gids, request=None, diagnostic=None):
-    gids = list(dict.fromkeys(g for g in gids if config.GAP_ID_RE.fullmatch(g)))[:MAX_BATCH]
+    gids = list(dict.fromkeys(g for g in gids if config.GAP_ID_RE.fullmatch(g)))[:EXACT_BATCH]
     if not gids:
         return {}
     req = request or _gh

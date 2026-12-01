@@ -112,16 +112,14 @@ def identity(q):
                                      ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
 
 
-def offers(snapshot,mem,now,fresh_only=False,limit=None):
-    """Return the same priority order, optionally validating only the needed prefix."""
-    from . import fastlane, value_fast
+def pending(snapshot,mem,now,fresh_only=False):
+    """Cheap optimistic rank; only candidates can enter a direct rival probe."""
     seen=freshness.recent(now)
     stock={p.stem for p in directory().glob("*.json")}
     ordinary={p.stem for p in ready.directory().glob("*.status")}
     if not (seen or stock or ordinary):return []
     cat=catalogue(now)
-    out=[];pending=[]
-    if limit is not None and limit<=0:return []
+    out=[]
     probed=mem.setdefault("exact_unit_probed",{})
     probed={g:v for g,v in probed.items()
             if type(v) in (int,float) and 0<=now-v<PROBE_HISTORY_SECONDS}
@@ -132,53 +130,101 @@ def offers(snapshot,mem,now,fresh_only=False,limit=None):
         if now-probed.get(gid,0)<120:continue
         points=snapshot.get("gaps",{}).get(gid,{}).get("points")
         points=points if type(points) is int else 0
-        # Optimistically assume stock is valid. The only possible rank change
-        # after validation is to the worse (not-stocked) bucket.
+        # Optimistic stock rank. Invalid source can only make the rank worse.
         key=(gid not in seen,-seen.get(gid,0),False,probed.get(gid,0),-points,gid)
-        pending.append((key,q))
-    for key,q in sorted(pending,key=lambda x:x[0]):
-        gid=q["id"]
-        if limit is not None and len(out)>=limit and key>out[-1][0]:
-            break
-        try:
-            isvalue=q.get("kind")=="value"
-            stocked=(value_source(q) is not None if isvalue else ordinary_source(q))
-            if not stocked:
-                if gid not in seen:continue
-                if isvalue:
-                    if not value_fast.supports(q):continue
-                elif not fastlane.concrete(q):continue
-            item=dict(gid=gid,value=isvalue,identity=identity(q))
-        except (ValueError,TypeError,KeyError,validate.InvalidCandidate):continue
-        out.append((key[:2]+(not stocked,)+key[3:],item))
+        out.append((key,q))
+    return sorted(out,key=lambda x:x[0])
+
+
+def materialize(key,q):
+    """Never acquire merely because a catalogue row or stock marker exists."""
+    from . import fastlane, value_fast
+    gid=q["id"]
+    try:
+        isvalue=q.get("kind")=="value"
+        stocked=(value_source(q) is not None if isvalue else ordinary_source(q))
+        if not stocked:
+            if key[0]:return None
+            if isvalue:
+                if not value_fast.supports(q):return None
+            elif not fastlane.concrete(q):return None
+        item=dict(gid=gid,value=isvalue,identity=identity(q))
+    except (ValueError,TypeError,KeyError,validate.InvalidCandidate):return None
+    return key[:2]+(not stocked,)+key[3:],item
+
+
+def offers(snapshot,mem,now,fresh_only=False,limit=None):
+    """Return the same validated priority order, optionally bounded."""
+    if limit is not None and limit<=0:return []
+    out=[]
+    for key,q in pending(snapshot,mem,now,fresh_only):
+        if limit is not None and len(out)>=limit and key>out[-1][0]:break
+        item=materialize(key,q)
+        if item is None:continue
+        out.append(item)
         if limit is not None:
             out.sort(key=lambda x:x[0])
             del out[limit:]
     return [item for _,item in sorted(out,key=lambda x:x[0])]
 
 
+def probe_hint(key,q):
+    """Cheap exclusion of status-only refusals; never authorization to claim."""
+    from . import fastlane, value_fast
+    gid=q["id"]
+    if q.get("kind")=="value":
+        root=directory()
+        paths=(root/(gid+".json"),root/(gid+".lean"))
+        if all(p.is_file() and not p.is_symlink() for p in paths):return True
+        return not key[0] and value_fast.supports(q)
+    root=ready.directory()
+    try:
+        marker=root/(gid+".status")
+        source=root/(gid+".lean")
+        if (not marker.is_symlink() and not source.is_symlink() and source.is_file()
+                and marker.read_text().split()[0] in ("ok","generated")):return True
+    except (OSError,ValueError,IndexError):pass
+    return not key[0] and fastlane.concrete(q)
+
+
 def choose(snapshot,mem,now,fresh_only=False):
     if now-mem.get("last_competition_probe",0)<30:return None
-    options=offers(snapshot,mem,now,fresh_only,limit=competition.MAX_BATCH)
+    # Catalogue zeroes can be hours out of date. Do not parse and validate
+    # large candidate files for already-contested units before checking PRs.
+    # One bounded query widens coverage without adding a request to the desk.
+    options=[]
+    for key,q in pending(snapshot,mem,now,fresh_only):
+        if probe_hint(key,q):options.append((key,q))
+        if len(options)>=competition.EXACT_BATCH:break
     if not options:return None
+    ids=[q["id"] for _,q in options]
     mem["last_competition_probe"]=now
     diagnostic={}
     started=time.monotonic()
-    counts=competition.observe([q["gid"] for q in options],diagnostic=diagnostic)
+    counts=competition.observe(ids,diagnostic=diagnostic)
     from . import ledger
     ledger.mark("exact_unit_observation","ordinary",
-                targets=[q["gid"] for q in options],counts=counts,
-                reason=diagnostic.get("reason","unknown"),
+                targets=ids,counts=counts,reason=diagnostic.get("reason","unknown"),
                 seconds=round(time.monotonic()-started,3),
                 snapshot_age=round(time.time()-snapshot["observed"],3))
     probed=mem.setdefault("exact_unit_probed",{})
-    for q in options:
-        gid=q["gid"]
-        # Rotate through candidates, including unknown responses, instead of
-        # spending every probe on the same five already-contested units.
+    for gid in ids:
         if type(counts.get(gid)) is not int or counts[gid]!=0:probed[gid]=now
-    return next((dict(q,rival_observed=now) for q in options
-                 if type(counts.get(q["gid"])) is int and counts[q["gid"]]==0),None)
+    viable=[]
+    for key,q in options:
+        gid=q["id"]
+        if type(counts.get(gid)) is not int or counts[gid]!=0:continue
+        item=materialize(key,q)
+        if item is None:
+            # Do not let corrupt old stock monopolize every probe.
+            probed[gid]=now
+            continue
+        viable.append(item)
+        # Pending order is optimistic. Once a stocked candidate is found,
+        # later candidates cannot outrank it.
+        if item[0]==key:break
+    if not viable:return None
+    return dict(min(viable,key=lambda x:x[0])[1],rival_observed=now)
 
 
 def recheck(target,snapshot,now):
