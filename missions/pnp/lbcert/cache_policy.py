@@ -30,6 +30,22 @@ def success_marker(kind,routes,used,data):
             f"provider_version={provider_version} digest={hashlib.sha256(data).hexdigest()}")
 
 
+def hint(status):
+    """Cheap candidate hint, never proof authority or a substitute for eligible."""
+    if status.split()[:1] not in (["ok"],["generated"]):
+        return False
+    parts=fields(status)
+    if not parts:
+        return True
+    if len(parts)<4:
+        return False
+    meta=attributes(parts)
+    return bool(meta.get("provider") and meta.get("provider_version")
+                and HEX.fullmatch(meta.get("digest",""))
+                and not plugins.quarantined(parts[2])
+                and not plugins.quarantined(meta["provider"]))
+
+
 def eligible(gid,status,statement,data):
     if not isinstance(data,bytes):
         return False

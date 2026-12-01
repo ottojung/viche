@@ -101,6 +101,27 @@ class Tests(unittest.TestCase):
         (root/(GID+".lean")).unlink()
         self.assertFalse(exact_target.probe_hint(key,q))
 
+    def test_exact_stock_checks_shared_provenance_before_validation(self):
+        from missions.pnp.lbcert import cache_policy
+        q=dict(id=GID,kind="ordinary",statement="True")
+        key=(True,0,False,0,0,GID)
+        root=ready.directory();root.mkdir(parents=True,exist_ok=True)
+        marker=root/(GID+".status");source=root/(GID+".lean")
+        raw=b"candidate";source.write_bytes(raw)
+        routes=[("fixture","version")]
+        with patch.object(cache_policy.plugins,"families_of",return_value=routes),patch.object(cache_policy.ready,"verified",return_value=None),patch.object(exact_target.validate,"validate") as validate:
+            marker.write_text("generated plugin nonmono6 obsolete")
+            self.assertFalse(exact_target.probe_hint(key,q))
+            self.assertFalse(exact_target.ordinary_source(q))
+            validate.assert_not_called()
+            marker.write_text(cache_policy.success_marker("generated",routes,"fixture",raw))
+            self.assertTrue(exact_target.probe_hint(key,q))
+            self.assertTrue(exact_target.ordinary_source(q))
+            validate.assert_called_once_with(q,raw)
+            source.write_bytes(b"changed")
+            self.assertFalse(exact_target.ordinary_source(q))
+            validate.assert_called_once_with(q,raw)
+
     def test_rival_first_wider_probe_avoids_contested_source_validation(self):
         ids=[f"L-meta-{i}" for i in range(100,115)]
         q=[((True,0,False,0,0,g),dict(id=g)) for g in ids]
