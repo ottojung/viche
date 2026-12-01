@@ -1,4 +1,15 @@
-# Duality numerical transfer experiment
+# Formal circuit duality and numerical transfer
+
+**Update 2026-11-30:** Dual.lean proves size-preserving duality for
+nonconstant Boolean functions in the actual upstream circuit model, including
+invalid wire reads, empty gates and NOT with ignored operands. Checked via
+the managed local Lean compiler; axiom report propext, Classical.choice,
+Quot.sound only. Upstream pin edba470a175983cd895ec800304f282f92fb65b8.
+The numerical census below predates this theorem. Each complete emitted
+certificate still needs its own validation, acquisition and publication.
+The helper is adapted from Apache-2.0 upstream LadderDual.lean.
+
+## Earlier numerical experiment
 
 2026-11-29. Follow-up to operator value-exact census d7a13d3e.
 Use Boolean dual D(f)(x) = NOT f(NOT x). For a well-formed circuit,
