@@ -1,0 +1,2953 @@
+{
+  "cost": 55,
+  "gates": [
+    [
+      1,
+      0,
+      16
+    ],
+    [
+      1,
+      1,
+      17
+    ],
+    [
+      1,
+      32,
+      33
+    ],
+    [
+      1,
+      2,
+      18
+    ],
+    [
+      1,
+      34,
+      35
+    ],
+    [
+      1,
+      3,
+      19
+    ],
+    [
+      1,
+      36,
+      37
+    ],
+    [
+      1,
+      4,
+      20
+    ],
+    [
+      1,
+      5,
+      21
+    ],
+    [
+      1,
+      39,
+      40
+    ],
+    [
+      1,
+      6,
+      22
+    ],
+    [
+      1,
+      41,
+      42
+    ],
+    [
+      1,
+      7,
+      23
+    ],
+    [
+      1,
+      43,
+      44
+    ],
+    [
+      0,
+      38,
+      45
+    ],
+    [
+      1,
+      8,
+      24
+    ],
+    [
+      1,
+      9,
+      25
+    ],
+    [
+      1,
+      47,
+      48
+    ],
+    [
+      1,
+      10,
+      26
+    ],
+    [
+      1,
+      49,
+      50
+    ],
+    [
+      1,
+      11,
+      27
+    ],
+    [
+      1,
+      51,
+      52
+    ],
+    [
+      1,
+      12,
+      28
+    ],
+    [
+      1,
+      13,
+      29
+    ],
+    [
+      1,
+      54,
+      55
+    ],
+    [
+      1,
+      14,
+      30
+    ],
+    [
+      1,
+      56,
+      57
+    ],
+    [
+      1,
+      15,
+      31
+    ],
+    [
+      1,
+      58,
+      59
+    ],
+    [
+      0,
+      53,
+      60
+    ],
+    [
+      1,
+      46,
+      61
+    ],
+    [
+      1,
+      38,
+      45
+    ],
+    [
+      1,
+      53,
+      60
+    ],
+    [
+      0,
+      63,
+      64
+    ],
+    [
+      1,
+      62,
+      65
+    ],
+    [
+      1,
+      32,
+      39
+    ],
+    [
+      1,
+      47,
+      67
+    ],
+    [
+      1,
+      54,
+      68
+    ],
+    [
+      1,
+      33,
+      40
+    ],
+    [
+      1,
+      48,
+      70
+    ],
+    [
+      1,
+      55,
+      71
+    ],
+    [
+      0,
+      69,
+      72
+    ],
+    [
+      1,
+      35,
+      42
+    ],
+    [
+      1,
+      50,
+      74
+    ],
+    [
+      1,
+      57,
+      75
+    ],
+    [
+      1,
+      37,
+      44
+    ],
+    [
+      1,
+      52,
+      77
+    ],
+    [
+      1,
+      59,
+      78
+    ],
+    [
+      0,
+      76,
+      79
+    ],
+    [
+      1,
+      73,
+      80
+    ],
+    [
+      1,
+      69,
+      72
+    ],
+    [
+      1,
+      76,
+      79
+    ],
+    [
+      0,
+      82,
+      83
+    ],
+    [
+      1,
+      81,
+      84
+    ],
+    [
+      1,
+      66,
+      85
+    ]
+  ],
+  "output": 86,
+  "attempts": [
+    {
+      "cuts": [
+        73,
+        82
+      ],
+      "round": 1,
+      "seconds": 2.7008428093977273,
+      "status": "unknown",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 8,
+      "divisors": 70,
+      "k": 6,
+      "care": 56
+    },
+    {
+      "cuts": [
+        80,
+        83
+      ],
+      "round": 1,
+      "seconds": 3.1608537719585,
+      "status": "unknown",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 8,
+      "divisors": 70,
+      "k": 6,
+      "care": 56
+    },
+    {
+      "cuts": [
+        61,
+        64
+      ],
+      "round": 1,
+      "seconds": 15.731258104089648,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 8,
+      "divisors": 70,
+      "k": 6,
+      "care": 56
+    },
+    {
+      "cuts": [
+        46,
+        63
+      ],
+      "round": 1,
+      "seconds": 11.49990651011467,
+      "status": "timeout",
+      "rows": 36,
+      "iterations": 2,
+      "removed": 8,
+      "divisors": 70,
+      "k": 6,
+      "care": 56
+    },
+    {
+      "cuts": [
+        43,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.4731054878793657,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        49,
+        68
+      ],
+      "round": 1,
+      "seconds": 1.4259739047847688,
+      "status": "unsat",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        34,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.7270173309370875,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        36,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.46089039370417595,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        36,
+        74
+      ],
+      "round": 1,
+      "seconds": 0.619021616410464,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        34,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.6020717108622193,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        49,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.25434603821486235,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        43,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.6946817240677774,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        41,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.48303459770977497,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        43,
+        74
+      ],
+      "round": 1,
+      "seconds": 0.26898275036364794,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        36,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.29711005091667175,
+      "status": "unsat",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        41,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.46899189427495,
+      "status": "unsat",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 68,
+      "k": 3,
+      "care": 67
+    },
+    {
+      "cuts": [
+        41,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.07889632694423199,
+      "status": "unsat",
+      "rows": 28,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 59
+    },
+    {
+      "cuts": [
+        45,
+        70
+      ],
+      "round": 1,
+      "seconds": 1.0584713211283088,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        41,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.732545088045299,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        43,
+        75
+      ],
+      "round": 1,
+      "seconds": 1.4119176813401282,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        56,
+        69
+      ],
+      "round": 1,
+      "seconds": 2.113433978985995,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        43,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.8401249749585986,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        51,
+        68
+      ],
+      "round": 1,
+      "seconds": 1.458300270140171,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        34,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.03220363613218069,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 59
+    },
+    {
+      "cuts": [
+        45,
+        77
+      ],
+      "round": 1,
+      "seconds": 0.9650657079182565,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        51,
+        75
+      ],
+      "round": 1,
+      "seconds": 0.7645541997626424,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        34,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.06819653697311878,
+      "status": "unsat",
+      "rows": 26,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 59
+    },
+    {
+      "cuts": [
+        45,
+        67
+      ],
+      "round": 1,
+      "seconds": 1.4567387611605227,
+      "status": "unsat",
+      "rows": 39,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        51,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.8237785659730434,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        45,
+        74
+      ],
+      "round": 1,
+      "seconds": 1.0873285508714616,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        38,
+        67
+      ],
+      "round": 1,
+      "seconds": 1.9190319189801812,
+      "status": "unsat",
+      "rows": 41,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        36,
+        75
+      ],
+      "round": 1,
+      "seconds": 1.2991748759523034,
+      "status": "unsat",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        41,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.0329868127591908,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 59
+    },
+    {
+      "cuts": [
+        41,
+        69
+      ],
+      "round": 1,
+      "seconds": 1.0576378116384149,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        43,
+        68
+      ],
+      "round": 1,
+      "seconds": 1.3105240962468088,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        34,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.9666067939251661,
+      "status": "unsat",
+      "rows": 33,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        56,
+        72
+      ],
+      "round": 1,
+      "seconds": 1.602562022395432,
+      "status": "unsat",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        36,
+        68
+      ],
+      "round": 1,
+      "seconds": 1.2179220970720053,
+      "status": "unsat",
+      "rows": 41,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        36,
+        71
+      ],
+      "round": 1,
+      "seconds": 1.0546723599545658,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 77
+    },
+    {
+      "cuts": [
+        38,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.8151640291325748,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        34,
+        69
+      ],
+      "round": 1,
+      "seconds": 2.4752974449656904,
+      "status": "unsat",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        49,
+        72
+      ],
+      "round": 1,
+      "seconds": 2.5212037353776395,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        38,
+        77
+      ],
+      "round": 1,
+      "seconds": 1.723810677882284,
+      "status": "unsat",
+      "rows": 39,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        38,
+        74
+      ],
+      "round": 1,
+      "seconds": 1.768083079252392,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        49,
+        69
+      ],
+      "round": 1,
+      "seconds": 1.513026381842792,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 68,
+      "k": 4,
+      "care": 75
+    },
+    {
+      "cuts": [
+        38,
+        71
+      ],
+      "round": 1,
+      "seconds": 1.7498504049144685,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        45,
+        68
+      ],
+      "round": 1,
+      "seconds": 2.792888926807791,
+      "status": "unknown",
+      "rows": 41,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        38,
+        75
+      ],
+      "round": 1,
+      "seconds": 1.43932660901919,
+      "status": "unknown",
+      "rows": 38,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        53,
+        75
+      ],
+      "round": 1,
+      "seconds": 0.6595856249332428,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        43,
+        76
+      ],
+      "round": 1,
+      "seconds": 1.6691853809170425,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        58,
+        69
+      ],
+      "round": 1,
+      "seconds": 2.381774998269975,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        58,
+        76
+      ],
+      "round": 1,
+      "seconds": 6.829388624057174,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        45,
+        78
+      ],
+      "round": 1,
+      "seconds": 4.280175095889717,
+      "status": "unknown",
+      "rows": 39,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        45,
+        75
+      ],
+      "round": 1,
+      "seconds": 3.3921720208600163,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        58,
+        72
+      ],
+      "round": 1,
+      "seconds": 3.8913720068521798,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        51,
+        72
+      ],
+      "round": 1,
+      "seconds": 9.699679251294583,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        45,
+        71
+      ],
+      "round": 1,
+      "seconds": 8.866042010020465,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        43,
+        72
+      ],
+      "round": 1,
+      "seconds": 2.7220774851739407,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        53,
+        78
+      ],
+      "round": 1,
+      "seconds": 6.253570104017854,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        38,
+        68
+      ],
+      "round": 1,
+      "seconds": 2.690680874977261,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        36,
+        69
+      ],
+      "round": 1,
+      "seconds": 3.618965716101229,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        38,
+        78
+      ],
+      "round": 1,
+      "seconds": 4.7939067599363625,
+      "status": "unknown",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        51,
+        76
+      ],
+      "round": 1,
+      "seconds": 2.668079542927444,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        51,
+        69
+      ],
+      "round": 1,
+      "seconds": 2.5851899590343237,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        53,
+        68
+      ],
+      "round": 1,
+      "seconds": 1.3079229439608753,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        36,
+        72
+      ],
+      "round": 1,
+      "seconds": 6.243024559225887,
+      "status": "unknown",
+      "rows": 39,
+      "iterations": 3,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        53,
+        71
+      ],
+      "round": 1,
+      "seconds": 9.106669251807034,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        43,
+        69
+      ],
+      "round": 1,
+      "seconds": 11.611886101774871,
+      "status": "timeout",
+      "rows": 41,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        36,
+        76
+      ],
+      "round": 1,
+      "seconds": 4.822447231039405,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 6,
+      "divisors": 68,
+      "k": 5,
+      "care": 87
+    },
+    {
+      "cuts": [
+        53,
+        72
+      ],
+      "round": 1,
+      "seconds": 2.822575388941914,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        38,
+        69
+      ],
+      "round": 1,
+      "seconds": 1.5724340281449258,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        60,
+        79
+      ],
+      "round": 1,
+      "seconds": 1.5332841468043625,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        53,
+        76
+      ],
+      "round": 1,
+      "seconds": 1.581115186214447,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        60,
+        76
+      ],
+      "round": 1,
+      "seconds": 2.2876773020252585,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        53,
+        79
+      ],
+      "round": 1,
+      "seconds": 3.356444542761892,
+      "status": "unknown",
+      "rows": 53,
+      "iterations": 4,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        45,
+        72
+      ],
+      "round": 1,
+      "seconds": 1.2485394920222461,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        38,
+        72
+      ],
+      "round": 1,
+      "seconds": 1.1274369708262384,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        45,
+        69
+      ],
+      "round": 1,
+      "seconds": 1.3738506203517318,
+      "status": "unknown",
+      "rows": 42,
+      "iterations": 3,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        53,
+        69
+      ],
+      "round": 1,
+      "seconds": 1.7685887631960213,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        38,
+        76
+      ],
+      "round": 1,
+      "seconds": 1.6679330440238118,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        45,
+        76
+      ],
+      "round": 1,
+      "seconds": 1.255541322287172,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        60,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.7911534029990435,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        60,
+        69
+      ],
+      "round": 1,
+      "seconds": 0.9984931391663849,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        45,
+        79
+      ],
+      "round": 1,
+      "seconds": 3.0379300587810576,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        38,
+        79
+      ],
+      "round": 1,
+      "seconds": 3.139764545019716,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 2,
+      "removed": 7,
+      "divisors": 68,
+      "k": 6,
+      "care": 99
+    },
+    {
+      "cuts": [
+        53,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.13846023613587022,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        60,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.11214885301887989,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        49,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.06641497369855642,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        34,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.07333350460976362,
+      "status": "unsat",
+      "rows": 34,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        56,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.07743959268555045,
+      "status": "unsat",
+      "rows": 33,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        62,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.1001211148686707,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 77,
+      "k": 3,
+      "care": 48
+    },
+    {
+      "cuts": [
+        65,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.08608639100566506,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 74,
+      "k": 3,
+      "care": 144
+    },
+    {
+      "cuts": [
+        63,
+        69
+      ],
+      "round": 1,
+      "seconds": 0.15368480328470469,
+      "status": "unsat",
+      "rows": 41,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        46,
+        79
+      ],
+      "round": 1,
+      "seconds": 0.1595474029891193,
+      "status": "unsat",
+      "rows": 34,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        61,
+        79
+      ],
+      "round": 1,
+      "seconds": 0.14550563786178827,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        34,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.11709640501067042,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        56,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.059581882786005735,
+      "status": "unsat",
+      "rows": 22,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        41,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.08067156560719013,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        61,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.19172508362680674,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        60,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.24464849196374416,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        64,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.10882451198995113,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 76,
+      "k": 3,
+      "care": 96
+    },
+    {
+      "cuts": [
+        65,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.08766048680990934,
+      "status": "unsat",
+      "rows": 28,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        63,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.08195633813738823,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 74,
+      "k": 3,
+      "care": 144
+    },
+    {
+      "cuts": [
+        61,
+        69
+      ],
+      "round": 1,
+      "seconds": 0.1784253641963005,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        62,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.13736235396936536,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 76,
+      "k": 3,
+      "care": 96
+    },
+    {
+      "cuts": [
+        38,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.19923942908644676,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        64,
+        69
+      ],
+      "round": 1,
+      "seconds": 0.12196181435137987,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        64,
+        76
+      ],
+      "round": 1,
+      "seconds": 0.17821785993874073,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        38,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.13841215055435896,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        38,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.14993586065247655,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        38,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.12505848612636328,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        45,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.1326627917587757,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        62,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.1602172632701695,
+      "status": "unsat",
+      "rows": 33,
+      "iterations": 4,
+      "removed": 4,
+      "divisors": 77,
+      "k": 3,
+      "care": 48
+    },
+    {
+      "cuts": [
+        49,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.06018588785082102,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        65,
+        74
+      ],
+      "round": 1,
+      "seconds": 0.06771347485482693,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        65,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.11678197467699647,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 74,
+      "k": 3,
+      "care": 144
+    },
+    {
+      "cuts": [
+        46,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.15060096513479948,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        53,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.1669633542187512,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        63,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.480832795612514,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        65,
+        77
+      ],
+      "round": 1,
+      "seconds": 0.3308303067460656,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        64,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.08066780120134354,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 74,
+      "k": 3,
+      "care": 144
+    },
+    {
+      "cuts": [
+        61,
+        84
+      ],
+      "round": 1,
+      "seconds": 2.6702377828769386,
+      "status": "unsat",
+      "rows": 25,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 75,
+      "k": 3,
+      "care": 72
+    },
+    {
+      "cuts": [
+        62,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.2830579401925206,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 76,
+      "k": 3,
+      "care": 96
+    },
+    {
+      "cuts": [
+        45,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.2497504400089383,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        64,
+        79
+      ],
+      "round": 1,
+      "seconds": 0.222871873062104,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        63,
+        79
+      ],
+      "round": 1,
+      "seconds": 0.3485540668480098,
+      "status": "unsat",
+      "rows": 40,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        45,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.21603919193148613,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        63,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.09980227565392852,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 76,
+      "k": 3,
+      "care": 96
+    },
+    {
+      "cuts": [
+        46,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.10779207060113549,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 75,
+      "k": 3,
+      "care": 72
+    },
+    {
+      "cuts": [
+        61,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.1255576671101153,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 77,
+      "k": 3,
+      "care": 48
+    },
+    {
+      "cuts": [
+        62,
+        70
+      ],
+      "round": 1,
+      "seconds": 0.06463184533640742,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        53,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.16101720416918397,
+      "status": "unsat",
+      "rows": 37,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        65,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.18862868007272482,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 75,
+      "k": 3,
+      "care": 72
+    },
+    {
+      "cuts": [
+        62,
+        77
+      ],
+      "round": 1,
+      "seconds": 0.04849568801000714,
+      "status": "unsat",
+      "rows": 21,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        46,
+        76
+      ],
+      "round": 1,
+      "seconds": 0.09932516375556588,
+      "status": "unsat",
+      "rows": 33,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        60,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.15968297561630607,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        60,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.0644654631614685,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        63,
+        76
+      ],
+      "round": 1,
+      "seconds": 0.08409228827804327,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        45,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.10357848601415753,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        65,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.04544999776408076,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        62,
+        67
+      ],
+      "round": 1,
+      "seconds": 0.03266092203557491,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        53,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.09927974967285991,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        46,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.08949818694964051,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 77,
+      "k": 3,
+      "care": 48
+    },
+    {
+      "cuts": [
+        64,
+        72
+      ],
+      "round": 1,
+      "seconds": 0.1079522930085659,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 72,
+      "k": 3,
+      "care": 118
+    },
+    {
+      "cuts": [
+        65,
+        80
+      ],
+      "round": 1,
+      "seconds": 0.11909671174362302,
+      "status": "unsat",
+      "rows": 30,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 75,
+      "k": 3,
+      "care": 72
+    },
+    {
+      "cuts": [
+        62,
+        74
+      ],
+      "round": 1,
+      "seconds": 0.07201041514053941,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 56
+    },
+    {
+      "cuts": [
+        41,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.04480747599154711,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 4,
+      "divisors": 71,
+      "k": 3,
+      "care": 84
+    },
+    {
+      "cuts": [
+        61,
+        76
+      ],
+      "round": 1,
+      "seconds": 0.13582839211449027,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        46,
+        69
+      ],
+      "round": 1,
+      "seconds": 0.11385198310017586,
+      "status": "unsat",
+      "rows": 39,
+      "iterations": 4,
+      "removed": 4,
+      "divisors": 73,
+      "k": 3,
+      "care": 60
+    },
+    {
+      "cuts": [
+        51,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.02385573275387287,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        36,
+        37
+      ],
+      "round": 1,
+      "seconds": 0.02356295194476843,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 63
+    },
+    {
+      "cuts": [
+        62,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.1772668561898172,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    },
+    {
+      "cuts": [
+        63,
+        75
+      ],
+      "round": 1,
+      "seconds": 0.037692125886678696,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        61,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.045978070236742496,
+      "status": "unsat",
+      "rows": 28,
+      "iterations": 3,
+      "removed": 3,
+      "divisors": 73,
+      "k": 2,
+      "care": 48
+    },
+    {
+      "cuts": [
+        64,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.02479662699624896,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        43,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.027655460871756077,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        51,
+        82
+      ],
+      "round": 1,
+      "seconds": 0.028734924271702766,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        63,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.02608772972598672,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        46,
+        75
+      ],
+      "round": 1,
+      "seconds": 0.024555572774261236,
+      "status": "unsat",
+      "rows": 32,
+      "iterations": 3,
+      "removed": 3,
+      "divisors": 65,
+      "k": 2,
+      "care": 54
+    },
+    {
+      "cuts": [
+        65,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.5504797496832907,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 71,
+      "k": 4,
+      "care": 102
+    },
+    {
+      "cuts": [
+        58,
+        84
+      ],
+      "round": 1,
+      "seconds": 0.3174561900086701,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 5,
+      "divisors": 71,
+      "k": 4,
+      "care": 102
+    },
+    {
+      "cuts": [
+        65,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.37619382701814175,
+      "status": "unsat",
+      "rows": 42,
+      "iterations": 4,
+      "removed": 5,
+      "divisors": 71,
+      "k": 4,
+      "care": 102
+    },
+    {
+      "cuts": [
+        36,
+        83
+      ],
+      "round": 1,
+      "seconds": 0.04642128711566329,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        59,
+        78
+      ],
+      "round": 1,
+      "seconds": 0.054700403939932585,
+      "status": "unsat",
+      "rows": 27,
+      "iterations": 3,
+      "removed": 3,
+      "divisors": 70,
+      "k": 2,
+      "care": 63
+    },
+    {
+      "cuts": [
+        62,
+        71
+      ],
+      "round": 1,
+      "seconds": 0.4479110208339989,
+      "status": "unsat",
+      "rows": 31,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    },
+    {
+      "cuts": [
+        62,
+        75
+      ],
+      "round": 1,
+      "seconds": 2.8699733689427376,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    },
+    {
+      "cuts": [
+        43,
+        84
+      ],
+      "round": 1,
+      "seconds": 3.9153838250786066,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 71,
+      "k": 4,
+      "care": 102
+    },
+    {
+      "cuts": [
+        36,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.044330603908747435,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 65,
+      "k": 2,
+      "care": 54
+    },
+    {
+      "cuts": [
+        64,
+        78
+      ],
+      "round": 1,
+      "seconds": 0.04571400489658117,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        43,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.03747112210839987,
+      "status": "unsat",
+      "rows": 23,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 65,
+      "k": 2,
+      "care": 54
+    },
+    {
+      "cuts": [
+        64,
+        75
+      ],
+      "round": 1,
+      "seconds": 0.04552479414269328,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 72,
+      "k": 2,
+      "care": 100
+    },
+    {
+      "cuts": [
+        54,
+        68
+      ],
+      "round": 1,
+      "seconds": 0.04754124395549297,
+      "status": "unsat",
+      "rows": 24,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 68,
+      "k": 2,
+      "care": 63
+    },
+    {
+      "cuts": [
+        65,
+        75
+      ],
+      "round": 1,
+      "seconds": 3.1407957319170237,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 71,
+      "k": 4,
+      "care": 102
+    },
+    {
+      "cuts": [
+        51,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.5963835930451751,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    },
+    {
+      "cuts": [
+        51,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.03847817191854119,
+      "status": "unsat",
+      "rows": 29,
+      "iterations": 3,
+      "removed": 3,
+      "divisors": 65,
+      "k": 2,
+      "care": 54
+    },
+    {
+      "cuts": [
+        58,
+        73
+      ],
+      "round": 1,
+      "seconds": 0.028959468938410282,
+      "status": "unsat",
+      "rows": 20,
+      "iterations": 2,
+      "removed": 3,
+      "divisors": 65,
+      "k": 2,
+      "care": 54
+    },
+    {
+      "cuts": [
+        43,
+        81
+      ],
+      "round": 1,
+      "seconds": 0.5332310474477708,
+      "status": "unsat",
+      "rows": 36,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    },
+    {
+      "cuts": [
+        58,
+        81
+      ],
+      "round": 1,
+      "seconds": 10.46546284109354,
+      "status": "unsat",
+      "rows": 35,
+      "iterations": 3,
+      "removed": 5,
+      "divisors": 73,
+      "k": 4,
+      "care": 68
+    }
+  ]
+}
