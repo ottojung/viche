@@ -12,6 +12,9 @@ BANNED_DECLARATIONS = (
     "initialize", "macro", "syntax", "notation", "elab", "native_decide",
     "admit", "run_cmd", "run_tac",
 )
+BANNED_CODE = re.compile(r"(?<![\w.])("+"|".join(map(re.escape,BANNED_DECLARATIONS))+r")\b")
+BANNED_COMMENT = re.compile(r"(?<![\w.])("+"|".join(map(re.escape,BANNED_DECLARATIONS+("sorry","axiom")))+r")\b")
+COMMENT_START = re.compile(r"\{-|--")
 BANNED_AXIOM = re.compile(r"(?<![\w.])axiom\b")
 BANNED_SORRY = re.compile(r"(?<![\w.])sorry\b")
 HASH_COMMAND = re.compile(r"(?m)^\s*#")
@@ -35,33 +38,27 @@ def _reject(msg):
 
 
 def strip_comments(text):
-    """Remove -- line comments and {-- -} block comments, preserving lines."""
+    """Preserve the exact legacy comment-strip semantics, scanning spans."""
     out = []
     i = 0
-    n = len(text)
-    block = False
-    while i < n:
-        if block:
-            if text.startswith("-}", i):
-                block = False
-                i += 2
-                continue
-            out.append("\n" if text[i] == "\n" else " ")
-            i += 1
+    while True:
+        m = COMMENT_START.search(text, i)
+        if m is None:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:m.start()])
+        i = m.end()
+        if m.group() == "--":
+            end = text.find("\n", i)
+            if end < 0:
+                return "".join(out)
+            i = end
             continue
-        if text.startswith("{-", i):
-            block = True
-            i += 2
-            continue
-        if text.startswith("--", i):
-            while i < n and text[i] != "\n":
-                i += 1
-            continue
-        out.append(text[i])
-        i += 1
-    if block:
-        _reject("unterminated block comment")
-    return "".join(out)
+        end = text.find("-}", i)
+        if end < 0:
+            _reject("unterminated block comment")
+        out.append("\n".join(" "*len(line) for line in text[i:end].split("\n")))
+        i = end+2
 
 
 def comment_text(text):
@@ -123,8 +120,9 @@ def validate(gap, candidate_bytes):
 
     code = strip_comments(text)
     comments = comment_text(text)
+    found = set(BANNED_COMMENT.findall(comments))
     for word in BANNED_DECLARATIONS + ("sorry", "axiom"):
-        if re.search(r"(?<![\w.])%s\b" % re.escape(word), comments):
+        if word in found:
             _reject("banned word %s in comment" % word)
     if BANNED_SORRY.search(code) or BANNED_SORRY.search(comments):
         _reject("sorry is forbidden")
@@ -132,8 +130,9 @@ def validate(gap, candidate_bytes):
         _reject("new axiom is forbidden")
     if "native_decide" in code or HASH_COMMAND.search(code):
         _reject("command/native_decide is forbidden")
+    found = set(BANNED_CODE.findall(code))
     for word in BANNED_DECLARATIONS:
-        if re.search(r"(?<![\w.])%s\b" % re.escape(word), code):
+        if word in found:
             _reject("forbidden declaration: " + word)
     for m in ANY_OPTION.finditer(code):
         if m.group(1) not in ALLOWED_OPTIONS:
