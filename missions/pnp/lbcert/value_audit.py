@@ -91,11 +91,40 @@ def source_fact(mirror, base, match, census):
     return matches[0]
 
 
+def audit_residual(p, raw, meta, info):
+    """Reconstruct the current reviewed finite-search source byte for byte.
+
+    A matching emitter does not assert Lean checking. The emitted proof must
+    still discharge its lower bounds and witness replay in the normal checker.
+    """
+    from .research.residual5 import emit, library as five
+    from .research.residual6 import library as six
+    try:
+        t = value_research.table_of(p, 6)
+        n = 6
+    except ValueError:
+        t = value_research.table_of(p, 7)
+        n = 7
+    if "PEqualNP.Defs" not in p["imports"] or five.polarity(t,n) is None:
+        raise ValueError("unsupported residual packet")
+    w = witness(raw.decode(), info["value"])
+    for lib in ([five.default()] if n==6 else [five.default(),six.default()]):
+        try:
+            expected_meta, expected, _ = emit.build_value(p,n,w,lib)
+        except (ValueError,validate.InvalidCandidate):
+            continue
+        if expected_meta==meta and expected==raw:
+            return meta,info
+    raise ValueError("not canonical residual bytes")
+
+
 def audit(packet, raw, mirror=None, base=None):
-    """Accept only canonical binary or one-restriction exact-value bytes."""
+    """Accept only reproducible canonical exact-value source bytes."""
     meta, info = identity(packet, raw)
     p = value.packet(packet)
     k = info["value"]
+    if b"-- Adapted from public merged L-meta-27460, Apache-2.0." in raw:
+        return audit_residual(p,raw,meta,info)
     try:
         t = value_research.table_of(p, 6)
     except ValueError:
