@@ -76,3 +76,49 @@ a repeated posting trial. There is no proof-of use and no unheld checker.
 The ordinary publisher and upstream kernel remain the authorities.
 At 06:24 UTC, 119/259 historical offers yielded static binary candidates
 (41.1s search plus 43.75s source generation), not kernel receipts.
+
+### Exact live-set reflection (2026-12-01)
+
+The gate-elimination bound can be too weak even with an optimal constructive
+witness. Reuse the pinned public L-meta-13175 generic finite live-set search
+and binary-cost bridge instead of transferring a separate corpus theorem.
+For an increasing table, exclude circuits using at most k-1 binary gates
+even with free complements. For a nonconstant decreasing table, exclude at
+most k-2 binary gates and prove that an actual NOT is necessary. This matches
+a full replayed k-gate witness. Both polarities require full support.
+
+The untrusted C screen mirrors the exhaustive Lean search tree (including
+duplicate and constant intermediate words, without hash memoization).
+All positive/negative sampled rows are tested against the target in the
+generated theorem; the Lean kernel must independently prove the finite
+exclusion. More adjacent critical pairs strengthen the pruning test.
+A 20,000-node and two-second screen cap keeps this route bounded; timeout,
+limit, found and malformed output never produce a candidate. Neither
+candidate generation nor static validation is a kernel receipt.
+
+Historical experiments, using the repository's checked-in cohorts:
+* 81 seven-input rows with upper strictly above the old gate-elimination
+  floor: 36 static-valid candidates, 31 limit, 14 found. Median successful
+  screen 0.057 seconds; max 17,142 visited nodes.
+* 295 six-input rows unresolved by the earlier restriction census:
+  11 static-valid candidates with lower bounds strictly stronger than the
+  old reported floors; 274 limit, 6 found, 4 unsupported. Median successful
+  screen 0.020 seconds. Six-input packets reconstructed for historical
+  tests are synthetic metadata, not proof of current public availability.
+* Independent Python search cross-checks C on 60 small cases; regression
+  tests cover AND/NAND, exact packet shape, invalid witness, both polarities,
+  finite search controls, and the 16-pair bit-vector substitution collision.
+
+Reproduce (wall-time limits can affect constructive synthesis):
+```sh
+PYTHONPATH=. python3 missions/pnp/lbcert/research/value_seven/bench_live.py 7 /tmp/live7.json --workers 2
+PYTHONPATH=. python3 missions/pnp/lbcert/research/value_seven/bench_live.py 6 /tmp/live6.json --workers 2
+PYTHONPATH=. python3 tests/pnp-live-exact.py
+```
+
+The route is exposed only through ordinary lease-bound research for now.
+The binary-only optimistic posting path and stock audit are unchanged.
+No historical candidates were submitted, and managed Lean evidence is still
+needed before enabling a faster publication route. Generic proof template
+and monotonicity helper provenance and licenses are in the pinned source
+directories; do not bypass the template hashes.

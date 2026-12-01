@@ -95,6 +95,14 @@ def candidate(packet, t, mirror, revision, seconds, binary_only=False, cache=Non
     routes=[]
     if k==b:
         routes.append(("binary",lambda:binary.build(q)))
+    # A capped finite search closes bounds that gate elimination misses.
+    # Keep it out of optimistic fast posting until managed Lean evidence.
+    if not routes and not binary_only and b is not None and seconds>=2 and "PEqualNP.Defs" in p["imports"]:
+        import live_exact
+        result,source=live_exact.candidate(q,seconds=min(2,seconds))
+        detail["live_screen"]=result
+        if source is not None:
+            routes.append(("live-exact",lambda:source))
     if not routes and not binary_only:
         rev,num,facts,skips=accepted(mirror,revision,cache=cache)
         floors=QueryFloors(facts)
