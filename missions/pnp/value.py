@@ -81,6 +81,44 @@ def concrete(p,k):
     return dict(statement=statement,path=path,module=path[5:-5].replace("/","."),value=k)
 
 
+# Only the exact acquired monotone readback matrix statement is supported.
+# Never infer mathematical constraints from a title or a substring.
+_MATRIX_EXACT = re.compile(
+    r"\(∃ C : PEqualNP\.CircuitLowerBounds\.Circuit, PEqualNP\.MetaComplexity\.Monotone2 C ∧ "
+    r"PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack (\d+) C ∧ C\.size ≤ @@VALUE@@ ∧ "
+    r"PEqualNP\.Represents\.Represents \(fun \(i : Fin (\d+)\) \(j : Fin (\d+)\) => Nat\.testBit (\d+) \(\3 \* i\.val \+ j\.val\)\) C\) ∧ "
+    r"\(∀ C : PEqualNP\.CircuitLowerBounds\.Circuit, PEqualNP\.MetaComplexity\.Monotone2 C → "
+    r"PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack \1 C → "
+    r"PEqualNP\.Represents\.Represents \(fun \(i : Fin \2\) \(j : Fin \3\) => Nat\.testBit \4 \(\3 \* i\.val \+ j\.val\)\) C → @@VALUE@@ ≤ C\.size\)"
+)
+
+def structural_floor(p):
+    """Conservative necessary-input bound, not an exact-value oracle.
+
+    A positive cell in a nonfull column forces its row selector into
+    the output cone: without that selector, the positive input is
+    coordinatewise <= a negative input in the same column. A monotone
+    circuit cannot distinguish them in the required direction. The
+    analogous argument forces column selectors. A connected cone
+    with d distinct input leaves and fan-in <=2 has at least d-1 gates,
+    even with sharing, constants, repeated operands and unary gates.
+    """
+    m = _MATRIX_EXACT.fullmatch(" ".join(p["template"].split()))
+    if not m or p.get("value_holes") != 2:
+        return None
+    # Bound conversion and work; unfamiliar/oversize shapes are unchanged.
+    if any(len(x)>20 for x in m.groups()):
+        return None
+    wires,n,c,t=map(int,m.groups())
+    if not (1<=n<=8 and 1<=c<=8 and wires==n+c and t < 1<<(n*c)):
+        return None
+    rows=[(t>>(i*c))&((1<<c)-1) for i in range(n)]
+    cols=[sum(((r>>j)&1)<<i for i,r in enumerate(rows)) for j in range(c)]
+    nr=sum(any((r>>j)&1 and cols[j]!=(1<<n)-1 for j in range(c)) for r in rows)
+    nc=sum(any((v>>i)&1 and rows[i]!=(1<<c)-1 for i in range(n)) for v in cols)
+    return max(0,nr+nc-1)
+
+
 def unbound(rec):
     return bool(rec.get("value_packet") and rec.get("value") is None)
 
@@ -103,6 +141,9 @@ def bind(gid,lease,k,expected_lane=None):
             if any(rec.get(a)!=b for a,b in result.items()):
                 raise ValueError("value already bound; cannot change it on this lease")
             return result
+        floor=structural_floor(p)
+        if floor is not None and k<floor:
+            raise ValueError(f"value below necessary-input lower bound {floor}; remain unbound until justified")
         if rec.get("statement")!=p["template"] or rec.get("path") is not None or rec.get("module") is not None:
             raise ValueError("unbound value metadata changed")
         rec.update(result)

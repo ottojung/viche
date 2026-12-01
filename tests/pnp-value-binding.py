@@ -32,6 +32,56 @@ class ValueTests(unittest.TestCase):
                 return {"gap":packet,"lease":{"id":lease,"expires_at":"2099-01-01T00:00:00Z","terms":{"kind":"value","level":"hard"}}}
         return cli.acquire(SimpleNamespace(hard=True,another=False,kind="value",level="hard",work_lane="research"),Desk(),False)
 
+    @staticmethod
+    def matrix_packet(t=14436261229,n=6,m=6):
+        fn=f"PEqualNP.Represents.Represents (fun (i : Fin {n}) (j : Fin {m}) => Nat.testBit {t} ({m} * i.val + j.val)) C"
+        prefix="PEqualNP.MetaComplexity.Monotone2 C"
+        rb=f"PEqualNP.MetaComplexity.NestedCover.ReadsBack {n+m} C"
+        template=f"(∃ C : PEqualNP.CircuitLowerBounds.Circuit, {prefix} ∧ {rb} ∧ C.size ≤ @@VALUE@@ ∧ {fn}) ∧ (∀ C : PEqualNP.CircuitLowerBounds.Circuit, {prefix} → {rb} → {fn} → @@VALUE@@ ≤ C.size)"
+        return dict(PACKET,template=template,value_max=30)
+
+    def test_matrix_floor_refuses_impossible_binding_without_mutation(self):
+        p=self.matrix_packet()
+        self.assertEqual(value.structural_floor(p),10)
+        self.assertEqual(self.acquire(packet=p),0)
+        before=state.load(GID)
+        with self.assertRaisesRegex(ValueError,"necessary-input lower bound 10"):
+            value.bind(GID,"first",1)
+        self.assertEqual(state.load(GID),before)
+        self.assertTrue(value.unbound(before))
+        # A floor is not a claim that its value is exact.
+        self.assertEqual(value.bind(GID,"first",19)["value"],19)
+
+    def test_matrix_floor_exact_shape_only(self):
+        p=self.matrix_packet()
+        for t in (p["template"].replace("Monotone2","FanInTwo"),
+                  p["template"].replace("ReadsBack 12","ReadsBack 11"),
+                  p["template"].replace("14436261229","14436261230",1),
+                  p["template"].replace("≤ C.size","≥ C.size"),
+                  p["template"].replace("6 * i.val","5 * i.val")):
+            self.assertIsNone(value.structural_floor(dict(p,template=t)))
+        self.assertIsNone(value.structural_floor(PACKET))
+        self.assertEqual(value.structural_floor(self.matrix_packet(0)),0)
+        self.assertEqual(value.structural_floor(self.matrix_packet((1<<36)-1)),0)
+
+    def test_matrix_floor_small_forward_enumeration(self):
+        # Enumerate all monotone 2x2 truth-table circuits through four
+        # gates. Include free missing output false and constant gates.
+        import itertools
+        base=frozenset((0,3,12,5,10))
+        states={base}
+        for k in range(5):
+            for live in states:
+                for t in live:
+                    self.assertLessEqual(value.structural_floor(self.matrix_packet(t,2,2)),k)
+            if k==4:break
+            nxt=set(states)
+            for live in states:
+                for a,b in itertools.combinations_with_replacement(live,2):
+                    for z in (a&b,a|b,0,15):
+                        nxt.add(live|{z})
+            states=nxt
+
     def test_unbound_then_exact_one_way_bind(self):
         self.assertEqual(self.acquire(),0)
         before=state.load(GID);self.assertTrue(value.unbound(before))
