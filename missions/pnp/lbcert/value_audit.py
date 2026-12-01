@@ -92,7 +92,7 @@ def source_fact(mirror, base, match, census):
 
 
 def audit(packet, raw, mirror=None, base=None):
-    """Accept only canonical binary or one-restriction exact-value bytes."""
+    """Accept canonical binary, one-restriction or direct diagonal exact-value bytes."""
     meta, info = identity(packet, raw)
     p = value.packet(packet)
     k = info["value"]
@@ -119,6 +119,22 @@ def audit(packet, raw, mirror=None, base=None):
     if len(hits) != 1 or mirror is None or base is None:
         raise ValueError("ambiguous or unpinned source")
     f = source_fact(mirror, base, hits[0], census)
+    if f["lower"]==k and len(census.active(t,7))==7:
+        # The source hint cannot authorize the map; enumerate all 21 pairs,
+        # check the six-input orbit, and reproduce the exact candidate.
+        orb=census.Orbits();key=orb.canon(f["table"],6)
+        for i in range(7):
+            for j in range(i+1,7):
+                try:
+                    child=emit7.diagonal(t,i,j)
+                    if len(census.active(child,6))!=6 or orb.canon(child,6)!=key:continue
+                    chain=[dict(kind="diagonal",i=i,j=j),
+                           dict(kind="source",table=child,n=6,fact=f)]
+                    expected_meta,expected,_=emit7.build(mirror,base,dict(q,lower=k,chain=chain))
+                except (ValueError,validate.InvalidCandidate):
+                    continue
+                if expected_meta==meta and expected==raw:return meta,info
+        raise ValueError("not canonical pinned diagonal bytes")
     if f["lower"] + 1 != k or len(census.active(t, 7)) != 7:
         raise ValueError("not a single essential restriction bound")
     # A textual source reference is only a search hint. Independently

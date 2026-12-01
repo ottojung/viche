@@ -132,6 +132,28 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     value_audit.audit(p,raw,"fixture","a"*40)
 
+    def test_diagonal_exact_source_requires_replayed_identification(self):
+        from missions.pnp.lbcert import value_audit
+        _,_,_,emit7=value_audit.engines()
+        t=7088620984592498106702533908265664511
+        f={'table': 8786469611110399, 'n': 6, 'lower': 12, 'upper': 12, 'source': 'lean/PEqualNP/Outside/V_meta_77541__k12.lean', 'blob': 'dc2313a1011f7104e10059a344ddcc27ecda01a4', 'kind': 'exact', 'bytes': 244632}
+        w=[[['and', [1, 3]], ['or', [5, 7]], ['and', [0, 8]], ['and', [6, 9]], ['and', [0, 1]], ['and', [3, 5]], ['or', [11, 12]], ['and', [2, 13]], ['or', [10, 14]], ['or', [4, 7]], ['and', [15, 16]], ['not', [17]]], 18]
+        stmt=f"PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 → Bool => ({t} : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x))"
+        p=dict(self.packet,template=stmt+" @@VALUE@@ ∧ ∀ t : ℕ, "+stmt+" t → @@VALUE@@ ≤ t")
+        q=dict(gid=GID,table=t,max=20,imports=p["imports"],template=p["template"],file_form=p["file_form"],value_holes=2,lower=12,upper=12,witness=w,
+               chain=[dict(kind="diagonal",i=0,j=4),dict(kind="source",table=1537266235689893759,n=6,fact=f)])
+        def fixture(mirror,base,fact,root):
+            return "import PEqualNP.Defs\n-- Exact base "+fact["source"]+" blob "+fact["blob"]+".\nnamespace "+root+"\n"
+        with patch.object(emit7,"source",side_effect=fixture),patch.object(value_audit,"source_fact",return_value=f):
+            meta,raw,digest=emit7.build("fixture","a"*40,q)
+            self.assertEqual(value_audit.audit(p,raw,"fixture","a"*40)[0],meta)
+            with self.assertRaises(ValueError):
+                value_audit.audit(p,raw+b"\n","fixture","a"*40)
+            with self.assertRaises(ValueError):
+                emit7.build("fixture","a"*40,dict(q,chain=[dict(kind="diagonal",i=0,j=3),q["chain"][-1]]))
+            with patch.object(value_audit,"source_fact",return_value=dict(f,table=1)):
+                with self.assertRaises(ValueError):value_audit.audit(p,raw,"fixture","a"*40)
+
     def test_stock_reproduces_and_routes_without_receipt(self):
         work=Path(config.STATE_ROOT)
         result,path,k=value_fast.generate(dict(value_packet=self.packet,gap_id=GID),work)

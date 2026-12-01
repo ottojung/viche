@@ -80,6 +80,35 @@ def source(mirror,rev,fact,root):
         '-- Adapted from open-goat/pequalnp-proofs (Apache-2.0).\n'
         '-- Upstream '+fact['source']+' blob '+fact['blob']+'.\nnamespace '+root,1)
 
+def diagonal(t,i,j):
+    """Identify input j with input i and remove coordinate j."""
+    if not 0<=i<j<7:raise ValueError('invalid identification pair')
+    return sum(((t>>((x&((1<<j)-1))|((x>>j)<<(j+1))|(((x>>i)&1)<<j)))&1)<<x for x in range(64))
+
+
+def diagonal_mapping(t,i,j,f):
+    from emit import general_permutation
+    child=diagonal(t,i,j)
+    if f['kind']!='exact' or f['n']!=6 or len(active(child,6))!=6 or len(active(f['table'],6))!=6:
+        raise ValueError('not full-support exact diagonal leaf')
+    pm=general_permutation(child,f['table'],6)
+    return [pm[x if x<j else i if x==j else x-1] for x in range(7)]
+
+
+def diagonal_bound(t,floors,lower,chain):
+    """Direct accepted full-support diagonal leaves, only a stronger floor."""
+    if len(active(t,7))!=7:return lower,chain
+    for i,j in itertools.combinations(range(7),2):
+        child=diagonal(t,i,j)
+        if len(active(child,6))!=6:continue
+        for f in floors.candidates(child,6):
+            if f['kind']!='exact' or f['n']!=6 or f['lower']<=lower or len(active(f['table'],6))!=6:continue
+            diagonal_mapping(t,i,j,f)
+            lower=f['lower']
+            chain=[dict(kind='diagonal',i=i,j=j),dict(kind='source',table=child,n=6,fact=f)]
+    return lower,chain
+
+
 def build(mirror,rev,q):
     t,k=q['table'],q['lower']
     if q['upper']!=k or not q['chain'] or q['chain'][-1]['kind']!='source':
@@ -87,7 +116,8 @@ def build(mirror,rev,q):
     meta=bind(q,k);root=meta['module']+'_aux'
     fact=q['chain'][-1]['fact'];base=source(mirror,rev,fact,root)
     cur=t;cur_s='s';cur_h='h';lines=[]
-    for j,step in enumerate(q['chain'][:-1],1):
+    diagonal_step=q['chain'][0] if len(q['chain'])==2 and q['chain'][0]['kind']=='diagonal' else None
+    for j,step in enumerate([] if diagonal_step else q['chain'][:-1],1):
         z,n,a=compress(cur,7)
         if step['kind']!='restriction' or (z,n)!=(step['table'],step['n']):
             raise ValueError('invalid restriction trace')
@@ -104,9 +134,17 @@ def build(mirror,rev,q):
           f'  change HasCircuitSize 7 (fix (tableFn7 {cur}) {p} {bt}) {ss} at {hh}',
           f'  rw [eq{j}] at {hh}'])
         cur,cur_s,cur_h=new,ss,hh
-    if compress(cur,7)[:2]!=(q['chain'][-1]['table'],q['chain'][-1]['n']):raise ValueError('leaf mismatch')
-    n=fact.get('n',6);p=mapping(cur,fact['table'],n)
-    if fact['lower']+len(q['chain'])-1!=k:raise ValueError('bound arithmetic')
+    n=fact.get('n',6)
+    if diagonal_step:
+        i,j=diagonal_step['i'],diagonal_step['j']
+        child=diagonal(t,i,j)
+        if q['chain'][-1]['table']!=child or q['chain'][-1]['n']!=6 or fact['lower']!=k:
+            raise ValueError('diagonal leaf or bound mismatch')
+        p=diagonal_mapping(t,i,j,fact)
+    else:
+        if compress(cur,7)[:2]!=(q['chain'][-1]['table'],q['chain'][-1]['n']):raise ValueError('leaf mismatch')
+        p=mapping(cur,fact['table'],n)
+        if fact['lower']+len(q['chain'])-1!=k:raise ValueError('bound arithmetic')
     leaf=f'(fun x : Fin {n} → Bool => ({fact["table"]} : ℕ).testBit (tableIndex x))'
     proof=f'Base.exactBase.2 {cur_s} mapped' if fact['kind']=='exact' else f'{fact["lemma"]} {cur_s} mapped'
     if fact['kind']=='internal':
