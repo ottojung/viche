@@ -47,10 +47,18 @@ def normalize(raw, now):
                      "title": item.get("title", "")[:300] if isinstance(item.get("title"), str) else ""}
     total = count(raw.get("open_gaps"))
     return {"observed": now, "source_updated_at": raw.get("updated_at"), "complete": total == len(rows),
+            "issuing": raw.get("issuing") if isinstance(raw.get("issuing"),str) else None,
             "open_gaps": total, "offerable": count(raw.get("offerable_now")),
             "ordinary": count(raw.get("offerable_now_ordinary")),
             "nonvalue": count(raw.get("offerable_now_without_value")),
             "held": count(raw.get("held_now")), "gaps": rows}
+
+
+def issuing_paused(snapshot, now):
+    """Explicit fresh desk pause, independent of completeness or latent counts."""
+    at=snapshot.get("observed")
+    return (snapshot.get("issuing")=="paused" and type(at) in (int,float)
+            and 0<=now-at<=60)
 
 
 def ordinary_count(snapshot, now):
