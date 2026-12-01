@@ -57,6 +57,20 @@ def timestamp(value):
         return None
 
 
+def _concrete_release(row):
+    if row.get("kind") == "value":
+        if row.get("held_now") is not False:
+            return False
+        from . import value
+        try:
+            value.packet(row)
+        except (ValueError, TypeError):
+            return False
+        return True
+    statement = row.get("statement")
+    return isinstance(statement, str) and bool(statement.strip()) and "@@VALUE@@" not in statement
+
+
 def posted_arrivals(doc, now):
     """Positive concrete releases only; a partial catalogue is not absence.
 
@@ -79,8 +93,7 @@ def posted_arrivals(doc, now):
         if (at is not None and 0<=now-at<=300 and at<=updated
                 and r.get("offerable_now") is True
                 and type(r.get("pr_open")) is int and r["pr_open"]==0
-                and isinstance(r.get("statement"),str) and r["statement"].strip()
-                and "@@VALUE@@" not in r["statement"]):
+                and _concrete_release(r)):
             out.append((gid,at))
     return [(gid,at) for gid,at in out if counts[gid]==1]
 
