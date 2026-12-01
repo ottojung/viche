@@ -57,6 +57,29 @@ class Tests(unittest.TestCase):
                 self.assertIsNone(g.solve(p[:3]+(True,p[4])))
             self.assertIsNone(g.parse(t.replace('∑ p ∈ R, c p) = 1','∑ p ∈ R, c p) = 0')))
         self.assertEqual(modes,{True,False})
+    def test_reversed_layout(self):
+        # The desk also posts `rel` first and `hull k rel = rel` last; the
+        # same certificates apply, only the final equality changes direction.
+        q=json.loads((g.HERE/'controls.json').read_text())
+        seen=set()
+        for row in q:
+            t=g.norm(row['statement'])
+            neg=t.startswith('¬ (')
+            body=t[3:-1].strip() if neg else t
+            if body.startswith('(') and body.endswith(')'):body=body[1:-1].strip()
+            i=body.index('let rel :');j=body.rindex('rel = hull ')
+            relp=body[i:j].strip();pre=body[:i].strip();k=body[j:].split()[3]
+            rev='%s %s hull %s rel = rel'%(relp,pre,k)
+            rev=('¬ (%s)'%rev) if neg else rev
+            p0=g.parse(row['statement']);p1=g.parse(rev)
+            self.assertIsNotNone(p1);self.assertEqual(p1[:4],p0[:4]);self.assertTrue(p1[5])
+            self.assertIsNone(g.parse(rev.replace('hull %s rel = rel'%k,'hull %s rel = hull %s rel'%(k,k))))
+            c=g.solve(p1);self.assertIsNotNone(c)
+            fwd=g.emit(row['id'],row['statement'],p0,g.solve(p0))
+            out=g.emit(row['id'],rev,p1,c)
+            self.assertEqual(out.count('.symm'),fwd.count('.symm')-1)
+            seen.add(neg)
+        self.assertEqual(seen,{True,False})
     def test_composite_not_field(self):
         # Nonunit coefficient arithmetic in Z/4 is not Gaussian field division.
         R=(0,3,5,6)

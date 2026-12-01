@@ -19,20 +19,30 @@ def parse(s):
         q=q[3:-1].strip()
     # Some public files include parentheses, but current desk rows do not.
     if q.startswith('(') and q.endswith(')'):q=q[1:-1].strip()
-    m=re.fullmatch(r'let bit : \(k : Nat\) → Bool → ZMod k := fun k v => if v then 1 else 0 '
-        r'let InHull : \(k : Nat\) → Finset \(Fin (\d+) → Bool\) → \(Fin \1 → Bool\) → Prop := fun k R x => '
-        r'∃ c : \(Fin \1 → Bool\) → ZMod k, \(∑ p ∈ R, c p\) = 1 ∧ ∀ i, \(∑ p ∈ R, c p \* bit k \(p i\)\) = bit k \(x i\) '
-        r'let hull : \(k : Nat\) → Finset \(Fin \1 → Bool\) → Finset \(Fin \1 → Bool\) := fun k R => '
-        r'@Finset.filter \(Fin \1 → Bool\) \(fun x => InHull k R x\) \(fun x => Classical.propDecidable \(InHull k R x\)\) Finset.univ '
-        r'let rel : Finset \(Fin \1 → Bool\) := (Finset.univ.filter \(fun p => \(\(∑ i : Fin \1, if p i = true then 2 \^ \(i : Nat\) else 0 : Nat\) ∈ \(\{([0-9, ]*)\} : Finset Nat\) ↔ \(([01]) : Nat\) = 1\)\)) '
-        r'rel = hull ([234]) rel',q)
+    N=r'\(Fin @W@ → Bool\)'
+    PRE=(r'let bit : \(k : Nat\) → Bool → ZMod k := fun k v => if v then 1 else 0 '
+        r'let InHull : \(k : Nat\) → Finset '+N+' → '+N+r' → Prop := fun k R x => '
+        r'∃ c : '+N+r' → ZMod k, \(∑ p ∈ R, c p\) = 1 ∧ ∀ i, \(∑ p ∈ R, c p \* bit k \(p i\)\) = bit k \(x i\) '
+        r'let hull : \(k : Nat\) → Finset '+N+' → Finset '+N+r' := fun k R => '
+        r'@Finset.filter '+N+r' \(fun x => InHull k R x\) \(fun x => Classical.propDecidable \(InHull k R x\)\) Finset.univ ')
+    REL=(r'let rel : Finset '+N+r' := (?P<rel>Finset.univ.filter \(fun p => \(\(∑ i : Fin @W@, if p i = true then 2 \^ \(i : Nat\) else 0 : Nat\) ∈ \(\{(?P<xs>[0-9, ]*)\} : Finset Nat\) ↔ \((?P<b>[01]) : Nat\) = 1\)\)) ')
+    def build(t):
+        # Bind the width at its first literal occurrence; later ones backreference it.
+        return t.replace('@W@',r'(?P<n>\d+)',1).replace('@W@',r'(?P=n)')
+    # Two literal desk layouts. Forward: bit/InHull/hull, rel, `rel = hull k rel`.
+    # Reverse: rel, bit/InHull/hull, `hull k rel = rel` (no .symm in the proof).
+    rev=False
+    m=re.fullmatch(build(PRE+REL+r'rel = hull (?P<k>[234]) rel'),q)
+    if not m:
+        m=re.fullmatch(build(REL+PRE+r'hull (?P<k>[234]) rel = rel'),q)
+        rev=True
     if not m:return None
-    n=int(m[1]);k=int(m[5])
+    n=int(m['n']);k=int(m['k'])
     if not 1<=n<=7:return None
-    xs={int(x) for x in m[3].split(',') if x.strip()}
+    xs={int(x) for x in m['xs'].split(',') if x.strip()}
     if any(x<0 or x>=1<<n for x in xs):return None
-    points=tuple(x for x in range(1<<n) if (x in xs)==(m[4]=='1'))
-    return n,k,points,neg,m[2]
+    points=tuple(x for x in range(1<<n) if (x in xs)==(m['b']=='1'))
+    return (n,k,points,neg,m['rel'])+((True,) if rev else ())
 
 def dot(w,x,k):return sum(a for i,a in enumerate(w) if x>>i&1)%k
 
@@ -97,7 +107,7 @@ def witness(n,k,points):
     return None
 
 def audit(p,cert):
-    n,k,R,neg,_=p
+    n,k,R,neg=p[:4]
     if neg:
         x,co=cert
         return (x not in R and 0<=x<1<<n and
@@ -133,7 +143,7 @@ HELPER_SHA='c7da1fd6573e5e2b049e174dfc0cf1c2f45ee0965446ef9be7a39210ffc903ed'
 
 def emit(gid,statement,p,cert):
     if not re.fullmatch(r'L-lib-\d+',gid) or not audit(p,cert):raise ValueError('bad certificate')
-    n,k,R,neg,rel=p;mod='PEqualNP.Outside.'+gid.replace('-','_');aux=mod+'_aux'
+    n,k,R,neg,rel=p[:5];rev=len(p)>5 and p[5];mod='PEqualNP.Outside.'+gid.replace('-','_');aux=mod+'_aux'
     head='import Mathlib\nimport PEqualNP.Defs\n\nnamespace '+aux+'\n\n'+helpers()+'\n\n'
     head+=f'def relation : Finset (Fin {n} → Bool) := {rel}\n'
     head+=f'def idx (p : Fin {n} → Bool) : Nat := ∑ i : Fin {n}, if p i = true then 2 ^ (i : Nat) else 0\n'
@@ -158,7 +168,7 @@ def pointX : Fin {n} → Bool := fun i => Nat.testBit {x} i.val
 {opt}lemma x_out : pointX ∉ relation := by decide +kernel
 {opt}lemma affine_coord : ∀ i, bitval {k} (pointA i) + bitval {k} (pointB i) - bitval {k} (pointD i) = bitval {k} (pointX i) := by decide +kernel
 """
-            tail=f"  intro h\n  exact {aux}.outside {k} relation pointA pointB pointD pointX a_mem b_mem d_mem x_out affine_coord h.symm\n"
+            tail=f"  intro h\n  exact {aux}.outside {k} relation pointA pointB pointD pointX a_mem b_mem d_mem x_out affine_coord h"+('' if rev else '.symm')+"\n"
         else:
             v=[dict(cs).get(i,0) for i in range(1<<n)]
             head+=f"""
@@ -170,7 +180,7 @@ def coeff (p : Fin {n} → Bool) : ZMod {k} := coeffs.getD (idx p) 0
 {opt}lemma coeff_sum : (∑ p ∈ relation, coeff p) = 1 := by decide +kernel
 {opt}lemma coeff_coord : ∀ i, (∑ p ∈ relation, coeff p * bt {k} (p i)) = bt {k} (point i) := by decide +kernel
 """
-            tail=f'  intro h\n  exact {aux}.not_eq {aux}.relation {aux}.point {aux}.point_out {aux}.coeff {aux}.coeff_sum {aux}.coeff_coord (Eq.symm h)\n'
+            tail=f'  intro h\n  exact {aux}.not_eq {aux}.relation {aux}.point {aux}.point_out {aux}.coeff {aux}.coeff_sum {aux}.coeff_coord '+('h' if rev else '(Eq.symm h)')+'\n'
     else:
         r=len(cert);ws=[list(w) for w,t in cert];ts=[t for w,t in cert]
         head+=f'''
@@ -182,8 +192,12 @@ def T (j : Fin {r}) : ZMod {k} := targets.getD j.val 0
 {opt}lemma forms_hold : ∀ (j : Fin {r}) (p : Fin {n} → Bool), p ∈ relation → (∑ i, W j i * bt {k} (p i)) = T j := by decide +kernel
 {opt}lemma forms_separate : ∀ x : Fin {n} → Bool, (∀ j : Fin {r}, (∑ i, W j i * bt {k} (x i)) = T j) → x ∈ relation := by decide +kernel
 '''
-        tail=f'  exact ({aux}.eq_of_forms {aux}.relation {aux}.W {aux}.T {aux}.forms_hold {aux}.forms_separate).symm\n'
-    return head+f'\nend {aux}\n\nopen {aux} in\n'+opt+f'theorem {mod} : {statement.strip()} := by\n'+tail
+        tail=f'  exact ({aux}.eq_of_forms {aux}.relation {aux}.W {aux}.T {aux}.forms_hold {aux}.forms_separate)'+('' if rev else '.symm')+'\n'
+    stmt=statement.strip()
+    # Lean's `let` saves its column; a first `let` mid-line makes later lines at
+    # column 2 fail to parse. Statement tokens are compared whitespace-free.
+    if rev:stmt=re.sub(r'\A((?:¬ )?\()?\s*',lambda m:(m.group(1) or '')+'\n',stmt)
+    return head+f'\nend {aux}\n\nopen {aux} in\n'+opt+f'theorem {mod} : {stmt} := by\n'+tail
 
 def matches(s):
     # Matching cheap and exact; generation still independently computes proof.
