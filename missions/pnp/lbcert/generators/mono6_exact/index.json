@@ -1,5 +1,5 @@
 {
-  "revision": "5be7797892c5de7fd1d7252bc1249132ed4e8caa",
+  "revision": "48246e6740e03b74bfb09a7a8e2255b8ad36c337",
   "facts": [
     {
       "table": 17215835175424933888,
@@ -100,6 +100,36 @@
       "blob": "a97b0ad5b7d698f4149bce649998c3fbfdd64194",
       "kind": "exact",
       "bytes": 413613
+    },
+    {
+      "table": 18369882640270027432,
+      "n": 6,
+      "lower": 10,
+      "upper": 10,
+      "source": "lean/PEqualNP/Outside/V_meta_77840__k10.lean",
+      "blob": "78e2150afaada2da5240a0bf69a5f097c807002f",
+      "kind": "exact",
+      "bytes": 217251
+    },
+    {
+      "table": 18368189366658459784,
+      "n": 6,
+      "lower": 13,
+      "upper": 13,
+      "source": "lean/PEqualNP/Outside/V_meta_79243__k13.lean",
+      "blob": "a799ee9748560b568e5463a77700c5bfedd56cbb",
+      "kind": "exact",
+      "bytes": 411321
+    },
+    {
+      "table": 18369895533795403944,
+      "n": 6,
+      "lower": 13,
+      "upper": 13,
+      "source": "lean/PEqualNP/Outside/V_meta_79313__k13.lean",
+      "blob": "7fac4c3b9138861620d62a1d33030e70372cd650",
+      "kind": "exact",
+      "bytes": 424053
     }
   ]
 }
