@@ -7,7 +7,7 @@ import argparse,hashlib,itertools,json,re,subprocess,sys
 from pathlib import Path
 from census7 import HERE,TEMPLATE,FULL,audit
 from census import active,compress,restrict
-from emit import read_base,read_exact_base
+from emit import read_base,read_exact_base,rename_exact_namespace,split_scoped_open
 from missions.pnp import validate
 
 def bind(q,k):
@@ -50,10 +50,11 @@ def flexible_exact_base(mirror,rev,fact,root):
     imports=re.findall(r'(?m)^import ([A-Za-z0-9_.]+)$',src)
     prefix=re.sub(r'(?m)^import [A-Za-z0-9_.]+\s*\n','',src[:m.start()])
     # Map old_aux to Base.Aux, not an unrelated root Base_aux.
+    prefix,scope=split_scoped_open(prefix)
     def rename(text):
-        return text.replace(old+'_aux',nested+'.Aux').replace(old,nested)
+        return rename_exact_namespace(text,old,nested)
     prefix=rename(prefix)
-    tail='lemma exactBase :'+rename(src[m.end():])
+    tail=rename(scope)+'lemma exactBase :'+rename(src[m.end():])
     generic_path='lean/PEqualNP/Outside/V_meta_9949__k9.lean'
     generic=subprocess.check_output(git+['show',rev+':'+generic_path],text=True)
     generic_blob=subprocess.check_output(git+['rev-parse',rev+':'+generic_path],text=True).strip()
