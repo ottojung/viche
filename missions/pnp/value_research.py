@@ -34,6 +34,12 @@ def table_of(p,width=6):
 def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
     """Pure read-only research. Return status and optional statically checked bytes."""
     p=value.packet(p)
+    # A cheap residual-bound lookup precedes corpus loading; this is the
+    # lease-bound research helper, never the binary-only posting worker.
+    if seconds>=2:
+        from .lbcert.research.residual5 import route
+        result=route.value_candidate(p,revision,seconds=min(.8,seconds/3))
+        if result is not None:return result
     try:
         t=table_of(p)
     except ValueError:
