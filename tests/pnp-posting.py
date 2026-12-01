@@ -253,6 +253,26 @@ class Tests(unittest.TestCase):
             self.assertEqual(posting.maintain(None,{},now,{},[state.load(GID)]),[])
             release.assert_not_called()
 
+    def test_value_leases_over_cap_are_released_so_posting_keeps_slots(self):
+        now=time.time()
+        gids=["L-meta-%d"%i for i in (31001,31002,31003,31004)]
+        recs=[]
+        for i,g in enumerate(gids):
+            r=state.create(g,**dict(state="LEASED",lease="l%d"%i,lease_obtained_at=now-3600-i,
+                lease_expires_at=now+600,statement=STATEMENT,module=MODULE,
+                path="lean/PEqualNP/Outside/L_meta_24806.lean",imports=["PEqualNP.Defs"],
+                work_lane="research",value_packet={"x":1},acquisition_hard=True,
+                lease_terms={"level":"hard","points":103-i}))
+            recs.append(r)
+        # a young one over the cap must be kept until the hard minimum age
+        recs[3]["lease_obtained_at"]=now-60
+        with patch.object(fastlane,"release",return_value=True) as release, \
+             patch.object(fastlane,"cand_ready",return_value=None):
+            out=posting.maintain(None,{},now,{},recs)
+        # the two highest-priced stay; the older over-cap one is released
+        self.assertEqual(out,[gids[2]])
+        self.assertEqual(release.call_count,1)
+
     def test_surge_yields_mature_research_with_no_candidate(self):
         r=self.rec(work_lane="research",acquisition_hard=True,
                    lease_obtained_at=time.time()-1201,lease_terms={"level":"hard","points":600})

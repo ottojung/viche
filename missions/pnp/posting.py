@@ -19,6 +19,9 @@ BUDGET = 12
 MAX_ATTEMPTS = 2
 MIN_RESEARCH_POINTS = 300
 HARD_MIN_SECONDS = 1200
+# Value research leases never rotate, so a few of them can pin every slot and
+# starve posting. Keep this many; older/lower-priced extras are released.
+VALUE_LEASE_CAP = 2
 LEGACY_GRACE = 1200
 FRESH_RACE_SECONDS = 60
 
@@ -312,6 +315,15 @@ def maintain(d, mem, now, snapshot, records):
             keep = candidates[0]["gap_id"]
 
     released = []
+    values = [r for r in active if r.get("value_packet") and r.get("work_lane") != "posting"]
+    values.sort(key=lambda r: (-(points(r, snapshot) or 0), r.get("lease_obtained_at") or now, r["gap_id"]))
+    for old in values[VALUE_LEASE_CAP:]:
+        if now-(old.get("lease_obtained_at") or now) >= HARD_MIN_SECONDS and not old.get("candidate_digest"):
+            if fastlane.release(d, mem, old["gap_id"], "out_of_time",
+                    "value research over cap; slots reserved for posting", expected_lease=old["lease"]):
+                released.append(old["gap_id"])
+    over = {g for g in released}
+    active = [r for r in active if r["gap_id"] not in over]
     for old in active:
         gid = old["gap_id"]
         if old.get("work_lane") != "posting":

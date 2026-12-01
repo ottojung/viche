@@ -52,6 +52,10 @@ def clear():
     except OSError:pass
 
 
+# Matches posting.VALUE_LEASE_CAP: value leases are never rotated, so cap them.
+VALUE_LEASE_CAP=2
+
+
 def value_lane_open(held, values):
     """Do not serialize all value research behind one hard lease.
 
@@ -60,6 +64,8 @@ def value_lane_open(held, values):
     finish its short race first. The caller owns the capacity and pacing.
     """
     live=[r for r in held if r.get("value_packet")]
+    if len(live)>=VALUE_LEASE_CAP:
+        return False
     return not live or (type(values) is int and values>=10
                         and all(r.get("work_lane")=="research" for r in live))
 

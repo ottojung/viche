@@ -37,6 +37,10 @@ class Tests(unittest.TestCase):
         self.assertIsNone(desk_hint.parse(NOTE,300,NOW,"hard","refute"))
         self.assertEqual(desk_hint.parse(NOTE.replace("refute","value"),300,NOW)["kind"],"value")
         self.assertIsNone(desk_hint.parse(NOTE.replace("refute","value").replace("hard","solid"),300,NOW))
+    def test_value_lane_closed_at_cap(self):
+        held=[{"value_packet":{"x":1},"work_lane":"research"},{"value_packet":{"x":1},"work_lane":"research"}]
+        self.assertTrue(desk_hint.value_lane_open(held[:1],50))
+        self.assertFalse(desk_hint.value_lane_open(held,50))
     def test_once_after_retry_and_current_status(self):
         self.record()
         mem={}
