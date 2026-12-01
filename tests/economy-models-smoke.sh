@@ -40,6 +40,26 @@ export PATH="$d/bin:$PATH" MOCK_PROBES="$d/probes.log" HOME="$d/home" \
   VICHE_STATE_ROOT="$d/state" VICHE_ANTONINA_CONFIG="$d/cfg/config.json" \
   VICHE_ANTONINA_COOLDOWNS="$d/cool" VICHE_ANTONINA_MODEL_HEALTH="$d/health" \
   VICHE_OPENCODE_MODELS="$d/catalogue.txt" VICHE_ECONOMY_NOW=1794830400
+python3 - "$repo" <<'PYTEST'
+import importlib.util,sys,json,subprocess
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy-models.py")
+eco=importlib.util.module_from_spec(spec);spec.loader.exec_module(eco)
+for msg,want in [
+    ("Variant unavailable for opencode/model-free: low","required low variant unavailable"),
+    ("Model has been deprecated","model deprecated"),
+    ("Model isn't included in OpenCode Go","model not included in plan"),
+    ("Upstream request failed: Model is unavailable","model unavailable"),
+    ("quota exhausted","quota or rate limit"),
+    ("arbitrary sensitive provider payload","provider error event"),
+]:
+    r=subprocess.CompletedProcess([],1,json.dumps({"type":"error","error":{"data":{"message":msg}}}),"")
+    assert eco.probe_result(r)==(False,want),eco.probe_result(r)
+r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"NOT OK"}}',"")
+assert eco.probe_result(r)==(False,"no usable answer")
+r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"OK"}}',"")
+assert eco.probe_result(r)==(True,"answered OK")
+PYTEST
 : > "$d/probes.log"
 eco="python3 $repo/government/economy-models.py"
 order() { jq -r '[.models[].model] | join(",")' "$VICHE_ANTONINA_CONFIG"; }
@@ -152,6 +172,15 @@ printf '{"agent_id":"agent-two","model":"opencode/alpha-free","at":1794837550}\n
 VICHE_ECONOMY_NOW=1794837600 $eco refresh --probe-limit 0 | jq -e '.funding_risk == "none" and .free_available_now == 2' >/dev/null
 jq -e '.soft_unhealthy["opencode/alpha-free"].agents == ["agent-one","agent-two"]' "$r" >/dev/null
 jq -e '[.order[].model | select(. == "opencode/alpha-free")] | length == 1' "$r" >/dev/null
+# Old success plus multi-agent failure is not recent healthy evidence.
+jq -e '.free_recent_successes == ["opencode/beta-free"] and .free_health_evidence_risk == "elevated"' "$r" >/dev/null
+n=$(wc -l < "$d/probes.log")
+VICHE_ECONOMY_NOW=1794837600 $eco refresh --probe-limit 1 >/dev/null
+test "$(wc -l < "$d/probes.log")" -eq "$((n + 1))"
+test "$(tail -1 "$d/probes.log")" = 'opencode/alpha-free#low'
+# Rate-limit repeated health probes even when failure signals persist.
+VICHE_ECONOMY_NOW=1794837601 $eco refresh --probe-limit 1 >/dev/null
+test "$(wc -l < "$d/probes.log")" -eq "$((n + 1))"
 rm -f "$d/health"/*.json "$d/cool"/*.json
 
 # The catalogue disappearing never damages the list.
