@@ -65,9 +65,12 @@ class Tests(unittest.TestCase):
         q=desk_hint.choose({},snap,NOW,[],False)
         self.assertEqual(q["kind"],"value")
         self.assertIsNone(desk_hint.choose({},snap,NOW,[{"gap_id":"L-meta-5","value_packet":{"id":"L-meta-5"}}],False))
-        self.assertIsNone(desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,[],False))
+        # Desk-directed hint bypasses speculative probe cooldown; server
+        # retry_after_s is already honored by not_before.
+        q2=desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,[],False)
+        self.assertEqual(q2["kind"],"value")
         mem={}
-        desk_hint.consume(mem,q,NOW)
+        desk_hint.consume(mem,q2,NOW)
         self.assertEqual(mem["last_value_probe"],NOW)
 
     def test_value_hint_partial_aggregate_and_live_research(self):
@@ -80,7 +83,8 @@ class Tests(unittest.TestCase):
         self.assertIsNone(desk_hint.choose({},dict(snap,nonvalue=100),NOW,held,False))
         self.assertIsNone(desk_hint.choose({},dict(snap,gaps={GID:dict(level="hard",kind="value",held=1,parallel=1)}),NOW,held,False))
         self.assertIsNone(desk_hint.choose({},snap,NOW,[dict(held[0],work_lane="posting")],False))
-        self.assertIsNone(desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,held,False))
+        # Desk-directed hint bypasses speculative probe cooldown.
+        self.assertIsNotNone(desk_hint.choose({"last_value_probe":NOW-1},snap,NOW,held,False))
 
     def test_follows_hint_once_without_override_or_proof_of(self):
         self.record()

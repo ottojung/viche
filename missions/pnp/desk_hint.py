@@ -84,11 +84,13 @@ def choose(mem,snapshot,now,held,batch):
         level,kind=q["level"],q["kind"]
         if level not in ("warmup","solid","hard","open") or kind not in ("prove","refute","search","cut","value"):
             return None
-        if level in ("hard","open") and now-mem.get("last_open_probe",0)<300:
-            return None
+        # A desk recommendation is the server's own guidance after a declined
+        # filtered request; not_before already honors retry_after_s and the
+        # hint is one-shot. Do not block it with the self-imposed speculative
+        # probe cooldowns, which can starve the recommended filter and cause
+        # ~5-minute idle loops repeating the declined level/kind.
         if kind=="value" and (level!="hard" or
-                not value_lane_open(held,frontier.positive_value_count(snapshot,now)) or
-                now-mem.get("last_value_probe",0)<300):
+                not value_lane_open(held,frontier.positive_value_count(snapshot,now))):
             return None
         rows=snapshot["gaps"]
         if any(r.get("gap_id")==q["gap"] for r in held):return None
