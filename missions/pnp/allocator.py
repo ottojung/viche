@@ -191,6 +191,8 @@ def fill(d, mem, now, snapshot):
     """
     from .lbcert import ready
     acquired=[]
+    if frontier.issuing_paused(snapshot,now):
+        return acquired
     seen=freshness.recent(now)
     batch=surge.update(snapshot,seen,now)
     # Existing leases continue through heartbeat/portfolio; no new hybrid
@@ -360,6 +362,7 @@ def proof_of_now(gid, d=None, now=None):
     if not freshness.fresh(gid,receipt,seen,now):
         return "retained for uncontested allocator fallback"
     snap=frontier.load(now)
+    if frontier.issuing_paused(snap,now):return "desk issuing paused"
     if ready.competition(now).get(gid,0)>0 or not freshness.available(gid,snap,seen[gid]):
         return "known contested or unavailable"
     d=d or desk.Desk()

@@ -80,6 +80,39 @@ class Tests(unittest.TestCase):
         with patch.object(allocator,"bound_roster",side_effect=AssertionError("network roster")),patch.object(allocator.frontier,"refresh",side_effect=AssertionError("network frontier")):
             self.assertEqual(allocator.tick(Desk(),now=NOW,cached=True)["held"],0)
 
+    def test_explicit_issuance_pause_is_fresh_and_does_not_override_unknown(self):
+        raw={"issuing":"paused","open_gaps":1000,"offerable_now":500,
+             "offerable_now_without_value":400,"gaps":[]}
+        snap=allocator.frontier.normalize(raw,NOW)
+        self.assertFalse(snap["complete"])
+        self.assertTrue(allocator.frontier.issuing_paused(snap,NOW+60))
+        self.assertFalse(allocator.frontier.issuing_paused(snap,NOW+61))
+        self.assertFalse(allocator.frontier.issuing_paused(snap,NOW-1))
+        self.assertFalse(allocator.frontier.issuing_paused(dict(snap,issuing="open"),NOW))
+        self.assertFalse(allocator.frontier.issuing_paused(dict(snap,issuing=None),NOW))
+        d=Desk()
+        with patch.object(allocator.freshness,"recent",side_effect=AssertionError("unneeded probe")):
+            self.assertEqual(allocator.fill(d,{},NOW,snap),[])
+        self.assertEqual(d.calls,[])
+        self.assertEqual(d.releases,[])
+
+    def test_explicit_pause_does_not_preempt_or_block_already_held_submission(self):
+        from missions.pnp.lbcert import ready
+        gid="L-meta-99"
+        snap={"issuing":"paused","observed":NOW,"gaps":{}}
+        d=Desk()
+        with patch.object(ready,"verified",return_value={"checked_at":NOW}), \
+             patch.object(allocator.freshness,"fresh",return_value=True), \
+             patch.object(allocator.freshness,"recent",return_value={gid:NOW}), \
+             patch.object(allocator.frontier,"load",return_value=snap), \
+             patch.object(allocator.fastlane,"submit_ready") as submit:
+            self.assertEqual(allocator.proof_of_now(gid,d,NOW),"desk issuing paused")
+            self.add(gid,work_lane="posting")
+            self.assertEqual(allocator.proof_of_now(gid,d,NOW),"already held")
+            submit.assert_called_once_with(gid)
+        self.assertEqual(d.calls,[])
+        self.assertEqual(d.releases,[])
+
     def test_fresh_solid_fill_and_cap(self):
         d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
         mem={}
