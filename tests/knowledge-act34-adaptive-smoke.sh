@@ -79,6 +79,16 @@ python3 - "$town" <<'PY'
 import hashlib,importlib.util,json,sys,time
 from pathlib import Path
 root=Path(sys.argv[1]);now=int(time.time())
+# Only this isolated test town gets a synthetic evidence validity window.
+# Production policy bytes and runtime expiry checks are never altered.
+import datetime
+policy_path=root/"government/knowledge-zero-billed-policy.json"
+policy=json.loads(policy_path.read_text())
+stamp=lambda t: datetime.datetime.fromtimestamp(t,datetime.timezone.utc).isoformat()
+policy["source"]["retrieved_at"]=stamp(now-60)
+if "go_source" in policy:policy["go_source"]["retrieved_at"]=stamp(now-60)
+policy["review_after"]=stamp(now+86400)
+policy_path.write_text(json.dumps(policy))
 spec=importlib.util.spec_from_file_location("zb",root/"government/knowledge-zero-billed.py")
 zb=importlib.util.module_from_spec(spec);spec.loader.exec_module(zb)
 control_paths={
