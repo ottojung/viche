@@ -40,6 +40,9 @@ def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
         from .lbcert.research.residual5 import route
         result=route.value_candidate(p,revision,seconds=min(.8,seconds/3))
         if result is not None:return result
+        from .lbcert.research.residual6 import route as six
+        result=six.value_candidate(p,revision,seconds=min(.8,seconds/3))
+        if result is not None:return result
     try:
         t=table_of(p)
     except ValueError:
