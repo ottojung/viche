@@ -53,6 +53,33 @@ class Observer(unittest.TestCase):
             self.assertEqual(mark.call_count,1)
             self.assertEqual(observation.posted_arrivals(doc,now=1400),[])
 
+    def test_fresh_value_packets(self):
+        from datetime import datetime, timezone
+        from missions.pnp import value
+        def stamp(t):
+            return datetime.fromtimestamp(t, timezone.utc).isoformat()
+        def row(n, **kw):
+            gid = f"L-meta-{n}"
+            return dict(dict(id=gid, kind="value", posted_at=stamp(950),
+                             offerable_now=True, held_now=False, pr_open=0,
+                             template="( @@VALUE@@ : Nat) = @@VALUE@@",
+                             value_holes=2, value_max=20, imports=["PEqualNP.Defs"],
+                             file_form=value.file_for(gid, "<k>")), **kw)
+        rows = [row(1), row(2, value_holes=1), row(3, file_form="wrong"),
+                row(4, posted_at=stamp(600)), row(5, pr_open=1),
+                row(6, held_now=True), row(7), row(7),
+                row(8, posted_at=stamp(1001)), row(9, template=None, statement="True"),
+                row(10, offerable_now=False), row(11, held_now=None),
+                row(12, template="by decide @@VALUE@@", value_holes=1)]
+        doc = {"updated_at": stamp(990), "gaps": rows}
+        self.assertEqual(observation.posted_arrivals(doc, 1000), [("L-meta-1", 950)])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(config, "STATE_ROOT", tmp), patch.object(observation.ledger, "mark") as mark:
+            observation.record_posted(doc, now=1000)
+            mark.assert_called_once_with("seen", "L-meta-1", source="catalog-posted-at", posted_at=950)
+            observation.record_posted(doc, now=1010)
+            self.assertEqual(mark.call_count, 1)
+        self.assertEqual(observation.posted_arrivals(doc, 1251), [])
+
     def test_posted_time_not_http_refresh_time(self):
         from missions.pnp import freshness
         events=[dict(stage="seen",gid="L-meta-1",t=990,
