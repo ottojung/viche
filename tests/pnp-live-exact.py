@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'missions/pnp/lbcert/research/value_seven'))
 import live_exact as live
 
