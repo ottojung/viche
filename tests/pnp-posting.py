@@ -167,6 +167,37 @@ class Tests(unittest.TestCase):
             def release(self,*a):raise AssertionError("not our lease")
         self.assertFalse(fastlane.release(Desk(),{},GID,"out_of_time","test",expected_lease="old"))
 
+    def test_tick_submission_carries_observed_lease(self):
+        r=self.rec(work_lane="research")
+        with patch.object(fastlane,"cand_ready",return_value="fixture.lean"), \
+             patch.object(fastlane.jobs,"submit",return_value={"status":"publishing"}) as submit:
+            self.assertEqual(fastlane.tick(None,{},time.time(),cycle_research=False)["submitted"],[GID])
+        submit.assert_called_once_with(GID,"fixture.lean",expected_lease=r["lease"])
+
+    def test_tick_twin_release_carries_observed_lease(self):
+        r=self.rec(work_lane="research")
+        twin="L-meta-24807"
+        with patch.object(fastlane,"cand_ready",return_value=None), \
+             patch.object(fastlane,"_read",side_effect=lambda name,default: {GID:twin} if name=="twins.json" else {}), \
+             patch.object(ready,"verified",return_value={"digest":"fixture"}), \
+             patch.object(fastlane,"release",return_value=True) as release:
+            self.assertEqual(fastlane.tick(None,{},time.time(),cycle_research=False)["released"],[GID])
+        self.assertEqual(release.call_args.kwargs["expected_lease"],r["lease"])
+
+    def test_fastlane_refuses_symlinked_stock(self):
+        self.rec(work_lane="research")
+        cache=ready.directory();cache.mkdir(parents=True)
+        marker=cache/(GID+".status");source=cache/(GID+".lean")
+        other=cache/"other.lean";other.write_text("proof")
+        with patch.object(fastlane,"CANDS",str(cache)),patch.object(ready,"verified",return_value=None):
+            marker.write_text("generated")
+            source.symlink_to(other)
+            self.assertIsNone(fastlane.cand_ready(GID))
+            source.unlink();source.write_text("proof")
+            self.assertEqual(fastlane.cand_ready(GID),str(source))
+            marker.unlink();marker.symlink_to(other)
+            self.assertIsNone(fastlane.cand_ready(GID))
+
     def test_high_value_unknown_becomes_research_not_release(self):
         r=self.rec(lease_terms={"points":350,"level":"solid"})
         posting.status(GID,support.attempt(r),"unknown")
