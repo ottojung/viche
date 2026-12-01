@@ -42,6 +42,24 @@ def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
         if str(seven) not in sys.path:sys.path.insert(0,str(seven))
         import lease_route
         return lease_route.candidate(p,t,mirror,revision,seconds,cache=cache)
+    # First try the cheap exact finite-search route without loading the corpus.
+    # Only lease-bound research uses this route; the optimistic posting lane
+    # remains unchanged until a managed Lean check validates its candidates.
+    if seconds>=2 and "PEqualNP.Defs" in p["imports"]:
+        seven=ENGINE.parent/"value_seven"
+        if str(seven) not in sys.path:sys.path.insert(0,str(seven))
+        import live_exact
+        source=live_exact.six_candidate(p,t,seconds=min(seconds,2))
+        if source is not None:
+            r,meta,data,digest=source
+            k=r["upper"]
+            exact=value.concrete(p,k)
+            if (meta["module"],meta["file"],meta["statement"])!=(exact["module"],exact["path"],exact["statement"]):
+                raise ValueError("live search and lease binder disagree")
+            if validate.validate(meta,data)!=digest:raise ValueError("live search digest mismatch")
+            return dict(status="candidate",method="live-exact",value=k,upper=k,
+                        lower=k,sha256=digest,bytes=len(data),revision=revision,
+                        live_screen=r["screen"],local_lean_checked=False),data
     for x in (str(ENGINE),str(ONENOT)):
         if x not in sys.path:sys.path.insert(0,x)
     import census
