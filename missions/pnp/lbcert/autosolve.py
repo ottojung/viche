@@ -293,11 +293,13 @@ def check_prepared(g):
         return
     from missions.pnp.lbcert import checklocal
     from missions.pnp import state, support, validate, fastlane
-    from missions.pnp.lbcert import ready
+    from missions.pnp.lbcert import prepared, ready
     gid=g['id']
     rec=state.load(gid)
     if support.active(rec):
         fastlane.submit_ready(gid)
+        return
+    if ready.verified(gid) or not prepared.current((status(gid) or '').split(),g['statement']):
         return
     path=os.path.join(CANDS,gid+'.lean')
     try:
@@ -341,7 +343,10 @@ def fresh(gid, plugin_sha=None):
     # plugins exactly one chance; their versioned result replaces that record.
     if st.split(' ')[0] in ('unsupported', 'toobig') and ' plugin ' not in st:
         return plugin_sha is not None
-    m = re.match(r'(unsupported|failed) plugin \S+ (\w+)', st)
+    m = re.match(r'(unsupported|failed|generated|ok) plugin \S+ (\w+)', st)
+    if m and m.group(1) in ('generated','ok'):
+        from missions.pnp.lbcert import ready
+        if ready.verified(gid):return False
     return bool(m and plugin_sha and m.group(2) != plugin_sha)
 
 

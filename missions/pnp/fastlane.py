@@ -42,7 +42,7 @@ def _read(name, default):
 
 
 def cand_ready(gap, allow_generated=True):
-    from .lbcert import ready
+    from .lbcert import prepared, ready
     from . import publication_history
     rec=state.load(gap)
     if rec and not rec.get("pr_number") and publication_history.published(gap):
@@ -53,11 +53,11 @@ def cand_ready(gap, allow_generated=True):
     try:
         with open(os.path.join(CANDS, gap + ".status"), encoding="utf-8") as f:
             marker = f.read().split()
-            ok = bool(marker and (marker[0] == "ok" or allow_generated and marker[0] == "generated"))
+            ok = bool(receipt) or prepared.current(marker,(rec or {}).get("statement"),allow_generated)
     except OSError:
         return None
     path = os.path.join(CANDS, gap + ".lean")
-    return path if ok and os.path.exists(path) else None
+    return path if ok and os.path.isfile(path) and not os.path.islink(path) else None
 
 
 def submit_ready(gap):

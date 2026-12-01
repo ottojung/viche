@@ -13,7 +13,7 @@ import re
 import time
 
 from . import competition, config, desk, freshness, publication_history, state, value, validate
-from .lbcert import ready, value_audit
+from .lbcert import prepared, ready, value_audit
 
 # Scheduling history, not rival evidence. A 30-minute desk cooldown must
 # not erase the rotation across a large backlog of old stock.
@@ -92,7 +92,7 @@ def ordinary_source(q):
     try:
         marker=root/(gid+".status");source=root/(gid+".lean")
         if marker.is_symlink() or source.is_symlink():return False
-        if marker.read_text().split()[0] not in ("ok","generated"):return False
+        if not prepared.current(marker.read_text().split(),q.get("statement")):return False
         with source.open("rb") as f:raw=f.read(config.MAX_FILE_BYTES+1)
         validate.validate(q,raw)
         return True
@@ -182,7 +182,7 @@ def probe_hint(key,q):
         marker=root/(gid+".status")
         source=root/(gid+".lean")
         if (not marker.is_symlink() and not source.is_symlink() and source.is_file()
-                and marker.read_text().split()[0] in ("ok","generated")):return True
+                and prepared.hint(marker.read_text().split())):return True
     except (OSError,ValueError,IndexError):pass
     return not key[0] and fastlane.concrete(q)
 

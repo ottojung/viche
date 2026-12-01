@@ -139,7 +139,7 @@ def cached_candidate(rec):
     through the signed publisher. Read immutable bytes into the caller's
     scratch file rather than handing a mutable cache path to a job.
     """
-    from .lbcert import ready
+    from .lbcert import prepared, ready
     gid = rec["gap_id"]
     if not config.GAP_ID_RE.fullmatch(gid):
         return None
@@ -149,7 +149,7 @@ def cached_candidate(rec):
         if marker.is_symlink() or source.is_symlink():
             return None
         status = marker.read_text().split()
-        if not status or status[0] not in ("ok", "generated"):
+        if not prepared.current(status,rec.get("statement")):
             return None
         with source.open("rb") as f:
             data = f.read(config.MAX_FILE_BYTES + 1)

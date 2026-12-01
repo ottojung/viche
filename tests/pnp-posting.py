@@ -68,7 +68,8 @@ class Tests(unittest.TestCase):
         cache=ready.directory();cache.mkdir(parents=True)
         marker=cache/(GID+".status")
         source=cache/(GID+".lean")
-        marker.write_text("generated plugin fixture")
+        name,sha=posting.plugins.family_of(r["statement"])
+        marker.write_text(f"generated plugin {name} {sha}")
         source.write_text("cached exact source")
         with tempfile.TemporaryDirectory() as d, \
              patch.object(batch,"staged_candidate",return_value=None), \
@@ -83,7 +84,9 @@ class Tests(unittest.TestCase):
             mark.assert_called_once_with("posting_cache_hit",GID,engine="generated-stock")
         with patch.object(posting.validate,"validate",side_effect=posting.validate.InvalidCandidate("stale")):
             self.assertIsNone(posting.cached_candidate(r))
-        marker.write_text("failed plugin fixture")
+        marker.write_text(f"generated plugin {name} {'0'*12}")
+        self.assertIsNone(posting.cached_candidate(r))
+        marker.write_text(f"failed plugin {name} {sha}")
         self.assertIsNone(posting.cached_candidate(r))
 
     def test_refusal_falls_through_within_original_budget(self):
