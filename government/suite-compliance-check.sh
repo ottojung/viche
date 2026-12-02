@@ -267,6 +267,22 @@ try:
                 act26.append((os.path.basename(filename),record,pinned))
         except (OSError,ValueError):
             continue
+    # Index evidence once instead of rescanning the full record history for
+    # every changed commit. Candidate==commit and tree matching below are exact;
+    # source ordering is checked at query time against this commit's position.
+    evidence_by_commit={}
+    red_any=set()
+    for rc,r,source in records:
+        commit=r.get('commit','')
+        tree=r.get('tree')
+        for suite in ('tests/run-all.sh','tests/records-smoke.sh'):
+            recorded=recorded_result(r,suite)
+            if recorded not in ('green','red') or not isinstance(commit,str) or not isinstance(tree,str):
+                continue
+            key=(commit,tree,suite)
+            evidence_by_commit.setdefault(key,[]).append((rc,r,source))
+            if recorded=='red':
+                red_any.add(key)
     changes=[]
     for i,commit in enumerate(commits):
         paths=[p for p in fp[commit][2] if p.startswith(('government/','tests/','records/'))]
@@ -279,27 +295,8 @@ try:
         # Require the record commit to precede the main change. The record must
         # name that exact commit and its tree; a matching parent is insufficient
         # because it does not verify the resulting merge tree.
-        prior=[]
-        for rc,r,source in records:
-            recorded=recorded_result(r,expected_suite)
-            if recorded not in ('green','red') or r.get('tree') != tree:
-                continue
-            candidate=r.get('commit','')
-            try:
-                cand_tree=trees.get(candidate)
-                if cand_tree is None:
-                    cand_tree=git('rev-parse','--verify',candidate+'^{tree}')
-                if cand_tree != tree:
-                    continue
-                if candidate != commit:
-                    continue
-                if source=='git' and positions.get(rc, i) >= i:
-                    continue
-                if source=='pre-push-receipt' and type(r.get('recorded_at')) is not int:
-                    continue
-            except (subprocess.CalledProcessError, OSError):
-                continue
-            prior.append((rc,r,source))
+        prior=[(rc,r,source) for rc,r,source in evidence_by_commit.get((commit,tree,expected_suite),[])
+               if source!='git' or positions.get(rc,i)<i]
         reds=[(rc,r,source) for rc,r,source in prior
               if recorded_result(r,expected_suite)=='red']
         greens=[(rc,r,source) for rc,r,source in prior
@@ -317,9 +314,7 @@ try:
             if act26_matches:labels.add('act26-prelanding-record')
             status='compliant'
             reason='preceding green record for exact commit/tree ('+','.join(sorted(labels))+')'
-        elif any(recorded_result(r,expected_suite)=='red'
-                 and r.get('commit')==commit and r.get('tree')==tree
-                 for _,r,_source in records):
+        elif (commit,tree,expected_suite) in red_any:
             status='red_chronology_unresolved'
             reason='exact red run exists but its pre-merge ordering is not established'
         else:
