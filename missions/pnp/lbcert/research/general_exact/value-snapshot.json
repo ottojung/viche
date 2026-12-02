@@ -1,0 +1,3015 @@
+{
+  "observed": "2026-12-02T17:22:44.504Z",
+  "rows": [
+    {
+      "id": "L-meta-127178",
+      "kind": "value",
+      "title": "The six-input function with table 12659543489495634427 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12659543489495634427 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12659543489495634427 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127178__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:54.264Z",
+      "sketch_ref": {
+        "body": [
+          183612,
+          466
+        ],
+        "sha256": "ee318ee461a248737fc02ecf1d34b170be7b94b9e56c6923ba0bff20e9407f64"
+      }
+    },
+    {
+      "id": "L-meta-127193",
+      "kind": "value",
+      "title": "The six-input function with table 15372460513921332163 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15372460513921332163 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15372460513921332163 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127193__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:54.264Z",
+      "sketch_ref": {
+        "body": [
+          184079,
+          466
+        ],
+        "sha256": "1010d4bf53fc1d78d8e57247c85d587c1ae167b2f755301a5925d7b08f09c3a2"
+      }
+    },
+    {
+      "id": "L-meta-127195",
+      "kind": "value",
+      "title": "The six-input function with table 15564677883427282207 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15564677883427282207 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15564677883427282207 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127195__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:54.264Z",
+      "sketch_ref": {
+        "body": [
+          184546,
+          466
+        ],
+        "sha256": "5e53166145f847ee16f66db35285e21d33d17f33982c40d0e2150b7708dc1e59"
+      }
+    },
+    {
+      "id": "L-meta-127196",
+      "kind": "value",
+      "title": "The six-input function with table 15909802181449674762 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15909802181449674762 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15909802181449674762 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127196__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:54.264Z",
+      "sketch_ref": {
+        "body": [
+          185013,
+          466
+        ],
+        "sha256": "e34c2344b8c2de1dda7970cce04f3a7d68f2ecde848dc6a6ff6fe97efdbfe82d"
+      }
+    },
+    {
+      "id": "L-meta-127206",
+      "kind": "value",
+      "title": "The six-input function with table 17216979534516444421 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17216979534516444421 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17216979534516444421 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127206__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          185480,
+          466
+        ],
+        "sha256": "2e5b5bacb5d439635167c0d4f51d69e962045f7a75d39f2a46f67481d61d8d84"
+      }
+    },
+    {
+      "id": "L-meta-127207",
+      "kind": "value",
+      "title": "The six-input function with table 17279748776509033472 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17279748776509033472 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17279748776509033472 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127207__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          185947,
+          466
+        ],
+        "sha256": "52ab481d75dc4d57462e631afac1919bb198484451b4a3c22ffab8da4df4c0f8"
+      }
+    },
+    {
+      "id": "L-meta-127222",
+      "kind": "value",
+      "title": "The six-input function with table 18378908668748575547 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18378908668748575547 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18378908668748575547 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127222__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          186881,
+          466
+        ],
+        "sha256": "060c682fb458e946b66d83ff0e239affa0b9e1590e7b7076c99d1c16d17eefa1"
+      }
+    },
+    {
+      "id": "L-meta-127228",
+      "kind": "value",
+      "title": "The six-input function with table 220416132559865838 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (220416132559865838 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (220416132559865838 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127228__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          187348,
+          466
+        ],
+        "sha256": "dca218881ca0141bcad81019220e4f9e8a02949247739bd10fd6adf9892a2fbe"
+      }
+    },
+    {
+      "id": "L-meta-127235",
+      "kind": "value",
+      "title": "The six-input function with table 1149900892762271470 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1149900892762271470 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1149900892762271470 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127235__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          187815,
+          466
+        ],
+        "sha256": "690d394a4dc77580608852ba92acd19d72f0c860bdfe6adaab81d9f1f3b82f28"
+      }
+    },
+    {
+      "id": "L-meta-127243",
+      "kind": "value",
+      "title": "The six-input function with table 3729244928300044288 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3729244928300044288 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3729244928300044288 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127243__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          188282,
+          466
+        ],
+        "sha256": "3d122c5224227191a5acba98501839a0b46766e1449b6d2a4cf55382d9be215c"
+      }
+    },
+    {
+      "id": "L-meta-127248",
+      "kind": "value",
+      "title": "The six-input function with table 4596679377998753786 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4596679377998753786 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4596679377998753786 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127248__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:56.079Z",
+      "sketch_ref": {
+        "body": [
+          188749,
+          466
+        ],
+        "sha256": "1371969a2cf4022257c326ab0b92a1d8f513fd70dcc40aa0d5003d44b834e20e"
+      }
+    },
+    {
+      "id": "L-meta-127260",
+      "kind": "value",
+      "title": "The six-input function with table 8455355842759487488 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8455355842759487488 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8455355842759487488 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127260__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:57.881Z",
+      "sketch_ref": {
+        "body": [
+          189683,
+          466
+        ],
+        "sha256": "ca6c0f62709f4bfe7331190326389f703625d59dae878e67cae6119854e6e9f1"
+      }
+    },
+    {
+      "id": "L-meta-127269",
+      "kind": "value",
+      "title": "The six-input function with table 12688048347673526448 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12688048347673526448 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12688048347673526448 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127269__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:57.881Z",
+      "sketch_ref": {
+        "body": [
+          190617,
+          466
+        ],
+        "sha256": "ef8ce367c1e5c1f303a4294878bfd6c60581025f41f4f38933169e80a6df123f"
+      }
+    },
+    {
+      "id": "L-meta-127278",
+      "kind": "value",
+      "title": "The six-input function with table 14701384223098732624 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14701384223098732624 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14701384223098732624 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127278__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:57.881Z",
+      "sketch_ref": {
+        "body": [
+          192018,
+          466
+        ],
+        "sha256": "c615f5f4715d1993f91f40cda103e0882986d20fe5c093490e9271af175638f1"
+      }
+    },
+    {
+      "id": "L-meta-127295",
+      "kind": "value",
+      "title": "The six-input function with table 17578482808816750842 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17578482808816750842 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17578482808816750842 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127295__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:57.881Z",
+      "sketch_ref": {
+        "body": [
+          192952,
+          466
+        ],
+        "sha256": "e4494f818af7b98a395be1c9b05aa13f61ccf97f917310ea06016e39b7b834d8"
+      }
+    },
+    {
+      "id": "L-meta-127297",
+      "kind": "value",
+      "title": "The six-input function with table 18131679707112978865 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18131679707112978865 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18131679707112978865 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127297__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Hunt exact 13-to-14-gate unrestricted fan-in-two optima on strictly two-negation, high-subfunction-richness, alternation-at-least-four six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:18:57.881Z",
+      "sketch_ref": {
+        "body": [
+          193419,
+          466
+        ],
+        "sha256": "8044d09f8fc28a1e8386946e5e38278eef615d0a6e6582a08d5f8514aae95a05"
+      }
+    },
+    {
+      "id": "L-meta-127333",
+      "kind": "value",
+      "title": "The six-input function with table 3675912938462018138 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3675912938462018138 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3675912938462018138 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127333__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:55.252Z",
+      "sketch_ref": {
+        "body": [
+          195287,
+          466
+        ],
+        "sha256": "db65429eae44dc8f9f56b81fa4f4bd1d9811219f04a05b65af2de1201849c7e8"
+      }
+    },
+    {
+      "id": "L-meta-127383",
+      "kind": "value",
+      "title": "The six-input function with table 14870867277012913216 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14870867277012913216 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14870867277012913216 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127383__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:55.960Z",
+      "sketch_ref": {
+        "body": [
+          196221,
+          466
+        ],
+        "sha256": "a52ea5d19802509059a5d541a193d282d6214dc2db0bab47f44f98f432e93816"
+      }
+    },
+    {
+      "id": "L-meta-127392",
+      "kind": "value",
+      "title": "The six-input function with table 16339323115786006277 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16339323115786006277 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16339323115786006277 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127392__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:55.960Z",
+      "sketch_ref": {
+        "body": [
+          196688,
+          466
+        ],
+        "sha256": "c99153498702157066d138e9495d02aca4d7db8427a4834f8c5be974421eb65c"
+      }
+    },
+    {
+      "id": "L-meta-127441",
+      "kind": "value",
+      "title": "The six-input function with table 1241680679074852076 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1241680679074852076 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1241680679074852076 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127441__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:57.770Z",
+      "sketch_ref": {
+        "body": [
+          197622,
+          466
+        ],
+        "sha256": "6351ac5fe8ee4f69886fdc4eeb32acffa1d22a816d6d3f2842622198631e5e5d"
+      }
+    },
+    {
+      "id": "L-meta-127447",
+      "kind": "value",
+      "title": "The six-input function with table 4601904762899180202 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4601904762899180202 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4601904762899180202 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127447__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:57.770Z",
+      "sketch_ref": {
+        "body": [
+          198089,
+          466
+        ],
+        "sha256": "9afb1810331db3d6c56b57e4086f6dff26dd970dd935469e74fb26cb3a9fea5f"
+      }
+    },
+    {
+      "id": "L-meta-127457",
+      "kind": "value",
+      "title": "The six-input function with table 8412830485922752512 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8412830485922752512 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8412830485922752512 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127457__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:59.575Z",
+      "sketch_ref": {
+        "body": [
+          198556,
+          466
+        ],
+        "sha256": "e641c6e7365c8e5cc58bc4e80b53c64e7ee109608694c13f94f84fec24b7afe1"
+      }
+    },
+    {
+      "id": "L-meta-127460",
+      "kind": "value",
+      "title": "The six-input function with table 9263764314482523067 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9263764314482523067 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9263764314482523067 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127460__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:59.575Z",
+      "sketch_ref": {
+        "body": [
+          199023,
+          466
+        ],
+        "sha256": "859eb3336b49699ea0614c1eae6d74bdf7f03abbaf5fe2b6d0c688bc7646b21b"
+      }
+    },
+    {
+      "id": "L-meta-127462",
+      "kind": "value",
+      "title": "The six-input function with table 9872885456419391626 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9872885456419391626 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9872885456419391626 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127462__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:59.575Z",
+      "sketch_ref": {
+        "body": [
+          199490,
+          466
+        ],
+        "sha256": "386e7cd6e4899a1de98622a019cf7c4c472339e5881dc19b832f6ce37fac52f1"
+      }
+    },
+    {
+      "id": "L-meta-127487",
+      "kind": "value",
+      "title": "The six-input function with table 17361582247487183155 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17361582247487183155 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17361582247487183155 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127487__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:59.575Z",
+      "sketch_ref": {
+        "body": [
+          201358,
+          466
+        ],
+        "sha256": "44975ef7a6f89b38608eb905378e1c44b72e0cd9c1ff50b98012afca624ae439"
+      }
+    },
+    {
+      "id": "L-meta-127491",
+      "kind": "value",
+      "title": "The six-input function with table 17578115609746420735 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17578115609746420735 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17578115609746420735 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127491__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:54:59.575Z",
+      "sketch_ref": {
+        "body": [
+          201825,
+          466
+        ],
+        "sha256": "c40104879083df48e340a0a8d1147c5d84c10785dc56fcbc3407205b6c6a7df4"
+      }
+    },
+    {
+      "id": "L-meta-127514",
+      "kind": "value",
+      "title": "The six-input function with table 33579411537608816 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (33579411537608816 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (33579411537608816 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127514__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:48.760Z",
+      "sketch_ref": {
+        "body": [
+          202292,
+          466
+        ],
+        "sha256": "b426899159a39082afbe428e44e2eb99d92c7ff9119dd356967f186c0a4a95dd"
+      }
+    },
+    {
+      "id": "L-meta-127556",
+      "kind": "value",
+      "title": "The six-input function with table 6872034942181441620 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6872034942181441620 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6872034942181441620 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127556__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:49.464Z",
+      "sketch_ref": {
+        "body": [
+          204160,
+          466
+        ],
+        "sha256": "de9f67e28d4f1be45e0eb8d7a56a618f96ecd5b73ed9a15d9323d5f1542facc6"
+      }
+    },
+    {
+      "id": "L-meta-127599",
+      "kind": "value",
+      "title": "The six-input function with table 17242012787963546176 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17242012787963546176 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17242012787963546176 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127599__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:49.464Z",
+      "sketch_ref": {
+        "body": [
+          205561,
+          466
+        ],
+        "sha256": "25f91527a5ed758ec70fe68f8abf70d8901edfff1f77991fb676fbc20c9de4fb"
+      }
+    },
+    {
+      "id": "L-meta-127608",
+      "kind": "value",
+      "title": "The six-input function with table 17852486372795875589 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17852486372795875589 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17852486372795875589 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127608__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:51.277Z",
+      "sketch_ref": {
+        "body": [
+          206028,
+          466
+        ],
+        "sha256": "0ec812aebf758485fd628ae70615eea3f2724db3a80275dc41e33010ab121379"
+      }
+    },
+    {
+      "id": "L-meta-127624",
+      "kind": "value",
+      "title": "The six-input function with table 18440763558236763059 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18440763558236763059 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18440763558236763059 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127624__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:51.277Z",
+      "sketch_ref": {
+        "body": [
+          206495,
+          466
+        ],
+        "sha256": "222510e12c2cf24810f113436ab26c207e9c0eb514a92a81ad91fb8f0222bff1"
+      }
+    },
+    {
+      "id": "L-meta-127626",
+      "kind": "value",
+      "title": "The six-input function with table 62263141245416072 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (62263141245416072 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (62263141245416072 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127626__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:51.277Z",
+      "sketch_ref": {
+        "body": [
+          206962,
+          466
+        ],
+        "sha256": "4c9210e9e4bdf0dc99a9ce4c2a6760df865a666a3ffa51974c3f1e28b9344042"
+      }
+    },
+    {
+      "id": "L-meta-127632",
+      "kind": "value",
+      "title": "The six-input function with table 1152653947620395144 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1152653947620395144 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1152653947620395144 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127632__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:51.277Z",
+      "sketch_ref": {
+        "body": [
+          207429,
+          466
+        ],
+        "sha256": "cdc9650c8d66d69c6945cefbbe71758e4def308fd39d81760a90599808eb1b6e"
+      }
+    },
+    {
+      "id": "L-meta-127650",
+      "kind": "value",
+      "title": "The six-input function with table 6196798030447522490 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6196798030447522490 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6196798030447522490 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127650__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:51.277Z",
+      "sketch_ref": {
+        "body": [
+          209297,
+          466
+        ],
+        "sha256": "e4d6bf4cc7d0d61b56d450692961bc3188ac66d6fe33ac242e44b0d7f628f349"
+      }
+    },
+    {
+      "id": "L-meta-127657",
+      "kind": "value",
+      "title": "The six-input function with table 8632405420985155584 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8632405420985155584 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8632405420985155584 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127657__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          209764,
+          466
+        ],
+        "sha256": "c4685cf8bd92a57ec96dcc232585043deb7340981bbd735cd0a02d9428f20e08"
+      }
+    },
+    {
+      "id": "L-meta-127663",
+      "kind": "value",
+      "title": "The six-input function with table 9838324220559474624 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9838324220559474624 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9838324220559474624 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127663__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          211165,
+          466
+        ],
+        "sha256": "4882c0409b0947d3c302bd33e12886e96875979e45f10e7ccbefa45c72e4a905"
+      }
+    },
+    {
+      "id": "L-meta-127676",
+      "kind": "value",
+      "title": "The six-input function with table 12397468594547427379 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12397468594547427379 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12397468594547427379 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127676__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          212566,
+          466
+        ],
+        "sha256": "e40d47e139964f9e8d4c50cb4af4e64084fed305f161fa96d59096f0d8452e37"
+      }
+    },
+    {
+      "id": "L-meta-127677",
+      "kind": "value",
+      "title": "The six-input function with table 12681871970756722800 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12681871970756722800 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12681871970756722800 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127677__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          213033,
+          466
+        ],
+        "sha256": "55d175d371d62fb88021af54bbd603e02375a18a8057851304f4cceaf007d731"
+      }
+    },
+    {
+      "id": "L-meta-127685",
+      "kind": "value",
+      "title": "The six-input function with table 14699974609364715271 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14699974609364715271 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14699974609364715271 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127685__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          214434,
+          466
+        ],
+        "sha256": "edcf7d26305418ad5ce8e261c9abf0e3f815f821227245f4fdbe24f8402d1603"
+      }
+    },
+    {
+      "id": "L-meta-127690",
+      "kind": "value",
+      "title": "The six-input function with table 16022358708649481557 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16022358708649481557 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16022358708649481557 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127690__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          214901,
+          466
+        ],
+        "sha256": "9371a7493dac1f74829df2843e5834be5e5347b3a7b426e13c7b983459f447a2"
+      }
+    },
+    {
+      "id": "L-meta-127692",
+      "kind": "value",
+      "title": "The six-input function with table 17294085558529678685 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17294085558529678685 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17294085558529678685 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127692__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by a strictly two-negation, high-subfunction-richness, alternation-at-least-four empirical heuristic on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T09:55:53.362Z",
+      "sketch_ref": {
+        "body": [
+          215368,
+          466
+        ],
+        "sha256": "609cfd61fb39e6675570bddb7da90fde6f9a370b30ab116dce61d19818b8c0bd"
+      }
+    },
+    {
+      "id": "L-meta-127805",
+      "kind": "value",
+      "title": "The six-input function with table 73521018296072714 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (73521018296072714 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (73521018296072714 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127805__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          216302,
+          466
+        ],
+        "sha256": "ba18d0d9140714d0f09518fbf48a7be52e0b6c767256ff0c0b46e7b76c4f6522"
+      }
+    },
+    {
+      "id": "L-meta-127810",
+      "kind": "value",
+      "title": "The six-input function with table 239921495411062004 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (239921495411062004 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (239921495411062004 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127810__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          217236,
+          466
+        ],
+        "sha256": "982e1dde113c782651d5c1d3948e80690a9e09cd472741d015e96dc1ba5ab6ae"
+      }
+    },
+    {
+      "id": "L-meta-127811",
+      "kind": "value",
+      "title": "The six-input function with table 240664395071815170 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (240664395071815170 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (240664395071815170 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127811__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          217703,
+          466
+        ],
+        "sha256": "aec2610ab52613c4b034297c0ce1b7237f3b53149d123e24366faa7e6a026f44"
+      }
+    },
+    {
+      "id": "L-meta-127815",
+      "kind": "value",
+      "title": "The six-input function with table 868340920734249506 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (868340920734249506 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (868340920734249506 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127815__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          218170,
+          466
+        ],
+        "sha256": "75072dbfe3f9fef3deaf168339d5e003a7dec3ea45d0f20a1b7c24fde2b2ac7b"
+      }
+    },
+    {
+      "id": "L-meta-127817",
+      "kind": "value",
+      "title": "The six-input function with table 1098878175581825760 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1098878175581825760 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1098878175581825760 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127817__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          218637,
+          466
+        ],
+        "sha256": "a640ca0e03253c8706d54d06a922c56390c3b5e29c398ca0953fc46ac53ff1f0"
+      }
+    },
+    {
+      "id": "L-meta-127819",
+      "kind": "value",
+      "title": "The six-input function with table 1138301788261714034 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1138301788261714034 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1138301788261714034 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127819__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:26.922Z",
+      "sketch_ref": {
+        "body": [
+          219104,
+          466
+        ],
+        "sha256": "0365374b86b61f5abb73410aeede5a7076b4d86d750c0b7ae50d239220930ec0"
+      }
+    },
+    {
+      "id": "L-meta-127826",
+      "kind": "value",
+      "title": "The six-input function with table 1528258993311474272 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1528258993311474272 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1528258993311474272 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127826__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:30.718Z",
+      "sketch_ref": {
+        "body": [
+          220038,
+          466
+        ],
+        "sha256": "9fb8a7e6eb6c4933be2f354b3cec8fe111e8fca5f6cef47ea8896c7a6d7a8d4d"
+      }
+    },
+    {
+      "id": "L-meta-127831",
+      "kind": "value",
+      "title": "The six-input function with table 3544387868982288552 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3544387868982288552 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3544387868982288552 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127831__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:30.718Z",
+      "sketch_ref": {
+        "body": [
+          220505,
+          466
+        ],
+        "sha256": "5c76bb5ece253a375ac85cacc6c7f26809582408e41b10a0f330c530c2f2a20b"
+      }
+    },
+    {
+      "id": "L-meta-127851",
+      "kind": "value",
+      "title": "The six-input function with table 6867527964805478568 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6867527964805478568 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6867527964805478568 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127851__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:30.718Z",
+      "sketch_ref": {
+        "body": [
+          220972,
+          466
+        ],
+        "sha256": "91754de64f503fcba92e63531602c9c3f923ec10b982b5bcce5c7a366a645f7b"
+      }
+    },
+    {
+      "id": "L-meta-127861",
+      "kind": "value",
+      "title": "The six-input function with table 11533634859558065476 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (11533634859558065476 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (11533634859558065476 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127861__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:30.718Z",
+      "sketch_ref": {
+        "body": [
+          222373,
+          466
+        ],
+        "sha256": "95b42c6affb865418a6430853f2bc65ac161711f8fadb97f3bdc8239c7643add"
+      }
+    },
+    {
+      "id": "L-meta-127864",
+      "kind": "value",
+      "title": "The six-input function with table 11779027901577789525 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (11779027901577789525 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (11779027901577789525 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127864__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:30.718Z",
+      "sketch_ref": {
+        "body": [
+          222840,
+          466
+        ],
+        "sha256": "6805f817790dbc9df262432cb07ecaf13b37d78b5b1c4087cc3d06bffaac67c2"
+      }
+    },
+    {
+      "id": "L-meta-127872",
+      "kind": "value",
+      "title": "The six-input function with table 12315731722521366479 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12315731722521366479 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12315731722521366479 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127872__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:36.292Z",
+      "sketch_ref": {
+        "body": [
+          223774,
+          466
+        ],
+        "sha256": "f0565c9c8667387374c5183e70ec57f67f174ffc0eb7085812226b211dac821a"
+      }
+    },
+    {
+      "id": "L-meta-127896",
+      "kind": "value",
+      "title": "The six-input function with table 17723148886294742050 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17723148886294742050 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17723148886294742050 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127896__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:36.292Z",
+      "sketch_ref": {
+        "body": [
+          225175,
+          466
+        ],
+        "sha256": "cdab01c48e426f09af042078cfcdbb4a8b8df60c3f56d5331c2a9fbcf0d6435e"
+      }
+    },
+    {
+      "id": "L-meta-127906",
+      "kind": "value",
+      "title": "The six-input function with table 18125001433328709839 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18125001433328709839 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18125001433328709839 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127906__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:36.292Z",
+      "sketch_ref": {
+        "body": [
+          226109,
+          466
+        ],
+        "sha256": "f125c2a8d3a028e6d2e072d41a32c3faa533754c130c439ad0d60b66a5b28eb9"
+      }
+    },
+    {
+      "id": "L-meta-127910",
+      "kind": "value",
+      "title": "The six-input function with table 18216181103871868979 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18216181103871868979 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18216181103871868979 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127910__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:36.292Z",
+      "sketch_ref": {
+        "body": [
+          227043,
+          466
+        ],
+        "sha256": "7501181b8632ad10db12e80e906145661ba36869065e455cd8f63dd7566f2c46"
+      }
+    },
+    {
+      "id": "L-meta-127913",
+      "kind": "value",
+      "title": "The six-input function with table 18326216447736663235 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18326216447736663235 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18326216447736663235 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_127913__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 13-to-14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high 2-variable subfunction richness, high sensitivity, and parity-face observation on six-input non-unate Boolean functions.",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:06:36.292Z",
+      "sketch_ref": {
+        "body": [
+          227510,
+          466
+        ],
+        "sha256": "a7ab1b636978d25bc70ee229d8198893e414e7cac9b85c3917790521aba690df"
+      }
+    },
+    {
+      "id": "L-meta-128094",
+      "kind": "value",
+      "title": "The six-input function with table 18374724043691139626 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18374724043691139626 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18374724043691139626 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128094__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:07:03.564Z",
+      "sketch_ref": {
+        "body": [
+          230779,
+          466
+        ],
+        "sha256": "10ad2e2cb0f23ff8fec5eab050413edd3da4cf896d2f168d3e5e51b010009f8a"
+      }
+    },
+    {
+      "id": "L-meta-128108",
+      "kind": "value",
+      "title": "The six-input function with table 4554616783274785408 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4554616783274785408 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4554616783274785408 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128108__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high-c4_sum/infl/xor2 observation on six-input non-unate Boolean functions (intended level: hard).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:07:03.564Z",
+      "sketch_ref": {
+        "body": [
+          231713,
+          466
+        ],
+        "sha256": "fa2b9e4256f8ced328909fc26752eceaf938ee1a3d52284e4fd64793805c0d67"
+      }
+    },
+    {
+      "id": "L-meta-128114",
+      "kind": "value",
+      "title": "The six-input function with table 12604639589583310928 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12604639589583310928 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12604639589583310928 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128114__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high-c4_sum/infl/xor2 observation on six-input non-unate Boolean functions (intended level: hard).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:07:03.564Z",
+      "sketch_ref": {
+        "body": [
+          232180,
+          466
+        ],
+        "sha256": "b26a7d76bf433f2bd1409a301e77128936dcceec1f8caab2899aad85d83e8a01"
+      }
+    },
+    {
+      "id": "L-meta-128118",
+      "kind": "value",
+      "title": "The six-input function with table 18070748515690755882 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18070748515690755882 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18070748515690755882 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 14,
+      "value_max_why": "a 14-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128118__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore 14-gate unrestricted fan-in-two upper-bound witnesses selected by an empirical two-NOT, high-c4_sum/infl/xor2 observation on six-input non-unate Boolean functions (intended level: hard).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T12:07:03.564Z",
+      "sketch_ref": {
+        "body": [
+          232647,
+          466
+        ],
+        "sha256": "4d524982e9b1c5cf146d15fc0c3b97aed2c1efd5015eed67f0e8dceb35ed5993"
+      }
+    },
+    {
+      "id": "L-meta-128286",
+      "kind": "value",
+      "title": "The six-input function with table 8608491047367143664 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8608491047367143664 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8608491047367143664 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128286__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T14:27:46.475Z",
+      "sketch_ref": {
+        "body": [
+          233649,
+          534
+        ],
+        "sha256": "636337b9c4811a59920e21240353f138017f911ce056766523a46dd9ad95ade4"
+      }
+    },
+    {
+      "id": "L-meta-128318",
+      "kind": "value",
+      "title": "The six-input function with table 18427528715858713114 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18427528715858713114 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18427528715858713114 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128318__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T14:27:46.475Z",
+      "sketch_ref": {
+        "body": [
+          234184,
+          584
+        ],
+        "sha256": "c9585d5ac5649053484272dcf3c132fcd634b0c0187e7bced1ce2cd343ddf1de"
+      }
+    },
+    {
+      "id": "L-meta-128674",
+      "kind": "value",
+      "title": "The six-input function with table 6191962330880854720 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6191962330880854720 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6191962330880854720 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128674__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:29:52.880Z",
+      "sketch_ref": {
+        "body": [
+          236374,
+          534
+        ],
+        "sha256": "c591d4347734e86e459ef1fc48afb646190cb6318b1bd5ac8bb66d86cfbd5bc6"
+      }
+    },
+    {
+      "id": "L-meta-128680",
+      "kind": "value",
+      "title": "The six-input function with table 8610732147288833792 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8610732147288833792 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8610732147288833792 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128680__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:29:52.880Z",
+      "sketch_ref": {
+        "body": [
+          237444,
+          534
+        ],
+        "sha256": "355d8fa659dc445204ef16be97fc31ec46a2552b183e7889cdc076a7d673786a"
+      }
+    },
+    {
+      "id": "L-meta-128696",
+      "kind": "value",
+      "title": "The six-input function with table 16927993472542003455 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16927993472542003455 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16927993472542003455 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128696__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:29:52.880Z",
+      "sketch_ref": {
+        "body": [
+          239049,
+          534
+        ],
+        "sha256": "37f2faee85a617abade556713bd5fa5184a7fb9b41106340e01dfc6b9080d5e1"
+      }
+    },
+    {
+      "id": "L-meta-128713",
+      "kind": "value",
+      "title": "The six-input function with table 18388477868711127208 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18388477868711127208 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18388477868711127208 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128713__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:29:52.880Z",
+      "sketch_ref": {
+        "body": [
+          240119,
+          534
+        ],
+        "sha256": "dd5b591ece8ffc5efa2db281de22250b74e314a30b278c3b6de99bec8f4bbdfd"
+      }
+    },
+    {
+      "id": "L-meta-128714",
+      "kind": "value",
+      "title": "The six-input function with table 18401144616118501376 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18401144616118501376 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18401144616118501376 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128714__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:29:52.880Z",
+      "sketch_ref": {
+        "body": [
+          240654,
+          534
+        ],
+        "sha256": "d86e7cb5db5a0c8e2f133eef3077a212804e43dd227663951ba1d75125783bcb"
+      }
+    },
+    {
+      "id": "L-meta-128886",
+      "kind": "value",
+      "title": "The six-input function with table 9851774511659941116 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9851774511659941116 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9851774511659941116 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128886__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:30:42.128Z",
+      "sketch_ref": {
+        "body": [
+          242259,
+          534
+        ],
+        "sha256": "443b9054b868a808970b1b1c87403711059d1d9117f56e61cc2f29c3b8033077"
+      }
+    },
+    {
+      "id": "L-meta-128906",
+      "kind": "value",
+      "title": "The six-input function with table 17361517305112413189 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17361517305112413189 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17361517305112413189 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128906__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:30:42.128Z",
+      "sketch_ref": {
+        "body": [
+          243329,
+          534
+        ],
+        "sha256": "0bd303c32444be212241590dcf920b5b84aab9b765e09f857a0d34b137a0d995"
+      }
+    },
+    {
+      "id": "L-meta-128909",
+      "kind": "value",
+      "title": "The six-input function with table 17722227431943798963 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17722227431943798963 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17722227431943798963 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_128909__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:30:42.128Z",
+      "sketch_ref": {
+        "body": [
+          243864,
+          534
+        ],
+        "sha256": "3eb546435d486ba138c3dbc787da75d246dc626997b9a7f48e15b7ba80a82412"
+      }
+    },
+    {
+      "id": "L-meta-129071",
+      "kind": "value",
+      "title": "The six-input function with table 3616577968081513164 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3616577968081513164 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3616577968081513164 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129071__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:31:09.714Z",
+      "sketch_ref": {
+        "body": [
+          244934,
+          534
+        ],
+        "sha256": "46353712ad9c9792af8f8ac3cd44d784d9c88890bfe3ca2ea38bf84163fb7dbf"
+      }
+    },
+    {
+      "id": "L-meta-129088",
+      "kind": "value",
+      "title": "The six-input function with table 12367917020337111040 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12367917020337111040 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12367917020337111040 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129088__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T15:31:09.714Z",
+      "sketch_ref": {
+        "body": [
+          246539,
+          534
+        ],
+        "sha256": "c146ae2d933d33b11821af98143b010ab6d1f3b486ae727a70927e8b3dd2c6fd"
+      }
+    },
+    {
+      "id": "L-meta-129289",
+      "kind": "value",
+      "title": "The six-input function with table 14249606649424696823 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14249606649424696823 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14249606649424696823 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129289__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T16:07:28.956Z",
+      "sketch_ref": {
+        "body": [
+          249749,
+          534
+        ],
+        "sha256": "b4af2ba46c834fc8d7bb762e9e5b513d71f2f5e8a1b832887c572574f0a0859d"
+      }
+    },
+    {
+      "id": "L-meta-129472",
+      "kind": "value",
+      "title": "The six-input function with table 2517080075593086192 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (2517080075593086192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (2517080075593086192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129472__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T16:08:05.408Z",
+      "sketch_ref": {
+        "body": [
+          250819,
+          534
+        ],
+        "sha256": "4b561b51f4dd1ed1bb3c870e75ffa87a370f38684b5cbe9d4c206553bc18f88e"
+      }
+    },
+    {
+      "id": "L-meta-129480",
+      "kind": "value",
+      "title": "The six-input function with table 6153136880044408866 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6153136880044408866 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6153136880044408866 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129480__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T16:08:05.408Z",
+      "sketch_ref": {
+        "body": [
+          251354,
+          534
+        ],
+        "sha256": "db86a00ce862113a64d364eed810325108a896457bc1ae03ed05b54e9029dbcf"
+      }
+    },
+    {
+      "id": "L-meta-129518",
+      "kind": "value",
+      "title": "The six-input function with table 18445714333825037296 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18445714333825037296 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18445714333825037296 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129518__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T16:08:05.408Z",
+      "sketch_ref": {
+        "body": [
+          252424,
+          534
+        ],
+        "sha256": "8e6bf6c4bc68d81299e7e965c54c404e584ee56565c38d03a4b791a4d9ffdda6"
+      }
+    },
+    {
+      "id": "L-meta-129687",
+      "kind": "value",
+      "title": "The six-input function with table 12649502006177472640 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12649502006177472640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12649502006177472640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129687__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:04.602Z",
+      "sketch_ref": {
+        "body": [
+          257239,
+          534
+        ],
+        "sha256": "494cb1544d86d8dae8efa1628e1e5ca49f19ae5cbcabc4881fb561fefbe2f82d"
+      }
+    },
+    {
+      "id": "L-meta-129710",
+      "kind": "value",
+      "title": "The six-input function with table 18316763346955796480 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18316763346955796480 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18316763346955796480 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129710__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:04.602Z",
+      "sketch_ref": {
+        "body": [
+          260449,
+          534
+        ],
+        "sha256": "941ac61af76f2c85cb00a58006e72d4d29cdb4ef0afd3bed855a994687302818"
+      }
+    },
+    {
+      "id": "L-meta-129766",
+      "kind": "value",
+      "title": "The six-input function with table 14770906056707574715 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14770906056707574715 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14770906056707574715 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 11,
+      "value_max_why": "a 11-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129766__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:31.266Z",
+      "sketch_ref": {
+        "body": [
+          262589,
+          534
+        ],
+        "sha256": "9f6b54753789b4b5f584c2a840a4be18658dd11323a48a0d1c25edd7075ed98d"
+      }
+    },
+    {
+      "id": "L-meta-129887",
+      "kind": "value",
+      "title": "The six-input function with table 12297819516351578545 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12297819516351578545 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12297819516351578545 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129887__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:38.141Z",
+      "sketch_ref": {
+        "body": [
+          269009,
+          534
+        ],
+        "sha256": "3106a8600599f6d10adffa9d0e7194b6a9587d55c82c1de536e1e1cb760fb575"
+      }
+    },
+    {
+      "id": "L-meta-129888",
+      "kind": "value",
+      "title": "The six-input function with table 12297923224560881714 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12297923224560881714 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12297923224560881714 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129888__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:38.141Z",
+      "sketch_ref": {
+        "body": [
+          269544,
+          534
+        ],
+        "sha256": "7b8c475e1d4741c1005c64a10ce36eff9d0d54647d1cce6d3632f5a3bcbcd3f0"
+      }
+    },
+    {
+      "id": "L-meta-129899",
+      "kind": "value",
+      "title": "The six-input function with table 14250796595613985514 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14250796595613985514 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14250796595613985514 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "value_max_why": "a 13-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_129899__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "Explore ordinary-difficulty six-input non-unate Boolean functions under unrestricted fan-in-two AND/OR/NOT circuits (intended level: solid, 11..13 gate replay upper-bound witnesses).",
+      "sketch": true,
+      "weight": 60,
+      "parallel": 1,
+      "lane": "explore",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-12-02T17:03:38.141Z",
+      "sketch_ref": {
+        "body": [
+          273824,
+          534
+        ],
+        "sha256": "6fe68e6537ae344c4f9be349f2960fbc6ed9d5721f74595b6b712344f9a7b4c7"
+      }
+    },
+    {
+      "id": "L-meta-79764",
+      "kind": "value",
+      "title": "The six-input function with table 18368752316611881096 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368752316611881096 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368752316611881096 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 27,
+      "value_max_why": "a 27-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_79764__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "one exact entry of the table of small pieces of graph properties (exploration; read by seat-strat-2 the hour it lands)",
+      "sketch": true,
+      "weight": 10,
+      "parallel": 1,
+      "lane": "atlas",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-11-29T19:18:46.615Z",
+      "sketch_ref": {
+        "body": [
+          326851,
+          450
+        ],
+        "sha256": "f2f3b22bcbc383a38439a5031de92293df43f4936bfac1694820035884ef8d0d"
+      }
+    },
+    {
+      "id": "L-meta-79820",
+      "kind": "value",
+      "title": "The six-input function with table 18368189229153970304 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368189229153970304 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368189229153970304 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 30,
+      "value_max_why": "a 30-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_79820__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "one exact entry of the table of small pieces of graph properties (exploration; read by seat-strat-2 the hour it lands)",
+      "sketch": true,
+      "weight": 10,
+      "parallel": 1,
+      "lane": "atlas",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-11-29T19:20:41.431Z",
+      "sketch_ref": {
+        "body": [
+          327302,
+          450
+        ],
+        "sha256": "b65a3d8ef9d3f5a423992373b8da82bf9d8348bbf36e206481bbfe29f0848ab6"
+      }
+    },
+    {
+      "id": "L-meta-79856",
+      "kind": "value",
+      "title": "The six-input function with table 18368752316611881088 has an AND/OR/NOT circuit of fan-in two with at most VALUE gates, and none smaller",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368752316611881088 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18368752316611881088 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 34,
+      "value_max_why": "a 34-gate circuit, replayed on all 64 inputs by the hub (bound from a circuit replayed by the hub, not a checked row)",
+      "value_max_basis": "replay",
+      "size_in_words": "AND, OR and NOT gates, each reading at most two wires, every gate counted including NOT gates",
+      "file_form": "lean/PEqualNP/Outside/V_meta_79856__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ],
+      "unlocks": "one exact entry of the table of small pieces of graph properties (exploration; read by seat-strat-2 the hour it lands)",
+      "sketch": true,
+      "weight": 10,
+      "parallel": 1,
+      "lane": "atlas",
+      "depth": 0,
+      "pr_open": 0,
+      "pr_numbers": [],
+      "held_now": false,
+      "holders_now": 0,
+      "offerable_now": true,
+      "posted_at": "2026-11-29T19:21:48.869Z",
+      "sketch_ref": {
+        "body": [
+          328205,
+          450
+        ],
+        "sha256": "42978f32e986774a34c0d4c3c9ff112ba3c413a8ce55acd954752d0b952d2e83"
+      }
+    }
+  ]
+}
