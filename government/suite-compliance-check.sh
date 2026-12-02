@@ -272,12 +272,25 @@ try:
     # source ordering is checked at query time against this commit's position.
     evidence_by_commit={}
     red_any=set()
+    evidence_tree_cache={}
     for rc,r,source in records:
         commit=r.get('commit','')
         tree=r.get('tree')
         for suite in ('tests/run-all.sh','tests/records-smoke.sh'):
             recorded=recorded_result(r,suite)
             if recorded not in ('green','red') or not isinstance(commit,str) or not isinstance(tree,str):
+                continue
+            # Receipts outside Git are not self-authenticating evidence of the
+            # commit/tree relationship. Resolve each named commit once, just as
+            # Git-backed records are checked, before indexing it as exact-tree
+            # evidence. This keeps the read-once optimization without trusting
+            # an arbitrary pair supplied by mutable state.
+            if commit not in evidence_tree_cache:
+                try:
+                    evidence_tree_cache[commit]=trees.get(commit) or git('rev-parse','--verify',commit+'^{tree}')
+                except (subprocess.CalledProcessError, OSError):
+                    evidence_tree_cache[commit]=None
+            if evidence_tree_cache[commit] != tree:
                 continue
             key=(commit,tree,suite)
             evidence_by_commit.setdefault(key,[]).append((rc,r,source))
