@@ -37,12 +37,17 @@ _cache = {}
 # reversed. Six actual rejected submissions came from monotone functions.
 # Keep disabled until a corrected implementation has a genuine checked
 # nonmonotone control; no change to other generators or early publication.
-QUARANTINED = quarantine_policy.BLOCKED
+# The reviewed incident block is intentionally independent of both editable
+# runtime aliases. On 2026-12-02 the live BLOCKED set was replaced with an
+# unrelated incident, silently reopening nonmono6. A later reviewed
+# re-enable must explicitly change this guard and the policy together.
+REVIEWED_REQUIRED = frozenset({"nonmono6"})
+QUARANTINED = REVIEWED_REQUIRED | quarantine_policy.BLOCKED
 
 
 def quarantined(name):
-    # The local registry can tighten, never weaken the reviewed policy.
-    return name in quarantine_policy.BLOCKED or name in QUARANTINED
+    # Local additions can tighten, never weaken the reviewed incident block.
+    return name in REVIEWED_REQUIRED or name in quarantine_policy.BLOCKED or name in QUARANTINED
 
 
 def fingerprint(gen):
