@@ -292,6 +292,8 @@ try:
                     evidence_tree_cache[commit]=None
             if evidence_tree_cache[commit] != tree:
                 continue
+            if source=='pre-push-receipt' and type(r.get('recorded_at')) is not int:
+                continue
             key=(commit,tree,suite)
             evidence_by_commit.setdefault(key,[]).append((rc,r,source))
             if recorded=='red':
