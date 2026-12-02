@@ -1,0 +1,17 @@
+[
+  {
+    "id": "851784a8c05ca0566f6e8d9a38b9e901",
+    "symbol": "viche_o_851784a8c05ca0566f6e8d9a38b9e901",
+    "statement": "\u2200 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2192 PEqualNP.MetaComplexity.NestedCover.ReadsBack 9 C \u2192 PEqualNP.Represents.Represents (fun (i : Fin 4) (j : Fin 5) => Nat.testBit 108303 (5 * i.val + j.val)) C \u2192 12 \u2264 C.size"
+  },
+  {
+    "id": "83a6422500568bf30b90c79ab1121bbc",
+    "symbol": "viche_o_83a6422500568bf30b90c79ab1121bbc",
+    "statement": "\u2200 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2192 PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2192 PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 14496339471 (6 * i.val + j.val)) C \u2192 \u2203 D : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 D \u2227 PEqualNP.MetaComplexity.NestedCover.ReadsBack 9 D \u2227 PEqualNP.Represents.Represents (fun (i : Fin 4) (j : Fin 5) => Nat.testBit 108303 (5 * i.val + j.val)) D \u2227 D.size + 3 \u2264 C.size"
+  },
+  {
+    "id": "56ee33fef217fe6d3fda8581636ce0b0",
+    "symbol": "viche_o_56ee33fef217fe6d3fda8581636ce0b0",
+    "statement": "\u2200 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2192 PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C \u2192 PEqualNP.Represents.Represents (fun (i : Fin 6) (j : Fin 6) => Nat.testBit 14496339471 (6 * i.val + j.val)) C \u2192 15 \u2264 C.size"
+  }
+]
