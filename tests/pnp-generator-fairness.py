@@ -218,6 +218,24 @@ class Fairness(unittest.TestCase):
                     self.assertEqual(plugins.run("nonmono6","L-meta-1","in","out")[0],3)
                     run.assert_not_called()
 
+    def test_replacing_policy_with_unrelated_incident_cannot_reopen_nonmono6(self):
+        from missions.pnp.lbcert import plugins
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ("nonmono6", "lratlower", "healthy"):
+                (root/name).mkdir()
+                (root/name/"gen.py").write_text("def matches(s): return True\n")
+            with patch.object(plugins,"ROOT",d), \
+                 patch.object(plugins.quarantine_policy,"BLOCKED",frozenset({"lratlower"})), \
+                 patch.object(plugins,"QUARANTINED",frozenset({"lratlower"})):
+                self.assertEqual(set(plugins.discover()),{"healthy"})
+                cached={name:("a","v1",lambda _:True) for name in ("nonmono6","lratlower","healthy")}
+                self.assertEqual(list(plugins.families_of("test",cached)),[("healthy","v1")])
+                with patch.object(plugins.managed_process,"run") as run:
+                    for name in ("nonmono6","lratlower"):
+                        self.assertEqual(plugins.run(name,"L-meta-1","in","out")[0],3)
+                    run.assert_not_called()
+
     def test_route_fingerprint_changes_when_fallback_changes(self):
         from missions.pnp.lbcert import plugins
         a={"first":("a","v1",lambda _:True),"second":("b","v2",lambda _:True)}
