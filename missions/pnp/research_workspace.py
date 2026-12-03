@@ -28,16 +28,66 @@ def required(mirror, base, imports):
     return sorted(seen)
 
 
+def default_cones(mirror, base):
+    """Represent the same complement-of-Outside selection as directory cones.
+
+    Git cone mode includes files in the parents of selected directories.
+    Select every sibling of each ancestor of Outside, but never Outside.
+    A sibling at the deepest level ensures that parent's files are included.
+    On unfamiliar trees, fall back to the original file-pattern selection.
+    """
+    parts = OUTSIDE.rstrip("/").split("/")
+    result = []
+    for i, part in enumerate(parts):
+        prefix = "/".join(parts[:i])
+        ref = base + (":" + prefix if prefix else "")
+        dirs = gitctl.run(["git", "--git-dir=" + mirror, "ls-tree", "-d",
+                           "--name-only", "-z", ref]).stdout.split("\0")
+        dirs = [d for d in dirs if d]
+        if part not in dirs or any(not re.fullmatch(r"[a-zA-Z0-9_.-]+", d)
+                                   or d in (".", "..") for d in dirs):
+            return None
+        siblings = [d for d in dirs if d != part]
+        if i == len(parts) - 1 and not siblings:
+            return None
+        result.extend("/".join([*parts[:i], d]) for d in siblings)
+    return sorted(result)
+
+
+def configure_sparse(mirror, path, base, imports):
+    """Use a sparse index for the common no-Outside-import case."""
+    needed = required(mirror, base, imports)
+    roots = default_cones(mirror, base) if not needed else None
+    if roots:
+        gitctl.run(["git", "sparse-checkout", "set", "--cone",
+                    "--sparse-index", *roots], cwd=path)
+    else:
+        patterns = [*PATTERNS, *("/" + f for f in needed)]
+        gitctl.run(["git", "sparse-checkout", "set", "--no-cone",
+                    "--no-sparse-index", *patterns], cwd=path)
+
+
+def ensure_output_dir(path):
+    """Retain legacy output directory only for file-level sparse worktrees.
+
+    A present excluded directory causes Git to expand the sparse index,
+    even if the directory is empty. Researchers create it on demand.
+    """
+    cone = gitctl.run(["git", "config", "--get", "core.sparseCheckoutCone"],
+                      cwd=path, check=False).stdout.strip()
+    if cone != "true":
+        (path / OUTSIDE).mkdir(parents=True, exist_ok=True)
+
+
 def create(mirror, path, base, imports):
     """Do not expand the huge proof corpus even temporarily."""
     path = Path(path)
-    patterns = [*PATTERNS, *("/" + f for f in required(mirror, base, imports))]
     gitctl.run(["git", "--git-dir=" + mirror, "worktree", "add",
                 "--detach", "--no-checkout", str(path), base])
-    gitctl.run(["git", "sparse-checkout", "set", "--no-cone", *patterns], cwd=path)
+    configure_sparse(mirror, path, base, imports)
     # This is exclusively the freshly created, never dispatched checkout.
     gitctl.run(["git", "reset", "--hard", base], cwd=path)
-    (path / OUTSIDE).mkdir(parents=True, exist_ok=True)
+    ensure_output_dir(path)
 
 
 def restore_incomplete(mirror, path, base, imports):
@@ -59,7 +109,6 @@ def restore_incomplete(mirror, path, base, imports):
         if status or not (path / "lean/lean-toolchain").is_file():
             raise gitctl.GitError("incomplete checkout contains local files; inspect manually")
     else:
-        patterns = [*PATTERNS, *("/" + f for f in required(mirror, base, imports))]
-        gitctl.run(["git", "sparse-checkout", "set", "--no-cone", *patterns], cwd=path)
+        configure_sparse(mirror, path, base, imports)
         gitctl.run(["git", "reset", "--hard", base], cwd=path)
-    (path / OUTSIDE).mkdir(parents=True, exist_ok=True)
+    ensure_output_dir(path)
