@@ -69,3 +69,7 @@ host**, not GitHub Actions' independent test runners. CI on GitHub-hosted runner
 permitted and desirable. Auditors should not falsely call this out-of-host agent
 execution. Removing or disabling CI on that basis is a regression requiring
 correction. The historical example is commit \`785e31d3\`, reversed by PR #3.
+
+## Total model outage (Founder, 2026-12-03)
+
+When no model answers, no office can notice or report anything, including the Ministry of Economy's `NEEDS-FOUNDER:` line. `government/model-outage-watch.py` therefore needs no model: run from `boot.sh`, it reads the Antonina agent logs, and when agents kept trying for 30 minutes with no model output at all it opens one board issue for the Founder, then comments the duration and closes it when output resumes. It only observes; it never stops, starts or steers work. Each outage is appended to `model-watch/outages.jsonl` under the state root, the Town's availability record.
