@@ -144,7 +144,12 @@ def unprepared_workspace(args, cwd=None):
         if (root / ".lake" / "build" / "lib" / "lean" / "PEqualNP").exists():
             return None
         return ("UNPREPARED WORKSPACE: %s needs PEqualNP oleans absent from %s; "
-                "run managed lake build +PEqualNP.Defs (and needed imports) from its lean project before compiling (not a proof defect)"
+                "run managed lake build +PEqualNP.Defs (and needed imports) from its lean project before compiling (not a proof defect). "
+                "If a full build is deferred for disk pressure, try once from the bound checkout: "
+                "python3 -m missions.pnp.compile --light -- lake build --no-build +PEqualNP.Defs "
+                "(and explicitly allowed needed imports). This is cache-only preparation, not a proof check; "
+                "if artifacts are missing or admission is deferred, wait for resources rather than repeating. "
+                "Do not use --light for a full build."
                 % (path.name, root))
     return None
 
