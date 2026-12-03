@@ -1,0 +1,29 @@
+[
+  {
+    "status": "none",
+    "nodes": 434559,
+    "hits": 1227991,
+    "starts": 1,
+    "prunes": 1370857,
+    "u": 1,
+    "seconds": 40.41806996334344
+  },
+  {
+    "status": "none",
+    "nodes": 56558,
+    "hits": 129602,
+    "starts": 1,
+    "prunes": 150136,
+    "u": 2,
+    "seconds": 5.564249243121594
+  },
+  {
+    "status": "none",
+    "nodes": 1957,
+    "hits": 4335,
+    "starts": 1,
+    "prunes": 4029,
+    "u": 3,
+    "seconds": 0.1430586357600987
+  }
+]
