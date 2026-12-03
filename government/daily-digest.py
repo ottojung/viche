@@ -62,7 +62,9 @@ home = pathlib.Path(os.environ.get("HOME", "/home/lubko"))
 ant_state = pathlib.Path(os.environ.get("XDG_STATE_HOME", str(home / ".local/state"))) / "antonina"
 ant_config = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config"))) / "antonina/config.json"
 townhall = os.environ.get("VICHE_TOWNHALL_ID", "302")
-other_repos = [p for p in os.environ.get("VICHE_DIGEST_REPOS", str(home / "soring301")).split(":") if p]
+# Repositories of active external missions only. SoringP1 (soring301) was
+# suspended by the Founder on 2026-11-24 and is no longer reported.
+other_repos = [p for p in os.environ.get("VICHE_DIGEST_REPOS", "").split(":") if p]
 
 
 class Unavailable(Exception):
@@ -182,7 +184,8 @@ def line_elsewhere(now):
         if len(issues) == 0:
             break
     detail = (" — " + "; ".join(closed[:3])) if closed else ""
-    return "Shipped (elsewhere): %s; board issues closed (whole board): %d%s" % (", ".join(parts) or "none tracked", len(closed), detail)
+    return "Shipped (elsewhere): %sboard issues closed (whole board): %d%s" % (
+        "".join(p + "; " for p in parts), len(closed), detail)
 
 
 def all_agents():
