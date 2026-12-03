@@ -1,0 +1,44 @@
+[
+  {
+    "id": "L-meta-127196",
+    "base": 0,
+    "check": {
+      "code": 0,
+      "output": "verified=1 stored=18472 visited=297645 tails=279173 hits=779452",
+      "seconds": 5.7426084079779685
+    },
+    "missing_root": {
+      "code": 1,
+      "output": "verified=0 stored=18471 visited=0 tails=0 hits=0",
+      "seconds": 0.08488979982212186
+    }
+  },
+  {
+    "id": "L-meta-127851",
+    "base": 0,
+    "check": {
+      "code": 0,
+      "output": "verified=1 stored=14168 visited=222980 tails=208812 hits=569477",
+      "seconds": 3.8234133212827146
+    },
+    "missing_root": {
+      "code": 1,
+      "output": "verified=0 stored=14167 visited=0 tails=0 hits=0",
+      "seconds": 0.026290688198059797
+    }
+  },
+  {
+    "id": "L-meta-127851",
+    "base": 1,
+    "check": {
+      "code": 0,
+      "output": "verified=1 stored=13469 visited=208077 tails=194608 hits=540604",
+      "seconds": 2.8384418170899153
+    },
+    "missing_root": {
+      "code": 1,
+      "output": "verified=0 stored=13468 visited=0 tails=0 hits=0",
+      "seconds": 0.024286792147904634
+    }
+  }
+]
