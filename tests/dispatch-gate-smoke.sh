@@ -27,10 +27,20 @@ check exec 7200 'inputs A'; test "$rc" -eq 10
 check exec 7200 'inputs A'; test "$rc" -eq 10
 jq -e '.skips_since_dispatch == 2 and .total_skips == 2 and .total_dispatches == 1' "$d/state/dispatch-gate/exec.json" >/dev/null
 
+# An unresolved owned safety hold is actionable even when every ordinary
+# input is unchanged; it must not be suppressed by the idle-pass optimization.
+mkdir -p "$d/state/liveness/unsafe-holds"
+printf '%s\n' 'hold requires owner action' > "$d/state/liveness/unsafe-holds/exec"
+check exec 7200 'inputs A'; test "$rc" -eq 0; test "$out" = unresolved_hold
+$gate commit exec
+check exec 7200 'inputs A'; test "$rc" -eq 0; test "$out" = unresolved_hold
+rm "$d/state/liveness/unsafe-holds/exec"
+check exec 7200 'inputs A'; test "$rc" -eq 10
+
 # A skip does not move the fingerprint; a change dispatches and is reported as such.
 check exec 7200 'inputs B'; test "$rc" -eq 0; test "$out" = inputs_changed
 $gate commit exec
-jq -e '.total_dispatches == 2 and .skips_since_dispatch == 0 and .total_skips == 2' "$d/state/dispatch-gate/exec.json" >/dev/null
+jq -e '.total_dispatches == 3 and .skips_since_dispatch == 0 and .total_skips == 3' "$d/state/dispatch-gate/exec.json" >/dev/null
 check exec 7200 'inputs B'; test "$rc" -eq 10
 check exec 7200 'inputs A'; test "$rc" -eq 0; test "$out" = inputs_changed   # going back is a change too
 $gate commit exec
@@ -56,7 +66,7 @@ rc=0; printf x | $gate check 'bad key!' 2>/dev/null || rc=$?; test "$rc" -eq 2
 rc=0; $gate bogus 2>/dev/null || rc=$?; test "$rc" -eq 2
 
 # Event log and stats feed the digest.
-$gate stats 0 | awk -F '\t' '$1=="exec" && $2==3 && $3==4 {ok=1} END {exit !ok}'
+$gate stats 0 | awk -F '\t' '$1=="exec" && $2==4 && $3==5 {ok=1} END {exit !ok}'
 since=$(( $(date +%s) + 3600 ))
 test -z "$($gate stats "$since")"
 
