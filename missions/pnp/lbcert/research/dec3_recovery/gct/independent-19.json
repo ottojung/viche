@@ -1,0 +1,1 @@
+{"prime": 19, "counts": {"pairs": 252700, "degenerate": 736, "projective": 266684, "zero6": 34136, "zero6_allzero": 13376, "nonzero6": 232548, "nonzeroD": 232548, "match3": 45450, "match8": 0, "nonzeroDmatch": 0}, "reference_matches_native": true}
