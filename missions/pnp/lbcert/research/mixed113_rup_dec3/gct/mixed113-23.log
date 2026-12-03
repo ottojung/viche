@@ -1,0 +1,2 @@
+match [0,0,0,0][0,0,0,0][0,0,0,0] T=0 U=0
+p=23 supports=14950 pairs=9717500 inconsistent=8675678 rank0=650 rank1=50600 rank2=990572 compatible=2498222 prefix=131583 matches=1 nonconstant=0
