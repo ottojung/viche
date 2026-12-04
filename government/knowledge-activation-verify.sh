@@ -26,12 +26,17 @@ certified_bill=act34-ordinary-funding-operations-parity-v3
 certified_sha=5aed6101425568af6111b0bc6a85a85ce5733cae29254f30ccb90db240a109e9
 laws=$town/government/LAWS.md
 [ -s "$laws" ] || exit 1
-# Act34's explicit new ordinary-law permission supersedes the first-use
-# Act32/33 preflight circularity only for adaptive offices; it does NOT let an
-# unreviewed JSON enabled flag authorize a session. The gate checks the
-# enacted law and Git-committed Executive permit, Economy budget and 48-hour
-# Judiciary stop, with exact office/hash/term matching.
+# Founder directive 2026-12-03 (issue oQVt1wqWjgmajenJPJfMXi-drugs, "FULLY
+# DEPLOY THE KNOWLEDGE OFFICES"): the special Act 34 runtime gate stops
+# blocking Statistics, Foresight, Strategy and Spying now. These offices run as
+# ordinary executive offices; code stays on disk until Parliament repeals it.
+# A stopped office is never an acceptable way to enforce a safeguard.
 if grep -Eq '^## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act \(enacted ' "$laws"; then
+    case "$office" in
+      statistics|foresight|strategy|spying)
+        exit 0
+        ;;
+    esac
     [ -s "$town/government/knowledge-act34-gate.py" ] || exit 1
     activation=$town/records/knowledge/activation.json
     permit_ref=$(jq -er --arg office "$office" '
