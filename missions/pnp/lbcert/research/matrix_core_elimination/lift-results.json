@@ -1,0 +1,813 @@
+[
+  {
+    "id": "L-meta-124131",
+    "table": 2042206655,
+    "old": 16,
+    "lower": 15,
+    "status": "found",
+    "witness": [
+      [
+        [
+          "or",
+          [
+            3,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            2,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            13
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            11,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            18,
+            5
+          ]
+        ],
+        [
+          "and",
+          [
+            15,
+            19
+          ]
+        ],
+        [
+          "or",
+          [
+            16,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            17,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            22,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            21,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            20,
+            24
+          ]
+        ],
+        [
+          "or",
+          [
+            25,
+            0
+          ]
+        ]
+      ],
+      26
+    ],
+    "upper": 15,
+    "core": 60265,
+    "canonical": 14285,
+    "rows": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "cols": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "order": [
+      8,
+      6,
+      0,
+      5
+    ],
+    "tried": 17,
+    "expanded": 531
+  },
+  {
+    "id": "L-meta-124192",
+    "table": 4780458263,
+    "old": 13,
+    "lower": 12,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 704
+  },
+  {
+    "id": "L-meta-124178",
+    "table": 4055833707,
+    "old": 15,
+    "lower": 14,
+    "status": "found",
+    "witness": [
+      [
+        [
+          "or",
+          [
+            4,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            7,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            1,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            7,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            11,
+            10
+          ]
+        ],
+        [
+          "and",
+          [
+            17,
+            14
+          ]
+        ],
+        [
+          "or",
+          [
+            3,
+            0
+          ]
+        ],
+        [
+          "and",
+          [
+            15,
+            19
+          ]
+        ],
+        [
+          "or",
+          [
+            20,
+            18
+          ]
+        ],
+        [
+          "or",
+          [
+            5,
+            8
+          ]
+        ],
+        [
+          "and",
+          [
+            16,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            21,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            24,
+            6
+          ]
+        ]
+      ],
+      25
+    ],
+    "upper": 14,
+    "core": 7113,
+    "canonical": 4733,
+    "rows": [
+      0,
+      1,
+      3,
+      5
+    ],
+    "cols": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "order": [
+      4,
+      6,
+      9,
+      2
+    ],
+    "tried": 1,
+    "expanded": 57
+  },
+  {
+    "id": "L-meta-124134",
+    "table": 2188758371,
+    "old": 16,
+    "lower": 15,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 985
+  },
+  {
+    "id": "L-meta-124138",
+    "table": 2357266767,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 943
+  },
+  {
+    "id": "L-meta-124107",
+    "table": 1066382195,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 2400
+  },
+  {
+    "id": "L-meta-124329",
+    "table": 9379416524,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 835
+  },
+  {
+    "id": "L-meta-124336",
+    "table": 9622501192,
+    "old": 16,
+    "lower": 15,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 834
+  },
+  {
+    "id": "L-meta-124096",
+    "table": 316578340,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 735
+  },
+  {
+    "id": "L-meta-124251",
+    "table": 6852223361,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1614
+  },
+  {
+    "id": "L-meta-124203",
+    "table": 5028854275,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 393
+  },
+  {
+    "id": "L-meta-124282",
+    "table": 7720470487,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 431
+  },
+  {
+    "id": "L-meta-124116",
+    "table": 1453838408,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 914
+  },
+  {
+    "id": "L-meta-124173",
+    "table": 3812880687,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1388
+  },
+  {
+    "id": "L-meta-124332",
+    "table": 9491722572,
+    "old": 15,
+    "lower": 14,
+    "status": "found",
+    "witness": [
+      [
+        [
+          "or",
+          [
+            6,
+            5
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            10,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            13
+          ]
+        ],
+        [
+          "or",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            18,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            16,
+            20
+          ]
+        ],
+        [
+          "or",
+          [
+            21,
+            19
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            15
+          ]
+        ],
+        [
+          "and",
+          [
+            17,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            22,
+            24
+          ]
+        ]
+      ],
+      25
+    ],
+    "upper": 14,
+    "core": 54100,
+    "canonical": 4733,
+    "rows": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "cols": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "order": [
+      11,
+      3,
+      9,
+      5
+    ],
+    "tried": 33,
+    "expanded": 457
+  },
+  {
+    "id": "L-meta-124290",
+    "table": 8007042879,
+    "old": 14,
+    "lower": 13,
+    "status": "found",
+    "witness": [
+      [
+        [
+          "or",
+          [
+            7,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            5,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            13
+          ]
+        ],
+        [
+          "or",
+          [
+            15,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            6
+          ]
+        ],
+        [
+          "and",
+          [
+            18,
+            17
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            16,
+            21
+          ]
+        ],
+        [
+          "or",
+          [
+            20,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            23,
+            0
+          ]
+        ]
+      ],
+      24
+    ],
+    "upper": 13,
+    "core": 32140,
+    "canonical": 4990,
+    "rows": [
+      1,
+      3,
+      4,
+      5
+    ],
+    "cols": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "order": [
+      2,
+      11,
+      9,
+      0
+    ],
+    "tried": 17,
+    "expanded": 196
+  },
+  {
+    "id": "L-meta-124368",
+    "table": 10841878941,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 66,
+    "expanded": 2328
+  },
+  {
+    "id": "L-meta-124266",
+    "table": 7092790166,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 478
+  },
+  {
+    "id": "L-meta-124306",
+    "table": 8539834856,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1167
+  },
+  {
+    "id": "L-meta-124189",
+    "table": 4538360193,
+    "old": 14,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 315
+  },
+  {
+    "id": "L-meta-124283",
+    "table": 7829899986,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1046
+  },
+  {
+    "id": "L-meta-124230",
+    "table": 6075089166,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 402
+  },
+  {
+    "id": "L-meta-124166",
+    "table": 3578248417,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 792
+  },
+  {
+    "id": "L-meta-124197",
+    "table": 4839969726,
+    "old": 15,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 52,
+    "expanded": 1806
+  },
+  {
+    "id": "L-meta-124261",
+    "table": 7009514506,
+    "old": 17,
+    "lower": 15,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 493
+  },
+  {
+    "id": "L-meta-124095",
+    "table": 295767997,
+    "old": 15,
+    "lower": 13,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 530
+  },
+  {
+    "id": "L-meta-124238",
+    "table": 6302292373,
+    "old": 17,
+    "lower": 15,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1072
+  },
+  {
+    "id": "L-meta-124089",
+    "table": 157270797,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1592
+  },
+  {
+    "id": "L-meta-124098",
+    "table": 440455019,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 198
+  },
+  {
+    "id": "L-meta-124126",
+    "table": 1894317730,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 172
+  },
+  {
+    "id": "L-meta-124222",
+    "table": 5717033951,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1974
+  },
+  {
+    "id": "L-meta-124232",
+    "table": 6087156280,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 436
+  },
+  {
+    "id": "L-meta-124333",
+    "table": 9562382057,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 304
+  },
+  {
+    "id": "L-meta-124362",
+    "table": 10650956364,
+    "old": 17,
+    "lower": 15,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 1215
+  },
+  {
+    "id": "L-meta-124254",
+    "table": 6892890194,
+    "old": 16,
+    "lower": 14,
+    "status": "unknown",
+    "tried": 80,
+    "expanded": 677
+  }
+]

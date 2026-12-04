@@ -1,0 +1,8 @@
+{
+  "D": 64,
+  "counts": {
+    "first_moment_candidates": 689738,
+    "third_support_candidates": 48
+  },
+  "witnesses": []
+}

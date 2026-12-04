@@ -147,6 +147,27 @@ QUEUED = set()
 
 
 RETRY_DELAY = 1800
+TIMEOUT_RETRY_LIMIT = 3
+TIMEOUT_BACKOFF = 6 * 3600
+
+
+def timeout_attempts(gid):
+    p = os.path.join(CANDS, gid + '.timeouts')
+    try:
+        return int(open(p).read().strip() or '0')
+    except (OSError, ValueError):
+        st = status(gid) or ''
+        if st.startswith('deferred generation timeout'):
+            return TIMEOUT_RETRY_LIMIT
+        return 0
+
+
+def record_timeout(gid):
+    n = timeout_attempts(gid) + 1
+    tmp = os.path.join(CANDS, gid + '.timeouts.tmp')
+    open(tmp, 'w').write(str(n))
+    os.replace(tmp, os.path.join(CANDS, gid + '.timeouts'))
+    return n
 
 
 def retryable(gid):
@@ -156,8 +177,13 @@ def retryable(gid):
         return True
     if not st or st.split()[0] not in ('relay_error', 'error', 'deferred'):
         return False
+    delay = RETRY_DELAY
+    if st.startswith('deferred generation timeout'):
+        attempts = timeout_attempts(gid)
+        if attempts >= TIMEOUT_RETRY_LIMIT:
+            delay = TIMEOUT_BACKOFF
     try:
-        return time.time() - os.stat(os.path.join(CANDS, gid + '.status')).st_mtime >= RETRY_DELAY
+        return time.time() - os.stat(os.path.join(CANDS, gid + '.status')).st_mtime >= delay
     except OSError:
         return False
 
@@ -190,10 +216,11 @@ def generate(g, engines, timeout=None):
                            cwd=HERE, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         # A hung local generator must not monopolize the bounded worker.
-        write_status(gid, 'deferred generation timeout %ss' % timeout)
+        attempts = record_timeout(gid)
+        write_status(gid, 'deferred generation timeout %ss attempts=%s' % (timeout, attempts))
         from missions.pnp import ledger
         ledger.mark('generated', gid, status='timeout', secs=timeout, where='billy-dev')
-        log('generated', gid, 'timeout', 'billy-dev', None, '%ss' % timeout)
+        log('generated', gid, 'timeout', 'billy-dev', None, '%ss attempts=%s' % (timeout, attempts))
         return
     where = 'billy-dev'
     if pause.paused_directory(WORK):
@@ -209,6 +236,11 @@ def generate(g, engines, timeout=None):
     # checked/compiled marker semantics stay available to the bulk lane.
     if st == 'ok' and not r.get('compiled'):
         st = 'generated'
+    if st != 'error':
+        try:
+            os.unlink(os.path.join(CANDS, gid + '.timeouts'))
+        except OSError:
+            pass
     write_status(gid, '%s %s %s states=%s secs=%.0f' % (st, r.get('engine') or '-', where, r.get('states'), time.time() - t0))
     log('generated', gid, st, where, r.get('states'), '%.0fs' % (time.time() - t0))
 
@@ -222,7 +254,32 @@ def sibling_pass():
     import sibling
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
     from missions.pnp import gitctl
+    # The sibling loop wakes every 30s. Avoid reparsing all ~14k indexed
+    # shapes when upstream/main has not moved; sibling.json is the durable
+    # marker written only after a successful complete index build.
+    head = subprocess.check_output(
+        ['git', '--git-dir=' + gitctl.MIRROR, 'rev-parse', 'refs/remotes/upstream/main'],
+        text=True, timeout=10).strip()
+    try:
+        cached = json.load(open(SIB_STATE))
+    except (OSError, ValueError):
+        cached = {}
+    if cached.get('head') == head and isinstance(cached.get('shapes'), int):
+        log('local sibling index unchanged', head[:12], 'shapes', cached['shapes'])
+        return
     head, idx = sibling.index(gitctl.MIRROR, WORK)
+    tmp = SIB_STATE + '.tmp'
+    try:
+        with open(tmp, 'w') as f:
+            json.dump({'head': head, 'shapes': len(idx or {}), 'at': time.time()}, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, SIB_STATE)
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
     log('local sibling index', head[:12], 'shapes', len(idx or {}),
         'adaptation disabled until exact bound managed check')
 
@@ -231,7 +288,7 @@ def gen_plugin(g, name, sha, timeout=None):
     """A town-written local plugin: generate and validate, then check only in bound workspaces."""
     import plugins
     from missions.pnp import state, support, validate, fastlane, ledger
-    from missions.pnp.lbcert import ready
+    from missions.pnp.lbcert import ready, cache_policy
     gid = g['id']
     sf = os.path.join(CANDS, gid + '.stmt')
     open(sf, 'w').write(g['statement'])
@@ -264,23 +321,27 @@ def gen_plugin(g, name, sha, timeout=None):
     except (OSError,validate.InvalidCandidate) as e:
         write_status(gid,'failed plugin %s %s invalid %s'%(name,sha,str(e)[:120]))
         return
+    if engine not in dict(routes) or plugins.quarantined(engine):
+        write_status(gid,'failed plugin %s %s invalid provider'%(name,sha))
+        return
+    generated=cache_policy.success_marker('generated',routes,engine,data)
     rec=state.load(gid)
     if support.active(rec) and rec['statement']==g['statement']:
         os.replace(out+'.gen',out)
-        write_status(gid,'generated plugin %s %s secs=%.0f'%(name,sha,time.time()-t0))
+        write_status(gid,generated+' secs=%.0f'%(time.time()-t0))
         fastlane.submit_ready(gid)
         return
     from missions.pnp.lbcert import checklocal
     crc, res = checklocal.check(out + '.gen', g['module'])
     if crc == 2:
         os.replace(out + '.gen', out)
-        write_status(gid, 'generated plugin %s %s check deferred' % (name, sha))
+        write_status(gid, generated+' check deferred')
         log('plugin', name, gid, 'check deferred', res.get('status'))
         return
     if crc == 0:
         os.replace(out + '.gen', out)
         recorded = ready.record(gid,dict(res,status='ok',compiled=True),data)
-        write_status(gid, 'ok plugin %s %s managed-local compiled secs=%.0f' % (name, sha, time.time() - t0))
+        write_status(gid, cache_policy.success_marker('ok',routes,engine,data)+' managed-local compiled secs=%.0f'%(time.time()-t0))
         if recorded:
             lease_now(gid)
     else:
@@ -307,7 +368,17 @@ def check_prepared(g):
         log('prepared validation refused',gid,str(e)[:160]);return
     if ready.verified(gid):
         return
-    code,result=checklocal.check(path,g['module'],timeout=600)
+    from missions.pnp.lbcert import cache_policy
+    if not cache_policy.eligible(gid,status(gid) or "",g["statement"],data):
+        log("prepared stale plugin provenance",gid)
+        return
+    from missions.pnp import assignment
+    workdirs=[None]+assignment.bound_workspaces(gid)
+    code=result=None
+    for wd in workdirs:
+        code,result=checklocal.check(path,g['module'],timeout=600,workdir=wd)
+        if result.get('status')!='bound_workspace_required':
+            break
     if code==0:
         if ready.record(gid,dict(result,status='ok',compiled=True),data):
             log('prepared exact proof',gid,result.get('checked_base'))
@@ -336,6 +407,9 @@ def fresh(gid, plugin_sha=None):
         return True
     if st.startswith('deferred plugin '):
         return retryable(gid)
+    from missions.pnp.lbcert import cache_policy
+    if cache_policy.needs_regeneration(gid,st,plugin_sha,Path(CANDS)/(gid+".lean")):
+        return True
     # Older releases sent mono/one-NOT statements to the lower-bound-only
     # assembler and wrote generic unsupported records. Give newly routed
     # plugins exactly one chance; their versioned result replaces that record.
@@ -562,7 +636,8 @@ def main():
                             # Ordinary lower bounds have their own pool. Only
                             # try an alternative plugin after that pool declines.
                             st = status(g['id']) or ''
-                            if st.split(' ')[0] not in ('unsupported', 'toobig', 'failed'):
+                            if (st.split(' ')[0] not in ('unsupported', 'toobig', 'failed')
+                                    and not st.startswith(('generated plugin ','ok plugin '))):
                                 continue
                         if batch_active and batch.claimed(g,batch_fallback):
                             continue

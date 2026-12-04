@@ -49,15 +49,29 @@ def cand_ready(gap, allow_generated=True):
         return None
     receipt=ready.verified(gap)
     if receipt and receipt.get("origin")=="private-prelease":
-        return str(ready.directory()/(gap+".lean"))
+        source = ready.directory()/(gap+".lean")
+        return str(source) if source.is_file() and not source.is_symlink() else None
+    marker_path = os.path.join(CANDS, gap + ".status")
+    path = os.path.join(CANDS, gap + ".lean")
+    if os.path.islink(marker_path) or os.path.islink(path):return None
     try:
-        with open(os.path.join(CANDS, gap + ".status"), encoding="utf-8") as f:
+        with open(marker_path, encoding="utf-8") as f:
             marker = f.read().split()
             ok = bool(marker and (marker[0] == "ok" or allow_generated and marker[0] == "generated"))
     except OSError:
         return None
-    path = os.path.join(CANDS, gap + ".lean")
-    return path if ok and os.path.exists(path) else None
+    if not ok or not os.path.isfile(path):return None
+    from .lbcert import cache_policy
+    if cache_policy.fields(" ".join(marker)):
+        rec=state.load(gap)
+        if not rec:return None
+        try:
+            with open(path,"rb") as f:data=f.read(config.MAX_FILE_BYTES+1)
+        except OSError:return None
+        if len(data)>config.MAX_FILE_BYTES or not cache_policy.eligible(
+                gap," ".join(marker),rec.get("statement"),data):
+            return None
+    return path
 
 
 def submit_ready(gap):
@@ -134,7 +148,7 @@ def tick(d, mem, now, roster_known=True, cycle_research=True):
         path = cand_ready(gap)
         if path:
             try:
-                res = jobs.submit(gap, path)
+                res = jobs.submit(gap, path, expected_lease=rec["lease"])
                 state.event(gap, "fastlane_submit", {"candidate": path, "result": str(res)[:300]})
                 out["submitted"].append(gap)
             except Exception as exc:
@@ -151,7 +165,7 @@ def tick(d, mem, now, roster_known=True, cycle_research=True):
         if not ready.verified(lb):
             continue
         if release(d, mem, gap, "statement_seems_false",
-                   "Exact checked proof of the negated twin %s establishes that this negation is false." % lb):
+                   "Exact checked proof of the negated twin %s establishes that this negation is false." % lb, expected_lease=rec["lease"]):
             out["released"].append(gap)
     # Rule 3: keep two slots cycling.
     held = cli.held_records()
@@ -173,6 +187,6 @@ def tick(d, mem, now, roster_known=True, cycle_research=True):
             if release(d, mem, r["gap_id"], "out_of_time",
                        "fast-lane slot cycling: research leases may hold at most %d of %d slots; this was the oldest "
                        "non-focus research lease (%d min) with no candidate." % (
-                           slots, limit, (now - r["lease_obtained_at"]) // 60)):
+                           slots, limit, (now - r["lease_obtained_at"]) // 60), expected_lease=r["lease"]):
                 out["released"].append(r["gap_id"])
     return out

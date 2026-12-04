@@ -68,6 +68,8 @@ LIVE_CONFIG = LIVE_HOME / ".config/antonina/config.json"
 LIVE_COOLDOWNS = LIVE_HOME / ".local/state/antonina/model-cooldowns"
 MAX_MODELS = int(os.environ.get("VICHE_ECONOMY_MAX_MODELS", "32"))
 PROBE_FRESH_SECONDS = 14 * 86400
+PROBE_DEGRADED_RETRY_SECONDS = 15 * 60
+PROBE_HEALTH_EVIDENCE_SECONDS = 6 * 3600
 PROBE_TIMEOUT = int(os.environ.get("VICHE_ECONOMY_PROBE_TIMEOUT", "120"))
 TIER_NAMES = ["free", "contributor", "luna", "paid"]
 
@@ -233,6 +235,48 @@ def update_catalogue(ids, current):
     return models, new_free, gone
 
 
+def probe_result(done):
+    """Classify structured errors without persisting provider payloads or secrets."""
+    errors, texts = [], []
+    for line in done.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        part = event.get("part", {})
+        if event.get("type") == "error":
+            err = event.get("error", {})
+            data = err.get("data", {}) if isinstance(err, dict) else {}
+            msg = str(data.get("message", "") if isinstance(data, dict) else "")
+            msg += " " + str(err.get("message", "") if isinstance(err, dict) else "")
+            msg += " " + str(part.get("message", "") if isinstance(part, dict) else "")
+            low = msg.lower()
+            if "variant unavailable" in low:
+                kind = "required low variant unavailable"
+            elif "deprecated" in low:
+                kind = "model deprecated"
+            elif "not included" in low or "isn't included" in low:
+                kind = "model not included in plan"
+            elif "unavailable" in low:
+                kind = "model unavailable"
+            elif "quota" in low or "rate limit" in low:
+                kind = "quota or rate limit"
+            else:
+                kind = "provider error event"
+            errors.append(kind)
+        if event.get("type") == "text" and isinstance(part, dict) and isinstance(part.get("text"), str):
+            texts.append(part["text"])
+    if errors:
+        return False, "; ".join(dict.fromkeys(errors))[:160]
+    if done.returncode != 0:
+        return False, "exit %d without classified provider event" % done.returncode
+    if any(t.strip().upper() == "OK" for t in texts):
+        return True, "answered OK"
+    return False, "no usable answer"
+
+
 def probe(model):
     prompt = "Reply with the single word OK and nothing else."
     try:
@@ -240,30 +284,23 @@ def probe(model):
                               capture_output=True, text=True, timeout=PROBE_TIMEOUT, cwd="/tmp", env=service_env())
     except subprocess.TimeoutExpired:
         return False, "timeout after %ds" % PROBE_TIMEOUT
-    out = done.stdout
-    if done.returncode != 0:
-        return False, ("exit %d: %s" % (done.returncode, done.stderr.strip()[:160]))
-    if '"type":"error"' in out:
-        return False, "provider error event"
-    texts = []
-    for line in out.splitlines():
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        part = event.get("part", {})
-        if event.get("type") == "text" and isinstance(part.get("text"), str):
-            texts.append(part["text"])
-    if any("OK" in t.upper() for t in texts):
-        return True, "answered OK"
-    return False, "no usable answer"
+    return probe_result(done)
 
 
 def run_probes(candidates, limit, current):
     probes = load(ROOT / "probes.json", {})
-    stale = [m for m in candidates
-             if m not in probes or current - probes[m].get("at", 0) > PROBE_FRESH_SECONDS]
-    stale.sort(key=lambda m: probes.get(m, {}).get("at", 0))
+    cooling, _ = cooldown_state(set(candidates), current)
+    soft = soft_unhealthy(set(candidates), current)
+    def age(m):
+        return current - probes.get(m, {}).get("at", 0)
+    def due(m):
+        return (m not in probes or age(m) > PROBE_FRESH_SECONDS
+                or (m in soft and age(m) >= PROBE_DEGRADED_RETRY_SECONDS))
+    stale = [m for m in candidates if tier_of(m) == 0
+             and m not in cooling and due(m)]
+    # A failed model used by multiple workers matters more than a new
+    # catalogue entry. Keep the bounded global probe budget unchanged.
+    stale.sort(key=lambda m: (m not in soft, -age(m), m))
     ran = []
     for model in stale[:limit]:
         ok, detail = probe(model)
@@ -483,12 +520,23 @@ def build_report(final, cfg_before, dropped, new_free, ran, changed, backup, cur
     returns = sorted(v["until"] for m, v in cooling.items() if m in free)
     failover_depth = len(free_available) + len(fallback_eligible)
     providers = sorted({m.split("/", 1)[0] for m in free_available})
+    probes = load(ROOT / "probes.json", {})
+    fresh_probes = [m for m in free_available
+                    if 0 <= current - probes.get(m, {}).get("at", 0) <= PROBE_HEALTH_EVIDENCE_SECONDS]
+    recent_success = [m for m in fresh_probes
+                      if probes[m].get("ok") and m not in soft]
     return {
         "at": datetime.datetime.fromtimestamp(current, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "order": [{"model": m, "tier": TIER_NAMES[tier_of(m)]} for m in final],
         "free_models": len(free),
         "free_missing_from_catalogue": [m for m in free if m not in catalogue_ids],
         "free_available_now": len(free_available),
+        "free_recently_probed_now": len(fresh_probes),
+        "free_recent_successes": recent_success,
+        "free_health_evidence_risk": ("high" if not recent_success else
+                                      "elevated" if len(recent_success) == 1 else "none"),
+        "free_health_evidence_window_seconds": PROBE_HEALTH_EVIDENCE_SECONDS,
+        "free_health_evidence_note": "Recent successful probes without current soft degradation are evidence, not a guarantee; authorization and tier ordering are unchanged.",
         "fallback_eligible_now": len(fallback_eligible),
         "fallback_eligible_models": fallback_eligible,
         "fallback_missing_from_catalogue": missing_fallback,

@@ -12,7 +12,16 @@ hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery
 | Role | Holder |
 |---|---|
 | Accountable owner | Standing **Executive office** (the office, not a session) |
-| Current Executive coordinator on point | `h4CGSlB0zI4s8t7dEDUBUB-abuse` (2026-11-30 fresh Executive appointment; confirmed against appointments.tsv with `appointments.sh resolve executive`; hand over by name on rotation, never leave unnamed) |
+| Current Executive coordinator on point | The live holder of the executive appointment, **resolved at read time**: `/bin/sh government/appointments.sh resolve executive` (equivalently `branches/executive.json:agent_id`), cross-checked against `ANTONINA_AGENT_ID`. This deterministically names the accountable coordinator on demand, so the duty is never left unnamed. |
+
+**Name is resolved, not pinned (2026-11-30).** Executive appointments rotate on each
+completed turn, so a session ID pinned in this file goes stale within minutes. Do not
+edit this line on rotation: repeated single-line deliveries (r3, r4, r5, weapon,
+live-coordinator on 2026-11-30) all conflicted in this exact file because each branch
+changed the same line from a different base. Read the resolver above whenever the duty
+is exercised and hand over by the name it returns; the standing office remains the
+accountable owner across rotations. This preserves O1 criterion (c) — a named current
+Executive coordinator — without a Git edit per appointment.
 
 ## Trigger and cadence
 

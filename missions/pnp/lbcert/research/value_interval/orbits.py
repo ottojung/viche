@@ -87,7 +87,7 @@ def main():
     for _ in range(40):
         n=7;m=[sum(1<<x for x in range(128) if x>>i&1) for i in range(n)]
         for j in range(7):
-            a,b=r.sample(m,2);m.append(a&b if r.randrange(2) else a|b)
+            u,v=r.sample(m,2);m.append(u&v if r.randrange(2) else u|v)
         t=m[-1];perm=list(range(n));r.shuffle(perm)
         u=sum((t>>sum(((x>>p)&1)<<i for i,p in enumerate(perm))&1)<<x for x in range(128))
         assert canon(t,n)[0]==canon(u,n)[0]

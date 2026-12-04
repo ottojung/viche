@@ -1,0 +1,16 @@
+{
+  "witness": null,
+  "mask": 258987200,
+  "marks": [
+    0,
+    4,
+    5
+  ],
+  "budget": 15,
+  "sets": 118,
+  "rectangles": 225,
+  "variables": 14018,
+  "clauses": 33484,
+  "seconds": 8.045812626834959,
+  "status": "unsat"
+}

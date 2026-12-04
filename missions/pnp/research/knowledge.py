@@ -257,7 +257,7 @@ def record_fragment(rec, info, path):
 def belongs(c,oid,prefix):
     return any(row[0].startswith(prefix) for row in c.execute("SELECT provenance FROM origin WHERE node=?",(oid,)))
 
-def relevant(rec):
+def relevant(rec, base=None):
     # Prioritize exact-gap findings even when family classifiers disagree.
     if not (Path(config.STATE_ROOT)/"research/knowledge.sqlite").exists():return {}
     fam=family((rec.get("gap_title") or "")+" "+(rec.get("statement") or ""))
@@ -280,6 +280,11 @@ def relevant(rec):
             if not belongs(c,node["id"],prefix):continue
             nodes.append({"id":node["id"],"statement":node["statement"][:600],"base":node["base"],
                           "verified":node["status"]=="checked","status":node["status"],"dependencies":node["dependencies"]})
+        # Flow packets are often opened without a bound lease. Put obligations
+        # on the packet's exact pinned base first; preserve stale-base context
+        # after them rather than presenting it as the immediate work queue.
+        if base:
+            nodes.sort(key=lambda node: (node["base"] != base, node["status"] != "ready", node["id"]))
         return {"family":fam,"knowledge":result[:10],"obligations":nodes[:20],
                 "command":"pnp-research knowledge find --family "+fam,
                 "obligation_command":"pnp-research obligations ready --family "+fam}

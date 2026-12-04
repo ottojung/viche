@@ -1,0 +1,842 @@
+[
+  {
+    "gid": "L-meta-64172",
+    "n": 5,
+    "k": 11,
+    "table": 18127938,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.050048287026584,
+        "nodes": 600,
+        "terms": 104,
+        "producers": 3133,
+        "clauses": 33542,
+        "variables": 14562,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.019722681026905775,
+        "status": "uncovered",
+        "nodes": 224,
+        "terms": 13
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-64220",
+    "n": 5,
+    "k": 11,
+    "table": 18129159,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.069255342707038,
+        "nodes": 596,
+        "terms": 106,
+        "producers": 3113,
+        "clauses": 33388,
+        "variables": 14506,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.019053124822676182,
+        "status": "uncovered",
+        "nodes": 297,
+        "terms": 22
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69779",
+    "n": 5,
+    "k": 8,
+    "table": 7473185,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 2.86504830699414,
+        "nodes": 446,
+        "terms": 56,
+        "producers": 2029,
+        "clauses": 19608,
+        "variables": 8447,
+        "status": "unsat"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.306977538857609,
+        "nodes": 1871,
+        "terms": 588,
+        "producers": 13554,
+        "clauses": 119713,
+        "variables": 49379,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69844",
+    "n": 5,
+    "k": 8,
+    "table": 8522817,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 0.6519976551644504,
+        "nodes": 256,
+        "terms": 31,
+        "producers": 994,
+        "clauses": 10144,
+        "variables": 4461,
+        "status": "unsat"
+      },
+      {
+        "mode": "and",
+        "seconds": 12.274351931642741,
+        "nodes": 1582,
+        "terms": 488,
+        "producers": 11598,
+        "clauses": 101774,
+        "variables": 41893,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69863",
+    "n": 5,
+    "k": 8,
+    "table": 8557667,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.3363663903437555,
+        "nodes": 726,
+        "terms": 113,
+        "producers": 3744,
+        "clauses": 35135,
+        "variables": 14922,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 8.02111159497872,
+        "nodes": 1061,
+        "terms": 288,
+        "producers": 7379,
+        "clauses": 64953,
+        "variables": 26875,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69879",
+    "n": 5,
+    "k": 8,
+    "table": 8622211,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.434050706215203,
+        "nodes": 547,
+        "terms": 77,
+        "producers": 2619,
+        "clauses": 25042,
+        "variables": 10731,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.896109061315656,
+        "nodes": 1265,
+        "terms": 370,
+        "producers": 8959,
+        "clauses": 79017,
+        "variables": 32644,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69904",
+    "n": 5,
+    "k": 9,
+    "table": 8657985,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.263729311991483,
+        "nodes": 385,
+        "terms": 52,
+        "producers": 1695,
+        "clauses": 17479,
+        "variables": 7629,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 9.37611352559179,
+        "nodes": 1480,
+        "terms": 438,
+        "producers": 10747,
+        "clauses": 97982,
+        "variables": 40690,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69914",
+    "n": 5,
+    "k": 8,
+    "table": 8659107,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 6.926936730276793,
+        "nodes": 352,
+        "terms": 54,
+        "producers": 1573,
+        "clauses": 15472,
+        "variables": 6704,
+        "status": "unsat"
+      },
+      {
+        "mode": "and",
+        "seconds": 8.51072404999286,
+        "nodes": 1666,
+        "terms": 473,
+        "producers": 12226,
+        "clauses": 106459,
+        "variables": 43762,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69922",
+    "n": 5,
+    "k": 9,
+    "table": 9604160,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.98135670972988,
+        "nodes": 436,
+        "terms": 54,
+        "producers": 1978,
+        "clauses": 20054,
+        "variables": 8711,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 9.526766434311867,
+        "nodes": 1617,
+        "terms": 547,
+        "producers": 11756,
+        "clauses": 108717,
+        "variables": 45270,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69983",
+    "n": 5,
+    "k": 10,
+    "table": 9670721,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.559120269026607,
+        "nodes": 555,
+        "terms": 76,
+        "producers": 2630,
+        "clauses": 27647,
+        "variables": 12029,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.320331435184926,
+        "nodes": 1265,
+        "terms": 363,
+        "producers": 8832,
+        "clauses": 84540,
+        "variables": 35531,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69993",
+    "n": 5,
+    "k": 8,
+    "table": 9671779,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.251382389105856,
+        "nodes": 1227,
+        "terms": 259,
+        "producers": 7239,
+        "clauses": 66440,
+        "variables": 27808,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.311931020580232,
+        "nodes": 866,
+        "terms": 216,
+        "producers": 5945,
+        "clauses": 52088,
+        "variables": 21578,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-69994",
+    "n": 5,
+    "k": 8,
+    "table": 9672736,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 2.275238789152354,
+        "nodes": 589,
+        "terms": 81,
+        "producers": 2877,
+        "clauses": 27271,
+        "variables": 11654,
+        "status": "unsat"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.339822673704475,
+        "nodes": 1413,
+        "terms": 474,
+        "producers": 10159,
+        "clauses": 90446,
+        "variables": 37407,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70034",
+    "n": 5,
+    "k": 10,
+    "table": 9705603,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.584967754781246,
+        "nodes": 505,
+        "terms": 72,
+        "producers": 2356,
+        "clauses": 24976,
+        "variables": 10904,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.3681760230101645,
+        "nodes": 1147,
+        "terms": 319,
+        "producers": 7952,
+        "clauses": 76037,
+        "variables": 31978,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70044",
+    "n": 5,
+    "k": 10,
+    "table": 9706626,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.063725197222084,
+        "nodes": 529,
+        "terms": 74,
+        "producers": 2480,
+        "clauses": 26217,
+        "variables": 11429,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.256634216755629,
+        "nodes": 1197,
+        "terms": 340,
+        "producers": 8358,
+        "clauses": 79891,
+        "variables": 33579,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70076",
+    "n": 5,
+    "k": 10,
+    "table": 9739394,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.129344379995018,
+        "nodes": 681,
+        "terms": 105,
+        "producers": 3403,
+        "clauses": 35329,
+        "variables": 15287,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.423458070028573,
+        "nodes": 1048,
+        "terms": 285,
+        "producers": 7048,
+        "clauses": 67986,
+        "variables": 28691,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70098",
+    "n": 5,
+    "k": 6,
+    "table": 9741537,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 6.478949048090726,
+        "nodes": 1087,
+        "terms": 208,
+        "producers": 6191,
+        "clauses": 51911,
+        "variables": 21402,
+        "status": "unsat"
+      },
+      {
+        "mode": "and",
+        "seconds": 2.463391061872244,
+        "nodes": 1273,
+        "terms": 320,
+        "producers": 9269,
+        "clauses": 73652,
+        "variables": 29703,
+        "status": "unsat"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70105",
+    "n": 5,
+    "k": 10,
+    "table": 10786976,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.114765050821006,
+        "nodes": 560,
+        "terms": 76,
+        "producers": 2692,
+        "clauses": 28092,
+        "variables": 12215,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.297305601183325,
+        "nodes": 1241,
+        "terms": 415,
+        "producers": 8858,
+        "clauses": 85522,
+        "variables": 35983,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70181",
+    "n": 5,
+    "k": 8,
+    "table": 11768993,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.092716408893466,
+        "nodes": 1250,
+        "terms": 265,
+        "producers": 7411,
+        "clauses": 67919,
+        "variables": 28418,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 6.304778657853603,
+        "nodes": 966,
+        "terms": 244,
+        "producers": 6733,
+        "clauses": 58798,
+        "variables": 24304,
+        "status": "unsat"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70255",
+    "n": 5,
+    "k": 6,
+    "table": 11902179,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 8.832972581963986,
+        "nodes": 2072,
+        "terms": 661,
+        "producers": 14717,
+        "clauses": 121090,
+        "variables": 48916,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.313226299826056,
+        "nodes": 571,
+        "terms": 130,
+        "producers": 3747,
+        "clauses": 30232,
+        "variables": 12370,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70398",
+    "n": 5,
+    "k": 9,
+    "table": 15995011,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 8.517029525712132,
+        "nodes": 756,
+        "terms": 116,
+        "producers": 3905,
+        "clauses": 38305,
+        "variables": 16381,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 7.606905519962311,
+        "nodes": 1137,
+        "terms": 319,
+        "producers": 7917,
+        "clauses": 72767,
+        "variables": 30360,
+        "status": "unknown"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-70460",
+    "n": 5,
+    "k": 7,
+    "table": 16032993,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.168563927989453,
+        "nodes": 1498,
+        "terms": 351,
+        "producers": 9283,
+        "clauses": 80922,
+        "variables": 33396,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 1.5497763468883932,
+        "nodes": 810,
+        "terms": 199,
+        "producers": 5527,
+        "clauses": 46445,
+        "variables": 19086,
+        "status": "unsat"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-72178",
+    "n": 5,
+    "k": 11,
+    "table": 22656353,
+    "mono": false,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 9.362262957263738,
+        "nodes": 1591,
+        "terms": 387,
+        "producers": 9732,
+        "clauses": 101129,
+        "variables": 43177,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 2.4508951269090176,
+        "nodes": 562,
+        "terms": 99,
+        "producers": 3208,
+        "clauses": 32873,
+        "variables": 14162,
+        "status": "unsat"
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-73459",
+    "n": 5,
+    "k": 9,
+    "table": 24618209,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 19.747801498044282,
+        "nodes": 1445,
+        "terms": 463,
+        "producers": 10037,
+        "clauses": 94353,
+        "variables": 39337,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.12310176808387041,
+        "status": "uncovered",
+        "nodes": 106,
+        "terms": 3
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-76305",
+    "n": 6,
+    "k": 14,
+    "table": 21231567179,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.770407136064023,
+        "nodes": 1177,
+        "terms": 226,
+        "producers": 6986,
+        "clauses": 79980,
+        "variables": 34816,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.015326535794883966,
+        "status": "uncovered",
+        "nodes": 41,
+        "terms": 2
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-76433",
+    "n": 6,
+    "k": 16,
+    "table": 67951279370,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 8.285534393042326,
+        "nodes": 2894,
+        "terms": 938,
+        "producers": 20960,
+        "clauses": 247916,
+        "variables": 107373,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.023430943954735994,
+        "status": "uncovered",
+        "nodes": 0,
+        "terms": 0
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-76502",
+    "n": 6,
+    "k": 14,
+    "table": 829702313,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 7.183599730953574,
+        "nodes": 1166,
+        "terms": 227,
+        "producers": 6935,
+        "clauses": 79413,
+        "variables": 34571,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.019874178804457188,
+        "status": "uncovered",
+        "nodes": 64,
+        "terms": 4
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-80316",
+    "n": 6,
+    "k": 14,
+    "table": 22954967618,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 9.150597657077014,
+        "nodes": 1189,
+        "terms": 217,
+        "producers": 6784,
+        "clauses": 78761,
+        "variables": 34433,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.016950705088675022,
+        "status": "uncovered",
+        "nodes": 26,
+        "terms": 1
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-80328",
+    "n": 6,
+    "k": 15,
+    "table": 11534680834,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 9.789535473100841,
+        "nodes": 1569,
+        "terms": 343,
+        "producers": 9811,
+        "clauses": 114904,
+        "variables": 50054,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.03530746232718229,
+        "status": "uncovered",
+        "nodes": 0,
+        "terms": 0
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-80622",
+    "n": 6,
+    "k": 16,
+    "table": 13009154740,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 9.411030592862517,
+        "nodes": 2936,
+        "terms": 950,
+        "producers": 21342,
+        "clauses": 251923,
+        "variables": 109064,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.012303418014198542,
+        "status": "uncovered",
+        "nodes": 0,
+        "terms": 0
+      }
+    ]
+  },
+  {
+    "gid": "L-meta-80900",
+    "n": 6,
+    "k": 15,
+    "table": 1885488332,
+    "mono": true,
+    "attempts": [
+      {
+        "mode": "or",
+        "seconds": 11.721652849111706,
+        "nodes": 1096,
+        "terms": 198,
+        "producers": 6042,
+        "clauses": 73746,
+        "variables": 32530,
+        "status": "unknown"
+      },
+      {
+        "mode": "and",
+        "seconds": 0.03881598310545087,
+        "status": "uncovered",
+        "nodes": 0,
+        "terms": 0
+      }
+    ]
+  }
+]

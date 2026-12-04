@@ -10,6 +10,7 @@ import subprocess
 from . import config, github
 
 MAX_BATCH = 5
+EXACT_BATCH = 15
 
 
 def _gh(*args):
@@ -23,22 +24,26 @@ def matches_title(title, gid):
         r"(?<![A-Za-z0-9_-])"+re.escape(gid)+r"(?![A-Za-z0-9_-])",title))
 
 
-def observe(gids, request=None):
-    gids = list(dict.fromkeys(g for g in gids if config.GAP_ID_RE.fullmatch(g)))[:MAX_BATCH]
+def observe(gids, request=None, diagnostic=None):
+    gids = list(dict.fromkeys(g for g in gids if config.GAP_ID_RE.fullmatch(g)))[:EXACT_BATCH]
     if not gids:
         return {}
     req = request or _gh
+    def note(reason):
+        if diagnostic is not None:diagnostic["reason"]=reason
+    phase="repository"
     try:
         repo = req("api","repositories/"+str(config.UPSTREAM_ID),"--jq","{id,full_name}")
         if repo.get("id") != config.UPSTREAM_ID or not github.REPO_NAME.fullmatch(repo.get("full_name","")):
-            return {}
+            note("repository_identity");return {}
         clauses = []
         for i,g in enumerate(gids):
             q = 'repo:'+repo["full_name"]+' is:pr is:open in:title "'+g+'"'
             clauses.append(f'a{i}:search(type:ISSUE,query:{json.dumps(q)},first:100){{issueCount nodes{{... on PullRequest{{number title state}}}}}}')
+        phase="search"
         doc = req("api","graphql","-f","query=query { "+" ".join(clauses)+" }")
         if doc.get("errors"):
-            return {}
+            note("graphql_error");return {}
         out = {}
         for i,g in enumerate(gids):
             row = doc.get("data",{}).get(f"a{i}")
@@ -50,8 +55,11 @@ def observe(gids, request=None):
             if any(not isinstance(r,dict) or type(r.get("number")) is not int or not isinstance(r.get("title"),str) or r.get("state")!="OPEN" for r in n):
                 continue
             out[g] = sum(matches_title(r["title"],g) for r in n)
+        note("complete" if len(out)==len(gids) else "partial")
         return out
-    except (OSError,subprocess.SubprocessError,ValueError,TypeError,AttributeError,KeyError):
+    except (OSError,subprocess.SubprocessError,ValueError,TypeError,AttributeError,KeyError) as exc:
+        # Do not log stderr, query bodies or credentials.
+        note(phase+"_"+type(exc).__name__)
         return {}
 
 

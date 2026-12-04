@@ -96,6 +96,25 @@ def read_base(mirror,rev,fact):
         raise ValueError("table semantics not verified")
     return root,body
 
+def rename_exact_namespace(text, old, nested):
+    """Rehome both absolute and relative references, including old_aux."""
+    short=old.rsplit('.',1)[-1]
+    text=text.replace(old+"_aux",nested+".Aux").replace(old,nested)
+    # Do not replace a longer identifier or a name qualified by another
+    # namespace. The new name is fully qualified to prevent autoImplicit
+    # from silently turning a stale reference into a type parameter.
+    for name,target in ((short+"_aux",nested+".Aux"),(short,nested)):
+        text=re.sub(r"(?<![\w.])"+re.escape(name)+r"(?=\.)",lambda _:target,text)
+    return text
+
+
+def split_scoped_open(prefix):
+    """Move a trailing scoped open with its theorem, not with the namespace."""
+    scope=re.search(r"(?m)^open [^\n]+ in\s*\Z",prefix)
+    if scope:return prefix[:scope.start()],scope[0].strip()+"\n"
+    return prefix,""
+
+
 def read_exact_base(mirror,rev,fact,root):
     git=["git","--git-dir="+str(mirror)]
     path=fact["source"];blob=fact["blob"]
@@ -105,16 +124,26 @@ def read_exact_base(mirror,rev,fact,root):
     if re.search(r"[\u0400-\u052f]",src):raise ValueError("unsupported language")
     old="PEqualNP.Outside."+Path(path).stem
     end=re.search(r"(?m)^end "+re.escape(old)+r"\s*$",src)
-    if end is None:raise ValueError("cannot delimit exact base namespace")
-    # Keep helpers and proof body unchanged, only move the final theorem
-    # into the new helper namespace as a local lemma.
-    nested=root+".Base"
-    imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
-    prefix=src[:end.end()].replace(old,nested)
-    prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",prefix)
-    tail=src[end.end():].replace("theorem "+old+" :", "lemma exactBase :",1).replace(old,nested)
-    if "lemma exactBase :" not in tail:raise ValueError("exact base theorem absent")
-    source=prefix+"\n\nnamespace "+nested+"\n"+tail.rstrip()+"\nend "+nested
+    if end is not None:
+        # Keep helpers and proof body unchanged, only move the final theorem
+        # into the new helper namespace as a local lemma.
+        nested=root+".Base"
+        imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
+        prefix=rename_exact_namespace(src[:end.end()],old,nested)
+        prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",prefix)
+        tail=rename_exact_namespace(src[end.end():].replace("theorem "+old+" :", "lemma exactBase :",1),old,nested)
+        if "lemma exactBase :" not in tail:raise ValueError("exact base theorem absent")
+        source=prefix+"\n\nnamespace "+nested+"\n"+tail.rstrip()+"\nend "+nested
+    else:
+        hit=list(re.finditer(r"(?m)^theorem "+re.escape(old)+r"\s*:",src))
+        if len(hit)!=1:raise ValueError("ambiguous exact theorem")
+        m=hit[0];nested=root+".Base"
+        imports=re.findall(r"(?m)^import ([A-Za-z0-9_.]+)$",src)
+        prefix=re.sub(r"(?m)^import [A-Za-z0-9_.]+\s*\n","",src[:m.start()])
+        prefix,scope=split_scoped_open(prefix)
+        def rename(text):
+            return rename_exact_namespace(text,old,nested)
+        source=rename(prefix)+"\nnamespace "+nested+"\n"+rename(scope)+"lemma exactBase :"+rename(src[m.end():]).rstrip()+"\nend "+nested
     # Pin the independently checked generic restriction helper, not the
     # instance-specific leaf proof that follows it.
     generic_path="lean/PEqualNP/Outside/V_meta_9949__k9.lean"
@@ -133,7 +162,7 @@ def read_exact_base(mirror,rev,fact,root):
     imports=list(dict.fromkeys(["PEqualNP.Defs"]+imports))
     body="".join("import "+x+"\n" for x in imports)+"\n"+note+source+"\n\n"+generic.rstrip()
     body=re.sub(r"(?m)^(\s*)(private |protected )?theorem\b",r"\1\2lemma",body)
-    return body
+    return body if end is not None else re.sub(r"(?m)^(set_option [A-Za-z.]+ [0-9]+ in) +(?=set_option )",r"\1\n",body)
 
 def general_permutation(t,source,n):
     a=active(t,6);b=active(source,n)
@@ -146,7 +175,22 @@ def general_permutation(t,source,n):
             return p
     raise ValueError("no exact input map")
 
-def build(mirror,rev,row,gap):
+def replay_literal(table,bound,certificate):
+    gates,out=certificate
+    if len(gates)!=bound:raise ValueError("literal size mismatch")
+    for x in range(64):
+        v=[bool(x>>i&1) for i in range(6)]
+        for op,args in gates:
+            if any(type(i) is not int or not 0<=i<len(v) for i in args):raise ValueError("invalid wire")
+            if op=="and" and len(args)==2:v.append(v[args[0]] and v[args[1]])
+            elif op=="or" and len(args)==2:v.append(v[args[0]] or v[args[1]])
+            elif op=="not" and len(args)==1:v.append(not v[args[0]])
+            else:raise ValueError("invalid gate")
+        if type(out) is not int or not 0<=out<len(v) or v[out]!=bool(table>>x&1):
+            raise ValueError("literal witness does not replay")
+    return gates,out
+
+def build(mirror,rev,row,gap,certificate=None):
     k=row["lower"];t=row["table"]
     if row["upper"]!=k or not row["chain"] or row["chain"][-1]["kind"]!="source":
         raise ValueError("no matching bound chain")
@@ -198,7 +242,8 @@ def build(mirror,rev,row,gap):
         lower=f"Base.exactBase.2 {cur_size} mapped"
     if fact["lower"]+len(decl)//6!=k:raise ValueError("lower arithmetic mismatch")
     pm="!["+", ".join(map(str,p))+"]"
-    gates,out=witness(t,k,row.get("improved_witness"))
+    gates,out=(witness(t,k,row.get("improved_witness")) if certificate is None
+               else replay_literal(t,k,certificate))
     gl=",\n    ".join("⟨GateOp."+op+", ["+", ".join(map(str,a))+"]⟩" for op,a in gates)
     final="\n".join([
         "",f"lemma targetLower (t : Nat) (h : HasCircuitSize 6 (tableFn {t}) t) : {k} ≤ t := by",

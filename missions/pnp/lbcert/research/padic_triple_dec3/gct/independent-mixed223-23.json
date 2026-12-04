@@ -1,0 +1,15 @@
+{
+  "prime": 23,
+  "counts": {
+    "raw_trials": 10140792,
+    "raw_zero": 870938,
+    "raw_prefix": 505494,
+    "raw_matches": 0,
+    "compatible": 65550,
+    "normalized_trials": 34675950,
+    "normalized_prefix": 1837188,
+    "normalized_matches": 529,
+    "normalized_nonconstant": 0
+  },
+  "independent": true
+}

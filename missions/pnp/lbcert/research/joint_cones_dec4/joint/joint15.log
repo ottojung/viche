@@ -1,0 +1,2 @@
+encoding 1981 15 40638 3296 sym True distinct True
+RESULT {'table': 1981, 'k': 15, 'status': 'budget', 'seconds': 249.893679831177, 'variables': 3296, 'clauses': 40638, 'stats': {'restarts': 31090, 'conflicts': 420010, 'decisions': 1958744, 'propagations': 68626576}}

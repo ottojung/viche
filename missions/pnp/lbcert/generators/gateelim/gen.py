@@ -103,7 +103,9 @@ def chosen(f,B):
     return out
 
 class Emitter:
-    def __init__(self):self.names={};self.lines=[]
+    def __init__(self,n=8):
+        if not 1<=n<=8:raise ValueError("unsupported certificate width")
+        self.names={};self.lines=[];self.n=n;self.last=(1<<n)-1
     def say(self,line):self.lines.append(line)
     def dec(self,head,body):
         self.say("set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\nlemma "+head+" := "+body+"\n")
@@ -111,7 +113,8 @@ class Emitter:
         if f in self.names:return self.names[f]
         B,plan=bounds.lower(f);v="v"+str(len(self.names)+1)
         self.names[f]=v
-        self.say("def "+v+" : BF 8 := fun x => "+expression(f)+"\n")
+        if bounds.active(f)>>self.n:raise ValueError("function exceeds certificate width")
+        self.say(f"def {v} : BF {self.n} := fun x => "+expression(f)+"\n")
         kind=plan[0]
         if kind=="zero":
             self.say("lemma "+v+"_lb : LB "+v+" 0 := fun t _ => Nat.zero_le t\n")
@@ -132,16 +135,16 @@ class Emitter:
             return r
         if kind=="one":
             _,i,c=plan
-            proof=f"rule1 {v} {i} {boollit(c)} {B-1} {dependency(f,i)} 0 255 (by decide +kernel) (by decide +kernel) "+ref((i,c))
+            proof=f"rule1 {v} {i} {boollit(c)} {B-1} {dependency(f,i)} 0 {self.last} (by decide +kernel) (by decide +kernel) "+ref((i,c))
         elif kind=="two":
             i=plan[1];b=B-2
-            proof=f"rule2 {v} {i} {b} {dependency(f,i)} 0 255 0 255 (by decide +kernel) (by decide +kernel) (by decide +kernel) "+ref((i,False),b)+" "+ref((i,True),b)
+            proof=f"rule2 {v} {i} {b} {dependency(f,i)} 0 {self.last} 0 {self.last} (by decide +kernel) (by decide +kernel) (by decide +kernel) "+ref((i,False),b)+" "+ref((i,True),b)
         else:
             mask=bounds.active(f);i,j=bounds.indices(mask)[:2]
             vs=", ".join(f"({a}, {boollit(c)}, {refs[a,c][2]})" for a,c in kids)
             arms="\n".join("    · exact "+ref(ic) for ic in kids)
             destruct="rfl" if len(kids)==1 else " | ".join(["rfl"]*len(kids))
-            proof=(f"rule3B {v} {B} (fun i : Fin 8 => (({mask} : ℕ).testBit i.val)) (by decide +kernel)\n"
+            proof=(f"rule3B {v} {B} (fun i : Fin {self.n} => (({mask} : ℕ).testBit i.val)) (by decide +kernel)\n"
                    f"    ⟨{i}, {j}, by decide +kernel⟩ [{vs}] (by\n"
                    "    intro e he\n    simp only [List.mem_cons, List.not_mem_nil, or_false] at he\n"
                    f"    rcases he with {destruct}\n{arms}) (by decide +kernel)")

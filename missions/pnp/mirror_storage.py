@@ -1,9 +1,12 @@
 """Safe reclamation of abandoned Git fetch scratch and duplicated packed objects."""
 import argparse
+import contextlib
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import resource
 import socket
 import stat
 import subprocess
@@ -14,6 +17,16 @@ KEEP = re.compile(r"fetch-pack ([1-9][0-9]*) on ([^\n]+)\n?")
 PACK = re.compile(r"pack-[0-9a-f]{40}\.keep")
 TEMP = re.compile(r"tmp_pack_[a-zA-Z0-9]+")
 AGE = 600
+# Consolidation is driven by measured accumulation, never by every fetch.
+# A single consolidated pack stays far below both thresholds, so a completed
+# consolidation cannot immediately re-trigger itself.
+PACK_THRESHOLD = 32
+BYTE_THRESHOLD = 4 * mirror.GIB
+# -a rewrites all referenced objects into one pack, -d drops the now-redundant
+# packs, -k keeps unreachable objects in the new pack instead of discarding
+# them. No --prune, no expiry, no -A (which would loosen unreachables).
+REPACK_COMMAND = ("repack", "-a", "-d", "-k", "--threads=2",
+                  "--window=0", "--no-write-bitmap-index")
 
 
 def identity(s):
@@ -123,6 +136,35 @@ def packed(root):
     return ids,{"packed_entries":total,"unique_objects":len(ids),"packs":packs,"pack_bytes":size}
 
 
+def needs_consolidation(stats):
+    """True only when measured pack count or pack bytes justify a repack."""
+    return (stats["packs"] >= PACK_THRESHOLD or
+            stats["pack_bytes"] >= BYTE_THRESHOLD)
+
+
+def _git_out(repo, *args, timeout=60):
+    gd = ["git", "--git-dir=" + str(repo)]
+    r = subprocess.run(gd + list(args), capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError("git %s failed: %s" % (args[0], r.stderr[-300:]))
+    return r.stdout
+
+
+def refs_snapshot(repo):
+    """Every ref name and target, so ref loss is detectable after a repack."""
+    return sorted(_git_out(repo, "for-each-ref", "--format=%(refname) %(objectname)").splitlines())
+
+
+def worktrees_snapshot(repo):
+    """Registered worktrees and their HEADs, unchanged by object repacking."""
+    return _git_out(repo, "worktree", "list", "--porcelain")
+
+
+def digest(value):
+    raw = "\n".join(value) if isinstance(value, list) else value
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
 def log(row):
     p=Path(config.CACHE_DIR,"mirror-maintenance.jsonl")
     try:previous=p.read_text().splitlines()[-127:]
@@ -130,12 +172,20 @@ def log(row):
     state.atomic_write(str(p),"\n".join([*previous,json.dumps({"at":time.time(),**row},sort_keys=True)])+"\n")
 
 
-def clean(repo, dry=False, force=False, automatic=False):
+def clean(repo, dry=False, force=False, automatic=False, locked=False):
+    """Thresholded, non-pruning consolidation under the mirror write lock.
+
+    `locked=True` means the caller already owns the single-flight mirror
+    write lock (for example a refresh that just fetched). Reusing it keeps
+    fetch and maintenance mutually exclusive without a second flock from the
+    same process, which would deadlock.
+    """
     repo=Path(repo).resolve();root=repo/"objects/pack"
     if repo!=Path(gitctl.MIRROR).resolve() or root.resolve()!=root or not root.is_dir():
         raise ValueError("unexpected mirror root")
     try:
-        with mirror.lock():
+        ctx=contextlib.nullcontext() if locked else mirror.lock()
+        with ctx:
             if automatic:
                 stamp=Path(config.CACHE_DIR,"mirror-maintenance.last")
                 try:last=float(stamp.read_text())
@@ -174,29 +224,81 @@ def clean(repo, dry=False, force=False, automatic=False):
                     "scratch_bytes":saved,"before":stats,"before_available":before,
                     "after_available":available(root)}
             if dry:return result
-            if not force and (stats["packs"]<4 or stats["pack_bytes"]<mirror.GIB or
-                              stats["packed_entries"]<1.5*max(1,len(ids))):
+            if not force and not needs_consolidation(stats):
                 log(result);return result
+            # Automatic consolidation is optional. A stale mirror is a
+            # direct competitiveness blocker, whereas repack can wait.
+            # Scratch cleanup above remains available while stale. Never
+            # hold the write lock for a long repack ahead of a needed fetch.
+            if automatic and not force and not mirror.fresh(repo, mirror.report()):
+                result["status"]="repack-deferred-stale-mirror"
+                log(result);return result
+            # Recheck immediately before mutation: a legacy writer may have
+            # appeared while scratch was inspected, and the disk reserve must
+            # still hold for the temporary second pack.
             if active_writers(repo) or available(root)<12*mirror.GIB:
                 result["status"]="repack-deferred"
                 log(result);return result
-            # Git's -k explicitly preserves every unreachable object. Never
-            # expire or prune history, and retain intentional .keep markers.
-            log({"status":"repack-plan",**stats,"before_available":available(root)})
+            refs_before=refs_snapshot(repo)
+            wt_before=worktrees_snapshot(repo)
+            refs_digest_before=digest(refs_before)
+            wt_digest_before=digest(wt_before)
+            log({"status":"repack-plan",**stats,"before_available":available(root),
+                 "pack_count_threshold":PACK_THRESHOLD,"pack_bytes_threshold":BYTE_THRESHOLD,
+                 "refs_digest":refs_digest_before,"worktrees_digest":wt_digest_before,
+                 "command":list(REPACK_COMMAND)})
             gd=["git","--git-dir="+str(repo)]
-            mirror.checked(["nice","-n","8",*gd,"repack","-a","-d","-k",
-                            "--threads=2","--window=0","--no-write-bitmap-index"],900,8*mirror.GIB)
+            cpu_before=resource.getrusage(resource.RUSAGE_CHILDREN)
+            started=time.monotonic()
+            try:
+                # Bounded by mirror.command's 900 s deadline and 8 GiB
+                # emergency floor; interruptible via its process-group kill;
+                # nice'd so it cannot starve the publisher. -k is the only
+                # object-retention flag: no --prune, no expiry, no -A.
+                mirror.checked(["nice","-n","8",*gd,*REPACK_COMMAND],900,8*mirror.GIB)
+            except (OSError,RuntimeError,TimeoutError,InterruptedError) as exc:
+                # Fail safe: a failed or interrupted repack must not crash the
+                # maintenance entry point or alter a successful fetch report.
+                failure={"status":"repack-failed","reason":str(exc)[-500:],
+                         "refs_digest":refs_digest_before,"worktrees_digest":wt_digest_before,
+                         "duration_seconds":round(time.monotonic()-started,3)}
+                # A 900s failed repack used to consume the whole 600s
+                # start-based throttle, immediately starving the next
+                # refresh. Record completion, not just attempt start.
+                if automatic:
+                    state.atomic_write(str(stamp),str(time.time())+"\n")
+                log(failure);result.update(failure);return result
+            if automatic:
+                state.atomic_write(str(stamp),str(time.time())+"\n")
+            duration=round(time.monotonic()-started,3)
+            cpu_after=resource.getrusage(resource.RUSAGE_CHILDREN)
             after_ids,after_stats=packed(root)
             missing=ids-after_ids
+            preserved=True;verify_detail={}
             if missing:
                 # A formerly packed object may have become loose; require
                 # every such object to be readable before declaring success.
                 q=subprocess.run(gd+["cat-file","--batch-check"],
                     input="".join(x.hex()+"\n" for x in missing),text=True,capture_output=True,timeout=60)
-                if q.returncode or len(q.stdout.splitlines())!=len(missing) or any(line.endswith(" missing") for line in q.stdout.splitlines()):
-                    raise RuntimeError("formerly packed object unavailable after repack")
+                if (q.returncode or len(q.stdout.splitlines())!=len(missing)
+                        or any(line.endswith(" missing") for line in q.stdout.splitlines())):
+                    preserved=False
+                    verify_detail["formerly_packed_unreadable"]=len(missing)
+            refs_after=refs_snapshot(repo)
+            wt_after=worktrees_snapshot(repo)
+            refs_ok=refs_before==refs_after
+            wt_ok=wt_before==wt_after
             result.update(status="repacked",after=after_stats,after_available=available(root),
-                          packed_objects_preserved=len(ids),formerly_packed_now_loose=len(missing))
+                          packed_objects_preserved=len(ids),formerly_packed_now_loose=len(missing),
+                          refs_preserved=refs_ok,worktrees_preserved=wt_ok,objects_preserved=preserved,
+                          refs_digest_before=refs_digest_before,refs_digest_after=digest(refs_after),
+                          worktrees_digest_before=wt_digest_before,worktrees_digest_after=digest(wt_after),
+                          duration_seconds=duration,
+                          cpu_seconds=round((cpu_after.ru_utime-cpu_before.ru_utime)
+                                            +(cpu_after.ru_stime-cpu_before.ru_stime),3),
+                          command=" ".join(REPACK_COMMAND),**verify_detail)
+            if not (refs_ok and wt_ok and preserved):
+                result["status"]="repack-verification-failed"
             log(result);return result
     except BlockingIOError:
         return {"status":"busy"}

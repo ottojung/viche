@@ -1,0 +1,477 @@
+[
+  {
+    "cohort": "value6",
+    "width": 6,
+    "table": 4394288373759,
+    "packet": {
+      "id": "L-meta-76722",
+      "kind": "value",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4394288373759 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227 \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4394288373759 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 100,
+      "file_form": "lean/PEqualNP/Outside/V_meta_76722__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs"
+      ]
+    },
+    "witness": [
+      [
+        [
+          "and",
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            5,
+            8
+          ]
+        ],
+        [
+          "and",
+          [
+            6,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            5,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            10,
+            13
+          ]
+        ],
+        [
+          "not",
+          [
+            14
+          ]
+        ]
+      ],
+      15
+    ],
+    "old": 8,
+    "new": 10,
+    "k": 10
+  },
+  {
+    "cohort": "value6",
+    "width": 6,
+    "table": 16764905253241415808,
+    "packet": {
+      "id": "L-meta-76798",
+      "kind": "value",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16764905253241415808 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227 \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16764905253241415808 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 100,
+      "file_form": "lean/PEqualNP/Outside/V_meta_76798__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs"
+      ]
+    },
+    "witness": [
+      [
+        [
+          "or",
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            3,
+            5
+          ]
+        ],
+        [
+          "and",
+          [
+            2,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            1,
+            10
+          ]
+        ],
+        [
+          "and",
+          [
+            3,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            12
+          ]
+        ],
+        [
+          "and",
+          [
+            11,
+            13
+          ]
+        ],
+        [
+          "and",
+          [
+            8,
+            14
+          ]
+        ]
+      ],
+      15
+    ],
+    "old": 9,
+    "new": 10,
+    "k": 10
+  },
+  {
+    "cohort": "value7",
+    "width": 7,
+    "table": 340282019663902063109546062309836718080,
+    "packet": {
+      "id": "L-meta-98414",
+      "kind": "value",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282019663902063109546062309836718080 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282019663902063109546062309836718080 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 13,
+      "file_form": "lean/PEqualNP/Outside/V_meta_98414__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ]
+    },
+    "witness": [
+      [
+        [
+          "and",
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            7,
+            8
+          ]
+        ],
+        [
+          "and",
+          [
+            5,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            13
+          ]
+        ],
+        [
+          "and",
+          [
+            6,
+            14
+          ]
+        ],
+        [
+          "or",
+          [
+            10,
+            15
+          ]
+        ]
+      ],
+      16
+    ],
+    "old": 9,
+    "new": 10,
+    "k": 10
+  },
+  {
+    "cohort": "value7",
+    "width": 7,
+    "table": 7087596054371230715276326515867350903,
+    "packet": {
+      "id": "L-meta-96727",
+      "kind": "value",
+      "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7087596054371230715276326515867350903 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7087596054371230715276326515867350903 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+      "value_holes": 2,
+      "value_max": 22,
+      "file_form": "lean/PEqualNP/Outside/V_meta_96727__k<k>.lean",
+      "imports": [
+        "PEqualNP.Defs",
+        "PEqualNP.Library.LRAT.LinkN2"
+      ]
+    },
+    "witness": [
+      [
+        [
+          "and",
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            7,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            0
+          ]
+        ],
+        [
+          "and",
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          "or",
+          [
+            10,
+            5
+          ]
+        ],
+        [
+          "or",
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          "and",
+          [
+            11,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            9,
+            14
+          ]
+        ],
+        [
+          "not",
+          [
+            15
+          ]
+        ]
+      ],
+      16
+    ],
+    "old": 9,
+    "new": 10,
+    "k": 10
+  },
+  {
+    "cohort": "equiv7",
+    "width": 7,
+    "table": 311915724215467918021360749700962058240,
+    "packet": {
+      "id": "L-meta-114406",
+      "module": "PEqualNP.Outside.L_meta_114406",
+      "file": "lean/PEqualNP/Outside/L_meta_114406.lean",
+      "statement": "\u2200 s : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => Nat.testBit 311915724215467918021360749700962058240 (\u2211 i : Fin 7, if x i then 2 ^ (i : \u2115) else 0)) s \u2192 \u2203 C : PEqualNP.CircuitLowerBounds.Circuit, PEqualNP.MetaComplexity.Monotone2 C \u2227 C.size \u2264 s \u2227 \u2200 x : Fin 7 \u2192 Bool, C.eval (List.ofFn x) = Nat.testBit 311915724215467918021360749700962058240 (\u2211 i : Fin 7, if x i then 2 ^ (i : \u2115) else 0)",
+      "imports": [
+        "PEqualNP.Defs"
+      ]
+    },
+    "witness": [
+      [
+        [
+          "and",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            3,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            5,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            8,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            4,
+            12
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            14
+          ]
+        ],
+        [
+          "and",
+          [
+            0,
+            15
+          ]
+        ],
+        [
+          "or",
+          [
+            11,
+            16
+          ]
+        ]
+      ],
+      17
+    ],
+    "old": 9,
+    "new": 10,
+    "k": 11
+  }
+]

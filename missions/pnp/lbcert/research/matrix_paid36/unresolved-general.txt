@@ -1,0 +1,8 @@
+budget=8
+inversion_prunes 2648
+none 4382 3652 66 8536
+rc=0
+budget=9
+inversion_prunes 76496
+none 101619 157044 91 184408
+rc=0

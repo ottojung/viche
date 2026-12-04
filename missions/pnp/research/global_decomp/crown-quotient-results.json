@@ -1,0 +1,1055 @@
+{
+  "blocks": 2,
+  "k": 12,
+  "rows": [
+    [
+      1,
+      false
+    ],
+    [
+      2,
+      false
+    ],
+    [
+      3,
+      false
+    ],
+    [
+      4,
+      false
+    ],
+    [
+      5,
+      false
+    ],
+    [
+      6,
+      false
+    ],
+    [
+      8,
+      false
+    ],
+    [
+      9,
+      false
+    ],
+    [
+      10,
+      false
+    ],
+    [
+      12,
+      false
+    ],
+    [
+      16,
+      false
+    ],
+    [
+      17,
+      false
+    ],
+    [
+      18,
+      true
+    ],
+    [
+      20,
+      true
+    ],
+    [
+      24,
+      true
+    ],
+    [
+      32,
+      false
+    ],
+    [
+      33,
+      true
+    ],
+    [
+      34,
+      false
+    ],
+    [
+      36,
+      true
+    ],
+    [
+      40,
+      true
+    ],
+    [
+      48,
+      false
+    ],
+    [
+      64,
+      false
+    ],
+    [
+      65,
+      true
+    ],
+    [
+      66,
+      true
+    ],
+    [
+      68,
+      false
+    ],
+    [
+      72,
+      true
+    ],
+    [
+      80,
+      false
+    ],
+    [
+      96,
+      false
+    ],
+    [
+      128,
+      false
+    ],
+    [
+      129,
+      true
+    ],
+    [
+      130,
+      true
+    ],
+    [
+      132,
+      true
+    ],
+    [
+      136,
+      false
+    ],
+    [
+      144,
+      false
+    ],
+    [
+      160,
+      false
+    ],
+    [
+      192,
+      false
+    ]
+  ],
+  "results": [
+    {
+      "profile": null,
+      "seconds": 91.16711446410045,
+      "status": "unknown",
+      "rows": 27,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        4,
+        4,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.550322548951954,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        3,
+        4,
+        2,
+        2,
+        1
+      ],
+      "seconds": 8.38064569607377,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        4,
+        3,
+        1,
+        1
+      ],
+      "seconds": 9.524833878967911,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        5,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.550503239035606,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        4,
+        3,
+        2,
+        2,
+        1
+      ],
+      "seconds": 8.580282346811146,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        4,
+        3,
+        3,
+        1,
+        1
+      ],
+      "seconds": 8.02746356697753,
+      "status": "unknown",
+      "rows": 28,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        4,
+        4,
+        1,
+        2,
+        1
+      ],
+      "seconds": 9.6779365981929,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        5,
+        1,
+        1,
+        1
+      ],
+      "seconds": 0.5456718942150474,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        5,
+        3,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.130786455702037,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        5,
+        4,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.035708277951926,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        4,
+        2,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.335353643167764,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.164190328679979,
+      "status": "unknown",
+      "rows": 28,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        4,
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 11.92790788039565,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        5,
+        2,
+        1
+      ],
+      "seconds": 0.3594006020575762,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        5,
+        4,
+        2,
+        1
+      ],
+      "seconds": 8.269584835972637,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        2,
+        4,
+        3,
+        2,
+        1
+      ],
+      "seconds": 8.060506266076118,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        4,
+        4,
+        1,
+        1
+      ],
+      "seconds": 0.4722546641714871,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        2,
+        5,
+        2,
+        2,
+        1
+      ],
+      "seconds": 8.13134421268478,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        2,
+        5,
+        3,
+        1,
+        1
+      ],
+      "seconds": 10.704629244282842,
+      "status": "unknown",
+      "rows": 21,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        6,
+        2,
+        1,
+        1
+      ],
+      "seconds": 0.19356767693534493,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        3,
+        3,
+        3,
+        2,
+        1
+      ],
+      "seconds": 8.097785935271531,
+      "status": "unknown",
+      "rows": 22,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        3,
+        4,
+        1,
+        1
+      ],
+      "seconds": 0.08481332939118147,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        3,
+        5,
+        1,
+        2,
+        1
+      ],
+      "seconds": 0.11907806061208248,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        3,
+        6,
+        1,
+        1,
+        1
+      ],
+      "seconds": 0.6095174727961421,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        4,
+        2,
+        3,
+        2,
+        1
+      ],
+      "seconds": 8.280980214942247,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        2,
+        4,
+        1,
+        1
+      ],
+      "seconds": 0.037690439727157354,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        5,
+        2,
+        2,
+        2,
+        1
+      ],
+      "seconds": 8.023462537210435,
+      "status": "unknown",
+      "rows": 21,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        5,
+        2,
+        3,
+        1,
+        1
+      ],
+      "seconds": 8.41584483673796,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        5,
+        3,
+        1,
+        2,
+        1
+      ],
+      "seconds": 8.084003523923457,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        6,
+        2,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.052785405889153,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        6,
+        3,
+        1,
+        1,
+        1
+      ],
+      "seconds": 10.157447074074298,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        4,
+        2,
+        1,
+        2,
+        1
+      ],
+      "seconds": 8.02703246800229,
+      "status": "unknown",
+      "rows": 30,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        2,
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.608685072045773,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        4,
+        3,
+        1,
+        1,
+        1
+      ],
+      "seconds": 9.094122471287847,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        5,
+        2,
+        1,
+        1,
+        1
+      ],
+      "seconds": 9.803031353279948,
+      "status": "unknown",
+      "rows": 19,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        3,
+        2,
+        1,
+        2,
+        1
+      ],
+      "seconds": 8.929436680395156,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.252789419610053,
+      "status": "unknown",
+      "rows": 25,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        3,
+        3,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.113719881046563,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        4,
+        1,
+        1,
+        2,
+        1
+      ],
+      "seconds": 8.28725910698995,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        4,
+        1,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.160506376996636,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.896507036872208,
+      "status": "unknown",
+      "rows": 21,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        6,
+        2,
+        1
+      ],
+      "seconds": 0.21376830013468862,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        4,
+        2,
+        2,
+        1,
+        2,
+        1
+      ],
+      "seconds": 8.280923740938306,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "seconds": 8.04178940365091,
+      "status": "unknown",
+      "rows": 29,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        4,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.074073584750295,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        4,
+        3,
+        1,
+        1,
+        2,
+        1
+      ],
+      "seconds": 9.113504838664085,
+      "status": "unknown",
+      "rows": 19,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        3,
+        1,
+        2,
+        1,
+        1
+      ],
+      "seconds": 12.070261794142425,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        5,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.046832629013807,
+      "status": "unknown",
+      "rows": 21,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        5,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.213520902674645,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        6,
+        3,
+        2,
+        1
+      ],
+      "seconds": 8.189086551312357,
+      "status": "unknown",
+      "rows": 23,
+      "iterations": 3
+    },
+    {
+      "profile": [
+        6,
+        4,
+        1,
+        1
+      ],
+      "seconds": 0.04871403984725475,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        1,
+        4,
+        4,
+        2,
+        1
+      ],
+      "seconds": 8.017734037246555,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        1,
+        5,
+        3,
+        2,
+        1
+      ],
+      "seconds": 8.610108096152544,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        1,
+        5,
+        4,
+        1,
+        1
+      ],
+      "seconds": 0.0405591931194067,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        1,
+        6,
+        2,
+        2,
+        1
+      ],
+      "seconds": 1.4054363770410419,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        1,
+        6,
+        3,
+        1,
+        1
+      ],
+      "seconds": 0.382486613932997,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        1,
+        7,
+        2,
+        1,
+        1
+      ],
+      "seconds": 0.10983132384717464,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        2,
+        3,
+        4,
+        2,
+        1
+      ],
+      "seconds": 8.018080047797412,
+      "status": "unknown",
+      "rows": 20,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        2,
+        4,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.012919588945806,
+      "status": "unknown",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        2,
+        6,
+        1,
+        2,
+        1
+      ],
+      "seconds": 0.022334616165608168,
+      "status": "unsat",
+      "rows": 16,
+      "iterations": 1
+    },
+    {
+      "profile": [
+        3,
+        2,
+        4,
+        2,
+        1
+      ],
+      "seconds": 8.036829567980021,
+      "status": "unknown",
+      "rows": 22,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.0383341293782,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.1007628897205,
+      "status": "unknown",
+      "rows": 21,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        1,
+        4,
+        2,
+        1
+      ],
+      "seconds": 8.323539928998798,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.158011227380484,
+      "status": "unknown",
+      "rows": 24,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        4,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "seconds": 8.033040015026927,
+      "status": "unknown",
+      "rows": 26,
+      "iterations": 2
+    },
+    {
+      "profile": [
+        5,
+        1,
+        3,
+        2,
+        1
+      ],
+      "seconds": 6.215539808385074,
+      "status": "unknown",
+      "rows": 22,
+      "iterations": 2
+    }
+  ]
+}

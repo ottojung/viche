@@ -47,10 +47,18 @@ def normalize(raw, now):
                      "title": item.get("title", "")[:300] if isinstance(item.get("title"), str) else ""}
     total = count(raw.get("open_gaps"))
     return {"observed": now, "source_updated_at": raw.get("updated_at"), "complete": total == len(rows),
+            "issuing": raw.get("issuing") if isinstance(raw.get("issuing"),str) else None,
             "open_gaps": total, "offerable": count(raw.get("offerable_now")),
             "ordinary": count(raw.get("offerable_now_ordinary")),
             "nonvalue": count(raw.get("offerable_now_without_value")),
             "held": count(raw.get("held_now")), "gaps": rows}
+
+
+def issuing_paused(snapshot, now):
+    """Explicit fresh desk pause, independent of completeness or latent counts."""
+    at=snapshot.get("observed")
+    return (snapshot.get("issuing")=="paused" and type(at) in (int,float)
+            and 0<=now-at<=60)
 
 
 def ordinary_count(snapshot, now):
@@ -108,11 +116,20 @@ def value_offers(snapshot, rows):
 
 
 def positive_value_count(snapshot, now):
+    """Positive evidence for one bounded kind=value request, not a gap claim.
+
+    The desk also reports offerable_now and offerable_now_without_value
+    from the same status response. Their positive difference is useful even
+    when the per-gap listing is partial and cannot corroborate catalog rows.
+    Do not turn missing, inconsistent or zero aggregates into an offer.
+    """
     at=snapshot.get("observed")
+    if type(at) not in (int,float) or not 0<=now-at<=60:
+        return None
     n=count(snapshot.get("hard_value_offers"))
-    if type(at) in (int,float) and 0<=now-at<=60 and n:
-        return n
-    return None
+    total,other=count(snapshot.get("offerable")),count(snapshot.get("nonvalue"))
+    aggregate=total-other if total is not None and other is not None and other<=total else 0
+    return max(n or 0,aggregate) or None
 
 
 def cached_value_offers(snapshot, now):

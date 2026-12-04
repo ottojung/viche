@@ -1,0 +1,266 @@
+[
+  {
+    "id": "L-lib-4386",
+    "file": "lean/PEqualNP/Outside/L_lib_4386.lean",
+    "module": "PEqualNP.Outside.L_lib_4386",
+    "statement": "(\n  let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n  let InHull : (k : Nat) → Finset (Fin 1 → Bool) → (Fin 1 → Bool) → Prop := fun k R x =>\n    ∃ c : (Fin 1 → Bool) → ZMod k,\n      (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n  let hull : (k : Nat) → Finset (Fin 1 → Bool) → Finset (Fin 1 → Bool) := fun k R =>\n    @Finset.filter (Fin 1 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n      Finset.univ\n  let rel : Finset (Fin 1 → Bool) :=\n    Finset.univ.filter (fun p => ((∑ i : Fin 1, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))\n  rel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "d498b4b4623d0f780ae772bd0571011c87445d45265c036009b48a54bf09cf91"
+  },
+  {
+    "id": "L-lib-4388",
+    "file": "lean/PEqualNP/Outside/L_lib_4388.lean",
+    "module": "PEqualNP.Outside.L_lib_4388",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 1 → Bool) → (Fin 1 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 1 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 1 → Bool) → Finset (Fin 1 → Bool) := fun k R =>\n  @Finset.filter (Fin 1 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 1 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 1, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "59a2f1817e16800039877cd3fe497c42fc731d2f745475f71e34e74dc25586bf"
+  },
+  {
+    "id": "L-lib-4390",
+    "file": "lean/PEqualNP/Outside/L_lib_4390.lean",
+    "module": "PEqualNP.Outside.L_lib_4390",
+    "statement": "let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\r\n    let InHull : (k : Nat) → Finset (Fin 2 → Bool) → (Fin 2 → Bool) → Prop :=\r\n      fun k R x =>\r\n        ∃ c : (Fin 2 → Bool) → ZMod k,\r\n          (∑ p ∈ R, c p) = 1 ∧\r\n            ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\r\n    let hull : (k : Nat) → Finset (Fin 2 → Bool) → Finset (Fin 2 → Bool) :=\r\n      fun k R =>\r\n        @Finset.filter (Fin 2 → Bool) (fun x => InHull k R x)\r\n          (fun x => Classical.propDecidable (InHull k R x)) Finset.univ\r\n    let rel : Finset (Fin 2 → Bool) :=\r\n      Finset.univ.filter (fun p =>\r\n        ((∑ i : Fin 2, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈\r\n            ({} : Finset Nat) ↔ (0 : Nat) = 1))\r\n    rel = hull 2 rel",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "91a1f12d53c793a7b386e4d01c6b4e1d4cc6d1dcbc909821962729b0b825186b"
+  },
+  {
+    "id": "L-lib-4392",
+    "file": "lean/PEqualNP/Outside/L_lib_4392.lean",
+    "module": "PEqualNP.Outside.L_lib_4392",
+    "statement": "(\n    let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n    let InHull : (k : Nat) → Finset (Fin 2 → Bool) → (Fin 2 → Bool) → Prop := fun k R x =>\n      ∃ c : (Fin 2 → Bool) → ZMod k,\n        (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n    let hull : (k : Nat) → Finset (Fin 2 → Bool) → Finset (Fin 2 → Bool) := fun k R =>\n      @Finset.filter (Fin 2 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n        Finset.univ\n    let rel : Finset (Fin 2 → Bool) :=\n      Finset.univ.filter (fun p => ((∑ i : Fin 2, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))\n    rel = hull 3 rel\n  )",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "34470fa0300b8c4a625ec5faca1e0f151d8314c644a7dedb5af11a00afe522d4"
+  },
+  {
+    "id": "L-lib-4394",
+    "file": "lean/PEqualNP/Outside/L_lib_4394.lean",
+    "module": "PEqualNP.Outside.L_lib_4394",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 2 → Bool) → (Fin 2 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 2 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 2 → Bool) → Finset (Fin 2 → Bool) := fun k R =>\n  @Finset.filter (Fin 2 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 2 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 2, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "395f2594d217a336047cab6582b5c934b31520d5ee344fb235c2baf2ac7d355c"
+  },
+  {
+    "id": "L-lib-4400",
+    "file": "lean/PEqualNP/Outside/L_lib_4400.lean",
+    "module": "PEqualNP.Outside.L_lib_4400",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 3 → Bool) → (Fin 3 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 3 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 3 → Bool) → Finset (Fin 3 → Bool) := fun k R =>\n  @Finset.filter (Fin 3 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 3 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 3, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "91e6d64aa5f353195375b0406a7980ef58e296cc904430ebca7aba0fdc724e40"
+  },
+  {
+    "id": "L-lib-4407",
+    "file": "lean/PEqualNP/Outside/L_lib_4407.lean",
+    "module": "PEqualNP.Outside.L_lib_4407",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n       let InHull : (k : Nat) → Finset (Fin 3 → Bool) → (Fin 3 → Bool) → Prop := fun k R x =>\n         ∃ c : (Fin 3 → Bool) → ZMod k,\n           (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n       let hull : (k : Nat) → Finset (Fin 3 → Bool) → Finset (Fin 3 → Bool) := fun k R =>\n         @Finset.filter (Fin 3 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n           Finset.univ\n       let rel : Finset (Fin 3 → Bool) :=\n         Finset.univ.filter (fun p => ((∑ i : Fin 3, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 6} : Finset Nat) ↔ (0 : Nat) = 1))\n       rel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "ae3f54af4ba7811bcf7f4b55ba08f108415927c6a181b934f9d44673e523f745"
+  },
+  {
+    "id": "L-lib-4411",
+    "file": "lean/PEqualNP/Outside/L_lib_4411.lean",
+    "module": "PEqualNP.Outside.L_lib_4411",
+    "statement": "¬ (\n    let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n    let InHull : (k : Nat) → Finset (Fin 3 → Bool) → (Fin 3 → Bool) → Prop := fun k R x =>\n      ∃ c : (Fin 3 → Bool) → ZMod k,\n        (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n    let hull : (k : Nat) → Finset (Fin 3 → Bool) → Finset (Fin 3 → Bool) := fun k R =>\n      @Finset.filter (Fin 3 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n        Finset.univ\n    let rel : Finset (Fin 3 → Bool) :=\n      Finset.univ.filter (fun p => ((∑ i : Fin 3, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({0, 7} : Finset Nat) ↔ (0 : Nat) = 1))\n    rel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "49df17dbb5ff5d270752edad41e870fdd557b1e3993909be7b4461de19e5bd96"
+  },
+  {
+    "id": "L-lib-4416",
+    "file": "lean/PEqualNP/Outside/L_lib_4416.lean",
+    "module": "PEqualNP.Outside.L_lib_4416",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 3 → Bool) → (Fin 3 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 3 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 3 → Bool) → Finset (Fin 3 → Bool) := fun k R =>\n  @Finset.filter (Fin 3 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 3 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 3, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))\nrel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "5a8cbac32eaca11450b2647f1627fb7eb13e09ee1dd126e44c7e86c4a62def7c"
+  },
+  {
+    "id": "L-lib-4420",
+    "file": "lean/PEqualNP/Outside/L_lib_4420.lean",
+    "module": "PEqualNP.Outside.L_lib_4420",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "d054666fdd38652cea51055fc84dd9e1bb26a0aa07e035ae1e1df73e43b3a141"
+  },
+  {
+    "id": "L-lib-4427",
+    "file": "lean/PEqualNP/Outside/L_lib_4427.lean",
+    "module": "PEqualNP.Outside.L_lib_4427",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) := Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({0, 3, 5, 10, 12, 15} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "ecb2c2e9b8ecbad16c99b54abcc8762bcb1c6a87d345dcec23d01cdaba5ca76a"
+  },
+  {
+    "id": "L-lib-4435",
+    "file": "lean/PEqualNP/Outside/L_lib_4435.lean",
+    "module": "PEqualNP.Outside.L_lib_4435",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 2, 4, 11, 13, 14} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "142ec8069faf08867d852aa2a7516ab5a6a11ac9e7087236a5cd7c614a3eef4a"
+  },
+  {
+    "id": "L-lib-4450",
+    "file": "lean/PEqualNP/Outside/L_lib_4450.lean",
+    "module": "PEqualNP.Outside.L_lib_4450",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) := Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({0, 1, 2, 6, 9, 13, 14, 15} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "c81c3d83c73fb361ec4776ccc7c1bf598f3f8d84399ffa512134f8b8ebd48ae0"
+  },
+  {
+    "id": "L-lib-4463",
+    "file": "lean/PEqualNP/Outside/L_lib_4463.lean",
+    "module": "PEqualNP.Outside.L_lib_4463",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 2, 4, 7, 8, 11, 13, 14} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "58ab0e41904cdf109779b63cef5e784e91494137107bee5a1d0d37aee9d8627a"
+  },
+  {
+    "id": "L-lib-4467",
+    "file": "lean/PEqualNP/Outside/L_lib_4467.lean",
+    "module": "PEqualNP.Outside.L_lib_4467",
+    "statement": "(\n    let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n    let InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n      ∃ c : (Fin 4 → Bool) → ZMod k,\n        (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n    let hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n      @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n        Finset.univ\n    let rel : Finset (Fin 4 → Bool) :=\n      Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 2, 4, 7, 8, 11, 13, 14} : Finset Nat) ↔ (1 : Nat) = 1))\n    rel = hull 4 rel\n  )",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "1884f2d0c5a9e6e67aa25274d8cd72bc06f27d39b54f5b2b37b62bb140bb401e"
+  },
+  {
+    "id": "L-lib-4496",
+    "file": "lean/PEqualNP/Outside/L_lib_4496.lean",
+    "module": "PEqualNP.Outside.L_lib_4496",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 4 → Bool) → (Fin 4 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 4 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 4 → Bool) → Finset (Fin 4 → Bool) := fun k R =>\n  @Finset.filter (Fin 4 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 4 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 4, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({0, 1, 6, 9, 14, 15} : Finset Nat) ↔ (0 : Nat) = 1))\nrel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "3f4afd80da475368b12e79bfce3746fc88ef094f199a3c3ac0943822827e19ed"
+  },
+  {
+    "id": "L-lib-4548",
+    "file": "lean/PEqualNP/Outside/L_lib_4548.lean",
+    "module": "PEqualNP.Outside.L_lib_4548",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 5 → Bool) → (Fin 5 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 5 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 5 → Bool) → Finset (Fin 5 → Bool) := fun k R =>\n  @Finset.filter (Fin 5 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 5 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 5, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 6, 7, 10, 11, 20, 21, 24, 25, 30} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "b919a10e688b9fe8a8cdfbc3395305054192b09c81a41cb7cb63cf0ec695888b"
+  },
+  {
+    "id": "L-lib-4550",
+    "file": "lean/PEqualNP/Outside/L_lib_4550.lean",
+    "module": "PEqualNP.Outside.L_lib_4550",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n    let InHull : (k : Nat) → Finset (Fin 5 → Bool) → (Fin 5 → Bool) → Prop := fun k R x => ∃ c : (Fin 5 → Bool) → ZMod k, (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n    let hull : (k : Nat) → Finset (Fin 5 → Bool) → Finset (Fin 5 → Bool) := fun k R => @Finset.filter (Fin 5 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x)) Finset.univ\n    let rel : Finset (Fin 5 → Bool) := Finset.univ.filter (fun p => ((∑ i : Fin 5, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 6, 7, 10, 11, 20, 21, 24, 25, 30} : Finset Nat) ↔ (1 : Nat) = 1))\n    rel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "21ad6d9a4c62b3fc32a265f36c7fc7d5819a49dbd1de0858bf321607b6b32ce6"
+  },
+  {
+    "id": "L-lib-4552",
+    "file": "lean/PEqualNP/Outside/L_lib_4552.lean",
+    "module": "PEqualNP.Outside.L_lib_4552",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 5 → Bool) → (Fin 5 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 5 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 5 → Bool) → Finset (Fin 5 → Bool) := fun k R =>\n  @Finset.filter (Fin 5 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 5 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 5, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 6, 7, 10, 11, 20, 21, 24, 25, 30} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "80af37c13c423dae8829a71cecc8bf4dff3784f523fd0ebdfb2fec053dd2c925"
+  },
+  {
+    "id": "L-lib-4649",
+    "file": "lean/PEqualNP/Outside/L_lib_4649.lean",
+    "module": "PEqualNP.Outside.L_lib_4649",
+    "statement": "(let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 6 → Bool) → (Fin 6 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 6 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 6 → Bool) → Finset (Fin 6 → Bool) := fun k R =>\n  @Finset.filter (Fin 6 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 6 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 6, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "1d9d97eb6d0e6cb669ad7f37638045544991564f60a25b3f74e19cd9da787b62"
+  },
+  {
+    "id": "L-lib-4653",
+    "file": "lean/PEqualNP/Outside/L_lib_4653.lean",
+    "module": "PEqualNP.Outside.L_lib_4653",
+    "statement": "(\n    let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\n    let InHull : (k : Nat) → Finset (Fin 6 → Bool) → (Fin 6 → Bool) → Prop := fun k R x =>\n      ∃ c : (Fin 6 → Bool) → ZMod k,\n        (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\n    let hull : (k : Nat) → Finset (Fin 6 → Bool) → Finset (Fin 6 → Bool) := fun k R =>\n      @Finset.filter (Fin 6 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n        Finset.univ\n    let rel : Finset (Fin 6 → Bool) :=\n      Finset.univ.filter (fun p => ((∑ i : Fin 6, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (1 : Nat) = 1))\n    rel = hull 4 rel\n  )",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "bdf52e5d986fbc464babc5c50f3dab545487d5414b3b919e927e809296e157d8"
+  },
+  {
+    "id": "L-lib-4660",
+    "file": "lean/PEqualNP/Outside/L_lib_4660.lean",
+    "module": "PEqualNP.Outside.L_lib_4660",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 6 → Bool) → (Fin 6 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 6 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 6 → Bool) → Finset (Fin 6 → Bool) := fun k R =>\n  @Finset.filter (Fin 6 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 6 → Bool) := Finset.univ.filter (fun p => ((∑ i : Fin 6, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 2, 12, 17, 22, 24, 39, 41, 46, 51, 61, 62} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 4 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "a8402102d9f3d2be59a4e274c7442316f90a3e805c6e1a7077846f80b75c925f"
+  },
+  {
+    "id": "L-lib-4662",
+    "file": "lean/PEqualNP/Outside/L_lib_4662.lean",
+    "module": "PEqualNP.Outside.L_lib_4662",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 6 → Bool) → (Fin 6 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 6 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 6 → Bool) → Finset (Fin 6 → Bool) := fun k R =>\n  @Finset.filter (Fin 6 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 6 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 6, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 2, 14, 17, 23, 27, 36, 40, 46, 49, 61, 62} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 2 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "76e6b71293939083984bc78faf9642cce0722d5dd4811cf0f0c25a3b0228173e"
+  },
+  {
+    "id": "L-lib-4676",
+    "file": "lean/PEqualNP/Outside/L_lib_4676.lean",
+    "module": "PEqualNP.Outside.L_lib_4676",
+    "statement": "¬ (let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0\nlet InHull : (k : Nat) → Finset (Fin 6 → Bool) → (Fin 6 → Bool) → Prop := fun k R x =>\n  ∃ c : (Fin 6 → Bool) → ZMod k,\n    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)\nlet hull : (k : Nat) → Finset (Fin 6 → Bool) → Finset (Fin 6 → Bool) := fun k R =>\n  @Finset.filter (Fin 6 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))\n    Finset.univ\nlet rel : Finset (Fin 6 → Bool) :=\n  Finset.univ.filter (fun p => ((∑ i : Fin 6, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({1, 9, 18, 19, 20, 21, 42, 43, 44, 45, 54, 62} : Finset Nat) ↔ (1 : Nat) = 1))\nrel = hull 3 rel)",
+    "imports": [
+      "PEqualNP.Defs"
+    ],
+    "revision": "2ba503c336f9d31f064709fd8ffde2687b314ee6",
+    "source_sha256": "feb2d0f23846767d74d7664dbbce977145205cc33606b645ceddb91ee2a0152f"
+  }
+]

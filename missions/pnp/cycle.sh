@@ -44,6 +44,11 @@ nohup setsid python3 -m missions.pnp.mirror_storage --automatic \
     </dev/null >"${PNP_STATE_ROOT}/cache/mirror-maintenance.log" 2>&1 &
 # Request an independently managed refresh even if no assignment needs one.
 python3 -c 'from missions.pnp import mirror; mirror.launch()' || :
+# Keep the fork's dedicated object-history ref current, off the proof path.
+# The worker shares the mirror lock and records its own bounded retry.
+nohup setsid python3 -m missions.pnp.mirror sync-fork \
+    </dev/null >"${PNP_STATE_ROOT}/cache/fork-sync.log" 2>&1 &
+
 # Independent checked-proof scout. A slow fetch/index never blocks leasing,
 # publication, or the Executive. The lock prevents overlapping refreshes.
 mkdir -p "${PNP_STATE_ROOT:-/var/lib/lubko/wd/viche-state/pnp}/cache"

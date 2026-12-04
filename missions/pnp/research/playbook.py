@@ -67,7 +67,7 @@ def guide(role):
           "In your workspace, pnp-research obligations ready --current shows open dependencies; obligations show ID gives the exact type. Request with obligations request --statement TYPE --requires ID; solve with obligations solve ID BODY --local from the exact bound workspace. BODY is a Lean term beginning with by. Async solve/collect transport is disabled; existing pending rows are preserved without polling.",
           "Out-of-host proof checks and every async relay lane are disabled. NEVER launch raw `lake`, `lake env lean`, `lean` or `checklemma` yourself: a single unmanaged lean/lake process in a pnp worktree makes build_control.legacy_compilers() defer EVERY managed compile (exit 75), blocking kernel receipts for the whole swarm. Use ONLY PYTHONPATH=/var/lib/lubko/wd/viche python3 -m missions.pnp.compile -- lake env lean FILE from the exact bound workspace (or --light for narrow scratch). Do not build the same file twice.",
           "Use pnp-research knowledge find QUERY; knowledge show ID retrieves artifacts. Share findings through the existing support channel. Complete exact proof: use the normal submit command immediately.",
-          "Research checkouts omit the upstream Outside proof corpus, not your new files. Search the pinned full corpus with git grep PATTERN HEAD -- lean/PEqualNP/Outside; read exact source with git show HEAD:lean/PEqualNP/Outside/NAME.lean. Use git sparse-checkout add /lean/PEqualNP/Outside/NAME.lean only if a physical file is needed. Never materialize the entire corpus routinely."
+          "Research checkouts omit the upstream Outside proof corpus, not your new files. Create lean/PEqualNP/Outside with mkdir -p only when you actually write a proof there; otherwise keep it absent to retain the sparse index. Search the pinned full corpus with git grep PATTERN HEAD -- lean/PEqualNP/Outside; read exact source with git show HEAD:lean/PEqualNP/Outside/NAME.lean. Only if a physical tracked file is needed, check git config --get core.sparseCheckoutCone. If false, use git sparse-checkout add /lean/PEqualNP/Outside/NAME.lean. If true, the workspace has no pinned Outside imports: convert to file-level selection with git sparse-checkout set --no-cone --no-sparse-index '/*' '!/lean/PEqualNP/Outside/' '/lean/PEqualNP/Outside/NAME.lean', then use add for additional files. Never materialize the entire corpus routinely."
         ]
     elif role in METHOD:
         lines += [
@@ -191,7 +191,7 @@ def packet(role, cwd=None):
         out["assignment_current"]=support.active(rec)
         out["attempt"]=support.attempt(rec)
         out["family"]=knowledge.family((rec.get("gap_title") or "")+" "+rec.get("statement",""))
-        out["cumulative_research"]=knowledge.relevant(rec)
+        out["cumulative_research"]=knowledge.relevant(rec,base)
         try:
             from .. import preflight
             report=preflight.read(rec)
@@ -235,7 +235,7 @@ def packet(role, cwd=None):
                        "gap_title": ((t.get("desk_notes") or {}).get("title") or t.get("gap") or ""),
                        "statement": t.get("statement") or ""}
                 out["gap"] = t.get("gap")
-                ctx = knowledge.relevant(rec)
+                ctx = knowledge.relevant(rec,base)
                 out["cumulative_research"] = ctx
                 if ctx.get("family"):
                     out["next_commands"].insert(0, "pnp-research knowledge find --family " + ctx["family"])

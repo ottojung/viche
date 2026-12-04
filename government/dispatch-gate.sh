@@ -99,6 +99,10 @@ case "$cmd" in
     reason=
     if [ "${VICHE_DISPATCH_GATE:-on}" = off ]; then
       reason=gate_off
+    elif [ -s "$state/liveness/unsafe-holds/$key" ]; then
+      # An unresolved safety hold is an owned incident, not an idle identical
+      # pass. Keep dispatching the responsible office until its hold is cleared.
+      reason=unresolved_hold
     elif [ ! -s "$json" ]; then
       reason=first_pass
     else

@@ -67,6 +67,50 @@ def candidate_file(content=GOOD):
     return p
 
 
+class TestLiteralMatrixWitness(unittest.TestCase):
+    def check(self, bound=1, rows="0x1, 0x0", codes="(false,0,2)", out=4):
+        statement = ("∃ C : PEqualNP.CircuitLowerBounds.Circuit, "
+            "PEqualNP.MetaComplexity.FanInTwo C ∧ C.size ≤ " + str(bound) +
+            " ∧ PEqualNP.Represents.Represents (fun u v : Fin 2 => "
+            "(([" + rows + "] : List ℕ).getD u.val 0).testBit v.val) C")
+        aux = MODULE + "_aux"
+        source = f"""import Mathlib
+import PEqualNP.Defs
+namespace {aux}
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
+def asGate (t : Bool × Nat × Nat) : Gate :=
+  ⟨if t.1 then .or else .and, [t.2.1,t.2.2]⟩
+def codes : List (Bool × Nat × Nat) := [{codes}]
+def circuit : Circuit := ⟨codes.map asGate, {out}⟩
+lemma fan : FanInTwo circuit := by
+  intro g hg
+  obtain ⟨⟨b,i,j⟩, _, rfl⟩ := List.mem_map.mp (show g ∈ codes.map asGate from hg)
+  cases b <;> simp [asGate]
+end {aux}
+theorem {MODULE} : {statement} := by
+  refine ⟨{aux}.circuit, {aux}.fan, by decide +kernel, by decide +kernel⟩
+"""
+        meta = dict(gap_meta(), statement=statement, imports=["PEqualNP.Defs"])
+        return validate.validate(meta,source.encode())
+
+    def test_correct_literal_passes(self):
+        self.assertEqual(len(self.check()),64)
+
+    def test_overbound_fails_before_publication(self):
+        with self.assertRaisesRegex(validate.InvalidCandidate,"1 gates, bound 0"):
+            self.check(bound=0)
+
+    def test_incorrect_truth_table_fails(self):
+        with self.assertRaisesRegex(validate.InvalidCandidate,"one-hot truth table"):
+            self.check(rows="0x0, 0x1")
+        with self.assertRaisesRegex(validate.InvalidCandidate,"one-hot truth table"):
+            self.check(codes="(true,0,2)")
+
+    def test_unknown_expression_remains_ordinary_validation(self):
+        self.assertEqual(len(self.check(codes="(false,0,2), (true,4,4)",out=5,bound=2)),64)
+        self.assertEqual(len(self.check(codes="(false,0,2 + 0)")),64)
+
+
 class TestGitRunCwd(unittest.TestCase):
     def test_remote_only_git_uses_durable_cwd_when_unspecified(self):
         # A deleted launcher worktree must not break `git ls-remote`, which
@@ -207,7 +251,67 @@ def fresh(gap=GAP):
         os.unlink(events)
 
 
+class TestBuildDiagnostic(unittest.TestCase):
+    def test_early_error_survives_many_trailing_warnings(self):
+        import io
+        data=(b"warning: before\nerror: PEqualNP/Outside/V_meta_42.lean:17:3: unknown identifier\n  badName\n"
+              + b"warning: ignored linter diagnostic\n"*1000 + b"error: build failed\n")
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(data),True)
+        self.assertTrue(proof_error)
+        self.assertIn("unknown identifier",log)
+        self.assertIn("badName",log)
+        self.assertNotIn("ignored linter",log)
+        self.assertLessEqual(len(log),2000)
+    def test_interruption_not_proof_error(self):
+        import io
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(b"error: process killed\n"),True)
+        self.assertFalse(proof_error);self.assertIn("killed",log)
+    def test_success_keeps_tail(self):
+        import io
+        proof_error,log=gitctl.build_diagnostic(io.BytesIO(b"x"*20000+b"Build completed successfully"),False)
+        self.assertFalse(proof_error);self.assertTrue(log.endswith("Build completed successfully"))
+        self.assertLessEqual(len(log),2000)
+
+
 class TestValidate(unittest.TestCase):
+    def test_comment_scan_matches_legacy(self):
+        import random
+        def old(text):
+            out=[];i=0;block=False
+            while i<len(text):
+                if block:
+                    if text.startswith("-}",i):
+                        block=False;i+=2;continue
+                    out.append("\n" if text[i]=="\n" else " ");i+=1;continue
+                if text.startswith("{-",i):
+                    block=True;i+=2;continue
+                if text.startswith("--",i):
+                    while i<len(text) and text[i]!="\n":i+=1
+                    continue
+                out.append(text[i]);i+=1
+            if block:raise validate.InvalidCandidate("unterminated block comment")
+            return "".join(out)
+        rng=random.Random(113)
+        words=["a","{-","-}","--","\n","\r","λ"," ","/-","-/","-", "sorry"]
+        for _ in range(10000):
+            text="".join(rng.choice(words) for _ in range(rng.randrange(40)))
+            try:
+                expected=old(text)
+            except validate.InvalidCandidate:
+                with self.assertRaisesRegex(validate.InvalidCandidate,"unterminated"):
+                    validate.strip_comments(text)
+            else:
+                self.assertEqual(validate.strip_comments(text),expected)
+
+    def test_combined_banned_scan_preserves_first_rejection(self):
+        for bad,why in [
+            (GOOD+"\n-- sorry macro\n","banned word macro in comment"),
+            (GOOD.replace("norm_num","by run_tac macro"),"forbidden declaration: macro"),
+            (GOOD+"\n-- native_decide initialize\n","banned word initialize in comment"),
+        ]:
+            with self.assertRaisesRegex(validate.InvalidCandidate,why):
+                validate.validate(gap_meta(),bad.encode())
+
     def test_good_candidate(self):
         self.assertEqual(len(validate.validate(gap_meta(), GOOD.encode())), 64)
 
@@ -324,6 +428,45 @@ class TestPublish(unittest.TestCase):
         self.assertEqual(r["pr"], 123)
         self.assertEqual(h.created, 0)
         self.assertNotIn(("push", config.branch_for(GAP)), g.calls)
+
+    def test_push_timeout_recovers_same_signed_candidate(self):
+        import subprocess
+        for landed in (False, True):
+            with self.subTest(landed=landed):
+                fresh()
+                new_state()
+                g, h, d = FakeGit(), FakeGH(), FakeDesk()
+                def interrupted(branch, pusher=None):
+                    g.calls.append(("push", branch))
+                    if landed:
+                        g.remote = SHA
+                    raise subprocess.TimeoutExpired(["git", "push"], 90)
+                with mock.patch.object(g, "push_branch", side_effect=interrupted):
+                    with self.assertRaises(publish.StopPublish):
+                        publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                r = state.load(GAP)
+                self.assertEqual(r["state"], "SIGNED")
+                self.assertEqual(r["commit_sha"], SHA)
+                self.assertEqual(r["intent"]["what"], "push")
+                self.assertEqual(h.created, 0)
+                publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                self.assertEqual(state.load(GAP)["state"], "PR_OPEN")
+                self.assertEqual(h.created, 1)
+                self.assertEqual(sum(c[0] == "commit" for c in g.calls), 1)
+                self.assertEqual(sum(c[0] == "push" for c in g.calls), 1 if landed else 2)
+
+    def test_retry_push_checks_lease_and_remote_identity(self):
+        for remote, beat in ((None, 410), ("b"*40, 200)):
+            with self.subTest(remote=remote):
+                fresh()
+                new_state("SIGNED", commit_sha=SHA, base_sha="base1",
+                          branch=config.branch_for(GAP))
+                d, g, h = FakeDesk(beat=beat), FakeGit(remote=remote), FakeGH()
+                with self.assertRaises(publish.StopPublish):
+                    publish.publish(GAP, self.file, desk=d, git=g, gh=h)
+                self.assertEqual(state.load(GAP)["state"], "FAULT")
+                self.assertFalse(any(c[0] == "push" for c in g.calls))
+                self.assertEqual(h.created, 0)
 
     def test_pr_creation_network_error_keeps_recoverable_push(self):
         class Outage(FakeGH):

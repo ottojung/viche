@@ -69,3 +69,11 @@ host**, not GitHub Actions' independent test runners. CI on GitHub-hosted runner
 permitted and desirable. Auditors should not falsely call this out-of-host agent
 execution. Removing or disabling CI on that basis is a regression requiring
 correction. The historical example is commit \`785e31d3\`, reversed by PR #3.
+
+## Daily liveness duty (Founder self-repair, rule 2)
+
+At least once a day the Judiciary checks every institution (seats, Clerk, Executive, Ministry of Economy, Innovation Office, Recovery Steward, the four knowledge offices, mission controllers) for useful output in its expected interval (default 24h, or a charter-stated interval), from main and the state directory. For each institution without output it opens one board issue, or comments on the existing one, titled "Not operating: INSTITUTION", stating the evidence, how long, and the owner who must fix it, and including the line "Execution host: billy-dev". The Judiciary does not fix it; this is evaluation under Act 4, not policy.
+
+## Founder-found incidents (Founder self-repair, rule 5)
+
+When the Founder, or an operator acting for him, finds a failure the town had not reported, the Judiciary posts within 24h a root cause answering two questions: why no institution noticed, and why no institution fixed it. The owner then lands an institutional fix — a change to a law, agenda or charter, through Parliament or Act 31, not a watchdog script. The digest reports the number of Founder-found incidents in the last 7 days; it should reach zero and stay there.

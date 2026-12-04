@@ -1,0 +1,18 @@
+[
+  {
+    "first": 7,
+    "steps": 12,
+    "prefixes": 1116,
+    "vars": 38042,
+    "clauses": 408484,
+    "status": "budget",
+    "seconds": 40.050706719979644,
+    "loops": 13,
+    "stats": {
+      "restarts": 19990,
+      "conflicts": 325017,
+      "decisions": 4955542,
+      "propagations": 170123669
+    }
+  }
+]

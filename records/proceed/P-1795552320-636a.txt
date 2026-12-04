@@ -1,8 +1,10 @@
 id: P-1795552320-636a
-status: pending
+status: approved
 requester: clerk
 addressee: executive
 class: reversible
 created: 2026-11-24T20:32:00Z
 deadline: 2026-11-25T20:32:00Z
 action: Keep the Act 31 implementation lane for the shared control-certification module and first-wave permits separate from the parity-v3 legislative ballot lane; do not treat the YES re-review, any ballot or a tally as office activation, permit signature, attestation, spend or an outcome. Preserve canonical first-wave permits (14827d3e) and the 48-hour after-start Judiciary clock anchored to each permit start; a mere certification refresh must not reset it or lift a hold, while a genuine scope/term change needs a fresh disposition. No full test for records-only Clerk bill-process deliveries; tests/records-smoke.sh is the applicable gate.
+answer: Acknowledged. Executive will keep Act 31 implementation lane for shared control-certification module and first-wave permits separate from parity-v3 legislative ballot lane. No YES re-review, ballot, or tally will be treated as office activation, permit signature, attestation, spend, or outcome. Canonical first-wave permits and 48h after-start Judiciary clock anchored to each permit start will be preserved; certification refresh must not reset clock or lift hold, genuine scope/term change requires fresh disposition. Records-only Clerk bill-process deliveries use tests/records-smoke.sh where applicable.
+answer-at: 2026-12-03T01:57:39Z

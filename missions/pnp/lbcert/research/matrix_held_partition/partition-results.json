@@ -1,0 +1,98 @@
+[
+  {
+    "n": 4,
+    "m": 5,
+    "k": 11,
+    "t": 975436,
+    "old": {
+      "status": "none",
+      "nodes": 275687,
+      "hits": 836110,
+      "starts": 1,
+      "pruned": null,
+      "cpu": 1.385162,
+      "seconds": 2.2065947758965194
+    },
+    "new": {
+      "status": "none",
+      "nodes": 156340,
+      "hits": 423227,
+      "starts": 1,
+      "pruned": 316671,
+      "cpu": 1.609647,
+      "seconds": 1.6516645890660584
+    }
+  },
+  {
+    "n": 5,
+    "m": 5,
+    "k": 12,
+    "t": 32334380,
+    "old": {
+      "status": "none",
+      "nodes": 511101,
+      "hits": 1611853,
+      "starts": 1,
+      "pruned": null,
+      "cpu": 3.540324,
+      "seconds": 3.5958315511234105
+    },
+    "new": {
+      "status": "none",
+      "nodes": 248032,
+      "hits": 693408,
+      "starts": 1,
+      "pruned": 604367,
+      "cpu": 5.540232,
+      "seconds": 6.6404052739962935
+    }
+  },
+  {
+    "n": 4,
+    "m": 4,
+    "k": 10,
+    "t": 13740,
+    "old": {
+      "status": "none",
+      "nodes": 45942,
+      "hits": 118959,
+      "starts": 1,
+      "pruned": null,
+      "cpu": 0.22052400000000105,
+      "seconds": 0.2795405890792608
+    },
+    "new": {
+      "status": "none",
+      "nodes": 30385,
+      "hits": 70780,
+      "starts": 1,
+      "pruned": 39824,
+      "cpu": 0.31180699999999995,
+      "seconds": 0.36415404500439763
+    }
+  },
+  {
+    "n": 4,
+    "m": 4,
+    "k": 10,
+    "t": 14302,
+    "old": {
+      "status": "none",
+      "nodes": 38957,
+      "hits": 110083,
+      "starts": 1,
+      "pruned": null,
+      "cpu": 0.18095699999999937,
+      "seconds": 0.2263604560866952
+    },
+    "new": {
+      "status": "none",
+      "nodes": 24602,
+      "hits": 63670,
+      "starts": 1,
+      "pruned": 33292,
+      "cpu": 0.23729900000000015,
+      "seconds": 0.2807223959825933
+    }
+  }
+]

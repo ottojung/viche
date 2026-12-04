@@ -191,6 +191,8 @@ def fill(d, mem, now, snapshot):
     """
     from .lbcert import ready
     acquired=[]
+    if frontier.issuing_paused(snapshot,now):
+        return acquired
     seen=freshness.recent(now)
     batch=surge.update(snapshot,seen,now)
     # Existing leases continue through heartbeat/portfolio; no new hybrid
@@ -218,6 +220,10 @@ def fill(d, mem, now, snapshot):
     if (not urgent and (stock_priority or quiet_empty or now<mem.get("posting_retry_at",0))
             and snapshot.get("complete") and len(cli.held_records())<desk.lease_limit()):
         old_target=competition.fallback_target(ready.offers(snapshot,mem,now,uncontested=True),mem,now)
+    from . import exact_target
+    units=[]
+    if not urgent and not old_target and len(cli.held_records())<desk.lease_limit():
+        units=exact_target.choose_all(snapshot,mem,now,fresh_only=batch)
     with cli.acquisition_lock():
         for _ in range(desk.lease_limit()):
             held=cli.held_records()
@@ -232,6 +238,24 @@ def fill(d, mem, now, snapshot):
                 if desk.retry_until()>time.time():break
                 # One targeted miss per tick; ordinary can use remaining
                 # capacity, but never spin against a server cooldown.
+            if units:
+                target=units.pop(0)
+                gid=target["gid"]
+                mem.setdefault("exact_unit_probed",{})[gid]=now
+                if exact_target.recheck(target,snapshot,time.time()):
+                    try:
+                        result=cli.acquire(SimpleNamespace(hard=False,another=bool(held),
+                            unit=gid,value_capable=target["value"],work_lane="posting"),d,report=False)
+                    except desk.DeskError:
+                        result=2
+                    ledger.mark("exact_unit_attempt",gid,result=result)
+                    if result==0:
+                        new={r["gap_id"] for r in cli.held_records()}-{r["gap_id"] for r in held}
+                        if gid in new:
+                            acquired.append(gid)
+                            if state.load(gid).get("work_lane")=="posting":posting.launch(gid)
+                            continue
+                    if result==2 or desk.retry_until()>time.time():break
             rows=snapshot.get("gaps",{})
             high=any(row.get("level")=="open" and type(row.get("points")) is int
                      and row["points"]>=posting.MIN_RESEARCH_POINTS
@@ -257,15 +281,16 @@ def fill(d, mem, now, snapshot):
                         and now-mem.get("last_open_probe",0)>=300)
             # Value units are not ordinary solid proofs. One bounded research
             # probe when the public catalog shows a genuine available hard value
-            # wave and the posting lane is quiet/backing off. Never displace
-            # another lease, claim an exact unit, or bypass desk pacing.
+            # wave, even if earlier value leases are in research. Never
+            # displace another lease, claim an exact unit, or bypass pacing.
+            # A still-racing value posting worker takes precedence.
             values=frontier.positive_value_count(snapshot,now)
             value_probe=(not batch and not open_probe
                          and values is not None
                          and (quiet_empty or snapshot.get("nonvalue")==0
                               or now<mem.get("posting_retry_at",0)
-                              or (values>=10 and len(held) in (0,desk.lease_limit()-1)))
-                         and not any(r.get("value_packet") for r in held)
+                              or values>=10)
+                         and desk_hint.value_lane_open(held,values)
                          and now-mem.get("last_value_probe",0)>=300)
             # Reserve only when genuinely new units are still being solved.
             # A due open probe is the deliberate use of that reserved slot.
@@ -309,8 +334,9 @@ def fill(d, mem, now, snapshot):
             new={r["gap_id"] for r in cli.held_records()}-before
             if result==0 and new:
                 acquired.extend(sorted(new))
-                if lane=="posting":
-                    for gid in sorted(new):posting.launch(gid)
+                for gid in sorted(new):
+                    if (state.load(gid) or {}).get("work_lane")=="posting":
+                        posting.launch(gid)
                 mem.pop("posting_retry_at",None)
                 continue
             if result==2 or desk.retry_until()>time.time():
@@ -336,6 +362,7 @@ def proof_of_now(gid, d=None, now=None):
     if not freshness.fresh(gid,receipt,seen,now):
         return "retained for uncontested allocator fallback"
     snap=frontier.load(now)
+    if frontier.issuing_paused(snap,now):return "desk issuing paused"
     if ready.competition(now).get(gid,0)>0 or not freshness.available(gid,snap,seen[gid]):
         return "known contested or unavailable"
     d=d or desk.Desk()

@@ -216,7 +216,20 @@ expected={"opencode-go/"+mid for mid in ("hy4-flash-free","hungerg-free")}
 unsafe={"opencode-go/beam-free","opencode-go/iceman-contributor-free"}
 assert not (unsafe & set(data["models"]))
 assert expected <= set(data["models"])
-assert set(m.verified_subset(sys.argv[3],sorted(expected),snapshot_path=sys.argv[8])) == expected
+# This historical source is deliberately expired in production. Exercise
+# subset selection with the real verifier evaluated at the historical date,
+# and separately assert that the exact expiry boundary still fails closed.
+from unittest.mock import patch
+from functools import partial
+historical_now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc)
+with patch.object(m,"load_verified",partial(m.load_verified,now=historical_now)):
+    assert set(m.verified_subset(sys.argv[3],sorted(expected),snapshot_path=sys.argv[8])) == expected
+try:
+    m.load_verified(sys.argv[3],now=m._timestamp(data["review_after"]),snapshot_path=sys.argv[8])
+except ValueError as exc:
+    assert "expired" in str(exc)
+else:
+    raise AssertionError("historical policy admitted at expiry boundary")
 # Route mismatch and corrupted Go bytes cannot authorize a Go model.
 with tempfile.TemporaryDirectory() as td:
     p=pathlib.Path(td)

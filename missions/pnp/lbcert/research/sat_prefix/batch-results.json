@@ -1,0 +1,387 @@
+[
+  {
+    "gid": "L-meta-95624",
+    "found": false,
+    "trials": 27,
+    "counts": {
+      "timeout": 5,
+      "unsat": 22
+    },
+    "seconds": 15.052718743216246
+  },
+  {
+    "gid": "L-meta-114157",
+    "found": false,
+    "trials": 9,
+    "counts": {
+      "timeout": 5,
+      "unsat": 4
+    },
+    "seconds": 16.465209929738194
+  },
+  {
+    "gid": "L-meta-96769",
+    "found": false,
+    "trials": 40,
+    "counts": {
+      "unsat": 40
+    },
+    "seconds": 6.635720740072429
+  },
+  {
+    "gid": "L-meta-96484",
+    "found": false,
+    "trials": 38,
+    "counts": {
+      "unsat": 38
+    },
+    "seconds": 8.594386748969555
+  },
+  {
+    "gid": "L-meta-97215",
+    "found": false,
+    "trials": 47,
+    "counts": {
+      "unsat": 47
+    },
+    "seconds": 8.787120060063899
+  },
+  {
+    "gid": "L-meta-97194",
+    "found": false,
+    "trials": 41,
+    "counts": {
+      "unsat": 39,
+      "timeout": 2
+    },
+    "seconds": 12.162139947991818
+  },
+  {
+    "gid": "L-meta-102368",
+    "found": false,
+    "trials": 33,
+    "counts": {
+      "unsat": 33
+    },
+    "seconds": 4.596245402935892
+  },
+  {
+    "gid": "L-meta-107258",
+    "found": false,
+    "trials": 33,
+    "counts": {
+      "unsat": 33
+    },
+    "seconds": 4.147413744125515
+  },
+  {
+    "gid": "L-meta-108443",
+    "found": true,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            4,
+            5
+          ]
+        ],
+        [
+          "or",
+          [
+            1,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            4
+          ]
+        ],
+        [
+          "and",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            9,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            6,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            14
+          ]
+        ],
+        [
+          "and",
+          [
+            12,
+            15
+          ]
+        ]
+      ],
+      16
+    ],
+    "trials": 7,
+    "counts": {
+      "unsat": 6,
+      "sat": 1
+    },
+    "seconds": 1.0561979860067368
+  },
+  {
+    "gid": "L-meta-107719",
+    "found": true,
+    "witness": [
+      [
+        [
+          "and",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            5,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            3,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            4,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            4
+          ]
+        ],
+        [
+          "or",
+          [
+            10,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            6,
+            12
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            14
+          ]
+        ],
+        [
+          "and",
+          [
+            13,
+            15
+          ]
+        ]
+      ],
+      16
+    ],
+    "trials": 23,
+    "counts": {
+      "unsat": 22,
+      "sat": 1
+    },
+    "seconds": 4.878540838137269
+  },
+  {
+    "gid": "L-meta-109560",
+    "found": false,
+    "trials": 33,
+    "counts": {
+      "timeout": 7,
+      "unsat": 26
+    },
+    "seconds": 15.173421182204038
+  },
+  {
+    "gid": "L-meta-109646",
+    "found": false,
+    "trials": 35,
+    "counts": {
+      "timeout": 7,
+      "unsat": 28
+    },
+    "seconds": 15.243508058600128
+  },
+  {
+    "gid": "L-meta-109985",
+    "found": false,
+    "trials": 30,
+    "counts": {
+      "timeout": 4,
+      "unsat": 26
+    },
+    "seconds": 12.471672702115029
+  },
+  {
+    "gid": "L-meta-109728",
+    "found": false,
+    "trials": 31,
+    "counts": {
+      "timeout": 6,
+      "unsat": 25
+    },
+    "seconds": 15.457808718085289
+  },
+  {
+    "gid": "L-meta-110030",
+    "found": false,
+    "trials": 35,
+    "counts": {
+      "timeout": 7,
+      "unsat": 28
+    },
+    "seconds": 15.19766119029373
+  },
+  {
+    "gid": "L-meta-110038",
+    "found": false,
+    "trials": 30,
+    "counts": {
+      "timeout": 6,
+      "unsat": 24
+    },
+    "seconds": 15.078044008929282
+  },
+  {
+    "gid": "L-meta-110042",
+    "found": false,
+    "trials": 35,
+    "counts": {
+      "timeout": 7,
+      "unsat": 28
+    },
+    "seconds": 15.050806901883334
+  },
+  {
+    "gid": "L-meta-110629",
+    "found": false,
+    "trials": 31,
+    "counts": {
+      "timeout": 7,
+      "unsat": 24
+    },
+    "seconds": 15.254413658287376
+  },
+  {
+    "gid": "L-meta-110960",
+    "found": false,
+    "trials": 21,
+    "counts": {
+      "timeout": 9,
+      "unsat": 12
+    },
+    "seconds": 15.117380204144865
+  },
+  {
+    "gid": "L-meta-111021",
+    "found": false,
+    "trials": 39,
+    "counts": {
+      "timeout": 8,
+      "unsat": 31
+    },
+    "seconds": 15.377270299009979
+  },
+  {
+    "gid": "L-meta-111032",
+    "found": false,
+    "trials": 24,
+    "counts": {
+      "timeout": 8,
+      "unsat": 16
+    },
+    "seconds": 15.008389508817345
+  },
+  {
+    "gid": "L-meta-111277",
+    "found": false,
+    "trials": 37,
+    "counts": {
+      "timeout": 8,
+      "unsat": 29
+    },
+    "seconds": 15.044735334813595
+  },
+  {
+    "gid": "L-meta-111379",
+    "found": false,
+    "trials": 31,
+    "counts": {
+      "timeout": 7,
+      "unsat": 24
+    },
+    "seconds": 15.11558709666133
+  },
+  {
+    "gid": "L-meta-111396",
+    "found": false,
+    "trials": 31,
+    "counts": {
+      "timeout": 7,
+      "unsat": 24
+    },
+    "seconds": 15.029590842779726
+  }
+]

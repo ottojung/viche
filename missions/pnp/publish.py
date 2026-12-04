@@ -6,6 +6,7 @@ Recovery queries remote ground truth before retrying any external effect, so a
 restart after SIGNED, PUSHED or PR_OPEN never duplicates a branch or PR.
 """
 import os
+import subprocess
 import time
 
 from . import attribution, config, desk as desk_mod, gitctl, github, state, validate, evidence
@@ -286,13 +287,32 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
         gh.identity()
     except Exception as e:
         _retry_later(gap_id, "GitHub identity preflight failed: %s" % e)
-    remote = git.remote_branch_sha(branch)
+    try:
+        remote = git.remote_branch_sha(branch)
+    except (OSError, subprocess.TimeoutExpired, gitctl.GitError) as exc:
+        _retry_later(gap_id, "fork readback unavailable: %s" % exc)
     if correction:
         existing = gh.get_pr(rec["pr_number"])
         if existing.get("state") != "open" or existing.get("head_sha") not in (remote, sha):
             _stop(gap_id, "correction PR no longer open at expected head")
+    if resume and not correction and remote is None and rec["state"] == "SIGNED":
+        # A previous ambiguous push may have consumed most of the lease.
+        # Confirm the exact lease before a second external mutation.
+        observed = time.time()
+        try:
+            live = desk.beat(rec["lease"])
+        except Exception as exc:
+            _retry_later(gap_id, "lease recheck before retry push failed: %s" % exc)
+        if live == 410:
+            _stop(gap_id, "lease ended before retry push")
+        if live != 200 or not state.record_lease_renewal(
+                gap_id, rec["lease"], getattr(desk, "last_expires_at", None), observed):
+            _retry_later(gap_id, "lease renewal not confirmed before retry push")
     if remote == sha:
-        pass                                   # already pushed: recover
+        # A timed-out push can have succeeded. Retire its write-ahead intent
+        # only after exact remote readback; never sign or push twice.
+        if (state.load(gap_id).get("intent") or {}).get("what") in ("push", "push_correction"):
+            state.clear_intent(gap_id)
     elif correction and remote == (rec.get("correction_from_sha") or rec.get("commit_sha")):
         # The fork still carries the rejected, signed commit.  The new
         # signed commit must descend from it; Git rejects non-FF pushes.
@@ -300,6 +320,10 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
                      {"branch": branch, "sha": sha, "previous": remote})
         try:
             pushed = git.push_branch(branch, pusher=pusher)
+        except (subprocess.TimeoutExpired, OSError, gitctl.GitError) as e:
+            # Push/readback may fail after the remote accepted the signed
+            # object. Preserve SIGNED and intent for the next readback.
+            _retry_later(gap_id, "correction push interrupted: %s" % e)
         except Exception as e:
             _stop(gap_id, "correction push failed: %s" % e)
         state.clear_intent(gap_id)
@@ -313,6 +337,10 @@ def publish(gap_id, candidate_path, desk=None, git=None, gh=None,
         state.intent(gap_id, "push", {"branch": branch, "sha": sha})
         try:
             pushed = git.push_branch(branch, pusher=pusher)
+        except (subprocess.TimeoutExpired, OSError, gitctl.GitError) as e:
+            # Push/readback may fail after the remote accepted the signed
+            # object. Preserve SIGNED and intent for the next readback.
+            _retry_later(gap_id, "push interrupted: %s" % e)
         except Exception as e:
             _stop(gap_id, "push failed: %s" % e)
         state.clear_intent(gap_id)

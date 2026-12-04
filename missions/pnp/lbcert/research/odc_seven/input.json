@@ -1,0 +1,650 @@
+[
+  {
+    "gid": "L-meta-114157",
+    "table": 340282366683228289807064332413079388160,
+    "max": 22,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366683228289807064332413079388160 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366683228289807064332413079388160 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_114157__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-95624",
+    "table": 7087918037002300808642389589177612151,
+    "max": 18,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7087918037002300808642389589177612151 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7087918037002300808642389589177612151 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_95624__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-95910",
+    "table": 4441187838864919957515667203220264823,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4441187838864919957515667203220264823 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4441187838864919957515667203220264823 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_95910__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-96053",
+    "table": 28356917927023674728425423598621032447,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (28356917927023674728425423598621032447 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (28356917927023674728425423598621032447 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_96053__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-96484",
+    "table": 7088620984592498106702533908265664511,
+    "max": 21,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7088620984592498106702533908265664511 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7088620984592498106702533908265664511 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_96484__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-96769",
+    "table": 22695876831677514796444783517829125983,
+    "max": 22,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695876831677514796444783517829125983 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695876831677514796444783517829125983 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_96769__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-96940",
+    "table": 22685496516820411124168456976463107415,
+    "max": 23,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22685496516820411124168456976463107415 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22685496516820411124168456976463107415 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_96940__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97142",
+    "table": 67741692900918153008625158150007,
+    "max": 25,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (67741692900918153008625158150007 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (67741692900918153008625158150007 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97142__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97173",
+    "table": 4439482188985402191955306417982275583,
+    "max": 25,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439482188985402191955306417982275583 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439482188985402191955306417982275583 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97173__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97174",
+    "table": 4439482188985402191955306418051446655,
+    "max": 25,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439482188985402191955306418051446655 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439482188985402191955306418051446655 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97174__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97194",
+    "table": 7097978112206815515039600139566528375,
+    "max": 25,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7097978112206815515039600139566528375 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (7097978112206815515039600139566528375 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97194__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97215",
+    "table": 22695962397391865622764846753878319103,
+    "max": 25,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695962397391865622764846753878319103 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695962397391865622764846753878319103 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97215__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97307",
+    "table": 22695875880320651274317123288137416703,
+    "max": 26,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695875880320651274317123288137416703 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22695875880320651274317123288137416703 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97307__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97320",
+    "table": 28033643569208488439933206471578173439,
+    "max": 26,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (28033643569208488439933206471578173439 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (28033643569208488439933206471578173439 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97320__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97387",
+    "table": 15644630658272286188338490765694807,
+    "max": 28,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (15644630658272286188338490765694807 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (15644630658272286188338490765694807 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97387__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97440",
+    "table": 22685537240137056968937592041588654079,
+    "max": 29,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22685537240137056968937592041588654079 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (22685537240137056968937592041588654079 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97440__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97454",
+    "table": 4439808615204528783617620357360386047,
+    "max": 30,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439808615204528783617620357360386047 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439808615204528783617620357360386047 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97454__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-97542",
+    "table": 4439565220099773809378899576927780863,
+    "max": 42,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439565220099773809378899576927780863 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (4439565220099773809378899576927780863 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_97542__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-101260",
+    "table": 340281084130950524807250308011237834752,
+    "max": 16,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340281084130950524807250308011237834752 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340281084130950524807250308011237834752 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_101260__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-102368",
+    "table": 340282346242386838332775714857638952960,
+    "max": 17,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346242386838332775714857638952960 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346242386838332775714857638952960 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_102368__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-105425",
+    "table": 340282366911229280354152544790124691456,
+    "max": 18,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366911229280354152544790124691456 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366911229280354152544790124691456 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_105425__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-107258",
+    "table": 340194016818981359144130709699113779200,
+    "max": 10,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340194016818981359144130709699113779200 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340194016818981359144130709699113779200 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_107258__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-107719",
+    "table": 340281939326468805542480679004616523776,
+    "max": 10,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340281939326468805542480679004616523776 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340281939326468805542480679004616523776 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_107719__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-108443",
+    "table": 340282366366337296080043343582240702464,
+    "max": 10,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366366337296080043343582240702464 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366366337296080043343582240702464 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_108443__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-109560",
+    "table": 340282204739899082072971920838919979008,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282204739899082072971920838919979008 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282204739899082072971920838919979008 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_109560__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-109646",
+    "table": 340282359393954446310167278511762440192,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282359393954446310167278511762440192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282359393954446310167278511762440192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_109646__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-109712",
+    "table": 340282365573998044563296557593467584640,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365573998044563296557593467584640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365573998044563296557593467584640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_109712__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-109728",
+    "table": 340282365731525839963190264123521236992,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365731525839963190264123521236992 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365731525839963190264123521236992 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_109728__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-109985",
+    "table": 340282366920862153581215025796575395840,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920862153581215025796575395840 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920862153581215025796575395840 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_109985__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110030",
+    "table": 340282366920915421284791941839546482688,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920915421284791941839546482688 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920915421284791941839546482688 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110030__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110038",
+    "table": 340282366920917836185006162496674856960,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920917836185006162496674856960 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920917836185006162496674856960 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110038__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110042",
+    "table": 340282366920917907020521403175544029184,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920917907020521403175544029184 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920917907020521403175544029184 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110042__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110217",
+    "table": 340282366920938438689397185086587142144,
+    "max": 19,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938438689397185086587142144 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938438689397185086587142144 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110217__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110629",
+    "table": 340017235336875931193938957493759639552,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340017235336875931193938957493759639552 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340017235336875931193938957493759639552 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110629__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110716",
+    "table": 340266719121094544588617024802528428032,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340266719121094544588617024802528428032 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340266719121094544588617024802528428032 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110716__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110750",
+    "table": 340266788524079973379138523378923601920,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340266788524079973379138523378923601920 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340266788524079973379138523378923601920 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110750__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-110960",
+    "table": 340282346708047836851942322897967644672,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346708047836851942322897967644672 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346708047836851942322897967644672 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_110960__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111021",
+    "table": 340282365098690578670013013825012367360,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365098690578670013013825012367360 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365098690578670013013825012367360 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111021__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111024",
+    "table": 340282365257146789918663954401396260864,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365257146789918663954401396260864 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365257146789918663954401396260864 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111024__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111032",
+    "table": 340282365415603133689507964026269728768,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365415603133689507964026269728768 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365415603133689507964026269728768 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111032__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111069",
+    "table": 340282365732370954664890846082926379008,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365732370954664890846082926379008 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282365732370954664890846082926379008 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111069__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111140",
+    "table": 340282366524797617706359485339545894912,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366524797617706359485339545894912 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366524797617706359485339545894912 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111140__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111277",
+    "table": 340282366919991631363165022230983737344,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366919991631363165022230983737344 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366919991631363165022230983737344 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111277__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111379",
+    "table": 340282366920876732707085221912964497408,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920876732707085221912964497408 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920876732707085221912964497408 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111379__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111396",
+    "table": 340282366920912995353550849123956080640,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920912995353550849123956080640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920912995353550849123956080640 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111396__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111480",
+    "table": 340282366920934831981633672482631188480,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920934831981633672482631188480 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920934831981633672482631188480 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111480__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111518",
+    "table": 340282366920937254555911941963907072000,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920937254555911941963907072000 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920937254555911941963907072000 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111518__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111680",
+    "table": 340282366920938457800224175707463352320,
+    "max": 20,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938457800224175707463352320 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938457800224175707463352320 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111680__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-111930",
+    "table": 340282366920937249759848277492775256064,
+    "max": 21,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920937249759848277492775256064 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920937249759848277492775256064 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_111930__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-112048",
+    "table": 340282366920938428211646665672051654656,
+    "max": 21,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938428211646665672051654656 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938428211646665672051654656 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_112048__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-112057",
+    "table": 340282366920938438689021524019695845376,
+    "max": 21,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938438689021524019695845376 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366920938438689021524019695845376 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_112057__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-112792",
+    "table": 340282346708047836851654092521815932928,
+    "max": 21,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346708047836851654092521815932928 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282346708047836851654092521815932928 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_112792__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-114161",
+    "table": 340282366683235841756586157485842235392,
+    "max": 22,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366683235841756586157485842235392 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366683235841756586157485842235392 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_114161__k<k>.lean",
+    "value_holes": 2
+  },
+  {
+    "gid": "L-meta-114270",
+    "table": 340282366919382500394027053088256294912,
+    "max": 22,
+    "imports": [
+      "PEqualNP.Defs",
+      "PEqualNP.Library.LRAT.LinkN2"
+    ],
+    "template": "PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366919382500394027053088256294912 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) @@VALUE@@ \u2227\n  \u2200 t : \u2115, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 \u2192 Bool => (340282366919382500394027053088256294912 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) t \u2192 @@VALUE@@ \u2264 t",
+    "file_form": "lean/PEqualNP/Outside/V_meta_114270__k<k>.lean",
+    "value_holes": 2
+  }
+]
