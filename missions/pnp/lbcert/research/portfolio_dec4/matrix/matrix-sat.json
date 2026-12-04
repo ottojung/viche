@@ -1,0 +1,20 @@
+[
+  {
+    "k": 13,
+    "support": 4090,
+    "status": "budget",
+    "seconds": 144.74678931897506,
+    "loops": 3,
+    "variables": 5199,
+    "clauses": 41915
+  },
+  {
+    "k": 14,
+    "support": 4090,
+    "status": "budget",
+    "seconds": 170.04268429894,
+    "loops": 1,
+    "variables": 5879,
+    "clauses": 47355
+  }
+]
