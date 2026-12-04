@@ -1,0 +1,18 @@
+forward 2 2 0 1
+forward 2 2 1 8
+forward 2 2 2 28
+forward 2 2 3 60
+forward 2 2 4 94
+controls 2 2 cumulative 30
+forward 2 3 0 1
+forward 2 3 1 15
+forward 2 3 2 141
+forward 2 3 3 1061
+forward 2 3 4 6879
+controls 2 3 cumulative 192
+forward 3 3 0 1
+forward 3 3 1 24
+forward 3 3 2 384
+forward 3 3 3 5210
+controls 3 3 cumulative 284
+PASS 284 SAT 84
