@@ -379,6 +379,7 @@ def pressure_turn(scan_limit=512, seconds=35):
     order = gaps[index:] + gaps[:index]
     end = time.monotonic() + seconds
     saved = checked = 0
+    source_turn = False
     counts = collections.Counter()
     position = {"gap":gap_before,"path":path_before}
 
@@ -430,6 +431,20 @@ def pressure_turn(scan_limit=512, seconds=35):
                     saved += n
                     if n:
                         counts["compiled"] += 1
+                    # At most one verified source archive per pressure turn.
+                    # The existing outer timeout and staffing/gap locks fence
+                    # this operation; a planned marker preserves recovery.
+                    if (not source_turn and free < build_control.DISK_LIGHT_RESERVE
+                            and end-time.monotonic() >= 15):
+                        from . import terminal_source
+                        if (not (path.parent/terminal_source.MARKER).exists()
+                                and any((path/r).is_dir() for r in terminal_source.DROP)):
+                            source_turn = True
+                            a = terminal_source.compact(path, apply=True)
+                            counts["source_"+a["status"]] += 1
+                            if a["status"] == "compacted":
+                                n += a["estimated_bytes"]
+                                saved += a["estimated_bytes"]
                     # Durable progress for a gap with multiple attempts.
                     position.update(gap=gap,path=key)
                     if n:

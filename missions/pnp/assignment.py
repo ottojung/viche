@@ -130,6 +130,8 @@ def prepare(gap, checkout=True, worker=None, base=None, expected=None):
                 state.atomic_write(str(setup), json.dumps({"base": base}) + "\n")
                 research_workspace.create(gitctl.MIRROR, path, base, rec.get("imports"))
                 setup.unlink()
+            from . import terminal_source
+            terminal_source.restore_for_assignment(path)
             gitctl.prepare_build_cache(str(path))
         except gitctl.GitError as exc:
             raise ValueError(str(exc)) from exc

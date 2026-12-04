@@ -34,6 +34,24 @@ class Retention(unittest.TestCase):
             self.assertEqual([p.parent.name for p in seen],["b","c"])
             self.assertEqual(result["cursor"],{"gap":"L-meta-1","path":None})
 
+    def test_source_pressure_is_bounded_and_reserve_gated(self):
+        from missions.pnp import terminal_source
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);gaps=root/"gaps";cache=root/"cache";cache.mkdir()
+            g=gaps/"L-meta-1"
+            for name in ("a","b","c"):
+                path=g/"attempts"/name/"path"
+                (path/terminal_source.DROP[0]).mkdir(parents=True)
+                (path/".git").write_text("fixture")
+            with patch.object(config,"GAPS_DIR",str(gaps)),patch.object(config,"CACHE_DIR",str(cache)),patch.object(config,"WORKTREES_DIR",str(root/"publish")),patch.object(retention.state,"load",return_value={"state":"ACCEPTED"}),patch.object(retention,"reclaim_compiled",return_value=0),patch.object(terminal_source,"compact",return_value={"status":"compacted","estimated_bytes":123}) as compact:
+                with patch.object(retention.build_control,"disk_headroom",return_value=20*1024**3):
+                    retention.pressure_turn();compact.assert_not_called()
+                with patch.object(retention.build_control,"disk_headroom",return_value=2*1024**3):
+                    result=retention.pressure_turn()
+                    self.assertEqual(result["saved_bytes"],123)
+                    self.assertEqual(result["counts"]["source_compacted"],1)
+                    compact.assert_called_once()
+
     def test_generated_file_allowlist(self):
         base=Path("/fixture/build")
         self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))
