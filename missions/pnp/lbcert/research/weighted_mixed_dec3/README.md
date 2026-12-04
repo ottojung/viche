@@ -46,3 +46,16 @@ All reductions below are restricted mathematical research.
   improvement. No progress on the 127-line threshold.
   Public proof source is Apache-2.0 upstream; only decoded ordinary
   resolution witness and provenance retained.
+
+## Independent saved-certificate replay (Dec 4)
+
+Run `python3 gct/verify_saved.py` from this directory. The script is
+read-only and standard-library only. It reproduces the 4913 p17
+directions, all 22 nonzero p23 outlier ratios, and the 304175
+zero-ratio direction census (161 weighted survivors, exactly the
+recorded two split survivors). The finite checks are distinct from
+formalizing the valuation arguments.
+
+The previous integration candidate ended during tests/janitor-smoke.sh.
+An isolated traced run on main 30fa0233 passed; the original fixture
+failure was not reproduced. No production safety gate is changed.
