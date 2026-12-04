@@ -1,0 +1,14 @@
+initial remaining 4 [2039, 2047, 3583, 4094]
+trial 5 (5, 5, 5970492, 12, 1023) timeout excluded 0 remain 4 34.2
+trial 10 (4, 5, 43308, 10, 447) found excluded 0 remain 4 55.1
+trial 15 (4, 5, 170028, 10, 383) found excluded 0 remain 4 82.3
+trial 17 (4, 5, 170556, 10, 383) none excluded 1 remain 3 91.4
+trial 20 (4, 5, 42382, 10, 510) found excluded 0 remain 3 102.0
+trial 25 (4, 5, 170286, 10, 510) timeout excluded 0 remain 3 143.5
+trial 27 (4, 5, 173454, 10, 510) none excluded 1 remain 2 155.0
+trial 28 (4, 5, 170284, 10, 251) none excluded 1 remain 1 155.7
+trial 30 (5, 5, 5708076, 11, 511) timeout excluded 0 remain 1 172.2
+trial 35 (4, 5, 43081, 10, 255) found excluded 0 remain 1 183.4
+trial 40 (4, 5, 75150, 10, 255) found excluded 0 remain 1 205.5
+trial 45 (4, 5, 107982, 10, 255) found excluded 0 remain 1 210.1
+FINAL 45 [2047]
