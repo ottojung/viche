@@ -152,6 +152,63 @@ class WatchdogTests(unittest.TestCase):
         finally:
             os.chdir(original)
 
+    def test_bound_root_lake_command_uses_project_directory(self):
+        root = self.live.parent
+        (self.live / "lakefile.toml").touch()
+        (self.live / "Inner.lean").touch()
+        (root / "Outer.lean").touch()
+        self.assertEqual(compiler.project_command(["lake", "build", "+PEqualNP.Defs"], root),
+                         (["lake", "build", "+PEqualNP.Defs"], self.live))
+        for cmd, source in ((["lake", "env", "lean"], "lean/Inner.lean"),
+                            (["lake", "lean"], "Outer.lean")):
+            self.assertEqual(compiler.project_command(cmd + [source], root),
+                             (cmd + [str(root / source)], self.live))
+        self.assertEqual(compiler.project_command(["lake", "env", "lean", "Inner.lean"], root),
+                         (["lake", "env", "lean", "Inner.lean"], self.live))
+        self.assertEqual(compiler.project_command(["lean", "Outer.lean"], root),
+                         (["lean", "Outer.lean"], root))
+        self.assertEqual(compiler.project_command(["lake", "build"], self.live),
+                         (["lake", "build"], self.live))
+        self.assertEqual(compiler.project_command(["lake", "build"], self.unrelated),
+                         (["lake", "build"], self.unrelated))
+
+    def test_unprepared_workspace_cache_only_guidance(self):
+        path = self.live / "Candidate.lean"
+        path.write_text("import PEqualNP.Defs\n")
+        args = ["lake", "env", "lean", str(path)]
+        msg = compiler.unprepared_workspace(args, self.live)
+        self.assertIn("UNPREPARED WORKSPACE", msg)
+        self.assertIn("not a proof defect", msg)
+        self.assertIn("python3 -m missions.pnp.compile --light -- lake build --no-build +PEqualNP.Defs", msg)
+        self.assertIn("not a proof check", msg)
+        self.assertIn("Do not use --light for a full build", msg)
+        # A diagnostic is not evidence, and must not launch a compiler.
+        original = Path.cwd()
+        try:
+            os.chdir(self.live)
+            with patch.object(compiler, "run") as run:
+                self.assertEqual(compiler.main(["--", *args]), 75)
+                run.assert_not_called()
+        finally:
+            os.chdir(original)
+        path.write_text("import Mathlib\n")
+        self.assertIsNone(compiler.unprepared_workspace(args, self.live))
+        path.write_text("import PEqualNP.Defs\n")
+        (self.live / ".lake/build/lib/lean/PEqualNP").mkdir(parents=True)
+        self.assertIsNone(compiler.unprepared_workspace(args, self.live))
+
+    def test_normalized_root_command_still_requires_binding(self):
+        root = self.live.parent
+        (self.live / "lakefile.toml").touch()
+        original = Path.cwd()
+        try:
+            os.chdir(root)
+            with patch.object(compiler, "run") as run:
+                self.assertEqual(compiler.main(["--", "lake", "build", "+PEqualNP.Defs"]), 75)
+                run.assert_not_called()
+        finally:
+            os.chdir(original)
+
     def test_binding_survives_reacquisition_without_adopting_new_lease(self):
         state.event(LIVE, "acquired")
         prepared = assignment.prepare(LIVE, checkout=False)

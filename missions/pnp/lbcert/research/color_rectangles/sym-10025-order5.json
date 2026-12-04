@@ -1,0 +1,23 @@
+{
+  "k": 15,
+  "order": 5,
+  "boxes": 360905,
+  "orbits": 71735,
+  "fixed": 30,
+  "long": 71705,
+  "cells": 120,
+  "unfixed_cells": 100,
+  "max_long": 50,
+  "attempts": [
+    {
+      "case": "long-only",
+      "status": "timeout"
+    },
+    {
+      "case": "mixed",
+      "status": "timeout"
+    }
+  ],
+  "cover": null,
+  "seconds": 514.590682390146
+}

@@ -32,7 +32,9 @@ shift
 [ "$#" -ge 1 ] || { echo 'TOWN required' >&2; exit 2; }
 town=$1
 shift
-dir=$town/records/proceed
+legacy_dir=$town/records/proceed
+state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+dir=$state/proceed
 now=$(date +%s)
 iso() { date -u -d "@$1" +%FT%TZ; }
 field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -n 1; }
@@ -42,20 +44,30 @@ epoch_of() {
 }
 one_line() { printf '%s' "$*" | tr '\n\t' '  '; }
 write_atomic() { # file <- stdin
-  tmp=$(mktemp "$dir/.tmp.XXXXXX") || exit 1
+  mkdir -p "$(dirname "$1")"
+  tmp=$(mktemp "$(dirname "$1")/.tmp.XXXXXX") || exit 1
   cat > "$tmp"
   mv -f "$tmp" "$1"
 }
 need_file() {
   file=$dir/$1.txt
+  [ -f "$file" ] || file=$legacy_dir/$1.txt
   [ -f "$file" ] || { echo "no such request: $1" >&2; exit 1; }
   printf '%s\n' "$file"
 }
 set_status() { # file new_status note_key note
+  source=$1
+  mkdir -p "$dir"
+  target=$source
+  case "$source" in "$legacy_dir"/*)
+    target=$dir/${source##*/}
+    if [ ! -f "$target" ]; then cp "$source" "$target"; fi
+    ;;
+  esac
   tmp=$(mktemp "$dir/.tmp.XXXXXX") || exit 1
-  sed "s/^status: .*\$/status: $2/" "$1" > "$tmp"
+  sed "s/^status: .*\$/status: $2/" "$target" > "$tmp"
   printf '%s: %s\n%s-at: %s\n' "$3" "$(one_line "$4")" "$3" "$(iso "$now")" >> "$tmp"
-  mv -f "$tmp" "$1"
+  mv -f "$tmp" "$target"
 }
 
 case "$cmd" in
@@ -113,9 +125,10 @@ case "$cmd" in
     set_status "$file" "audited-$verdict" audit-note "$*"
     ;;
   sweep)
-    [ -d "$dir" ] || exit 0
-    for file in "$dir"/P-*.txt; do
+    [ -d "$dir" ] || [ -d "$legacy_dir" ] || exit 0
+    for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
       [ -f "$file" ] || continue
+      case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
       [ "$(field "$file" status)" = pending ] || continue
       [ "$now" -ge "$(epoch_of "$(field "$file" deadline)")" ] || continue
       set_status "$file" due due-note 'deadline passed without an answer'
@@ -123,9 +136,10 @@ case "$cmd" in
     ;;
   list)
     which=${1:-all}
-    [ -d "$dir" ] || exit 0
-    for file in "$dir"/P-*.txt; do
+    [ -d "$dir" ] || [ -d "$legacy_dir" ] || exit 0
+    for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
       [ -f "$file" ] || continue
+      case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
       st=$(field "$file" status)
       [ "$which" = all ] || [ "$which" = "$st" ] || continue
       printf '%s\t%s\t%s>%s\t%s\t%s\t%s\n' "$(field "$file" id)" "$st" "$(field "$file" requester)" \
@@ -135,10 +149,11 @@ case "$cmd" in
   brief)
     [ "$#" -ge 1 ] || { echo 'usage: brief TOWN OFFICE' >&2; exit 2; }
     office=$1
-    [ -d "$dir" ] || exit 0
+    [ -d "$dir" ] || [ -d "$legacy_dir" ] || exit 0
     may= waiting= audit=
-    for file in "$dir"/P-*.txt; do
+    for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
       [ -f "$file" ] || continue
+      case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
       st=$(field "$file" status)
       line="$(field "$file" id) | $(field "$file" requester) -> $(field "$file" addressee) | deadline $(field "$file" deadline) | $(field "$file" action)"
       case "$st" in
@@ -159,7 +174,7 @@ case "$cmd" in
       esac
     done
     [ -n "$may$waiting$audit" ] || exit 0
-    echo '=== PROCEED-BY-DEFAULT LEDGER (records/proceed/; Act 30) ==='
+    echo '=== PROCEED-BY-DEFAULT LEDGER (state/proceed/ with legacy records/proceed/ fallback; Act 30) ==='
     if [ -n "$may" ]; then
       echo 'DEADLINE PASSED, NO ANSWER: you may now proceed on these reversible requests. Do the work, then run'
       echo "government/proceed-by-default.sh proceed $town ID NOTE   (do not wait any longer):"

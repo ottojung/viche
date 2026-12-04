@@ -80,6 +80,39 @@ class Tests(unittest.TestCase):
         with patch.object(allocator,"bound_roster",side_effect=AssertionError("network roster")),patch.object(allocator.frontier,"refresh",side_effect=AssertionError("network frontier")):
             self.assertEqual(allocator.tick(Desk(),now=NOW,cached=True)["held"],0)
 
+    def test_explicit_issuance_pause_is_fresh_and_does_not_override_unknown(self):
+        raw={"issuing":"paused","open_gaps":1000,"offerable_now":500,
+             "offerable_now_without_value":400,"gaps":[]}
+        snap=allocator.frontier.normalize(raw,NOW)
+        self.assertFalse(snap["complete"])
+        self.assertTrue(allocator.frontier.issuing_paused(snap,NOW+60))
+        self.assertFalse(allocator.frontier.issuing_paused(snap,NOW+61))
+        self.assertFalse(allocator.frontier.issuing_paused(snap,NOW-1))
+        self.assertFalse(allocator.frontier.issuing_paused(dict(snap,issuing="open"),NOW))
+        self.assertFalse(allocator.frontier.issuing_paused(dict(snap,issuing=None),NOW))
+        d=Desk()
+        with patch.object(allocator.freshness,"recent",side_effect=AssertionError("unneeded probe")):
+            self.assertEqual(allocator.fill(d,{},NOW,snap),[])
+        self.assertEqual(d.calls,[])
+        self.assertEqual(d.releases,[])
+
+    def test_explicit_pause_does_not_preempt_or_block_already_held_submission(self):
+        from missions.pnp.lbcert import ready
+        gid="L-meta-99"
+        snap={"issuing":"paused","observed":NOW,"gaps":{}}
+        d=Desk()
+        with patch.object(ready,"verified",return_value={"checked_at":NOW}), \
+             patch.object(allocator.freshness,"fresh",return_value=True), \
+             patch.object(allocator.freshness,"recent",return_value={gid:NOW}), \
+             patch.object(allocator.frontier,"load",return_value=snap), \
+             patch.object(allocator.fastlane,"submit_ready") as submit:
+            self.assertEqual(allocator.proof_of_now(gid,d,NOW),"desk issuing paused")
+            self.add(gid,work_lane="posting")
+            self.assertEqual(allocator.proof_of_now(gid,d,NOW),"already held")
+            submit.assert_called_once_with(gid)
+        self.assertEqual(d.calls,[])
+        self.assertEqual(d.releases,[])
+
     def test_fresh_solid_fill_and_cap(self):
         d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
         mem={}
@@ -98,7 +131,8 @@ class Tests(unittest.TestCase):
         snap={"complete":True,"observed":NOW,"ordinary":100,"offerable":100}
         d=Desk([(False,"L-meta-"+str(i)) for i in range(1,6)])
         self.assertEqual(len(allocator.fill(d,{},NOW,snap)),5)
-        self.assertEqual(d.kinds,["prove","prove","prove",None,"prove"])
+        # 58% matched vs 0%: exploration drops to one request in sixteen.
+        self.assertEqual(d.kinds,["prove"]*5)
         self.assertIsNone(posting_kind.choose({},dict(snap,observed=NOW+200),NOW+200))
         self.assertIsNone(posting_kind.choose({},dict(snap,complete=False),NOW))
         state.atomic_write(posting_kind.path(),json.dumps(dict(observed,refute_match=1200)))
@@ -124,6 +158,11 @@ class Tests(unittest.TestCase):
         mem={}
         self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
                          ["prove","prove","prove",None])
+        extreme=dict(observed,prove=100,prove_match=60)
+        state.atomic_write(posting_kind.path(),json.dumps(extreme))
+        mem2={}
+        self.assertEqual([posting_kind.choose(mem2,snap,NOW) for _ in range(16)],
+                         ["prove"]*15+[None])
         state.atomic_write(posting_kind.path(),json.dumps(dict(
             observed,prove_match=0,refute_match=24)))
         self.assertEqual([posting_kind.choose(mem,snap,NOW) for _ in range(4)],
@@ -164,6 +203,51 @@ class Tests(unittest.TestCase):
         self.assertEqual(d.calls, [(True, True, "open")])
         self.assertEqual(state.load("L-meta-9")["work_lane"], "research")
         self.launch.assert_not_called()
+
+    def test_value_wave_uses_spare_capacity_before_random_posting(self):
+        self.add("L-meta-1",work_lane="research")
+        d=Desk([(True,"L-meta-9")])
+        mem={}
+        snap={"complete":False,"observed":NOW,"offerable":30,
+              "ordinary":30,"nonvalue":20,"hard_value_offers":10,"gaps":{}}
+        with patch.object(allocator.surge,"update",return_value=False):
+            self.assertIn("L-meta-9",allocator.fill(d,mem,NOW,snap))
+            self.assertEqual(d.kinds[0],"value")
+            self.assertEqual(mem["last_value_probe"],NOW)
+            self.assertEqual(d.calls[0],(True,True,"hard"))
+            d2=Desk()
+            allocator.fill(d2,{},NOW,dict(snap,observed=NOW-61))
+            self.assertNotIn("value",d2.kinds)
+            d3=Desk()
+            allocator.fill(d3,mem,NOW+1,snap)
+            self.assertNotIn("value",d3.kinds)
+
+    def test_value_wave_preserves_held_value_and_productive_surge(self):
+        snap={"complete":False,"observed":NOW,"offerable":30,
+              "ordinary":30,"nonvalue":20,"hard_value_offers":10,"gaps":{}}
+        with patch.object(allocator.surge,"update",return_value=True):
+            d=Desk()
+            allocator.fill(d,{},NOW,snap)
+            self.assertNotIn("value",d.kinds)
+        self.add("L-meta-1",work_lane="posting",value_packet={"id":"L-meta-1"})
+        with patch.object(allocator.surge,"update",return_value=False):
+            d=Desk()
+            allocator.fill(d,{},NOW,snap)
+            self.assertNotIn("value",d.kinds)
+        state.update("L-meta-1",work_lane="research")
+        with patch.object(allocator.surge,"update",return_value=False):
+            d=Desk([(True,"L-meta-9")])
+            mem={}
+            self.assertIn("L-meta-9",allocator.fill(d,mem,NOW,snap))
+            self.assertEqual(d.kinds[0],"value")
+            self.assertEqual(state.load("L-meta-1")["state"],"LEASED")
+            self.assertEqual(d.releases,[])
+            d2=Desk()
+            allocator.fill(d2,mem,NOW+1,snap)
+            self.assertNotIn("value",d2.kinds)
+            d3=Desk()
+            allocator.fill(d3,{},NOW,dict(snap,offerable=21,hard_value_offers=1))
+            self.assertNotIn("value",d3.kinds)
 
     def quiet_snapshot(self, **kw):
         return dict({"complete":True,"observed":NOW-5,"ordinary":0,"offerable":12,

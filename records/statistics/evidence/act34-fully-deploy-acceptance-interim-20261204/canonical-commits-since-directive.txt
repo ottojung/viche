@@ -1,0 +1,3 @@
+667ac3f5cf7665765d5fe324bb35bfc466e75f6b 2026-12-04T00:35:09Z flow: treat legacy timeout statuses as backoff-eligible
+b4390defc33ee7ec056a441554721f5a49826e91 2026-12-04T00:22:43Z flow: back off repeated autosolve generation timeouts
+4cb93da714d870411097274ee064e5a52ab87233 2026-12-04T00:16:52Z flow: reduce autosolve check delay and refresh stale packet

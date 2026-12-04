@@ -1,0 +1,10 @@
+case 2 shape [4, 13] dims 26 vars 26006 clauses 93282
+RESULT {'index': 2, 'shape': [4, 13], 'status': 'budget', 'seconds': 163.87859504576772, 'vars': 26006, 'clauses': 93282}
+case 10 shape [6, 9] dims 28 vars 26614 clauses 109562
+RESULT {'index': 10, 'shape': [6, 9], 'status': 'budget', 'seconds': 112.12190205417573, 'vars': 26614, 'clauses': 109562}
+case 9 shape [5, 11] dims 30 vars 26950 clauses 119960
+RESULT {'index': 9, 'shape': [5, 11], 'status': 'budget', 'seconds': 110.69585788808763, 'vars': 26950, 'clauses': 119960}
+case 11 shape [7, 8] dims 32 vars 27286 clauses 131378
+RESULT {'index': 11, 'shape': [7, 8], 'status': 'budget', 'seconds': 112.06517888884991, 'vars': 27286, 'clauses': 131378}
+case 12 shape [6, 10] dims 34 vars 28438 clauses 170642
+RESULT {'index': 12, 'shape': [6, 10], 'status': 'budget', 'seconds': 115.5819808728993, 'vars': 28438, 'clauses': 170642}

@@ -47,6 +47,32 @@ def source_at(db, path):
     return decode_source(row[0]) if row is not None else None
 
 
+def checked_source(module, mirror=gitctl.MIRROR, revision="refs/remotes/upstream/main"):
+    """Read one exact corpus source without refreshing/locking the whole index."""
+    if not isinstance(module, str) or not re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", module):
+        return None
+    path = "lean/" + module.replace(".", "/") + ".lean"
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "--git-dir=" + str(mirror), *args], timeout=60)
+    tree = git("ls-tree", "-z", revision, "--", path)
+    entries = [entry for entry in tree.split(b"\0") if entry]
+    if len(entries) != 1:
+        return None
+    meta, found = entries[0].split(b"\t", 1)
+    mode, kind, blob = meta.decode().split()
+    if found.decode() != path or mode != "100644" or kind != "blob":
+        return None
+    source = git("cat-file", "blob", blob)
+    if len(source) > config.MAX_FILE_BYTES:
+        return None
+    text = source.decode("utf-8", "replace")
+    if re.search(r"[\u0400-\u04ff]", text) or not re.search(r"(?m)^theorem\s+", text):
+        return None
+    return text
+
+
 def open_index():
     path = Path(config.CACHE_DIR, INDEX_FILENAME)
     path.parent.mkdir(parents=True, exist_ok=True)

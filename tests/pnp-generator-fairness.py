@@ -218,6 +218,24 @@ class Fairness(unittest.TestCase):
                     self.assertEqual(plugins.run("nonmono6","L-meta-1","in","out")[0],3)
                     run.assert_not_called()
 
+    def test_replacing_policy_with_unrelated_incident_cannot_reopen_nonmono6(self):
+        from missions.pnp.lbcert import plugins
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ("nonmono6", "lratlower", "healthy"):
+                (root/name).mkdir()
+                (root/name/"gen.py").write_text("def matches(s): return True\n")
+            with patch.object(plugins,"ROOT",d), \
+                 patch.object(plugins.quarantine_policy,"BLOCKED",frozenset({"lratlower"})), \
+                 patch.object(plugins,"QUARANTINED",frozenset({"lratlower"})):
+                self.assertEqual(set(plugins.discover()),{"healthy"})
+                cached={name:("a","v1",lambda _:True) for name in ("nonmono6","lratlower","healthy")}
+                self.assertEqual(list(plugins.families_of("test",cached)),[("healthy","v1")])
+                with patch.object(plugins.managed_process,"run") as run:
+                    for name in ("nonmono6","lratlower"):
+                        self.assertEqual(plugins.run(name,"L-meta-1","in","out")[0],3)
+                    run.assert_not_called()
+
     def test_route_fingerprint_changes_when_fallback_changes(self):
         from missions.pnp.lbcert import plugins
         a={"first":("a","v1",lambda _:True),"second":("b","v2",lambda _:True)}
@@ -320,9 +338,26 @@ class Fairness(unittest.TestCase):
                  patch.object(a, "STATE", str(root / "state")), \
                  patch.object(a, "WORK", str(work)), \
                  patch.object(a, "CANDS", str(cands)), \
+                 patch.object(a, "SIB_STATE", str(work / "sibling.json")), \
+                 patch.object(a.subprocess, "check_output", return_value="head1\n"), \
                  patch.object(a.managed_process, "run", side_effect=fake_run), \
                  patch.object(a, "write_status"):
-                 a.sibling_pass()
-                 self.assertEqual(calls, [])
+                  a.sibling_pass()
+                  self.assertEqual(calls, [])
+
+    def test_sibling_index_skips_unchanged_upstream_head(self):
+        from missions.pnp.lbcert import autosolve as a
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            state_file = work / "sibling.json"
+            state_file.write_text(json.dumps({"head": "head1", "shapes": 13976}))
+            called = []
+            fake_sibling = types.SimpleNamespace(index=lambda *args: called.append(args))
+            with patch.dict(sys.modules, {"sibling": fake_sibling}), \
+                 patch.object(a, "WORK", str(work)), \
+                 patch.object(a, "SIB_STATE", str(state_file)), \
+                 patch.object(a.subprocess, "check_output", return_value="head1\n"):
+                a.sibling_pass()
+            self.assertEqual(called, [])
 
 if __name__=="__main__":unittest.main()

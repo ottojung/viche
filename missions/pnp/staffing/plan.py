@@ -20,6 +20,7 @@ class Slot:
     signature: str = ""
     base: str = ""
     priority: int = 0
+    advice_signature: str = ""
 
     @property
     def key(self):
@@ -29,8 +30,10 @@ class Slot:
 def bound(rec, label, task, priority, base=""):
     path = Path(state.gap_dir(rec["gap_id"]), "attempts",
                 assignment.attempt_id(rec["lease"]), "workers", label, "path")
+    ids = sorted(row["id"] for row in support.read(rec) if row["coordinate"])
+    signature = hashlib.sha256(json.dumps(ids).encode()).hexdigest() if ids else ""
     return Slot(str(path), label, task, rec["gap_id"], support.attempt(rec),
-                base=base, priority=priority)
+                base=base, priority=priority, advice_signature=signature)
 
 
 def current(slot):

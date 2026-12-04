@@ -1,0 +1,3304 @@
+[
+  {
+    "table": 1,
+    "mono": 1,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "found",
+          "nodes": 1,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "and",
+                [
+                  0,
+                  3
+                ]
+              ]
+            ],
+            6
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 3,
+    "mono": 2,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "found",
+          "nodes": 2,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  3,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  0,
+                  6
+                ]
+              ]
+            ],
+            7
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 7,
+    "mono": 0,
+    "general": 0,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "found",
+          "nodes": 0,
+          "hits": 0,
+          "witness": [
+            [],
+            0
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "found",
+          "nodes": 0,
+          "hits": 0,
+          "witness": [
+            [],
+            0
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "table": 10,
+    "mono": 3,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "found",
+          "nodes": 3,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  7
+                ]
+              ]
+            ],
+            8
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 11,
+    "mono": 4,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 2,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "found",
+          "nodes": 4,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "and",
+                [
+                  0,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  3
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  8
+                ]
+              ]
+            ],
+            9
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 14,
+    "mono": 4,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "found",
+          "nodes": 4,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  5
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  8
+                ]
+              ]
+            ],
+            9
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 15,
+    "mono": 2,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "found",
+          "nodes": 2,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "and",
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  0,
+                  6
+                ]
+              ]
+            ],
+            7
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 27,
+    "mono": 3,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "found",
+          "nodes": 3,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "or",
+                [
+                  3,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  7
+                ]
+              ]
+            ],
+            8
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 29,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 4,
+          "hits": 1
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 30,
+          "hits": 13,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  3,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  1,
+                  6
+                ]
+              ],
+              [
+                "or",
+                [
+                  3,
+                  5
+                ]
+              ],
+              [
+                "and",
+                [
+                  0,
+                  8
+                ]
+              ],
+              [
+                "or",
+                [
+                  9,
+                  7
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 31,
+    "mono": 3,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "found",
+          "nodes": 3,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  3,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  1,
+                  6
+                ]
+              ],
+              [
+                "or",
+                [
+                  0,
+                  7
+                ]
+              ]
+            ],
+            8
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 63,
+    "mono": 1,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "found",
+          "nodes": 1,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            6
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 78,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 5,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  5
+                ]
+              ],
+              [
+                "or",
+                [
+                  8,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  9
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 1,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 9,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 3,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 79,
+    "mono": 1,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "found",
+          "nodes": 1,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ]
+            ],
+            6
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 84,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 5,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "and",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  5,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  8
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  9
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 85,
+    "mono": 6,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "none",
+          "nodes": 11,
+          "hits": 4
+        }
+      ],
+      [
+        6,
+        0,
+        {
+          "status": "found",
+          "nodes": 6,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  5
+                ]
+              ],
+              [
+                "and",
+                [
+                  7,
+                  2
+                ]
+              ],
+              [
+                "or",
+                [
+                  9,
+                  6
+                ]
+              ],
+              [
+                "and",
+                [
+                  10,
+                  8
+                ]
+              ]
+            ],
+            11
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        1,
+        {
+          "status": "none",
+          "nodes": 16,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        4,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 87,
+    "mono": 4,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "found",
+          "nodes": 4,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  4,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  7
+                ]
+              ],
+              [
+                "or",
+                [
+                  0,
+                  8
+                ]
+              ]
+            ],
+            9
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 94,
+    "mono": 7,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "none",
+          "nodes": 8,
+          "hits": 3
+        }
+      ],
+      [
+        6,
+        0,
+        {
+          "status": "none",
+          "nodes": 87,
+          "hits": 85
+        }
+      ],
+      [
+        7,
+        0,
+        {
+          "status": "found",
+          "nodes": 7,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  5
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  8,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  7,
+                  10
+                ]
+              ],
+              [
+                "or",
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            12
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        1,
+        {
+          "status": "none",
+          "nodes": 16,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        4,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "none",
+          "nodes": 8,
+          "hits": 3
+        }
+      ],
+      [
+        4,
+        1,
+        {
+          "status": "none",
+          "nodes": 161,
+          "hits": 37
+        }
+      ],
+      [
+        3,
+        2,
+        {
+          "status": "none",
+          "nodes": 81,
+          "hits": 18
+        }
+      ],
+      [
+        2,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        4,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 95,
+    "mono": 3,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "found",
+          "nodes": 3,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "and",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  6
+                ]
+              ]
+            ],
+            8
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 118,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 5,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "or",
+                [
+                  6,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  4,
+                  5
+                ]
+              ],
+              [
+                "or",
+                [
+                  8,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  7,
+                  9
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 1,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 9,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 3,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 119,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 5,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  4,
+                  5
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  8
+                ]
+              ],
+              [
+                "or",
+                [
+                  0,
+                  9
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 4,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 127,
+    "mono": 2,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "found",
+          "nodes": 2,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "or",
+                [
+                  6,
+                  3
+                ]
+              ]
+            ],
+            7
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 238,
+    "mono": 7,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "none",
+          "nodes": 8,
+          "hits": 5
+        }
+      ],
+      [
+        6,
+        0,
+        {
+          "status": "none",
+          "nodes": 32,
+          "hits": 29
+        }
+      ],
+      [
+        7,
+        0,
+        {
+          "status": "found",
+          "nodes": 52,
+          "hits": 33,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "and",
+                [
+                  6,
+                  7
+                ]
+              ],
+              [
+                "or",
+                [
+                  8,
+                  5
+                ]
+              ],
+              [
+                "or",
+                [
+                  6,
+                  7
+                ]
+              ],
+              [
+                "or",
+                [
+                  9,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  10,
+                  11
+                ]
+              ]
+            ],
+            12
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        1,
+        {
+          "status": "none",
+          "nodes": 18,
+          "hits": 3
+        }
+      ],
+      [
+        2,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        4,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "none",
+          "nodes": 8,
+          "hits": 5
+        }
+      ],
+      [
+        4,
+        1,
+        {
+          "status": "none",
+          "nodes": 126,
+          "hits": 33
+        }
+      ],
+      [
+        3,
+        2,
+        {
+          "status": "none",
+          "nodes": 78,
+          "hits": 21
+        }
+      ],
+      [
+        2,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        4,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 239,
+    "mono": 5,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        4,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        5,
+        0,
+        {
+          "status": "found",
+          "nodes": 5,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                "or",
+                [
+                  5,
+                  2
+                ]
+              ],
+              [
+                "and",
+                [
+                  7,
+                  8
+                ]
+              ],
+              [
+                "or",
+                [
+                  6,
+                  9
+                ]
+              ]
+            ],
+            10
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        2,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        3,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  },
+  {
+    "table": 255,
+    "mono": 3,
+    "general": null,
+    "unknown": false,
+    "tests": [
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        2,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        3,
+        0,
+        {
+          "status": "found",
+          "nodes": 3,
+          "hits": 0,
+          "witness": [
+            [
+              [
+                "or",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "or",
+                [
+                  6,
+                  3
+                ]
+              ],
+              [
+                "or",
+                [
+                  7,
+                  4
+                ]
+              ]
+            ],
+            8
+          ]
+        }
+      ],
+      [
+        0,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        1,
+        0,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ],
+      [
+        0,
+        1,
+        {
+          "status": "none",
+          "nodes": 0,
+          "hits": 0
+        }
+      ]
+    ]
+  }
+]

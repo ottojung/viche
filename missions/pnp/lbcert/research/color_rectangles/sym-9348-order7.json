@@ -1,0 +1,29 @@
+{
+  "k": 14,
+  "order": 7,
+  "boxes": 25235,
+  "orbits": 3514,
+  "fixed": 0,
+  "long": 3514,
+  "cells": 48,
+  "unfixed_cells": 48,
+  "max_long": 29,
+  "attempts": [
+    {
+      "case": "long-only",
+      "status": "none"
+    },
+    {
+      "case": "1-long+7-fixed",
+      "checks": 0,
+      "status": "none"
+    },
+    {
+      "case": "0-long+14-fixed",
+      "checks": 1,
+      "status": "none"
+    }
+  ],
+  "cover": null,
+  "seconds": 10.65013728523627
+}

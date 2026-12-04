@@ -172,6 +172,35 @@ def prepare_build_cache(worktree):
         raise GitError("invalid local package cache")
 
 
+def build_diagnostic(output, failed):
+    """Keep the first actionable Lean error, not a tail full of lint warnings."""
+    output.seek(0, os.SEEK_END)
+    end = output.tell()
+    output.seek(max(0, end - 8000))
+    tail = output.read().decode("utf-8", "replace")
+    if not failed:
+        return False, tail[-2000:]
+    output.seek(0)
+    errors = []
+    current = None
+    # Scan the existing spool with bounded memory. Retain at most three error
+    # blocks, preserving their headers even when a diagnostic is very long.
+    for raw in iter(lambda: output.readline(8192), b""):
+        line = raw.decode("utf-8", "replace").rstrip()
+        if line.startswith(("error: PEqualNP/", "error: ./PEqualNP/")):
+            if len(errors) >= 3:
+                break
+            current = [line[:500]]
+            errors.append(current)
+        elif line.startswith(("warning:", "error:", "info:", "Some required targets")):
+            current = None
+        elif current is not None and sum(map(len, current)) < 500:
+            current.append(line[:500])
+    if errors:
+        return True, "\n".join("\n".join(block)[:620] for block in errors)[:2000]
+    return False, tail[-2000:]
+
+
 def build(worktree, module, statement, runner=None):
     """One required local build; authoritative verdict comes from the PR.
 
@@ -190,11 +219,10 @@ def build(worktree, module, statement, runner=None):
                             cwd=os.path.join(worktree, "lean"),
                             heavy=True, publication=True,
                             output=output, inherited=inherited)
-        output.seek(max(0, output.tell() - 8000))
-        log = output.read().decode("utf-8", "replace")
-    if code and ("error: PEqualNP/" not in log and "error: ./PEqualNP/" not in log):
+        proof_error, log = build_diagnostic(output, bool(code))
+    if code and not proof_error:
         raise GitError("local build interrupted: " + log[-600:])
-    return code == 0, log[-2000:]
+    return code == 0, log
 
 
 def reusable_checked_tree(worktree, base_sha, path, data):
@@ -356,14 +384,14 @@ def fast_signed_commit(base_sha, branch, path, candidate_bytes, message,
     return sha
 
 
-def sync_fork_base(latest=None):
+def sync_fork_base(latest=None, seconds=90):
     """Keep the fork's object store current with upstream main by advancing one fork branch
     (pnp/upstream-sync, never a PR head) to upstream main, off the critical path.  A proof
-    branch then pushes three new objects instead of every upstream commit since our last push
-    (the mirror's main was 9123 commits behind upstream on 2026-11-26)."""
+    branch can reuse objects already reachable in the fork rather than renegotiating
+    and transferring the same upstream history on every proof publication."""
     latest = latest or run(["git", "--git-dir=" + MIRROR, "rev-parse", "refs/remotes/upstream/main"]).stdout.strip()
     p = run(["git", "--git-dir=" + MIRROR, "push", "--quiet", fork_url(),
-             latest + ":refs/heads/" + SYNC_BRANCH], check=False)
+             latest + ":refs/heads/" + SYNC_BRANCH], check=False, seconds=seconds)
     if p.returncode != 0:
         raise GitError("fork sync push failed: " + p.stderr.strip()[:300])
     return latest

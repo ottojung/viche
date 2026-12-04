@@ -1,0 +1,39 @@
+[
+  {
+    "free": [],
+    "status": "none",
+    "counters": "none 12146 26685 2 12414",
+    "path": [],
+    "seconds": 2.0752349351532757
+  },
+  {
+    "free": [
+      20292,
+      35064
+    ],
+    "status": "none",
+    "counters": "none 23732 54150 8 24126",
+    "path": [],
+    "seconds": 5.52659096615389
+  },
+  {
+    "free": [
+      12066,
+      34959
+    ],
+    "status": "none",
+    "counters": "none 23732 54150 8 24126",
+    "path": [],
+    "seconds": 1.2652307371608913
+  },
+  {
+    "free": [
+      8946,
+      17487
+    ],
+    "status": "none",
+    "counters": "none 23732 54150 8 24126",
+    "path": [],
+    "seconds": 1.7837293506599963
+  }
+]

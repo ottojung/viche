@@ -1,0 +1,6 @@
+=== YOUR DELIVERIES (integration queue, Act 31) ===
+- delivery/foresight-dec20-leading-indicators-20261204 (6ad7634adf81): under independent review by agent zN9IevI755PFXLnxWSAT1P-fitting
+=== END YOUR DELIVERIES ===
+=== YOUR DELIVERIES (integration queue, Act 31) ===
+- delivery/strategy-gate-disable-decision-observation-20261204 (82b7e13c31cf): approved; landing ()
+=== END YOUR DELIVERIES ===

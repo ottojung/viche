@@ -1,0 +1,181 @@
+{
+  "revision": "adc28ceaeb4641538d5d2d96c7027dfc83727ed4",
+  "files": 13480,
+  "facts": 4812,
+  "results": [
+    {
+      "gid": "L-meta-86777",
+      "table": 17215265387845828736,
+      "pin": "adc28ceaeb4641538d5d2d96c7027dfc83727ed4",
+      "lower": 9,
+      "dual_lower": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215265387845828736,
+          "n": 6,
+          "i": 0,
+          "b": true,
+          "child": 4277070984
+        },
+        {
+          "kind": "source",
+          "table": 4277070984,
+          "n": 5,
+          "fact": {
+            "table": 18374379617126353032,
+            "n": 6,
+            "lower": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_79353__k9.lean",
+            "blob": "57722d5dfa98179782955e454336cde74248ebbd",
+            "kind": "internal",
+            "lemma": "lo18374379617126353032",
+            "bytes": 86417
+          }
+        }
+      ],
+      "dual_chain": [
+        {
+          "kind": "restriction",
+          "table": 18373836320606316680,
+          "n": 6,
+          "i": 0,
+          "b": false,
+          "child": 4006119552
+        },
+        {
+          "kind": "source",
+          "table": 4006119552,
+          "n": 5,
+          "fact": {
+            "table": 3903383680,
+            "n": 5,
+            "lower": 8,
+            "upper": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_71250__k8.lean",
+            "blob": "58065ee5e49529ad8351f92d70e07146ea21c05a",
+            "kind": "exact",
+            "bytes": 247235
+          }
+        }
+      ],
+      "upper": 14
+    },
+    {
+      "gid": "L-meta-87139",
+      "table": 17215267689919471744,
+      "pin": "adc28ceaeb4641538d5d2d96c7027dfc83727ed4",
+      "lower": 10,
+      "dual_lower": 10,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 17215267689919471744,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4276940488
+        },
+        {
+          "kind": "source",
+          "table": 4276940488,
+          "n": 5,
+          "fact": {
+            "table": 4276808424,
+            "n": 5,
+            "lower": 9,
+            "upper": 9,
+            "source": "lean/PEqualNP/Outside/V_meta_71272__k9.lean",
+            "blob": "721ec2471b104092e550ef7231c245cb4a1c43f9",
+            "kind": "exact",
+            "bytes": 247371
+          }
+        }
+      ],
+      "dual_chain": [
+        {
+          "kind": "restriction",
+          "table": 18372690492349016200,
+          "n": 6,
+          "i": 5,
+          "b": true,
+          "child": 4277725352
+        },
+        {
+          "kind": "source",
+          "table": 4277725352,
+          "n": 5,
+          "fact": {
+            "table": 4276677320,
+            "n": 5,
+            "lower": 9,
+            "upper": 9,
+            "source": "lean/PEqualNP/Outside/V_meta_71259__k9.lean",
+            "blob": "86a783a3ed45632df682b25b5b1ac75183abc97c",
+            "kind": "exact",
+            "bytes": 247346
+          }
+        }
+      ],
+      "upper": 14
+    },
+    {
+      "gid": "L-meta-91938",
+      "table": 16918027674935402624,
+      "pin": "adc28ceaeb4641538d5d2d96c7027dfc83727ed4",
+      "lower": 9,
+      "dual_lower": 9,
+      "chain": [
+        {
+          "kind": "restriction",
+          "table": 16918027674935402624,
+          "n": 6,
+          "i": 1,
+          "b": true,
+          "child": 4008373384
+        },
+        {
+          "kind": "source",
+          "table": 4008373384,
+          "n": 5,
+          "fact": {
+            "table": 4008241864,
+            "n": 5,
+            "lower": 8,
+            "upper": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_71190__k8.lean",
+            "blob": "13b1e8cac513af8a390bd37eedb2ece436eb57a1",
+            "kind": "exact",
+            "bytes": 246811
+          }
+        }
+      ],
+      "dual_chain": [
+        {
+          "kind": "restriction",
+          "table": 18373275707182214312,
+          "n": 6,
+          "i": 1,
+          "b": false,
+          "child": 4006127752
+        },
+        {
+          "kind": "source",
+          "table": 4006127752,
+          "n": 5,
+          "fact": {
+            "table": 3939035272,
+            "n": 5,
+            "lower": 8,
+            "upper": 8,
+            "source": "lean/PEqualNP/Outside/V_meta_71214__k8.lean",
+            "blob": "8e7a7d256858ce3b3c97419250af19f13a08b66d",
+            "kind": "exact",
+            "bytes": 246871
+          }
+        }
+      ],
+      "upper": 13
+    }
+  ]
+}

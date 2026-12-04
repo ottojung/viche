@@ -24,6 +24,13 @@ class Tests(unittest.TestCase):
         rows=[pr(1,"Prove L-meta-1 (edge_detect_prove)"),
               pr(2,"L-meta-10"),pr(3,"L-meta-1-2"),pr(4,"L-meta-1")]
         self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":4,"nodes":rows}})),{"L-meta-1":2})
+    def test_wide_exact_batch_still_checks_every_alias(self):
+        ids=[f"L-meta-{i}" for i in range(1,17)]
+        rows={f"a{i}":dict(issueCount=0,nodes=[]) for i in range(15)}
+        del rows["a7"]
+        out=c.observe(ids,self.req(rows))
+        self.assertEqual(out,{g:0 for i,g in enumerate(ids[:15]) if i!=7})
+
     def test_wrong_identity(self):
         self.assertEqual(c.observe(["L-meta-1"],lambda *a:{"id":1,"full_name":"test/repo"}),{})
     def test_unknown_never_acquire_and_paced(self):
@@ -34,6 +41,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(obs.call_count,1)
         with patch.object(c,"observe",return_value={"L-meta-2":0}):
             self.assertEqual(c.fallback_target(["L-meta-2"],mem,131),"L-meta-2")
+    def test_diagnostic_distinguishes_timeout_from_contested(self):
+        import subprocess
+        report={}
+        def timeout(*a):
+            raise subprocess.TimeoutExpired("fixture",8)
+        self.assertEqual(c.observe(["L-meta-1"],timeout,report),{})
+        self.assertEqual(report["reason"],"repository_TimeoutExpired")
+        report={}
+        self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":0,"nodes":[]}}),report),{"L-meta-1":0})
+        self.assertEqual(report["reason"],"complete")
+        report={}
+        self.assertEqual(c.observe(["L-meta-1"],self.req({"a0":{"issueCount":101,"nodes":[]}}),report),{})
+        self.assertEqual(report["reason"],"partial")
     def test_api_error(self):
         self.assertEqual(c.observe(["L-meta-1"],lambda *a:{"errors":[{"message":"bad"}]}),{})
 if __name__=="__main__":unittest.main()

@@ -37,12 +37,17 @@ _cache = {}
 # reversed. Six actual rejected submissions came from monotone functions.
 # Keep disabled until a corrected implementation has a genuine checked
 # nonmonotone control; no change to other generators or early publication.
-QUARANTINED = quarantine_policy.BLOCKED
+# The reviewed incident block is intentionally independent of both editable
+# runtime aliases. On 2026-12-02 the live BLOCKED set was replaced with an
+# unrelated incident, silently reopening nonmono6. A later reviewed
+# re-enable must explicitly change this guard and the policy together.
+REVIEWED_REQUIRED = frozenset({"nonmono6"})
+QUARANTINED = REVIEWED_REQUIRED | quarantine_policy.BLOCKED
 
 
 def quarantined(name):
-    # The local registry can tighten, never weaken the reviewed policy.
-    return name in quarantine_policy.BLOCKED or name in QUARANTINED
+    # Local additions can tighten, never weaken the reviewed incident block.
+    return name in REVIEWED_REQUIRED or name in quarantine_policy.BLOCKED or name in QUARANTINED
 
 
 def fingerprint(gen):
@@ -50,15 +55,24 @@ def fingerprint(gen):
     h=hashlib.sha256()
     parent=Path(gen).parent
     files=[p for p in sorted(parent.rglob("*")) if p.is_file() and p.suffix in (".py",".json",".c",".lean")]
-    if parent.name in ("onenot_candidates", "monosix"):
+    if parent.name in ("onenot_candidates", "monosix", "monosixdeep", "monoseven"):
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("onenot.py","biclique.py","lsearch.c","screen_binary.py"))
-        if parent.name=="monosix":
+        if parent.name in ("monosix","monosixdeep","monoseven"):
             files.extend([helper/"monosix.py", helper/"monotone_witness.py", helper/"dontcare.py", parent.parent.parent/"lbparse.py"])
+    if parent.name in ("monosixdeep","monoseven"):
+        files.append(parent.parent/"monosix"/"template.lean")
+    if parent.name=="rowsrep":
+        files.extend(p for p in sorted((parent.parent/"lb4x4").rglob("*"))
+                     if p.is_file() and p.suffix in (".py",".json",".c",".lean"))
     if parent.name=="cofactor_lb":
         helper=parent.parent.parent/"onenot"
         files.extend(helper/f for f in ("monosix.py","monotone_witness.py","onenot.py","dontcare.py"))
         files.append(parent.parent.parent/"lbparse.py")
+    if parent.name == "mono7_binary":
+        research = parent.parent.parent/"research"
+        for path in (research/"mono7_binary",research/"value_factor",research/"value_interval",parent.parent/"gateelim"):
+            files.extend(p for p in sorted(path.rglob("*")) if p.is_file() and p.suffix in (".py",".json",".lean") and p.name not in ("test.py","bench.py","evidence.json"))
     # These adapters share the promise parser, semantic evaluator and Lean
     # emitter. A repair there must invalidate previous refusals as well.
     if parent.name in ("matrixsmall", "matrix8", "readback_matrix"):
@@ -67,6 +81,9 @@ def fingerprint(gen):
         files.extend(helper/f for f in ("biclique.py","lsearch.c","screen_binary.py"))
     if parent.name=="zz_lbcert":
         files.extend(parent.parent.parent/f for f in ("lbassemble.py","lbgen.py","lbparse.py"))
+    if parent.name=="mono6_exact":
+        research=parent.parent.parent/"research"
+        files.extend([research/"value_exact"/"census.py",research/"value_exact"/"emit.py",research/"restriction_extension"/"extend.py",research/"value_dual"/"Dual.lean"])
     if parent.name=="gateelim_residual":
         files.extend(p for p in sorted((parent.parent/"gateelim").rglob("*"))
                      if p.is_file() and p.suffix in (".py",".json",".lean"))
@@ -125,7 +142,10 @@ def families_of(statement, found=None):
 
 
 def family_of(statement, found=None):
-    matches = list(families_of(statement, found))
+    return route_identity(list(families_of(statement, found)))
+
+
+def route_identity(matches):
     if not matches:
         return None
     if len(matches) == 1:

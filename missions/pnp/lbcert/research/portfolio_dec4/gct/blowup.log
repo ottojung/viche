@@ -1,0 +1,28 @@
+pivot A2 order 1
+pivot T order 1
+pivot A3 order 2
+pivot B2 order 2
+pivot R order 2
+pivot A4 order 3
+pivot B3 order 4
+pivot S order 4
+pivot Z4 order 5
+free ['B4', 'Z2', 'Z3']
+row poles [-5, -5, -5, -5, -5, -5, -5, -5, -5, 0, 0, 0, 0, 0, 0]
+b-truncation 5
+original term counts [4, 22, 28, 2, 8, 22, 49, 96, 139, 170, 184, 189, 190, 190, 190]
+row 0 negative b powers 67 lowest -3 at b0 73
+row 1 negative b powers 67 lowest -3 at b0 73
+row 2 negative b powers 67 lowest -3 at b0 74
+row 3 negative b powers 67 lowest -3 at b0 74
+row 4 negative b powers 67 lowest -3 at b0 73
+row 5 negative b powers 67 lowest -3 at b0 74
+row 6 negative b powers 67 lowest -3 at b0 75
+row 7 negative b powers 67 lowest -3 at b0 74
+row 8 negative b powers 66 lowest -3 at b0 64
+row 9 negative b powers 0 lowest 0 at b0 0
+row 10 negative b powers 0 lowest 0 at b0 0
+row 11 negative b powers 0 lowest 0 at b0 0
+row 12 negative b powers 0 lowest 0 at b0 0
+row 13 negative b powers 0 lowest 0 at b0 0
+row 14 negative b powers 0 lowest 0 at b0 0

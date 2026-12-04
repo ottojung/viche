@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import subprocess
 
 from .. import assignment, state
 from . import corpus, circuit, synthesis, search, fragments, rows, bank
@@ -73,18 +74,20 @@ def main():
             p.error(str(exc))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
-    if args.command in ("find", "source", "index"):
+    if args.command == "source":
+        try:
+            text = corpus.checked_source(args.module)
+        except (OSError, subprocess.SubprocessError) as exc:
+            p.error(str(exc))
+        if text is None:
+            p.error("unknown checked proof")
+        print(text)
+        return
+    if args.command in ("find", "index"):
         with corpus.open_index() as db:
             revision = corpus.update(db)
             if args.command == "index":
                 print(json.dumps({"revision":revision,"proofs":db.execute("select count(*) from proof").fetchone()[0]}))
-                return
-            if args.command == "source":
-                path = "lean/" + args.module.replace(".", "/") + ".lean"
-                text = corpus.source_at(db, path)
-                if text is None:
-                    p.error("unknown checked proof")
-                print(text)
                 return
             binding = assignment.binding(Path.cwd())
             rec = state.load(binding[0]) if binding else None

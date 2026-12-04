@@ -68,10 +68,13 @@ class Tests(unittest.TestCase):
         cache=ready.directory();cache.mkdir(parents=True)
         marker=cache/(GID+".status")
         source=cache/(GID+".lean")
-        marker.write_text("generated plugin fixture")
+        from missions.pnp.lbcert import cache_policy
+        routes=[("fixture","v1")]
         source.write_text("cached exact source")
+        marker.write_text(cache_policy.success_marker("generated",routes,"fixture",source.read_bytes()))
         with tempfile.TemporaryDirectory() as d, \
              patch.object(batch,"staged_candidate",return_value=None), \
+             patch.object(cache_policy.plugins,"families_of",return_value=routes), \
              patch.object(posting.validate,"validate") as validate, \
              patch.object(posting.plugins,"run_chain") as generate, \
              patch.object(posting.ledger,"mark") as mark:
@@ -164,6 +167,37 @@ class Tests(unittest.TestCase):
             def release(self,*a):raise AssertionError("not our lease")
         self.assertFalse(fastlane.release(Desk(),{},GID,"out_of_time","test",expected_lease="old"))
 
+    def test_tick_submission_carries_observed_lease(self):
+        r=self.rec(work_lane="research")
+        with patch.object(fastlane,"cand_ready",return_value="fixture.lean"), \
+             patch.object(fastlane.jobs,"submit",return_value={"status":"publishing"}) as submit:
+            self.assertEqual(fastlane.tick(None,{},time.time(),cycle_research=False)["submitted"],[GID])
+        submit.assert_called_once_with(GID,"fixture.lean",expected_lease=r["lease"])
+
+    def test_tick_twin_release_carries_observed_lease(self):
+        r=self.rec(work_lane="research")
+        twin="L-meta-24807"
+        with patch.object(fastlane,"cand_ready",return_value=None), \
+             patch.object(fastlane,"_read",side_effect=lambda name,default: {GID:twin} if name=="twins.json" else {}), \
+             patch.object(ready,"verified",return_value={"digest":"fixture"}), \
+             patch.object(fastlane,"release",return_value=True) as release:
+            self.assertEqual(fastlane.tick(None,{},time.time(),cycle_research=False)["released"],[GID])
+        self.assertEqual(release.call_args.kwargs["expected_lease"],r["lease"])
+
+    def test_fastlane_refuses_symlinked_stock(self):
+        self.rec(work_lane="research")
+        cache=ready.directory();cache.mkdir(parents=True)
+        marker=cache/(GID+".status");source=cache/(GID+".lean")
+        other=cache/"other.lean";other.write_text("proof")
+        with patch.object(fastlane,"CANDS",str(cache)),patch.object(ready,"verified",return_value=None):
+            marker.write_text("generated")
+            source.symlink_to(other)
+            self.assertIsNone(fastlane.cand_ready(GID))
+            source.unlink();source.write_text("proof")
+            self.assertEqual(fastlane.cand_ready(GID),str(source))
+            marker.unlink();marker.symlink_to(other)
+            self.assertIsNone(fastlane.cand_ready(GID))
+
     def test_high_value_unknown_becomes_research_not_release(self):
         r=self.rec(lease_terms={"points":350,"level":"solid"})
         posting.status(GID,support.attempt(r),"unknown")
@@ -218,6 +252,26 @@ class Tests(unittest.TestCase):
             state.update(GID,lease_obtained_at=now-1201)
             self.assertEqual(posting.maintain(None,{},now,{},[state.load(GID)]),[])
             release.assert_not_called()
+
+    def test_value_leases_over_cap_are_released_so_posting_keeps_slots(self):
+        now=time.time()
+        gids=["L-meta-%d"%i for i in (31001,31002,31003,31004)]
+        recs=[]
+        for i,g in enumerate(gids):
+            r=state.create(g,**dict(state="LEASED",lease="l%d"%i,lease_obtained_at=now-3600-i,
+                lease_expires_at=now+600,statement=STATEMENT,module=MODULE,
+                path="lean/PEqualNP/Outside/L_meta_24806.lean",imports=["PEqualNP.Defs"],
+                work_lane="research",value_packet={"x":1},acquisition_hard=True,
+                lease_terms={"level":"hard","points":103-i}))
+            recs.append(r)
+        # a young one over the cap must be kept until the hard minimum age
+        recs[3]["lease_obtained_at"]=now-60
+        with patch.object(fastlane,"release",return_value=True) as release, \
+             patch.object(fastlane,"cand_ready",return_value=None):
+            out=posting.maintain(None,{},now,{},recs)
+        # the two highest-priced stay; the older over-cap one is released
+        self.assertEqual(out,[gids[2]])
+        self.assertEqual(release.call_count,1)
 
     def test_surge_yields_mature_research_with_no_candidate(self):
         r=self.rec(work_lane="research",acquisition_hard=True,

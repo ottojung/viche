@@ -1,0 +1,30 @@
+{
+  "id": "bh8G0dMwkwt5Coo1UGgKlq-strike",
+  "state": "running",
+  "alive": true,
+  "native_session_id": "ses_dc180e1f6ffeOY77yMKl4PZcU3",
+  "pid": 16426,
+  "pgid": 16426,
+  "runner_pid": 16191,
+  "cwd": "/var/lib/lubko/wd/viche-seats/branches/foresight",
+  "invocation_cwd": "/var/lib/lubko/wd/viche-seats/branches/foresight",
+  "title": "Viche: Foresight Institute",
+  "created_at": 1796344480.676,
+  "started_at": 1796344847.328,
+  "finished_at": null,
+  "last_activity_at": 1796344847.328,
+  "exit_code": null,
+  "exit_signal": null,
+  "last_error": null,
+  "prompts": 1,
+  "steers_pending": 0,
+  "next_steer": null,
+  "steer_preempting": false,
+  "steer_metadata_error": null,
+  "model": "opencode/hy4-flash-free",
+  "models_used": [
+    "opencode/hy4-flash-free"
+  ],
+  "backend_error": null,
+  "log": "/home/lubko/.local/state/antonina/agents/bh8G0dMwkwt5Coo1UGgKlq-strike/output.log"
+}

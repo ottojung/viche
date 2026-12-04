@@ -1,0 +1,18 @@
+encoded {'first': 0, 'steps': 12, 'prefixes': 78, 'vars': 37004, 'clauses': 366964}
+RESULT {'first': 0, 'steps': 12, 'prefixes': 78, 'vars': 37004, 'clauses': 366964, 'status': 'budget', 'seconds': 39.65284885605797, 'loops': 2, 'stats': {'restarts': 4035, 'conflicts': 50001, 'decisions': 842619, 'propagations': 25561221}}
+encoded {'first': 4, 'steps': 12, 'prefixes': 122, 'vars': 37048, 'clauses': 368724}
+RESULT {'first': 4, 'steps': 12, 'prefixes': 122, 'vars': 37048, 'clauses': 368724, 'status': 'budget', 'seconds': 37.76328067900613, 'loops': 8, 'stats': {'restarts': 15822, 'conflicts': 200016, 'decisions': 3186581, 'propagations': 94780204}}
+encoded {'first': 2, 'steps': 12, 'prefixes': 214, 'vars': 37140, 'clauses': 372404}
+RESULT {'first': 2, 'steps': 12, 'prefixes': 214, 'vars': 37140, 'clauses': 372404, 'status': 'budget', 'seconds': 36.375360255129635, 'loops': 3, 'stats': {'restarts': 4562, 'conflicts': 75002, 'decisions': 1078973, 'propagations': 35334304}}
+encoded {'first': 5, 'steps': 12, 'prefixes': 429, 'vars': 37355, 'clauses': 381004}
+RESULT {'first': 5, 'steps': 12, 'prefixes': 429, 'vars': 37355, 'clauses': 381004, 'status': 'budget', 'seconds': 37.965384249109775, 'loops': 4, 'stats': {'restarts': 8407, 'conflicts': 100001, 'decisions': 1907899, 'propagations': 58665205}}
+encoded {'first': 1, 'steps': 12, 'prefixes': 553, 'vars': 37479, 'clauses': 385964}
+RESULT {'first': 1, 'steps': 12, 'prefixes': 553, 'vars': 37479, 'clauses': 385964, 'status': 'budget', 'seconds': 39.082809281069785, 'loops': 9, 'stats': {'restarts': 15618, 'conflicts': 225004, 'decisions': 3452909, 'propagations': 116222874}}
+encoded {'first': 3, 'steps': 12, 'prefixes': 553, 'vars': 37479, 'clauses': 385964}
+RESULT {'first': 3, 'steps': 12, 'prefixes': 553, 'vars': 37479, 'clauses': 385964, 'status': 'budget', 'seconds': 36.07570637995377, 'loops': 8, 'stats': {'restarts': 15267, 'conflicts': 200006, 'decisions': 3292426, 'propagations': 108141810}}
+encoded {'first': 6, 'steps': 12, 'prefixes': 1209, 'vars': 38135, 'clauses': 412204}
+RESULT {'first': 6, 'steps': 12, 'prefixes': 1209, 'vars': 38135, 'clauses': 412204, 'status': 'budget', 'seconds': 38.83759144600481, 'loops': 9, 'stats': {'restarts': 13138, 'conflicts': 225009, 'decisions': 3300390, 'propagations': 116076650}}
+encoded {'first': 7, 'steps': 12, 'prefixes': 2367, 'vars': 39293, 'clauses': 458524}
+RESULT {'first': 7, 'steps': 12, 'prefixes': 2367, 'vars': 39293, 'clauses': 458524, 'status': 'budget', 'seconds': 55.58653927594423, 'loops': 5, 'stats': {'restarts': 7588, 'conflicts': 125009, 'decisions': 2271128, 'propagations': 74912365}}
+encoded {'first': 8, 'steps': 12, 'prefixes': 2407, 'vars': 39333, 'clauses': 460124}
+RESULT {'first': 8, 'steps': 12, 'prefixes': 2407, 'vars': 39333, 'clauses': 460124, 'status': 'budget', 'seconds': 39.95201203972101, 'loops': 6, 'stats': {'restarts': 9195, 'conflicts': 150013, 'decisions': 2663218, 'propagations': 89605467}}

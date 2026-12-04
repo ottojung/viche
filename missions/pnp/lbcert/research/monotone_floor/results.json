@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "cases": 342,
+    "monotone_raised": 1,
+    "total_raised": 1,
+    "exact_added": 0
+  },
+  "seconds": 17.835982429329306,
+  "raised": [
+    {
+      "id": "L-meta-115471",
+      "table": 317524101398006474318055694950130035328,
+      "binary": 8,
+      "monotone": 9,
+      "total": 9,
+      "upper": 10
+    }
+  ]
+}

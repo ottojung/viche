@@ -226,6 +226,13 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
             if dry:return result
             if not force and not needs_consolidation(stats):
                 log(result);return result
+            # Automatic consolidation is optional. A stale mirror is a
+            # direct competitiveness blocker, whereas repack can wait.
+            # Scratch cleanup above remains available while stale. Never
+            # hold the write lock for a long repack ahead of a needed fetch.
+            if automatic and not force and not mirror.fresh(repo, mirror.report()):
+                result["status"]="repack-deferred-stale-mirror"
+                log(result);return result
             # Recheck immediately before mutation: a legacy writer may have
             # appeared while scratch was inspected, and the disk reserve must
             # still hold for the temporary second pack.
@@ -255,7 +262,14 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
                 failure={"status":"repack-failed","reason":str(exc)[-500:],
                          "refs_digest":refs_digest_before,"worktrees_digest":wt_digest_before,
                          "duration_seconds":round(time.monotonic()-started,3)}
+                # A 900s failed repack used to consume the whole 600s
+                # start-based throttle, immediately starving the next
+                # refresh. Record completion, not just attempt start.
+                if automatic:
+                    state.atomic_write(str(stamp),str(time.time())+"\n")
                 log(failure);result.update(failure);return result
+            if automatic:
+                state.atomic_write(str(stamp),str(time.time())+"\n")
             duration=round(time.monotonic()-started,3)
             cpu_after=resource.getrusage(resource.RUSAGE_CHILDREN)
             after_ids,after_stats=packed(root)

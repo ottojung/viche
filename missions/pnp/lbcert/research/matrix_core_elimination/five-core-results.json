@@ -1,0 +1,2287 @@
+[
+  {
+    "id": "L-meta-124192",
+    "table": 4780458263,
+    "old": 12,
+    "lower": 13,
+    "upper": 13,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            10,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            13,
+            4
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            15,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            17,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            18,
+            0
+          ]
+        ],
+        [
+          "or",
+          [
+            1,
+            5
+          ]
+        ],
+        [
+          "and",
+          [
+            20,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            21
+          ]
+        ],
+        [
+          "or",
+          [
+            16,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            23
+          ]
+        ]
+      ],
+      24
+    ],
+    "status": "matched",
+    "best": {
+      "table": 13500551,
+      "canonical": 27023872,
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cols": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "saved": 2,
+      "core_floor": 10,
+      "k": 10,
+      "status": "none",
+      "nodes": 48528,
+      "hits": 133102,
+      "starts": 2,
+      "seconds": 5.402027934323996
+    },
+    "trials": [
+      {
+        "table": 5111943,
+        "canonical": 26952192,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 10,
+        "k": 10,
+        "status": "found",
+        "nodes": 125,
+        "hits": 84,
+        "starts": 1,
+        "seconds": 0.48942718375474215
+      },
+      {
+        "table": 13500551,
+        "canonical": 27023872,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 10,
+        "k": 10,
+        "status": "none",
+        "nodes": 48528,
+        "hits": 133102,
+        "starts": 2,
+        "seconds": 5.402027934323996
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124134",
+    "table": 2188758371,
+    "old": 15,
+    "lower": 15,
+    "upper": 16,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 2536115,
+        "canonical": 28100036,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 13,
+        "k": 13,
+        "status": "timeout",
+        "seconds": 16.290457156021148
+      },
+      {
+        "table": 2176691,
+        "canonical": 27804109,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 13,
+        "status": "found",
+        "nodes": 74094,
+        "hits": 220989,
+        "starts": 1,
+        "seconds": 4.357432472053915
+      },
+      {
+        "table": 2176947,
+        "canonical": 26755566,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 13,
+        "status": "found",
+        "nodes": 307595,
+        "hits": 1067518,
+        "starts": 1,
+        "seconds": 11.513098808936775
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124138",
+    "table": 2357266767,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 2236967,
+        "canonical": 25773316,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 75891,
+        "hits": 201630,
+        "starts": 1,
+        "seconds": 9.359149027150124
+      },
+      {
+        "table": 4727463,
+        "canonical": 27017540,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 74697,
+        "hits": 188498,
+        "starts": 1,
+        "seconds": 5.914130349177867
+      },
+      {
+        "table": 6824551,
+        "canonical": 28004609,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 178559,
+        "hits": 597051,
+        "starts": 1,
+        "seconds": 11.080753716640174
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124107",
+    "table": 1066382195,
+    "old": 13,
+    "lower": 14,
+    "upper": 14,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            13,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            15,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            16,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            15,
+            0
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            6
+          ]
+        ],
+        [
+          "and",
+          [
+            20,
+            1
+          ]
+        ],
+        [
+          "or",
+          [
+            18,
+            21
+          ]
+        ],
+        [
+          "or",
+          [
+            17,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            24,
+            4
+          ]
+        ]
+      ],
+      25
+    ],
+    "status": "matched",
+    "best": {
+      "table": 126387,
+      "canonical": 32266888,
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "cols": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved": 2,
+      "core_floor": 11,
+      "k": 11,
+      "status": "none",
+      "nodes": 249689,
+      "hits": 734525,
+      "starts": 2,
+      "seconds": 8.733934143092483
+    },
+    "trials": [
+      {
+        "table": 126387,
+        "canonical": 32266888,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "none",
+        "nodes": 249689,
+        "hits": 734525,
+        "starts": 2,
+        "seconds": 8.733934143092483
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124329",
+    "table": 9379416524,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 24171110,
+        "canonical": 30238400,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.217514919117093
+      },
+      {
+        "table": 4969062,
+        "canonical": 30237408,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.109028751030564
+      },
+      {
+        "table": 4248166,
+        "canonical": 21578184,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 12,
+        "status": "found",
+        "nodes": 34293,
+        "hits": 81497,
+        "starts": 1,
+        "seconds": 1.1443229848518968
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124336",
+    "table": 9622501192,
+    "old": 15,
+    "lower": 15,
+    "upper": 16,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 31026600,
+        "canonical": 31353420,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 13,
+        "k": 13,
+        "status": "timeout",
+        "seconds": 16.149445328861475
+      },
+      {
+        "table": 8482728,
+        "canonical": 29123084,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 13,
+        "status": "timeout",
+        "seconds": 16.105279704090208
+      },
+      {
+        "table": 9006504,
+        "canonical": 29119112,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 13,
+        "status": "timeout",
+        "seconds": 16.13895213790238
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124096",
+    "table": 316578340,
+    "old": 13,
+    "lower": 14,
+    "upper": 14,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            12,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            7,
+            10
+          ]
+        ],
+        [
+          "or",
+          [
+            4,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            14,
+            15
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            17,
+            18
+          ]
+        ],
+        [
+          "or",
+          [
+            9,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            20,
+            21
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            16,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            24
+          ]
+        ]
+      ],
+      25
+    ],
+    "status": "matched",
+    "best": {
+      "table": 89908,
+      "canonical": 30167624,
+      "rows": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cols": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "saved": 2,
+      "core_floor": 11,
+      "k": 11,
+      "status": "none",
+      "nodes": 305478,
+      "hits": 878263,
+      "starts": 2,
+      "seconds": 12.395452448166907
+    },
+    "trials": [
+      {
+        "table": 613668,
+        "canonical": 25842248,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 16820,
+        "hits": 37236,
+        "starts": 1,
+        "seconds": 0.5987251820042729
+      },
+      {
+        "table": 906896,
+        "canonical": 30170624,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "limit",
+        "nodes": 600001,
+        "hits": 1977979,
+        "starts": 1,
+        "seconds": 13.845321288798004
+      },
+      {
+        "table": 89908,
+        "canonical": 30167624,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "none",
+        "nodes": 305478,
+        "hits": 878263,
+        "starts": 2,
+        "seconds": 12.395452448166907
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124251",
+    "table": 6852223361,
+    "old": 13,
+    "lower": 13,
+    "upper": 14,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 8751297,
+        "canonical": 26888448,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 64632,
+        "hits": 139782,
+        "starts": 1,
+        "seconds": 2.8541392353363335
+      },
+      {
+        "table": 8759489,
+        "canonical": 30066944,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 28482,
+        "hits": 55376,
+        "starts": 1,
+        "seconds": 1.442844876088202
+      },
+      {
+        "table": 6565057,
+        "canonical": 25974914,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 4712,
+        "hits": 10274,
+        "starts": 1,
+        "seconds": 0.07110580476000905
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124203",
+    "table": 5028854275,
+    "old": 13,
+    "lower": 14,
+    "upper": 14,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            4,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            14,
+            11
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            16,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            0
+          ]
+        ],
+        [
+          "or",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            18,
+            19
+          ]
+        ],
+        [
+          "or",
+          [
+            5,
+            3
+          ]
+        ],
+        [
+          "and",
+          [
+            21,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            20,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            17,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            15,
+            24
+          ]
+        ]
+      ],
+      25
+    ],
+    "status": "matched",
+    "best": {
+      "table": 2868865,
+      "canonical": 30168640,
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "cols": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved": 2,
+      "core_floor": 11,
+      "k": 11,
+      "status": "none",
+      "nodes": 282675,
+      "hits": 799141,
+      "starts": 2,
+      "seconds": 11.603829388972372
+    },
+    "trials": [
+      {
+        "table": 2803329,
+        "canonical": 30163330,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 62307,
+        "hits": 188206,
+        "starts": 1,
+        "seconds": 2.1914359908550978
+      },
+      {
+        "table": 2868865,
+        "canonical": 30168640,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "none",
+        "nodes": 282675,
+        "hits": 799141,
+        "starts": 2,
+        "seconds": 11.603829388972372
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124282",
+    "table": 7720470487,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 3347727,
+        "canonical": 30235168,
+        "rows": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.208230380900204
+      },
+      {
+        "table": 6463979,
+        "canonical": 30238400,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.207514371722937
+      },
+      {
+        "table": 3347947,
+        "canonical": 31318720,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.110085203778
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124116",
+    "table": 1453838408,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 1274920,
+        "canonical": 25841160,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 82159,
+        "hits": 236687,
+        "starts": 1,
+        "seconds": 3.906639988999814
+      },
+      {
+        "table": 1799208,
+        "canonical": 25973352,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 221064,
+        "hits": 719047,
+        "starts": 1,
+        "seconds": 10.901789643336087
+      },
+      {
+        "table": 23393320,
+        "canonical": 25975464,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 190487,
+        "hits": 562168,
+        "starts": 1,
+        "seconds": 10.079048649407923
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124173",
+    "table": 3812880687,
+    "old": 13,
+    "lower": 14,
+    "upper": 14,
+    "witness": [
+      [
+        [
+          "or",
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          "and",
+          [
+            12,
+            5
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            11
+          ]
+        ],
+        [
+          "and",
+          [
+            14,
+            4
+          ]
+        ],
+        [
+          "and",
+          [
+            10,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            8,
+            9
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            17
+          ]
+        ],
+        [
+          "and",
+          [
+            18,
+            0
+          ]
+        ],
+        [
+          "and",
+          [
+            1,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            20
+          ]
+        ],
+        [
+          "or",
+          [
+            21,
+            2
+          ]
+        ],
+        [
+          "or",
+          [
+            16,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            15,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            24
+          ]
+        ]
+      ],
+      25
+    ],
+    "status": "matched",
+    "best": {
+      "table": 1613911,
+      "canonical": 27019780,
+      "rows": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "cols": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved": 2,
+      "core_floor": 11,
+      "k": 11,
+      "status": "none",
+      "nodes": 104669,
+      "hits": 302959,
+      "starts": 1,
+      "seconds": 5.868215311318636
+    },
+    "trials": [
+      {
+        "table": 1613911,
+        "canonical": 27019780,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "none",
+        "nodes": 104669,
+        "hits": 302959,
+        "starts": 1,
+        "seconds": 5.868215311318636
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124368",
+    "table": 10841878941,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 10696909,
+        "canonical": 30171790,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.238758930005133
+      },
+      {
+        "table": 10697933,
+        "canonical": 30270176,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 166365,
+        "hits": 502034,
+        "starts": 1,
+        "seconds": 10.647995955776423
+      },
+      {
+        "table": 10960077,
+        "canonical": 32400014,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.13988268096
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124266",
+    "table": 7092790166,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 19687626,
+        "canonical": 28105856,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.21887472597882
+      },
+      {
+        "table": 23886030,
+        "canonical": 31386304,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.176015300676227
+      },
+      {
+        "table": 2711754,
+        "canonical": 21576960,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 12,
+        "status": "found",
+        "nodes": 4649,
+        "hits": 8635,
+        "starts": 1,
+        "seconds": 0.20661341212689877
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124306",
+    "table": 8539834856,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 4096628,
+        "canonical": 30231052,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 319772,
+        "hits": 916631,
+        "starts": 1,
+        "seconds": 10.577796373981982
+      },
+      {
+        "table": 4096915,
+        "canonical": 30171846,
+        "rows": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 77449,
+        "hits": 240755,
+        "starts": 1,
+        "seconds": 2.2105305697768927
+      },
+      {
+        "table": 8291064,
+        "canonical": 30304844,
+        "rows": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 423938,
+        "hits": 1421074,
+        "starts": 1,
+        "seconds": 13.245189249981195
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124189",
+    "table": 4538360193,
+    "old": 13,
+    "lower": 14,
+    "upper": 14,
+    "witness": [
+      [
+        [
+          "and",
+          [
+            5,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            7,
+            8
+          ]
+        ],
+        [
+          "or",
+          [
+            13,
+            9
+          ]
+        ],
+        [
+          "and",
+          [
+            14,
+            4
+          ]
+        ],
+        [
+          "and",
+          [
+            11,
+            3
+          ]
+        ],
+        [
+          "or",
+          [
+            14,
+            10
+          ]
+        ],
+        [
+          "and",
+          [
+            17,
+            2
+          ]
+        ],
+        [
+          "and",
+          [
+            13,
+            1
+          ]
+        ],
+        [
+          "and",
+          [
+            0,
+            6
+          ]
+        ],
+        [
+          "or",
+          [
+            19,
+            20
+          ]
+        ],
+        [
+          "or",
+          [
+            18,
+            21
+          ]
+        ],
+        [
+          "or",
+          [
+            16,
+            22
+          ]
+        ],
+        [
+          "or",
+          [
+            15,
+            23
+          ]
+        ],
+        [
+          "or",
+          [
+            12,
+            24
+          ]
+        ]
+      ],
+      25
+    ],
+    "status": "matched",
+    "best": {
+      "table": 4683969,
+      "canonical": 31351298,
+      "rows": [
+        0,
+        1,
+        2,
+        4,
+        5
+      ],
+      "cols": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved": 2,
+      "core_floor": 11,
+      "k": 11,
+      "status": "none",
+      "nodes": 82622,
+      "hits": 234165,
+      "starts": 1,
+      "seconds": 2.134496182203293
+    },
+    "trials": [
+      {
+        "table": 6830145,
+        "canonical": 27017346,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "found",
+        "nodes": 4434,
+        "hits": 7551,
+        "starts": 1,
+        "seconds": 0.2289047851227224
+      },
+      {
+        "table": 4683969,
+        "canonical": 31351298,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 11,
+        "status": "none",
+        "nodes": 82622,
+        "hits": 234165,
+        "starts": 1,
+        "seconds": 2.134496182203293
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124283",
+    "table": 7829899986,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 7745906,
+        "canonical": 25975237,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.113776084966958
+      },
+      {
+        "table": 7942514,
+        "canonical": 25974374,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 32151,
+        "hits": 81131,
+        "starts": 1,
+        "seconds": 1.7420260030776262
+      },
+      {
+        "table": 7435106,
+        "canonical": 25976460,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.14348645368591
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124230",
+    "table": 6075089166,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 22138951,
+        "canonical": 30032330,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 55957,
+        "hits": 139792,
+        "starts": 1,
+        "seconds": 2.040278546977788
+      },
+      {
+        "table": 6101774,
+        "canonical": 28100036,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 1,
+        "core_floor": 13,
+        "k": 13,
+        "status": "timeout",
+        "seconds": 16.139621084090322
+      },
+      {
+        "table": 1772166,
+        "canonical": 30163330,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 11,
+        "k": 12,
+        "status": "found",
+        "nodes": 34818,
+        "hits": 88826,
+        "starts": 1,
+        "seconds": 1.9684906201437116
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124166",
+    "table": 3578248417,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 1385392,
+        "canonical": 26888712,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.517468576785177
+      },
+      {
+        "table": 10778416,
+        "canonical": 31285764,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.244080767966807
+      },
+      {
+        "table": 1406768,
+        "canonical": 30238212,
+        "rows": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.26743820635602
+      }
+    ]
+  },
+  {
+    "id": "L-meta-124197",
+    "table": 4839969726,
+    "old": 14,
+    "lower": 14,
+    "upper": 15,
+    "status": "unknown",
+    "trials": [
+      {
+        "table": 4734014,
+        "canonical": 27025996,
+        "rows": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 96568,
+        "hits": 254392,
+        "starts": 1,
+        "seconds": 5.801621606107801
+      },
+      {
+        "table": 17269982,
+        "canonical": 30302762,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "found",
+        "nodes": 62074,
+        "hits": 158840,
+        "starts": 1,
+        "seconds": 3.5951499780640006
+      },
+      {
+        "table": 4687070,
+        "canonical": 31351306,
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        "saved": 2,
+        "core_floor": 12,
+        "k": 12,
+        "status": "timeout",
+        "seconds": 16.285731435753405
+      }
+    ]
+  }
+]

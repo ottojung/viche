@@ -1,0 +1,54 @@
+{
+  "primes": [
+    23,
+    29,
+    31
+  ],
+  "prime_product": 20677,
+  "minimum_spread": 62031,
+  "excluded_through": 62030,
+  "counts": [
+    {
+      "p": 23,
+      "supports": 14950,
+      "pairs": 9717500,
+      "raw_trials": 10140792,
+      "raw_zero": 870938,
+      "raw_prefix": 505494,
+      "raw_matches": 0,
+      "compatible": 65550,
+      "normalized_trials": 34675950,
+      "normalized_prefix": 1837188,
+      "normalized_matches": 529,
+      "normalized_nonconstant": 0
+    },
+    {
+      "p": 29,
+      "supports": 35960,
+      "pairs": 44590400,
+      "raw_trials": 46130184,
+      "raw_zero": 3137024,
+      "raw_prefix": 2189852,
+      "raw_matches": 0,
+      "compatible": 161820,
+      "normalized_trials": 136090620,
+      "normalized_prefix": 6914832,
+      "normalized_matches": 841,
+      "normalized_nonconstant": 0
+    },
+    {
+      "p": 31,
+      "supports": 46376,
+      "pairs": 69378496,
+      "raw_trials": 71620292,
+      "raw_zero": 4555422,
+      "raw_prefix": 3480540,
+      "raw_matches": 0,
+      "compatible": 210056,
+      "normalized_trials": 201863816,
+      "normalized_prefix": 10130161,
+      "normalized_matches": 961,
+      "normalized_nonconstant": 0
+    }
+  ]
+}

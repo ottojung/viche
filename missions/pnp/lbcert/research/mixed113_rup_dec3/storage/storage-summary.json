@@ -1,0 +1,28 @@
+{
+  "converted": 30,
+  "gross_saved": 306364416,
+  "final": {
+    "at": 1796330036.8466053,
+    "counts": {
+      "busy": 3,
+      "converted": 30,
+      "in-use": 1
+    },
+    "device_after": 10962223104,
+    "device_before": 10693558272,
+    "saved": 306364416,
+    "status": "paced-finish"
+  },
+  "snapshot_census": {
+    "stats": {
+      "repos": 2819,
+      "old-repos": 2643,
+      "loose": 592093184,
+      "objects": 48024,
+      "old-loose": 532000768
+    },
+    "duplicate_old_groups": 311,
+    "potential_allocated_savings": 8335360,
+    "note": "OID equality only; not yet bytes-verified, cannot justify deduplication by itself"
+  }
+}

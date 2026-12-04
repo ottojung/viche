@@ -1,0 +1,12 @@
+{
+  "n": 9,
+  "k": 12,
+  "mono": false,
+  "gates": null,
+  "seconds": 422.47298122616485,
+  "status": "unknown",
+  "rows": 45,
+  "iterations": 3,
+  "variables": 2526,
+  "clauses": 25031
+}

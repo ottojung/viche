@@ -116,7 +116,9 @@ def acquire(args, d, report=True):
         from missions.pnp.lbcert import ready
         if not ready.verified(proof_of):
             return 2
+    unit=getattr(args,"unit",None)
     answer = d._next_gap(hard=args.hard, another=args.another,
+                         **({"unit":unit,"value_capable":bool(getattr(args,"value_capable",False))} if unit else {}),
                          **({"proof_of":proof_of} if proof_of else {}),
                          **({"level":args.level} if getattr(args,"level",None) else {}),
                          **({"kind":args.kind} if getattr(args,"kind",None) else {}))
@@ -136,7 +138,7 @@ def acquire(args, d, report=True):
         if type(raw_terms.get("race")) is bool:terms["race"]=raw_terms["race"]
     level = getattr(args,"level",None)
     lane = getattr(args,"work_lane",None)
-    if terms.get("level") in ("hard","open") and not proof_of:
+    if terms.get("level") in ("hard","open") and not proof_of and not unit:
         lane = "research"
     hard = bool(args.hard or level in ("hard","open") or terms.get("level") in ("hard","open"))
     if not isinstance(lease, str) or not lease:
@@ -145,6 +147,9 @@ def acquire(args, d, report=True):
     gid = gap.get("id")
     if not isinstance(gid, str) or not config.GAP_ID_RE.match(gid):
         print("desk returned a gap id failing the grammar", file=sys.stderr)
+        return 2
+    if unit and gid!=unit:
+        print("exact-unit answer named another gap; not recording it",file=sys.stderr)
         return 2
     value_packet = None
     if gap.get("kind") == "value":
@@ -156,7 +161,13 @@ def acquire(args, d, report=True):
             return 2
         # A value step has no Lean module until a researcher binds k.
         gap = dict(gap, statement=value_packet["template"], module=None, file=None)
-        lane = "research"
+        from missions.pnp import value_fast
+        if unit:
+            from . import exact_target
+            lane = "posting" if (value_fast.supports(value_packet)
+                                  or exact_target.value_source(value_packet) is not None) else "research"
+        else:
+            lane = "posting" if value_fast.supports(value_packet) else "research"
     elif not all(isinstance(gap.get(k), str) and gap[k].strip()
                  for k in ("statement", "module", "file")):
         print("desk returned incomplete assignment metadata", file=sys.stderr)
@@ -186,7 +197,7 @@ def acquire(args, d, report=True):
                                           "another": bool(args.another),
                                           "reacquired": True, "lease_terms":terms})
             from . import ledger
-            ledger.mark("leased", gid, proof_of=bool(proof_of), reacquired=True, lease_terms=terms, lane=lane, rival_prs=gap.get("pr_open"), requested_kind=getattr(args,"kind",None))
+            ledger.mark("leased", gid, proof_of=bool(proof_of), exact_unit=bool(unit), reacquired=True, lease_terms=terms, lane=lane, rival_prs=gap.get("pr_open"), requested_kind=getattr(args,"kind",None))
             if report:
                 _printer({"gap": gid, "file": rec["path"],
                           "module": rec["module"], "lease": lease,
@@ -217,7 +228,7 @@ def acquire(args, d, report=True):
     state.event(gid, "acquired", {"hard": hard,
                                   "another": bool(args.another), "lease_terms":terms})
     from . import ledger
-    ledger.mark("leased", gid, proof_of=bool(proof_of), lease_terms=terms, lane=lane, rival_prs=gap.get("pr_open"), requested_kind=getattr(args,"kind",None))
+    ledger.mark("leased", gid, proof_of=bool(proof_of), exact_unit=bool(unit), lease_terms=terms, lane=lane, rival_prs=gap.get("pr_open"), requested_kind=getattr(args,"kind",None))
     if report:
         _printer({"gap": gid, "file": rec["path"], "module": rec["module"],
                   "lease": lease, "headline": config.HEADER})
