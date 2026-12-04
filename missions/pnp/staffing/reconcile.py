@@ -136,7 +136,19 @@ def reconcile(slot,p,roster,history,now=None):
     if not plan.current(slot):
         return save(slot,row,"obsolete","assignment changed")
     if row.get("next_at",0)>now:
-        return row
+        # One early reconsideration of a known terminal invocation when
+        # substantive coordinated advice changes. Never waive ambiguity,
+        # unknown identity, resource deferral, or a failed launch backoff.
+        sig=slot.advice_signature
+        if not (slot.gap and sig and row["phase"]=="vacant"
+                and row.get("reason") in ("short or failed invocation", "completed",
+                    "rotate repeatedly short/failed context")
+                and row.get("last_finish",0)>0 and not row.get("intent")
+                and sig not in (row.get("launched_advice_signature"),
+                                row.get("advice_wake_signature"))):
+            return row
+        row=save(slot,row,"vacant","fresh coordinated advice","advice_wake",
+                 advice_wake_signature=sig,next_at=0)
     # A run intent can survive process death, a broken pipe or a timeout.
     # Exact status above is authoritative; wait before retrying a terminal
     # status that may predate an in-flight command.
@@ -200,6 +212,7 @@ def reconcile(slot,p,roster,history,now=None):
         at=time.time()
         row=save(slot,row,"unknown","launch intent","run_intent",
                  intent={"op":"run","at":at},launched_signature=slot.signature,
+                 launched_advice_signature=slot.advice_signature,
                  finished_ok=False,last_finish=max(row.get("last_finish",0),found.get("finished_at") or 0))
         backend.run(slot,aid)
         # Ack is not coverage; only a subsequent exact observation is.

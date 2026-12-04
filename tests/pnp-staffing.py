@@ -215,6 +215,84 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(r["agent"],aid)
         self.assertEqual(self.fake.agents[r["agent"]]["cwd"],self.slot.path)
 
+    def advice(self, message, coordinate=True):
+        support.advise(self.rec["gap_id"], support.attempt(self.rec), "methods",
+                       "fixture-evidence", message, coordinate)
+        return plan.bound(state.load(self.rec["gap_id"]), "general", "fixture", 0)
+
+    def test_fresh_coordinated_advice_wakes_terminal_once(self):
+        aid=self.launch()
+        self.fake.finish(aid,seconds=1)
+        row=self.step()
+        self.assertGreater(row["next_at"], time.time())
+        s=self.advice("new exact partial result")
+        self.assertTrue(s.advice_signature)
+        self.assertIn("new exact partial result", staff.advice_packet(self.rec))
+        self.assertEqual(self.step(s)["phase"],"starting")
+        self.assertEqual(self.fake.runs,[aid,aid])
+        self.step(s)
+        self.fake.finish(aid,seconds=1)
+        row=self.step(s)
+        self.assertEqual(self.step(s)["phase"],"vacant")
+        self.assertEqual(len(self.fake.runs),2)
+        self.assertEqual(self.step(self.advice("second exact result"))["phase"],"starting")
+
+    def test_uncoordinated_advice_no_early_retry(self):
+        aid=self.launch()
+        self.fake.finish(aid,seconds=1)
+        self.step()
+        s=self.advice("informational",coordinate=False)
+        self.assertFalse(s.advice_signature)
+        self.assertEqual(self.step(s)["phase"],"vacant")
+        self.assertEqual(len(self.fake.runs),1)
+
+    def test_advice_wake_preserves_resource_guard(self):
+        aid=self.launch()
+        self.fake.finish(aid,seconds=1)
+        self.step()
+        s=self.advice("new evidence")
+        with patch.object(backend,"resource_ready",return_value=False):
+            self.assertEqual(self.step(s)["phase"],"deferred")
+            self.assertEqual(self.step(self.advice("another result"))["phase"],"deferred")
+        self.assertEqual(len(self.fake.runs),1)
+
+    def test_advice_cannot_override_ambiguity_or_live_identity(self):
+        aid=self.launch()
+        s=self.advice("new evidence")
+        self.assertEqual(self.step(s)["phase"],"running")
+        self.fake.mode="unknown"
+        self.assertEqual(self.step(s)["phase"],"unknown")
+        self.assertEqual(self.fake.runs,[aid])
+
+    def test_advice_in_actual_dispatch_prompt(self):
+        self.advice("fresh verified numerical reduction")
+        text=staff.prompt(self.rec,"fixture",True,"general")
+        self.assertIn("fresh verified numerical reduction",text)
+        self.assertIn("fixture-evidence",text)
+        self.assertIn("advisory; verify its evidence",text)
+
+    def test_advice_does_not_wake_inflight_run_or_paused_slot(self):
+        self.fake.new(self.slot)
+        with patch.object(backend,"run",side_effect=subprocess.TimeoutExpired("run",1)):
+            self.assertEqual(self.step()["phase"],"unknown")
+        s=self.advice("fresh during uncertain run")
+        r=self.step(s)
+        self.assertEqual(r["phase"],"unknown")
+        self.assertEqual(r["intent"]["op"],"run")
+        self.assertFalse(self.fake.runs)
+        self.p["paused"]=True
+        self.assertEqual(self.step(s)["phase"],"paused")
+        self.assertFalse(self.fake.runs)
+
+    def test_advice_not_inherited_by_replacement_lease(self):
+        s=self.advice("only old lease")
+        state.update(self.rec["gap_id"],lease="replacement")
+        fresh=state.load(self.rec["gap_id"])
+        self.assertFalse(plan.bound(fresh,"general","fixture",0).advice_signature)
+        self.assertEqual(staff.advice_packet(fresh),"[]")
+        self.assertEqual(self.step(s)["phase"],"obsolete")
+        self.assertFalse(self.fake.runs)
+
     def test_lease_change_during_prepare_no_launch(self):
         def swap(s):
             state.update(self.rec["gap_id"],lease="replacement")
