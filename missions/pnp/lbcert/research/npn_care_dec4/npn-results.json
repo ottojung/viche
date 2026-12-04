@@ -1,0 +1,307 @@
+{
+  "revision": "7d01f949d83af40b0631a8169ffb1402d5fe7430",
+  "stats": {
+    "audited": 5122,
+    "scanned": 6341
+  },
+  "targets": {
+    "L-lib-16341": [
+      [
+        6,
+        17051452435526110469,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17051452435526110469 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      75
+    ],
+    "L-lib-16349": [
+      [
+        6,
+        5751059338322955502,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (5751059338322955502 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      90
+    ],
+    "L-lib-16353": [
+      [
+        6,
+        15923691377901963272,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15923691377901963272 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      66
+    ],
+    "L-lib-16381": [
+      [
+        6,
+        17197697988361354288,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17197697988361354288 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      83
+    ],
+    "L-lib-16389": [
+      [
+        6,
+        16915732354218641659,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16915732354218641659 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      90
+    ],
+    "L-lib-16405": [
+      [
+        6,
+        8584554827634210044,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (8584554827634210044 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      90
+    ],
+    "L-lib-16415": [
+      [
+        6,
+        16141164950006724407,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16141164950006724407 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      66
+    ],
+    "L-lib-16419": [
+      [
+        6,
+        18442296498491236864,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18442296498491236864 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      67
+    ],
+    "L-lib-16427": [
+      [
+        6,
+        18422554452771217440,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18422554452771217440 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      90
+    ],
+    "L-lib-16431": [
+      [
+        6,
+        5138457636987613424,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (5138457636987613424 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      83
+    ],
+    "L-lib-16435": [
+      [
+        6,
+        3920012863774919884,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3920012863774919884 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      66
+    ],
+    "L-lib-16440": [
+      [
+        6,
+        1229184382723354798,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1229184382723354798 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      83
+    ],
+    "L-lib-16441": [
+      [
+        6,
+        4900047753862739824,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4900047753862739824 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      66
+    ],
+    "L-lib-16446": [
+      [
+        6,
+        3677939009919516682,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3677939009919516682 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      83
+    ],
+    "L-lib-16448": [
+      [
+        6,
+        14772032245792300528,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14772032245792300528 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      83
+    ],
+    "L-lib-16481": [
+      [
+        6,
+        4466065908961552,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (4466065908961552 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      90
+    ],
+    "L-lib-16494": [
+      [
+        6,
+        18307317946148495520,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18307317946148495520 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      67
+    ],
+    "L-lib-16514": [
+      [
+        6,
+        15043413416796798860,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15043413416796798860 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      83
+    ],
+    "L-lib-16515": [
+      [
+        6,
+        17284794325168758864,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17284794325168758864 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      83
+    ],
+    "L-lib-16516": [
+      [
+        6,
+        18306193540922714154,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18306193540922714154 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      75
+    ],
+    "L-lib-16519": [
+      [
+        6,
+        6541577418976065672,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6541577418976065672 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      90
+    ],
+    "L-meta-139094": [
+      [
+        6,
+        15300079014303681194,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15300079014303681194 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      193
+    ],
+    "L-meta-139100": [
+      [
+        6,
+        9836930375904054282,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9836930375904054282 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      243
+    ],
+    "L-meta-139132": [
+      [
+        6,
+        6160079797742259440,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6160079797742259440 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      242
+    ],
+    "L-meta-139136": [
+      [
+        6,
+        1432412825080343200,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1432412825080343200 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      242
+    ],
+    "L-meta-139144": [
+      [
+        6,
+        17363892758091084663,
+        11
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17363892758091084663 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+      223
+    ],
+    "L-meta-139164": [
+      [
+        6,
+        12659529516788451379,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12659529516788451379 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      148
+    ],
+    "L-meta-139186": [
+      [
+        6,
+        18446723105662452805,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18446723105662452805 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      272
+    ],
+    "L-meta-139190": [
+      [
+        6,
+        11721184343927426048,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (11721184343927426048 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      234
+    ],
+    "L-meta-139192": [
+      [
+        6,
+        1075866850304200192,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1075866850304200192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      243
+    ],
+    "L-meta-139216": [
+      [
+        6,
+        18408444132217374784,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18408444132217374784 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      232
+    ],
+    "L-meta-139248": [
+      [
+        6,
+        18446540968984332096,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18446540968984332096 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      210
+    ],
+    "L-meta-139253": [
+      [
+        6,
+        18377781651816292403,
+        12
+      ],
+      "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18377781651816292403 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+      247
+    ]
+  },
+  "hits": {}
+}
