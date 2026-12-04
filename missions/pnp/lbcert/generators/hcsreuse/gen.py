@@ -202,7 +202,9 @@ def matches(statement):
 
 
 def emit(gid,statement,sol):
-    mod="PEqualNP.Outside.L_meta_"+re.fullmatch(r"L-meta-(\d+)",gid)[1]
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    mod="PEqualNP.Outside."+gid.replace("-", "_")
     gates,out=sol
     gl=", ".join("⟨."+op+", ["+", ".join(map(str,args))+"]⟩" for op,args in gates)
     if gates:

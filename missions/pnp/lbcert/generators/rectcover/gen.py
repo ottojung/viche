@@ -190,8 +190,10 @@ def cover_rectangles(rows, nc, want_false, bound, seed=0, seconds=30):
 
 
 def emit(gid, statement, nr, nc, rows, want_false, cover):
-    num = re.fullmatch(r"L-meta-(\d+)", gid).group(1)
-    aux = "PEqualNP.Outside.L_meta_" + num + "_aux"
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    mod = "PEqualNP.Outside." + gid.replace("-", "_")
+    aux = mod + "_aux"
     color = "false" if want_false else "true"
     # Mask verifier follows the independently merged L-meta-10011 proof pattern.
     return f"""import PEqualNP.Defs
@@ -214,7 +216,7 @@ end {aux}
 
 open {aux}
 
-theorem PEqualNP.Outside.L_meta_{num} : {statement} := by
+theorem {mod} : {statement} := by
   refine ⟨boxes.map (fun p => (members p.1, members p.2)), by decide, ?_, ?_⟩
   · intro r hr i hi j hj
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hr

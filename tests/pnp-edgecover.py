@@ -14,6 +14,8 @@ class EdgeCover(unittest.TestCase):
         self.assertFalse(e.matches(s.replace("x 0 && x 1","x 0 && x 7")))
         code=e.emit("L-meta-99",s,n,e.star_cover(n,edges,k),rhs)
         self.assertEqual(code.count("theorem "),1)
+        lib=e.emit("L-lib-99",s,n,e.star_cover(n,edges,k),rhs)
+        self.assertEqual(lib,code.replace("L_meta_99","L_lib_99"))
         self.assertIn("= ((b0 && b1) || (b0 && b2)) :=",code)
     def test_exact_budget_and_truth_table(self):
         edges=[(0,1),(0,2),(1,3),(2,4),(3,5),(4,5),(6,7)]

@@ -173,7 +173,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('gap');p.add_argument('statement');p.add_argument('output')
     a=p.parse_args()
-    if not re.fullmatch(r'L-meta-[0-9]+',a.gap):return 3
+    if not re.fullmatch(r'L-(?:meta|lib)-[0-9]+',a.gap):return 3
     mod='PEqualNP.Outside.'+a.gap.replace('-','_')
     q=dict(id=a.gap,module=mod,file='lean/'+mod.replace('.','/')+'.lean',imports=['PEqualNP.Defs'],statement=Path(a.statement).read_text())
     try:data,_=candidate(q,Path(os.environ.get('PNP_MIRROR','/var/lib/lubko/wd/viche-state/pnp/cache/fork.git')))

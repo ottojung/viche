@@ -58,6 +58,9 @@ class CircwitOutwire(unittest.TestCase):
             gates, outwire = gen.beam_search(n, target, bound, seed=0)
             code = gen.emit(n, bound, stmt, gates, outwire)
             self.assertEqual(emitted_output(code), outwire, "mask %d" % mask)
+            meta=gen.emit(n,bound,stmt,gates,outwire,"L-meta-99")
+            lib=gen.emit(n,bound,stmt,gates,outwire,"L-lib-99")
+            self.assertEqual(lib,meta.replace("L_meta_99","L_lib_99"))
 
 
 if __name__ == "__main__":

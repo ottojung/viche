@@ -9,11 +9,13 @@ class Tests(unittest.TestCase):
         from types import SimpleNamespace
         rows = ["20\0A\0L-meta-12 (#100)", "19\0B\0Prove L-meta-13 (edge_detect_prove) (#101)",
                 "18\0C\0L-meta-12 (#99)", "17\0D\0Discuss L-meta-14 (#102)",
-                "16\0E\0L-meta-15", "15\0F\0L-pcx-15 (#103)", "broken"]
+                "16\0E\0L-meta-15", "15\0F\0L-pcx-15 (#103)",
+                "14\0G\0L-lib-12 (#104)", "13\0H\0Prove L-lib-12 (#105)", "broken"]
         with patch.object(radar.subprocess, "run", return_value=SimpleNamespace(stdout="\n".join(rows))) as run:
             self.assertEqual(radar.recent_merges(ref="pinned-head"), [
                 ("PEqualNP.Outside.L_meta_12", "A", 20),
-                ("PEqualNP.Outside.L_meta_13", "B", 19)])
+                ("PEqualNP.Outside.L_meta_13", "B", 19),
+                ("PEqualNP.Outside.L_lib_12", "G", 14)])
             args = run.call_args.args[0]
             self.assertIn("--first-parent", args)
             self.assertEqual(args[-1], "pinned-head")

@@ -53,7 +53,7 @@ def matches(statement):
 
 
 def generate(gid,statement):
-    if not re.fullmatch(r"L-meta-[0-9]+",gid) or not matches(statement):
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid) or not matches(statement):
         return None
     module="PEqualNP.Outside."+gid.replace("-","_")
     helpers,_=template()

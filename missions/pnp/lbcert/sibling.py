@@ -30,7 +30,8 @@ def index(mirror, cache_dir, ref='refs/remotes/upstream/main'):
     head = subprocess.run(git + ['rev-parse', ref], capture_output=True, text=True, check=True).stdout.strip()
     blobs_f = os.path.join(cache_dir, 'sibblobs.json')
     try:
-        blobs = json.load(open(blobs_f))
+        with open(blobs_f) as f:
+            blobs = json.load(f)
     except (OSError, ValueError):
         blobs = {}
     ls = subprocess.run(git + ['ls-tree', '-l', head, 'lean/PEqualNP/Outside/'], capture_output=True,
@@ -39,7 +40,7 @@ def index(mirror, cache_dir, ref='refs/remotes/upstream/main'):
     for line in ls.splitlines():
         meta, path = line.split('\t', 1)
         _, _, sha, size = meta.split()
-        m = re.fullmatch(r'lean/PEqualNP/Outside/(L_meta_\d+)\.lean', path)
+        m = re.fullmatch(r'lean/PEqualNP/Outside/(L_(?:meta|lib)_[0-9]+)\.lean', path)
         if m and size.isdigit() and int(size) <= 300000:
             files.append((sha, 'PEqualNP.Outside.' + m.group(1)))
     new = [(s, mod) for s, mod in files if s not in blobs]
@@ -56,8 +57,10 @@ def index(mirror, cache_dir, ref='refs/remotes/upstream/main'):
             blobs[sha] = skeleton(m.group(1)) if m else None
         p.stdin.close()
         p.wait()
+        p.stdout.close()
         tmp = blobs_f + '.tmp'
-        json.dump(blobs, open(tmp, 'w'))
+        with open(tmp, 'w') as f:
+            json.dump(blobs, f)
         os.replace(tmp, blobs_f)
     idx = {}
     for sha, mod in files:

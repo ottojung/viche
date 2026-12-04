@@ -79,10 +79,10 @@ def beam_search(n, target, bound, width=1500, seed=0):
     return None
 
 
-def emit(n, bound, statement, gates, outwire):
-    num = re.search(r"(\d+)$", __import__('sys').argv[1] if len(__import__('sys').argv) > 1 else "")
-    num = num.group(1) if num else "0"
-    mod = "PEqualNP.Outside.L_meta_" + num
+def emit(n, bound, statement, gates, outwire, gid="L-meta-0"):
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    mod = "PEqualNP.Outside." + gid.replace("-", "_")
     opname = {'and': 'and', 'or': 'or', 'not': 'not'}
     gs = ", ".join(
         "⟨PEqualNP.CircuitLowerBounds.GateOp.%s, [%s]⟩" %
@@ -143,7 +143,7 @@ def main():
         print("no circuit within bound %d" % bound, file=sys.stderr)
         sys.exit(3)
     gates, outwire = found
-    open(out, "w").write(emit(n, bound, statement, gates, outwire))
+    open(out, "w").write(emit(n, bound, statement, gates, outwire, gid))
     sys.exit(0)
 
 

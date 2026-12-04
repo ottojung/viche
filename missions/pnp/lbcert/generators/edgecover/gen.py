@@ -112,8 +112,9 @@ def star_cover(n, edges, bound):
 
 
 def emit(gid, statement, n, gates, rhs):
-    num = re.fullmatch(r"L-meta-(\d+)",gid).group(1)
-    mod = "PEqualNP.Outside.L_meta_" + num
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    mod = "PEqualNP.Outside." + gid.replace("-", "_")
     ns=mod+"_aux"
     gs = ", ".join("⟨GateOp.%s, [%d, %d]⟩" % (op,a,b) for op,a,b in gates)
     names=" ".join("b%d"%i for i in range(n))

@@ -75,7 +75,7 @@ def pattern():
 def matches(s):return pattern().fullmatch(" ".join(s.split())) is not None
 
 def generate(gid,s):
-    if not re.fullmatch(r"L-meta-[0-9]+",gid):return None
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid):return None
     m=pattern().fullmatch(" ".join(s.split()))
     if not m:return None
     a=int(m["a"]);b=6 if a==2 else 1
