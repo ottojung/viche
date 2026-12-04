@@ -1,0 +1,249 @@
+[
+  {
+    "case": [
+      4,
+      4,
+      7,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 0.0187,
+    "status": "none",
+    "nodes": 125,
+    "hits": 36,
+    "starts": 25,
+    "partition_prunes": 410,
+    "stats": "inversion_prunes 200 ro_calls 115 ro_prunes 115 ro_limits 0 ro_work 279321"
+  },
+  {
+    "case": [
+      4,
+      4,
+      7,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 0.0128,
+    "status": "none",
+    "nodes": 124,
+    "hits": 36,
+    "starts": 25,
+    "partition_prunes": 404,
+    "stats": "inversion_prunes 200 ro_calls 113 ro_prunes 113 ro_limits 0 ro_work 274135"
+  },
+  {
+    "case": [
+      4,
+      4,
+      8,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 0.3213,
+    "status": "found",
+    "nodes": 606,
+    "hits": 684,
+    "starts": 12,
+    "partition_prunes": 1676,
+    "stats": "inversion_prunes 522 ro_calls 2493 ro_prunes 2447 ro_limits 46 ro_work 8037649"
+  },
+  {
+    "case": [
+      4,
+      4,
+      8,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 0.3502,
+    "status": "found",
+    "nodes": 560,
+    "hits": 468,
+    "starts": 12,
+    "partition_prunes": 1616,
+    "stats": "inversion_prunes 522 ro_calls 2365 ro_prunes 2364 ro_limits 1 ro_work 7658591"
+  },
+  {
+    "case": [
+      4,
+      4,
+      9,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 1.7211,
+    "status": "found",
+    "nodes": 3274,
+    "hits": 10161,
+    "starts": 3,
+    "partition_prunes": 6836,
+    "stats": "inversion_prunes 3395 ro_calls 14881 ro_prunes 14307 ro_limits 573 ro_work 53916463"
+  },
+  {
+    "case": [
+      4,
+      4,
+      9,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 1.6815,
+    "status": "found",
+    "nodes": 2587,
+    "hits": 6706,
+    "starts": 3,
+    "partition_prunes": 6125,
+    "stats": "inversion_prunes 3294 ro_calls 13343 ro_prunes 13229 ro_limits 113 ro_work 54110697"
+  },
+  {
+    "case": [
+      5,
+      5,
+      10,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 7.3538,
+    "status": "none",
+    "nodes": 25864,
+    "hits": 64167,
+    "starts": 37,
+    "partition_prunes": 126933,
+    "stats": "inversion_prunes 54435 ro_calls 24372 ro_prunes 24364 ro_limits 8 ro_work 133730391"
+  },
+  {
+    "case": [
+      5,
+      5,
+      10,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 7.1523,
+    "status": "none",
+    "nodes": 9492,
+    "hits": 30575,
+    "starts": 37,
+    "partition_prunes": 79846,
+    "stats": "inversion_prunes 41359 ro_calls 37511 ro_prunes 36311 ro_limits 1200 ro_work 368633690"
+  },
+  {
+    "case": [
+      5,
+      5,
+      11,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 15.065,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 383803,
+    "starts": 4,
+    "partition_prunes": 297447,
+    "stats": "inversion_prunes 86260 ro_calls 92418 ro_prunes 92363 ro_limits 55 ro_work 510939021"
+  },
+  {
+    "case": [
+      5,
+      5,
+      11,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 35.1152,
+    "status": "timeout"
+  },
+  {
+    "case": [
+      6,
+      6,
+      13,
+      5739452190,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 6.1011,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 197772,
+    "starts": 1,
+    "partition_prunes": 225447,
+    "stats": "inversion_prunes 4820 ro_calls 1436 ro_prunes 1424 ro_limits 12 ro_work 6538865"
+  },
+  {
+    "case": [
+      6,
+      6,
+      13,
+      5739452190,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 21.4125,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 241307,
+    "starts": 1,
+    "partition_prunes": 253008,
+    "stats": "inversion_prunes 4329 ro_calls 24885 ro_prunes 24807 ro_limits 78 ro_work 331824220"
+  }
+]
