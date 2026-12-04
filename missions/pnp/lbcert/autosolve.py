@@ -222,7 +222,32 @@ def sibling_pass():
     import sibling
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
     from missions.pnp import gitctl
+    # The sibling loop wakes every 30s. Avoid reparsing all ~14k indexed
+    # shapes when upstream/main has not moved; sibling.json is the durable
+    # marker written only after a successful complete index build.
+    head = subprocess.check_output(
+        ['git', '--git-dir=' + gitctl.MIRROR, 'rev-parse', 'refs/remotes/upstream/main'],
+        text=True, timeout=10).strip()
+    try:
+        cached = json.load(open(SIB_STATE))
+    except (OSError, ValueError):
+        cached = {}
+    if cached.get('head') == head and isinstance(cached.get('shapes'), int):
+        log('local sibling index unchanged', head[:12], 'shapes', cached['shapes'])
+        return
     head, idx = sibling.index(gitctl.MIRROR, WORK)
+    tmp = SIB_STATE + '.tmp'
+    try:
+        with open(tmp, 'w') as f:
+            json.dump({'head': head, 'shapes': len(idx or {}), 'at': time.time()}, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, SIB_STATE)
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
     log('local sibling index', head[:12], 'shapes', len(idx or {}),
         'adaptation disabled until exact bound managed check')
 
@@ -315,7 +340,13 @@ def check_prepared(g):
     if not cache_policy.eligible(gid,status(gid) or "",g["statement"],data):
         log("prepared stale plugin provenance",gid)
         return
-    code,result=checklocal.check(path,g['module'],timeout=600)
+    from missions.pnp import assignment
+    workdirs=[None]+assignment.bound_workspaces(gid)
+    code=result=None
+    for wd in workdirs:
+        code,result=checklocal.check(path,g['module'],timeout=600,workdir=wd)
+        if result.get('status')!='bound_workspace_required':
+            break
     if code==0:
         if ready.record(gid,dict(result,status='ok',compiled=True),data):
             log('prepared exact proof',gid,result.get('checked_base'))

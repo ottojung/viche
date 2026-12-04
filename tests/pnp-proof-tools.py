@@ -171,6 +171,26 @@ class ProofTools(unittest.TestCase):
             corpus.update(db,mirror=str(Path(tmp,".git")),revision="HEAD")
             self.assertEqual(corpus.search(db,META["statement"]),[])
 
+    def test_checked_source_reads_one_pinned_blob_without_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git = lambda *args: subprocess.check_output(
+                ["git", "-C", tmp, *args], stderr=subprocess.STDOUT)
+            git("init", "-q")
+            proof = root / META["file"]
+            proof.parent.mkdir(parents=True)
+            source = circuit.render(META,"decide")
+            proof.write_text(source)
+            git("add", ".")
+            git("-c", "user.name=Test", "-c", "user.email=test@example.test",
+                "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+            self.assertEqual(corpus.checked_source(
+                META["module"], mirror=str(root/".git"), revision="HEAD"), source)
+            self.assertIsNone(corpus.checked_source(
+                "../outside", mirror=str(root/".git"), revision="HEAD"))
+            self.assertIsNone(corpus.checked_source(
+                "PEqualNP.Outside.Missing", mirror=str(root/".git"), revision="HEAD"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

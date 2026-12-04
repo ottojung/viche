@@ -191,7 +191,7 @@ def packet(role, cwd=None):
         out["assignment_current"]=support.active(rec)
         out["attempt"]=support.attempt(rec)
         out["family"]=knowledge.family((rec.get("gap_title") or "")+" "+rec.get("statement",""))
-        out["cumulative_research"]=knowledge.relevant(rec)
+        out["cumulative_research"]=knowledge.relevant(rec,base)
         try:
             from .. import preflight
             report=preflight.read(rec)
@@ -235,7 +235,7 @@ def packet(role, cwd=None):
                        "gap_title": ((t.get("desk_notes") or {}).get("title") or t.get("gap") or ""),
                        "statement": t.get("statement") or ""}
                 out["gap"] = t.get("gap")
-                ctx = knowledge.relevant(rec)
+                ctx = knowledge.relevant(rec,base)
                 out["cumulative_research"] = ctx
                 if ctx.get("family"):
                     out["next_commands"].insert(0, "pnp-research knowledge find --family " + ctx["family"])

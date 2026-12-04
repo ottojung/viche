@@ -338,9 +338,26 @@ class Fairness(unittest.TestCase):
                  patch.object(a, "STATE", str(root / "state")), \
                  patch.object(a, "WORK", str(work)), \
                  patch.object(a, "CANDS", str(cands)), \
+                 patch.object(a, "SIB_STATE", str(work / "sibling.json")), \
+                 patch.object(a.subprocess, "check_output", return_value="head1\n"), \
                  patch.object(a.managed_process, "run", side_effect=fake_run), \
                  patch.object(a, "write_status"):
-                 a.sibling_pass()
-                 self.assertEqual(calls, [])
+                  a.sibling_pass()
+                  self.assertEqual(calls, [])
+
+    def test_sibling_index_skips_unchanged_upstream_head(self):
+        from missions.pnp.lbcert import autosolve as a
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            state_file = work / "sibling.json"
+            state_file.write_text(json.dumps({"head": "head1", "shapes": 13976}))
+            called = []
+            fake_sibling = types.SimpleNamespace(index=lambda *args: called.append(args))
+            with patch.dict(sys.modules, {"sibling": fake_sibling}), \
+                 patch.object(a, "WORK", str(work)), \
+                 patch.object(a, "SIB_STATE", str(state_file)), \
+                 patch.object(a.subprocess, "check_output", return_value="head1\n"):
+                a.sibling_pass()
+            self.assertEqual(called, [])
 
 if __name__=="__main__":unittest.main()
