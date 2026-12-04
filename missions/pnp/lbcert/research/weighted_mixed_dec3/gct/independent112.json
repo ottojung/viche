@@ -1,0 +1,20 @@
+{
+  "prime": 17,
+  "all_directions": 4913,
+  "weights": [
+    4,
+    5,
+    6,
+    6
+  ],
+  "pivots_verified": true,
+  "residuals_verified": true,
+  "unit_denominators": true,
+  "survivors": [
+    [
+      0,
+      0,
+      0
+    ]
+  ]
+}
