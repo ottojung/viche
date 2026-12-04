@@ -1,0 +1,30 @@
+{
+  "id": "dLGMzM78eOr0SJeCq2Lila-horsemen",
+  "state": "running",
+  "alive": true,
+  "native_session_id": "ses_dc181697affelEIc13e3CuEhqT",
+  "pid": 13129,
+  "pgid": 13129,
+  "runner_pid": 12960,
+  "cwd": "/var/lib/lubko/wd/viche-seats/branches/statistics",
+  "invocation_cwd": "/var/lib/lubko/wd/viche-seats/branches/statistics",
+  "title": "Viche: Statistics Bureau",
+  "created_at": 1796344479.192,
+  "started_at": 1796344812.408,
+  "finished_at": null,
+  "last_activity_at": 1796344812.408,
+  "exit_code": null,
+  "exit_signal": null,
+  "last_error": null,
+  "prompts": 1,
+  "steers_pending": 0,
+  "next_steer": null,
+  "steer_preempting": false,
+  "steer_metadata_error": null,
+  "model": "opencode/hy4-flash-free",
+  "models_used": [
+    "opencode/hy4-flash-free"
+  ],
+  "backend_error": null,
+  "log": "/home/lubko/.local/state/antonina/agents/dLGMzM78eOr0SJeCq2Lila-horsemen/output.log"
+}

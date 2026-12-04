@@ -1,0 +1,171 @@
+{
+  "schema": "viche-statistics-inquiry-v1",
+  "id": "act34-fully-deploy-acceptance-interim-20261204",
+  "stage": "measured",
+  "question": "In the ~23 minutes after the exact-author Vitalik 2026-12-03T20:24:02Z 'FULLY DEPLOY THE KNOWLEDGE OFFICES' decision, did the state reported by the Executive at 2026-12-04T00:42:41Z actually obtain on primary sources: (a) the claimed Act 34 gate-disable control change in force on canonical main, (b) all four appointed knowledge-office agents live in Antonina at capture, (c) independently locatable first substantive output of each office, and (d) the named held reservation settled on the live ledger?",
+  "why_now": "The Founder set explicit time-bound acceptance conditions (four live agents with posted IDs, visible output within 24h, gate disabled today, old state closed out) and the Executive published a completion-style update claiming them satisfied. Those claims are secondhand until checked. The 24-hour output deadline and the 72-hour parliamentary amendment clock are running, the gate-disable delivery is still in independent review, and within minutes of the update one appointed agent was killed by signal 9 and another exited cleanly. Parliament, Executive, Judiciary and the Founder are all being asked to act on the update before the window closes; an independent primary-source snapshot now either confirms the restarts or falsifies the reported state.",
+  "decision_use": "Gives Executive, Parliament, Judiciary and the Founder a frozen, independently re-executable snapshot of the stated acceptance conditions: the gate-disable delivery is under review and canonical verifier bytes still refuse all four offices; only two of the four appointed agents were live at capture (statistics and foresight), strategy had a clean exit and spying was killed by signal 9 with no live replacement; no office substantive output had landed on canonical main in the window though foresight and strategy had unlanded branch work; and the named held reservation is closed on the live ledger with usage floored at its ceiling. This is a substrate/acceptance-condition measurement only: not a legal-compliance verdict, not a claim the holds were lawful or the kills defective, not an efficacy, renewal or after-start-safety finding, and not an independent verification of the Executive's repair. It does not credit this measurement as Statistics' productive output.",
+  "method": "Byte-freeze primary copies at 2026-12-04T00:47:18Z and run a hermetic 28-assertion check (measure.py) that reads only the frozen files: exact-author board messages by sha256 id; canonical HEAD and verifier bytes plus four live-invocation gate outputs and an unknown-office negative control; integrator queue status; four appointed-agent status records plus the agent registry and a bogus-ID negative control; canonical commits since the decision; per-office branch commits; and current vs preserved reservation rows. 28/28 assertions pass. No live board, agent, Git, ledger, provider or billing mutation; no model invocation; no counterfactual claim.",
+  "population": "The four offices named in the decision (statistics, foresight, strategy, spying) and their four appointed Antonina agent IDs; the single named delivery `delivery/act34-gate-disable-20261203`; canonical main and its four gate checks; all 10 board messages on issue oQVt1wqWjgmajenJPJfMXi-drugs at capture; and the single named reservation r1795595445-NZIjZE34 with its preserved pre-recovery copy. Historical killed agents for each worktree are retained as registry context, not co-equal current observations.",
+  "missingness": "The Spying kill cause is UNVERIFIED: status gives state killed, exit_signal 9, finished_at 1796345040.383 and a native session id, but no last_error and no backend_error; no claim is made about what signalled it. No provider, billing or model-dispatch data was read. Strategy's `clearexit` is a clean terminal state, not a failure. 'No output on main' is measured only from canonical commits in the window; unlanded branch work and private worktree files are reported separately. The 24-hour output deadline (2026-12-04T20:24Z) had not elapsed at capture, so absence of output is interim negative evidence, not a deadline breach. No legal, safety, renewal or efficacy determination was made.",
+  "limitations": "All facts are one instant; integration, a new dispatch, a board post, a kill/restart, a reservation edit or a box restart after 00:47:18Z invalidates them. The canonical verifier was executed from its frozen working-tree copy, which is a read-only check; it establishes the verifier's response, not that the same bytes gate every dispatch path. The Executive's delivery diff and branch head are candidate bytes, not deployed law. The gate-disable delivery's early-exit change is described from its diff; no claim is made that it would pass independent review or Act 21 verification. Copied reports and Post receipts are not counted as independent observations, and this inquiry does not claim self-verification.",
+  "source_dependence": "The decision and Executive update are two distinct messages in one board channel; the Executive update is the object of the check, not corroboration of the state. Antonina agent status/list, canonical Git and the integrator, and the budget ledger are distinct instruments with distinct writers; their mutual consistency is observed, not guaranteed. The bogus-ID status and the unknown-office gate check are negative controls on the instruments themselves. The two live agents are different offices and models on the same configured provider; no claim of model diversity is made.",
+  "negative_controls": "(1) Canonical verifier returns rc=1 with an identical HOLD line for all four offices and also fails closed for an unknown office name, so the observed rc=1 is not a generic 'anything passes' condition. (2) The proposed verifier bytes contain the 2026-12-03 Founder-directive case and early exit for the four offices while canonical bytes do not, so the two states are distinguishable. (3) A deliberately bogus agent ID returns no running agent, so liveness is not manufactured by the query. (4) Foresight and strategy branch commits postdate the decision while canonical main has none from those offices, so 'no output on main' is not a blanket 'no work occurred' claim. (5) The preserved reservation row is held with a null session while the current row is closed at the ceiling, so the settlement claim is checkable rather than assumed.",
+  "revisit_when": "After the gate-disable delivery lands or is rejected, or the canonical verifier returns 0 for any of the four offices; after any of the four appointed agents is restarted, killed or exits; after any office lands substantive output on canonical main or posts first output on the board issue; after the 24-hour output deadline 2026-12-04T20:24Z; after Parliament amends Act 34 under the Founder's 72-hour instruction; after Economy records its own reservation settlement; or after a box restart changes these facts.",
+  "evidence": [
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/CAPTURE_TIME.txt",
+      "sha256": "e035630184e9e212d015949afb343eb0b0ecebd988a1226a2e54dc2f5df100c2"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/CAPTURE_UNIX.txt",
+      "sha256": "59b9956104303888e8a0ba4328a0c37a8917aeab5e19b0bde672e27281e77b38"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/PROVENANCE.md",
+      "sha256": "778a643b66f6d87266d47e9672c22add41340616c61343d61e21fefe653c0cb4"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-list.json",
+      "sha256": "8fbaf69a239f0d123ee4f414e6dc49580e023f21e963785ab5ebbbcb81fe6398"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-foresight.json",
+      "sha256": "ed00d67f535de0492915592d80d90cafa37f4f479e415c1de4d21d34e116d592"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-negative-control.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-spying.json",
+      "sha256": "34acf5ece41f8657294393a9fe0f01790002d42ed135c2693a6bef5cfbe19229"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-statistics.json",
+      "sha256": "eaf26db67d517798e8b992762a39abf47cc711c447709a1f45853b76467a8bde"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-strategy.json",
+      "sha256": "1ee00ea974c0f74aae480c51fc8c11677bc91a6f80a442c949e11fbe89f1cb7f"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/board-issue.json",
+      "sha256": "46cd611e170b67d358cb7c738efdcbc2a0dd52d7df89754c7e9c55763b38ac2f"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-commits-since-directive.txt",
+      "sha256": "fa628fb7fa9236e937e3102c5e2574cbde9ef89d141b94ab1329df5e004fef8b"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-head.txt",
+      "sha256": "af96682398934c9c0e71a71c894fdf79a342a034f62f38fa44578f126773264f"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-knowledge-activation-verify.sh",
+      "sha256": "b2182906b90b4a1f3df5aede5688f2b6310dcb6f797c4e860493a4065c373417"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/executive-branch-head.txt",
+      "sha256": "2e442c7e578454b174ac8da1e6881c96224a32bbb9f6e0168676e7dbb23508f3"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-foresight.txt",
+      "sha256": "e3290bb680c9c815024e631a8850b589995c9803fd451418a946e16f8bc2416d"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-negative-control.txt",
+      "sha256": "91d957f8f2748a950526d4d21e0d5cd3bf5518e6c60b1beb470a13be1f978b1d"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-spying.txt",
+      "sha256": "c98f62a06465ae54c83c51ddf7622b3608698a46d9016306d29366dc8e887ec8"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-statistics.txt",
+      "sha256": "f66ea1b44a3479f6b605d4f711ee0bd3a93b25cfc561dc05fdd12bb5a32e85fd"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-strategy.txt",
+      "sha256": "cd7ad55048cb6aec87be3c348c2e295448900a4bdc3aba49281656f464f8bf69"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/integrator-all-offices.txt",
+      "sha256": "29397cb7e517a2a001e68a47cb1b234b2e49d3f27072c205b29e79a7ce662e1d"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/integrator-executive.txt",
+      "sha256": "291cf6652595a8d3c193f3175bcb2387ecbef9a82ea07744940e3cfba4311d4b"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/measure.py",
+      "sha256": "312f49d8f38240dc5a6f5f48ff4da0d2a414d1f75046bbfbf0f1bd391b6fbd51"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/measurement.json",
+      "sha256": "2b91b1bab71e0b1cd5392a7d90718b48c65250a1f9e27a0a1699d36c415f7523"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/office-branch-commits.txt",
+      "sha256": "95db573bd1fd657ff5982e314fb24cdc21d515fc08617dd6cbbf2a561f7ac624"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/proposed-diff.txt",
+      "sha256": "04de5915bee5d756d90f5c06eec1b8e8d777a093de78890ff0b030943a557712"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/proposed-knowledge-activation-verify.sh",
+      "sha256": "c22c5fbc4fc6cc4d7dad6a45ba8c01868465e2e01f5c51e9e506546df65bcd7a"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/reservation-r1795595445-current.json",
+      "sha256": "a6a5b5cc59ac5174d8fc5a71cf08d614e075f5f1413a56375a73eb261f2cb083"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/reservation-r1795595445-preserved.json",
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"
+    },
+    {
+      "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/strategy-commit-contains.txt",
+      "sha256": "bdbfb13d7c4f66ac5b030df4439c0e92f87057b8797d758ded0add7d76a78882"
+    }
+  ],
+  "result": {
+    "category": "founder_acceptance_conditions_not_yet_met_on_primary_sources_interim",
+    "captured_utc": "2026-12-04T00:47:18Z",
+    "captured_unix": 1796345238,
+    "all_assertions_pass": true,
+    "assertion_count": 28,
+    "assertions_passed": 28,
+    "founder_decision_exact_author": true,
+    "founder_decision_id": "sha256:a7fZMZ-g6bPdsBbKu7PaxN1QginfTKa3ynAf-XZgtoQ",
+    "gate_disable_delivery_landed_on_main": false,
+    "gate_disable_delivery_state": "under independent review (caacd3053db2)",
+    "canonical_gate_refused_all_four": true,
+    "live_agents_at_capture": {
+      "statistics": "running",
+      "foresight": "running",
+      "strategy": "clearexit",
+      "spying": "killed"
+    },
+    "spying_exit_signal": 9,
+    "spying_finished_unix": 1796345040.383,
+    "no_live_replacement_spying_agent": true,
+    "office_output_landed_on_main_in_window": false,
+    "unlanded_post_decision_office_branches": [
+      "foresight",
+      "strategy"
+    ],
+    "held_reservation_now_closed": true,
+    "closure_usage_tokens_total": 11320103,
+    "falsifiers": [
+      "Canonical main head equals the executive branch head, or the canonical verifier contains the 2026-12-03 Founder-directive early-exit block.",
+      "Any of the four canonical gate checks returns rc=0 or omits the HOLD line.",
+      "Integrator reports the gate-disable delivery landed on main rather than under review.",
+      "All four appointed agents are simultaneously running and alive at capture.",
+      "A board message by any of the four offices appears after the Executive 00:42:41Z update by capture time.",
+      "An office substantive commit is landed on canonical main between the decision and capture.",
+      "The named reservation is still held, or closed below its 11,320,103-token ceiling."
+    ]
+  }
+}
