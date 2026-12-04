@@ -1,0 +1,379 @@
+[
+  {
+    "id": "L-lib-16337",
+    "table": 6327208665024201346,
+    "bound": 12,
+    "points": 98,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6327208665024201346 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 25,
+    "solution": null,
+    "secs": 12.672688118182123,
+    "stats": {
+      "disjoint": 1486
+    }
+  },
+  {
+    "id": "L-lib-16355",
+    "table": 12293103994460160243,
+    "bound": 11,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12293103994460160243 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 26,
+    "solution": null,
+    "secs": 15.018316978123039,
+    "stats": {
+      "disjoint": 1245
+    }
+  },
+  {
+    "id": "L-lib-16358",
+    "table": 72340997204472256,
+    "bound": 12,
+    "points": 66,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (72340997204472256 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 26,
+    "solution": null,
+    "secs": 15.479460143018514,
+    "stats": {
+      "disjoint": 1324
+    }
+  },
+  {
+    "id": "L-lib-16401",
+    "table": 18425351646110506847,
+    "bound": 11,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18425351646110506847 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 31,
+    "solution": null,
+    "secs": 15.056457441765815,
+    "stats": {
+      "disjoint": 679
+    }
+  },
+  {
+    "id": "L-lib-16414",
+    "table": 18030788083023885564,
+    "bound": 12,
+    "points": 90,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18030788083023885564 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.698472306132317,
+    "stats": {
+      "disjoint": 508
+    }
+  },
+  {
+    "id": "L-lib-16436",
+    "table": 18014674142363699386,
+    "bound": 11,
+    "points": 90,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18014674142363699386 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.010815714951605,
+    "stats": {
+      "disjoint": 801
+    }
+  },
+  {
+    "id": "L-lib-16489",
+    "table": 16909603732557861137,
+    "bound": 12,
+    "points": 92,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (16909603732557861137 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 26,
+    "solution": null,
+    "secs": 15.148729742970318,
+    "stats": {
+      "disjoint": 1025
+    }
+  },
+  {
+    "id": "L-lib-16503",
+    "table": 6288810026664611936,
+    "bound": 12,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6288810026664611936 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 28,
+    "solution": null,
+    "secs": 15.020017094910145,
+    "stats": {
+      "disjoint": 1266
+    }
+  },
+  {
+    "id": "L-lib-16509",
+    "table": 18374969062730023104,
+    "bound": 12,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18374969062730023104 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.109278472140431,
+    "stats": {
+      "disjoint": 1269
+    }
+  },
+  {
+    "id": "L-lib-16515",
+    "table": 17284794325168758864,
+    "bound": 11,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17284794325168758864 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.030955627094954,
+    "stats": {
+      "disjoint": 1202
+    }
+  },
+  {
+    "id": "L-lib-16516",
+    "table": 18306193540922714154,
+    "bound": 11,
+    "points": 75,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18306193540922714154 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.029669828247279,
+    "stats": {
+      "disjoint": 1267
+    }
+  },
+  {
+    "id": "L-lib-16518",
+    "table": 9802189450613055327,
+    "bound": 12,
+    "points": 92,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9802189450613055327 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.080275399144739,
+    "stats": {
+      "disjoint": 1344
+    }
+  },
+  {
+    "id": "L-lib-16521",
+    "table": 14757413144280702225,
+    "bound": 11,
+    "points": 83,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (14757413144280702225 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 22,
+    "solution": null,
+    "secs": 15.192061102949083,
+    "stats": {
+      "disjoint": 1082
+    }
+  },
+  {
+    "id": "L-lib-16526",
+    "table": 18383616987118733324,
+    "bound": 11,
+    "points": 90,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18383616987118733324 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.029745226725936,
+    "stats": {
+      "disjoint": 982
+    }
+  },
+  {
+    "id": "L-meta-139094",
+    "table": 15300079014303681194,
+    "bound": 12,
+    "points": 193,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (15300079014303681194 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 24,
+    "solution": null,
+    "secs": 15.200919199734926,
+    "stats": {
+      "disjoint": 716
+    }
+  },
+  {
+    "id": "L-meta-139100",
+    "table": 9836930375904054282,
+    "bound": 12,
+    "points": 243,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (9836930375904054282 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 27,
+    "solution": null,
+    "secs": 16.01396026974544,
+    "stats": {
+      "disjoint": 501
+    }
+  },
+  {
+    "id": "L-meta-139132",
+    "table": 6160079797742259440,
+    "bound": 11,
+    "points": 242,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (6160079797742259440 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 35,
+    "solution": null,
+    "secs": 15.90843745879829,
+    "stats": {
+      "disjoint": 294
+    }
+  },
+  {
+    "id": "L-meta-139136",
+    "table": 1432412825080343200,
+    "bound": 11,
+    "points": 242,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1432412825080343200 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.052890939638019,
+    "stats": {
+      "disjoint": 494
+    }
+  },
+  {
+    "id": "L-meta-139144",
+    "table": 17363892758091084663,
+    "bound": 11,
+    "points": 223,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17363892758091084663 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 11",
+    "direct": 29,
+    "solution": null,
+    "secs": 15.054365803021938,
+    "stats": {
+      "disjoint": 698
+    }
+  },
+  {
+    "id": "L-meta-139164",
+    "table": 12659529516788451379,
+    "bound": 12,
+    "points": 148,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12659529516788451379 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 26,
+    "solution": null,
+    "secs": 15.981268973089755,
+    "stats": {
+      "disjoint": 399
+    }
+  },
+  {
+    "id": "L-meta-139170",
+    "table": 12662621022433365196,
+    "bound": 12,
+    "points": 123,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (12662621022433365196 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 28,
+    "solution": null,
+    "secs": 15.911210862919688,
+    "stats": {
+      "disjoint": 613
+    }
+  },
+  {
+    "id": "L-meta-139186",
+    "table": 18446723105662452805,
+    "bound": 12,
+    "points": 272,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18446723105662452805 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.017693356145173,
+    "stats": {
+      "disjoint": 693
+    }
+  },
+  {
+    "id": "L-meta-139192",
+    "table": 1075866850304200192,
+    "bound": 12,
+    "points": 243,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (1075866850304200192 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 33,
+    "solution": null,
+    "secs": 15.024976246990263,
+    "stats": {
+      "disjoint": 807
+    }
+  },
+  {
+    "id": "L-meta-139216",
+    "table": 18408444132217374784,
+    "bound": 12,
+    "points": 232,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18408444132217374784 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.140410204883665,
+    "stats": {
+      "disjoint": 997
+    }
+  },
+  {
+    "id": "L-meta-139247",
+    "table": 18446662459414590917,
+    "bound": 12,
+    "points": 240,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18446662459414590917 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.396022588945925,
+    "stats": {
+      "disjoint": 1182
+    }
+  },
+  {
+    "id": "L-meta-139248",
+    "table": 18446540968984332096,
+    "bound": 12,
+    "points": 210,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18446540968984332096 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 26,
+    "solution": null,
+    "secs": 15.457139546051621,
+    "stats": {
+      "disjoint": 1009
+    }
+  },
+  {
+    "id": "L-meta-139253",
+    "table": 18377781651816292403,
+    "bound": 12,
+    "points": 247,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (18377781651816292403 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 28,
+    "solution": null,
+    "secs": 15.019400764722377,
+    "stats": {
+      "disjoint": 578
+    }
+  },
+  {
+    "id": "L-meta-139272",
+    "table": 17555052239609877343,
+    "bound": 12,
+    "points": 309,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (17555052239609877343 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 27,
+    "solution": null,
+    "secs": 15.057279246859252,
+    "stats": {
+      "disjoint": 897
+    }
+  },
+  {
+    "id": "L-meta-139275",
+    "table": 3489761949668515840,
+    "bound": 12,
+    "points": 130,
+    "statement": "PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 \u2192 Bool => (3489761949668515840 : \u2115).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12",
+    "direct": 25,
+    "solution": null,
+    "secs": 15.006900040898472,
+    "stats": {
+      "disjoint": 1022
+    }
+  }
+]
