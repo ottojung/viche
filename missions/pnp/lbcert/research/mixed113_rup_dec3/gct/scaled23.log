@@ -1,0 +1,3 @@
+match [0,0,0,0][0,0,0,0][0,0,0,0] T=0 U=0
+scale-orbit bases 34
+p=23 supports=14950 pairs=494034 inconsistent=440753 rank0=34 rank1=2575 rank2=50672 compatible=127883 prefix=6788 matches=1 nonconstant=0

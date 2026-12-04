@@ -1,0 +1,4 @@
+2 1 {'row_minimal': 1} orbits 1 seconds 0.0
+3 2 {'visited': 27, 'conflicts': 24, 'row_minimal': 4} orbits 2 seconds 0.0
+4 3 {'visited': 1680, 'conflicts': 1461, 'row_minimal': 22} orbits 6 seconds 0.06
+5 4 {'visited': 403330, 'conflicts': 358673, 'row_minimal': 105} orbits 11 seconds 31.06
