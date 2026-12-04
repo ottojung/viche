@@ -1,0 +1,308 @@
+[
+  {
+    "round": 0,
+    "drop": 5,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.01092165801674,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 996,
+      "conflicts": 169069,
+      "decisions": 275272,
+      "propagations": 47390053
+    }
+  },
+  {
+    "round": 0,
+    "drop": 12,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.05666565988213,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 871,
+      "conflicts": 152780,
+      "decisions": 237670,
+      "propagations": 51939696
+    }
+  },
+  {
+    "round": 0,
+    "drop": 8,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.06243833201006,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 500,
+      "conflicts": 88031,
+      "decisions": 153914,
+      "propagations": 22717234
+    }
+  },
+  {
+    "round": 0,
+    "drop": 14,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.10568017885089,
+    "clauses": 33848,
+    "vars": 2644,
+    "missing": 0,
+    "stats": {
+      "restarts": 542,
+      "conflicts": 94106,
+      "decisions": 159595,
+      "propagations": 28736519
+    }
+  },
+  {
+    "round": 0,
+    "drop": 3,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.023434093222022,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 879,
+      "conflicts": 148080,
+      "decisions": 241585,
+      "propagations": 41363506
+    }
+  },
+  {
+    "round": 0,
+    "drop": 13,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.00624285824597,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 834,
+      "conflicts": 133439,
+      "decisions": 214012,
+      "propagations": 46314200
+    }
+  },
+  {
+    "round": 0,
+    "drop": 11,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.23881115531549,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 933,
+      "conflicts": 178980,
+      "decisions": 277822,
+      "propagations": 52198881
+    }
+  },
+  {
+    "round": 0,
+    "drop": 2,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.189035250339657,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 1086,
+      "conflicts": 187100,
+      "decisions": 293011,
+      "propagations": 54494332
+    }
+  },
+  {
+    "round": 0,
+    "drop": 9,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.287950894795358,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 1203,
+      "conflicts": 196181,
+      "decisions": 304080,
+      "propagations": 65985933
+    }
+  },
+  {
+    "round": 0,
+    "drop": 4,
+    "radius": 4,
+    "status": "UNSAT",
+    "solution": null,
+    "seconds": 7.435426115989685,
+    "clauses": 33804,
+    "vars": 2622,
+    "missing": 2,
+    "stats": {
+      "restarts": 434,
+      "conflicts": 86030,
+      "decisions": 134598,
+      "propagations": 22284772
+    }
+  },
+  {
+    "round": 0,
+    "drop": 1,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.010617841035128,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 809,
+      "conflicts": 145100,
+      "decisions": 230680,
+      "propagations": 44098894
+    }
+  },
+  {
+    "round": 0,
+    "drop": 7,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.075370306149125,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 331,
+      "conflicts": 56142,
+      "decisions": 100632,
+      "propagations": 14543395
+    }
+  },
+  {
+    "round": 0,
+    "drop": 6,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.297996510751545,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 785,
+      "conflicts": 130412,
+      "decisions": 217671,
+      "propagations": 35661382
+    }
+  },
+  {
+    "round": 0,
+    "drop": 0,
+    "radius": 4,
+    "status": "UNSAT",
+    "solution": null,
+    "seconds": 19.379851785022765,
+    "clauses": 33804,
+    "vars": 2622,
+    "missing": 2,
+    "stats": {
+      "restarts": 341,
+      "conflicts": 66462,
+      "decisions": 105020,
+      "propagations": 17462526
+    }
+  },
+  {
+    "round": 0,
+    "drop": 10,
+    "radius": 4,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.1744806622155,
+    "clauses": 33826,
+    "vars": 2633,
+    "missing": 1,
+    "stats": {
+      "restarts": 689,
+      "conflicts": 116625,
+      "decisions": 192872,
+      "propagations": 32094454
+    }
+  },
+  {
+    "round": 1,
+    "drop": 9,
+    "radius": 6,
+    "status": "budget",
+    "solution": null,
+    "seconds": 22.012555070221424,
+    "clauses": 33842,
+    "vars": 2643,
+    "missing": 1,
+    "stats": {
+      "restarts": 1446,
+      "conflicts": 192112,
+      "decisions": 382269,
+      "propagations": 44709025
+    }
+  },
+  {
+    "round": 1,
+    "drop": 13,
+    "radius": 6,
+    "status": "budget",
+    "solution": null,
+    "seconds": 23.9838904151693,
+    "clauses": 33842,
+    "vars": 2643,
+    "missing": 1,
+    "stats": {
+      "restarts": 1429,
+      "conflicts": 228474,
+      "decisions": 404971,
+      "propagations": 62939657
+    }
+  },
+  {
+    "round": 1,
+    "drop": 14,
+    "radius": 6,
+    "status": "budget",
+    "solution": null,
+    "seconds": 19.55550398817286,
+    "clauses": 33860,
+    "vars": 2652,
+    "missing": 0,
+    "stats": {
+      "restarts": 1090,
+      "conflicts": 205430,
+      "decisions": 353738,
+      "propagations": 56487446
+    }
+  }
+]
