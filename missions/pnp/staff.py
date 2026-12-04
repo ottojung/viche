@@ -101,6 +101,15 @@ def roster():
     raise ValueError("agent roster unavailable")
 
 
+def advice_packet(rec):
+    """Bounded exact-lease advisory data, not an authorization or proof."""
+    rows = support.read(rec)
+    return json.dumps([
+        {k: row[k] for k in ("kind", "id", "coordinate", "evidence", "message")}
+        for row in sorted(rows, key=lambda x: (not x["coordinate"], x["kind"]))
+    ], ensure_ascii=False)
+
+
 def prompt(rec, approach, general=False, label=None):
     return (
         "Use the injected role playbook and exact assignment below. Work from your bound cwd. "
@@ -142,7 +151,14 @@ def prompt(rec, approach, general=False, label=None):
            f"and local diagnostic {rec.get('local_check_log', '')[-2000:]}. Correct the same "
            "PR through submit; no new PR. Use the saved candidate in the gap state directory. "
            if focus.correction(rec) else "")
-        + f"Assigned approach: {approach}"
+        + f"Assigned approach: {approach}\n"
+        "Current exact-lease advice (advisory; verify its evidence): "
+        f"{advice_packet(rec)}\n"
+        "A resumed session must re-evaluate earlier blockers against fresh advice. "
+        "Read the referenced evidence and pursue a concrete new mathematical "
+        "step; do not merely repeat an old status report. If a new route is "
+        "blocked, preserve the precise failed inference or experiment."
+
     )
 
 
