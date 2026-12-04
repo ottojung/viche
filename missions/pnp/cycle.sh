@@ -38,6 +38,10 @@ mkdir -p "${PNP_STATE_ROOT}/cache"
 nohup flock -n "${PNP_STATE_ROOT}/cache/retention.lock" \
     timeout 180 python3 -m missions.pnp.retention --limit 6 \
     </dev/null >"${PNP_STATE_ROOT}/cache/retention.log" 2>&1 &
+# Independently compact terminal OpenCode snapshot indexes when disk is low.
+nohup flock -n "${PNP_STATE_ROOT}/cache/snapshot-index.lock" \
+    timeout -k 5 60 python3 -m missions.pnp.snapshot_index --pressure-turn --limit 4 --seconds 30 \
+    </dev/null >"${PNP_STATE_ROOT}/cache/snapshot-index.log" 2>&1 &
 # Detached Git maintenance owns the same lock as the mirror fetch worker.
 # Its lifetime is not the lifetime of this short boot hook.
 nohup setsid python3 -m missions.pnp.mirror_storage --automatic \
