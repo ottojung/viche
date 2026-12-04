@@ -28,13 +28,15 @@ if [ -f "$town/government/economy-models.py" ]; then
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
   interval=21600
   if [ -s "$econ/report.json" ] &&
-     [ "$(jq -r '.funding_risk // "unknown"' "$econ/report.json" 2>/dev/null)" != none ]; then
+     [ "$(jq -r 'if .funding_risk != "none" or
+         ((.free_health_evidence_risk // "none") != "none")
+         then "risk" else "none" end' "$econ/report.json" 2>/dev/null)" != none ]; then
     interval=3600
   fi
   if [ $((now-last)) -ge "$interval" ]; then
-    printf '%s\n' "$now" > "$root/last-refresh"
     (
       flock -n 9 || exit 0
+      printf '%s\n' "$now" > "$root/last-refresh"
       timeout 900 nice python3 "$town/government/economy-models.py" refresh ||
         echo "Viche: economy model refresh failed; model list left as it was" >&2
     ) 9>"$root/refresh.lock" >> "$root/refresh.log" 2>&1 < /dev/null &
