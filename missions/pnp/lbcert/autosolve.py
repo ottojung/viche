@@ -147,6 +147,24 @@ QUEUED = set()
 
 
 RETRY_DELAY = 1800
+TIMEOUT_RETRY_LIMIT = 3
+TIMEOUT_BACKOFF = 6 * 3600
+
+
+def timeout_attempts(gid):
+    p = os.path.join(CANDS, gid + '.timeouts')
+    try:
+        return int(open(p).read().strip() or '0')
+    except (OSError, ValueError):
+        return 0
+
+
+def record_timeout(gid):
+    n = timeout_attempts(gid) + 1
+    tmp = os.path.join(CANDS, gid + '.timeouts.tmp')
+    open(tmp, 'w').write(str(n))
+    os.replace(tmp, os.path.join(CANDS, gid + '.timeouts'))
+    return n
 
 
 def retryable(gid):
@@ -156,8 +174,13 @@ def retryable(gid):
         return True
     if not st or st.split()[0] not in ('relay_error', 'error', 'deferred'):
         return False
+    delay = RETRY_DELAY
+    if st.startswith('deferred generation timeout'):
+        attempts = timeout_attempts(gid)
+        if attempts >= TIMEOUT_RETRY_LIMIT:
+            delay = TIMEOUT_BACKOFF
     try:
-        return time.time() - os.stat(os.path.join(CANDS, gid + '.status')).st_mtime >= RETRY_DELAY
+        return time.time() - os.stat(os.path.join(CANDS, gid + '.status')).st_mtime >= delay
     except OSError:
         return False
 
@@ -190,10 +213,11 @@ def generate(g, engines, timeout=None):
                            cwd=HERE, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         # A hung local generator must not monopolize the bounded worker.
-        write_status(gid, 'deferred generation timeout %ss' % timeout)
+        attempts = record_timeout(gid)
+        write_status(gid, 'deferred generation timeout %ss attempts=%s' % (timeout, attempts))
         from missions.pnp import ledger
         ledger.mark('generated', gid, status='timeout', secs=timeout, where='billy-dev')
-        log('generated', gid, 'timeout', 'billy-dev', None, '%ss' % timeout)
+        log('generated', gid, 'timeout', 'billy-dev', None, '%ss attempts=%s' % (timeout, attempts))
         return
     where = 'billy-dev'
     if pause.paused_directory(WORK):
@@ -209,6 +233,11 @@ def generate(g, engines, timeout=None):
     # checked/compiled marker semantics stay available to the bulk lane.
     if st == 'ok' and not r.get('compiled'):
         st = 'generated'
+    if st != 'error':
+        try:
+            os.unlink(os.path.join(CANDS, gid + '.timeouts'))
+        except OSError:
+            pass
     write_status(gid, '%s %s %s states=%s secs=%.0f' % (st, r.get('engine') or '-', where, r.get('states'), time.time() - t0))
     log('generated', gid, st, where, r.get('states'), '%.0fs' % (time.time() - t0))
 
