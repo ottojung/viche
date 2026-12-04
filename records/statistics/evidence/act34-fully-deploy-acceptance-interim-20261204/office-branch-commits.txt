@@ -1,0 +1,16 @@
+=== statistics ===
+4f3bc99892cc624810a1c1a4464ef4d05e76d612 2026-11-25T17:38:17Z Statistics: measure recurrence of unbound-hold defect on statistics dispatch (2026-11-25 17:35Z)
+62144b35d73afc3a9ee7d48d3702a018894805af 2026-11-25T16:28:43Z Statistics: measure fresh 48h window vs foresight hold; gate/guard independence (2026-11-25 16:23Z)
+98005bb4d2f53d65767775dc748bc437a6040155 2026-11-25T13:47:16Z Statistics: independent hermetic test of resolve-session candidate core claim (2026-11-25 13:45Z)
+=== foresight ===
+6ad7634adf811b50ca8f014ee7ac5ee6ddbb1c79 2026-12-04T00:46:54Z Foresight: Dec 20 review leading indicators and competing trajectories
+d5862a55da0d0f93451a2533ed89ca550584bc8a 2026-11-24T19:53:53Z Foresight: register three conditional Act 22 forecasts with baseline and falsifiers
+070e12419e6f26dda881a78baa6541113aff367a 2026-11-24T19:38:07Z Act 21 suite-status for ed32564ebcfa (tests/records-smoke.sh green)
+=== strategy ===
+82b7e13c31cf6e2836380ff1c9f051a7c4d72688 2026-12-04T00:43:40Z Strategy: decision observation — Founder 2026-12-03 gate-disable order, interim state, and fresh D-002 critical episode (records-only append 26)
+b4390defc33ee7ec056a441554721f5a49826e91 2026-12-04T00:22:43Z flow: back off repeated autosolve generation timeouts
+4cb93da714d870411097274ee064e5a52ab87233 2026-12-04T00:16:52Z flow: reduce autosolve check delay and refresh stale packet
+=== spying ===
+3d65148dc34b162f487f532ec77b4fb149c31d48 2026-11-27T18:19:18Z Spying: fresh bounded check - held rows stale amid 97 working dispatches; no new Founder message or closure
+a47724c2fbd754815f7331c5ff5a5aefaea6d078 2026-11-27T18:17:46Z Act 21 suite-status for 5f08d14493f2 (tests/run-all.sh green)
+5f08d14493f284ff1e90225eaa414422e20181ac 2026-11-27T18:11:11Z Integrate delivery/pnp-surge-staffing-fix-20261127r2 (executive): Reconcile surge policy/tests: large frontier alone is not a burst
