@@ -156,6 +156,9 @@ def timeout_attempts(gid):
     try:
         return int(open(p).read().strip() or '0')
     except (OSError, ValueError):
+        st = status(gid) or ''
+        if st.startswith('deferred generation timeout'):
+            return TIMEOUT_RETRY_LIMIT
         return 0
 
 
