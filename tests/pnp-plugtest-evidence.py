@@ -11,6 +11,30 @@ class Evidence(unittest.TestCase):
     def test_historical_imports_never_take_candidate_metadata(self):
         text="-- old proof\nimport PEqualNP.Defs\nimport PEqualNP.Library.Helpers.PromiseColTree\n\nopen X\n"
         self.assertEqual(plugtest.historical_imports(text),["PEqualNP.Defs","PEqualNP.Library.Helpers.PromiseColTree"])
+    def test_merged_namespaces_and_sibling_index(self):
+        import subprocess
+        from missions.pnp.lbcert import sibling
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)/"repo"; repo.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(repo),*args],stderr=subprocess.DEVNULL)
+            git("init")
+            outside=repo/"lean/PEqualNP/Outside"; outside.mkdir(parents=True)
+            for family,num in (("meta",123456),("lib",9)):
+                stem=f"L_{family}_{num}"
+                (outside/(stem+".lean")).write_text(
+                    f"import PEqualNP.Defs\ntheorem PEqualNP.Outside.{stem} : True := by trivial\n")
+            git("add",".")
+            git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid",
+                "-c","commit.gpgsign=false","commit","-m","fixture")
+            git("update-ref","refs/remotes/upstream/main","HEAD")
+            cache=Path(tmp)/"cache";cache.mkdir()
+            with patch.object(plugtest.gitctl,"MIRROR",str(repo/".git")):
+                rows=plugtest.merged(lambda x:x=="True",2,scan=2)
+            self.assertEqual([x["id"] for x in rows],["L-lib-9","L-meta-123456"])
+            self.assertEqual(rows[0]["file"],"lean/PEqualNP/Outside/L_lib_9.lean")
+            _,idx=sibling.index(str(repo/".git"),str(cache))
+            self.assertEqual(set(idx["True"]),{"PEqualNP.Outside.L_lib_9","PEqualNP.Outside.L_meta_123456"})
     def test_refusal_only_not_a_pass(self):
         r=[{"result":"refused"}]*2
         self.assertFalse(plugtest.summary("x",r)["ok"])

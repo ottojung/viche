@@ -16,7 +16,7 @@ def main():
     if len(sys.argv) != 4:
         return 2
     gid, source, output = sys.argv[1:]
-    if not re.fullmatch(r"L-meta-[0-9]+", gid):
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
         return 3
     budget = float(os.environ.get("PNP_GENERATOR_BUDGET_SECONDS", "600"))
     if budget < 2:

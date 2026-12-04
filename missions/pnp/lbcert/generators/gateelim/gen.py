@@ -152,7 +152,7 @@ class Emitter:
         return v
 
 def generate(gid,s,witness=None):
-    if not re.fullmatch(r"L-meta-[0-9]+",gid):return None
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid):return None
     edges=parse(s)
     if edges is None:return None
     f=bounds.normalize((1<<i)|(1<<j) for i,j in edges)

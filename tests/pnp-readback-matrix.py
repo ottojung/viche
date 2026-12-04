@@ -37,6 +37,10 @@ class Tests(unittest.TestCase):
                     ([("or",[0,6])],12),([("not",[0])],12),([("and",[-1,6])],12)):
             self.assertFalse(g.valid(P,sol))
         self.assertEqual(g.lean_witness(P,RAW.decode()),SOL)
+    def test_library_namespace(self):
+        lib=g.emit("L-lib-111",S,P,R,SOL).encode()
+        self.assertEqual(lib,RAW.replace(b"L_meta_111",b"L_lib_111"))
+        self.assertEqual(g.lean_witness(P,lib.decode()),SOL)
     def test_canonical_scope(self):
         with self.assertRaises(ValueError):p.audited(Q,RAW)
         self.assertIn(b"#print axioms",p.audited(Q,RAW,scope=FLAG))

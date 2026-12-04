@@ -65,7 +65,7 @@ def load_module(name,path):
 
 
 def generate(gid, statement):
-    if not re.fullmatch(r"L-meta-[0-9]+",gid):
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid):
         return None
     edges=edges_of(statement)
     if edges is None:

@@ -555,8 +555,9 @@ def synth_sat(problem,seconds=4):
 
 
 def emit(gid,statement,problem,solution):
-    num=re.fullmatch(r"L-meta-(\d+)",gid).group(1)
-    mod="PEqualNP.Outside.L_meta_"+num;ns=mod+"_aux";pred=problem[-1]
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    mod="PEqualNP.Outside."+gid.replace("-", "_");ns=mod+"_aux";pred=problem[-1]
     gates,out=solution
     gs=", ".join("⟨.%s, [%s]⟩"%(op,", ".join(map(str,args))) for op,args in gates)
     fit="  intro g hg\n  simp [witness] at hg" if not gates else (

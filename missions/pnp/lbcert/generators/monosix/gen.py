@@ -21,7 +21,7 @@ def main():
     started = time.monotonic()
     budget = float(os.environ.get("PNP_GENERATOR_BUDGET_SECONDS", "600"))
     gid, source, output = sys.argv[1:]
-    if not re.fullmatch(r"L-meta-[0-9]+", gid):
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
         return 3
     stmt = Path(source).read_text()
     if not matches(stmt):

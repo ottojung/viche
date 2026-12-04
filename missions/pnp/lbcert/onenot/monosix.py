@@ -51,7 +51,9 @@ def lean(gid, stmt, n, body, f, pairs, M, wit):
     P = len(pairs)
     W2 = 2 * P
     k = M - 2
-    name = 'L_meta_' + gid.split('-')[-1]
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
+    name = gid.replace("-", "_")
     src = open(TEMPLATE, encoding='utf-8').read().split('\n')
     cut = next(i for i, l in enumerate(src) if l.startswith('def target'))
     out = []

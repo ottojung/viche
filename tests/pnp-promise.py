@@ -76,6 +76,18 @@ class Promise(unittest.TestCase):
         with patch.object(anneal,"executable",return_value=None):
             self.assertIsNone(anneal.search(p,g))
         self.assertIsNone(anneal.search(("matrix",10,10,2,1,"FanInTwo"),g))
+    def test_library_namespace(self):
+        from missions.pnp import validate
+        s="PEqualNP.Represents.RepSizeAtMost (fun (u : Fin 2) (v : Fin 2) => (1 : ℕ).testBit (2 * u.val + v.val)) 1"
+        p=g.parse(s)
+        sol=([("and",[0,2])],4)
+        self.assertTrue(g.valid(p,sol))
+        meta=g.emit("L-meta-99",s,p,sol)
+        lib=g.emit("L-lib-99",s,p,sol)
+        self.assertEqual(lib,meta.replace("L_meta_99","L_lib_99"))
+        validate.validate({"id":"L-lib-99","module":"PEqualNP.Outside.L_lib_99",
+                           "file":"lean/PEqualNP/Outside/L_lib_99.lean",
+                           "statement":s,"imports":["PEqualNP.Defs"]},lib.encode())
     def test_corpus_literal(self):
         p=("matrix",2,2,1,1,"Monotone2")
         self.assertEqual(g.lean_witness(p,"def w := ⟨[⟨.and, [0, 2]⟩], 4⟩"),([("and",[0,2])],4))

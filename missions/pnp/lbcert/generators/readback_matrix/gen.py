@@ -67,10 +67,11 @@ def lean_witness(p, source):
 
 
 def emit(gid, statement, p, reads, solution):
-    num = re.fullmatch(r'L-meta-(\d+)', gid).group(1)
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid):
+        raise ValueError("unsupported gap id")
     if parse(statement) != (p, reads) or not valid(p, solution):
         raise ValueError('invalid readback witness')
-    mod = 'PEqualNP.Outside.L_meta_' + num
+    mod = "PEqualNP.Outside." + gid.replace("-", "_")
     aux = mod + '_aux'
     gates, out = solution
     n = p[1] + p[2]
