@@ -146,6 +146,29 @@ cycle
 sleep 0.3
 test ! -s "$d/refresh.log"                                     # healthy funding: 4000s < 6h, no refresh
 
+# A healthy catalogue count without recent health evidence also refreshes hourly.
+printf '%s\n' "$((now - 4000))" > "$d/state/executive/economy/last-refresh"
+printf '{"at":"z","funding_risk":"none","free_health_evidence_risk":"high","free_available_now":3,"order":[],"probes_run":[]}\n' > "$d/state/economy/report.json"
+: > "$d/refresh.log"
+MODE=running cycle
+settle
+grep -q '^refresh$' "$d/refresh.log"
+printf '{"at":"z","funding_risk":"none","free_available_now":3,"order":[],"probes_run":[]}\n' > "$d/state/economy/report.json"
+
+# A lock-busy refresh must not advance the successful-attempt timestamp.
+printf '1\n' > "$d/state/executive/economy/last-refresh"
+: > "$d/refresh.log"
+(
+  flock -n 9
+  MODE=running cycle
+  sleep 0.3
+  test "$(cat "$d/state/executive/economy/last-refresh")" = 1
+  test ! -s "$d/refresh.log"
+) 9>"$d/state/executive/economy/refresh.lock"
+MODE=running cycle
+settle
+grep -q '^refresh$' "$d/refresh.log"
+
 # Resource steward: runs on the first cycle with no model call, then every 30 minutes; every 10 while short.
 i=0; while [ "$i" -lt 50 ] && [ ! -s "$d/resources.log" ]; do sleep 0.1; i=$((i+1)); done
 grep -q '^refresh$' "$d/resources.log"

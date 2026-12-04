@@ -59,6 +59,58 @@ r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"NOT OK"}}',""
 assert eco.probe_result(r)==(False,"no usable answer")
 r=subprocess.CompletedProcess([],0,'{"type":"text","part":{"text":"OK"}}',"")
 assert eco.probe_result(r)==(True,"answered OK")
+# A timeout can carry an explicit route rejection in partial stdout; a
+# partial OK never proves the invocation completed.
+def timeout_with(output):
+    def run(*args, **kwargs):
+        raise subprocess.TimeoutExpired(args[0], 1, output=output)
+    return run
+orig=subprocess.run
+try:
+    subprocess.run=timeout_with(b'{"type":"error","error":{"message":"Variant unavailable for test: low"}}\n')
+    assert eco.probe("opencode/alpha-free")== (False,"required low variant unavailable")
+    subprocess.run=timeout_with(b'{"type":"text","part":{"text":"OK"}}\n')
+    assert eco.probe("opencode/alpha-free")== (False,"timeout after %ds" % eco.PROBE_TIMEOUT)
+finally:
+    subprocess.run=orig
+PYTEST
+# Route failures are evidence for at most six hours, not removal authority.
+python3 - "$repo" <<'PYTEST'
+import importlib.util,json,sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy-models.py")
+eco=importlib.util.module_from_spec(spec);spec.loader.exec_module(eco)
+now=eco.now();a="opencode/alpha-free";b="opencode/beta-free";c="opencode/gamma-free";paid="openai/gpt-6-luna"
+cfg={"models":[{"model":m,"comment":"authorized","variant":"low"} for m in (a,b,paid)]}
+rows={a:{"ok":False,"detail":"required low variant unavailable","at":now-60},b:{"ok":True,"detail":"answered OK","at":now-60},c:{"ok":False,"detail":"timeout after 120s","at":now-60}}
+assert eco.route_rejected(rows,a,now)
+assert not eco.route_rejected(rows,c,now)
+assert not eco.route_rejected(rows,a,now+6*3600)
+assert not eco.route_rejected({a:{**rows[a],"at":now+10}},a,now)
+assert not eco.route_rejected({a:[]},a,now)
+pol={"prefer":[a,b,paid],"exclude":{}}
+old,new,dropped=eco.plan_order(cfg,[a,b,c,paid],rows,pol,now)
+assert new==[b,a,paid],new
+old,new,dropped=eco.plan_order(cfg,[a,b,c,paid],rows,pol,now+6*3600)
+assert new==[a,b,paid],new
+# Do not probe paid models; configured stale routes are considered before old
+# unconfigured discoveries, and a bounded turn does not exceed the budget.
+root=eco.ROOT;root.mkdir(parents=True,exist_ok=True)
+rows[a]["at"]=now-7*3600;rows[b]["at"]=now-7*3600
+(root/"probes.json").write_text(json.dumps(rows))
+seen=[];eco.probe=lambda m:(seen.append(m) or (True,"answered OK"))
+_,ran=eco.run_probes([c,paid,a,b],1,now,[a,b,paid]);assert ran==[a] and seen==[a]
+_,ran=eco.run_probes([c,paid,a,b],1,now,[a,b,paid]);assert ran==[b] and seen==[a,b]
+_,ran=eco.run_probes([c,paid,a,b],1,now,[a,b,paid]);assert ran==[],ran
+# A confirmed explicit rejection reduces the current availability estimate;
+# generic timeouts do not make unknown routes permanently unavailable.
+rows[a]["at"]=now-60;rows[b]["at"]=now-60
+(root/"probes.json").write_text(json.dumps(rows))
+r=eco.build_report([a,b,paid],[a,b,paid],[],[],[],False,None,now,[a,b,paid])
+assert r["free_catalogue_eligible_now"]==2 and r["free_available_now"]==1
+assert r["free_recent_route_rejections"]==[a] and r["funding_risk"]=="elevated"
+assert r["free_recent_successes"]==[b]
+(root/"probes.json").unlink()
 PYTEST
 : > "$d/probes.log"
 eco="python3 $repo/government/economy-models.py"
