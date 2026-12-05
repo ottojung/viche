@@ -1,16 +1,16 @@
 {
   "generated_by": "government/suite-status.sh",
   "act": 21,
-  "recorded_at": 1796454922,
-  "recorded_iso": "2026-12-05T07:15:22Z",
+  "recorded_at": 1796492043,
+  "recorded_iso": "2026-12-05T17:34:03Z",
   "suite": "tests/records-smoke.sh",
-  "commit": "2f880d46556a6d04bbc0523aeb7886a14035b675",
-  "tree": "8f39eda2e81a30dac3d5ebd37cab5a605237d2b8",
-  "main": "4932348b13e5bd816d53c359959b68914ae282e4",
+  "commit": "8fa2b7206173ba411b6f917008285a9be74fe6e3",
+  "tree": "451b31555e46b26daf92871c499c9d5547ece63e",
+  "main": "40700cc66c8cbb2d50e69bb968402dcf4e6719e5",
   "result": "green",
   "runs": [{"run":1,"result":"green","exit":0,"output_sha256":"2e5a7e79772f14b774757fd872135179a505df27eee04abba74ce9fbc40ce593"}],
   "ci_result": "unavailable",
   "ci_reconciliation": "unavailable",
-  "verifier": "integrator",
+  "verifier": "judiciary",
   "incident": false
 }
