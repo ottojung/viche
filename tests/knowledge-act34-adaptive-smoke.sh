@@ -20,6 +20,24 @@ for f in knowledge-act34-gate.py knowledge-phase-verifier.py \
 done
 mkdir -p "$town/records/economy/evidence"
 cp "$repo/records/economy/evidence/2026-11-24-provider-models.json" "$repo/records/economy/evidence/2026-11-24-go-provider-models.json" "$town/records/economy/evidence/"
+# Follow the committed policy's referenced snapshots so evidence refreshes do not
+# break this fixture; keep the 2026-11-24 snapshots as the synthetic control base.
+python3 - "$repo" "$town" <<'CPEV'
+import json, shutil, sys
+from pathlib import Path
+repo, town = Path(sys.argv[1]), Path(sys.argv[2])
+policy = json.loads((town/'government/knowledge-zero-billed-policy.json').read_text())
+refs = [policy.get('snapshot_ref')]
+for key in ('source','go_source'):
+    refs.append((policy.get(key) or {}).get('snapshot_ref'))
+for ref in refs:
+    if ref:
+        src = repo/ref
+        dst = town/ref
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.exists():
+            shutil.copy2(src, dst)
+CPEV
 cp "$repo/tests/knowledge-free-dispatch-smoke.sh" "$town/tests-placeholder"
 mkdir -p "$town/tests"
 mv "$town/tests-placeholder" "$town/tests/knowledge-free-dispatch-smoke.sh"
@@ -91,6 +109,7 @@ policy["review_after"]=stamp(now+86400)
 policy_path.write_text(json.dumps(policy))
 spec=importlib.util.spec_from_file_location("zb",root/"government/knowledge-zero-billed.py")
 zb=importlib.util.module_from_spec(spec);spec.loader.exec_module(zb)
+policy_ref = policy.get("snapshot_ref") or (policy.get("source") or {}).get("snapshot_ref") or "records/economy/evidence/2026-11-24-provider-models.json"
 control_paths={
  "wrapper":root/"government/knowledge-free-dispatch.sh",
  "zero_billed_policy":root/"government/knowledge-zero-billed-policy.json",
@@ -99,7 +118,7 @@ control_paths={
  "verifier":root/"government/knowledge-zero-billed.py",
  "gate":root/"government/knowledge-act34-gate.py",
  "cycle":root/"government/knowledge-office-cycle.sh",
- "provider_snapshot":root/"records/economy/evidence/2026-11-24-provider-models.json"}
+ "provider_snapshot":root/policy_ref}
 control_hashes={key+"_sha256":hashlib.sha256(path.read_bytes()).hexdigest()
  for key,path in control_paths.items() if key!="gate"}
 control_hashes["zero_billed_verifier_sha256"]=control_hashes.pop("verifier_sha256")

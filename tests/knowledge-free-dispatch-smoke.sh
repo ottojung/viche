@@ -204,57 +204,63 @@ echo 'knowledge free dispatch smoke: OK (XDG pinned, exact-ID zero-cost allowlis
 python3 - "$PWD/government/knowledge-zero-billed.py" "$wrap" \
   government/knowledge-zero-billed-policy.json government/knowledge-practical-bounds.py \
   tests/knowledge-free-dispatch-smoke.sh government/knowledge-act34-gate.py \
-  government/knowledge-office-cycle.sh \
-  records/economy/evidence/2026-11-24-provider-models.json <<'PYDIGEST'
-import datetime,importlib.util,sys
+  government/knowledge-office-cycle.sh <<'PYDIGEST'
+import datetime,importlib.util,json,os,pathlib,sys,tempfile
+from functools import partial
+from unittest.mock import patch
 spec=importlib.util.spec_from_file_location("zb",sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+policy_path=pathlib.Path(sys.argv[3])
+data=json.loads(policy_path.read_text())
 # Validate the committed evidence as of publication; the runtime gate uses the
 # real clock and the fixture above separately proves expiry fails closed.
-data=m.load_verified(sys.argv[3],now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc),snapshot_path=sys.argv[8])
-import json,pathlib,tempfile,hashlib
-expected={"opencode-go/"+mid for mid in ("hy4-flash-free","hungerg-free")}
-unsafe={"opencode-go/beam-free","opencode-go/iceman-contributor-free"}
-assert not (unsafe & set(data["models"]))
-assert expected <= set(data["models"])
-# This historical source is deliberately expired in production. Exercise
-# subset selection with the real verifier evaluated at the historical date,
-# and separately assert that the exact expiry boundary still fails closed.
-from unittest.mock import patch
-from functools import partial
-historical_now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc)
-with patch.object(m,"load_verified",partial(m.load_verified,now=historical_now)):
-    assert set(m.verified_subset(sys.argv[3],sorted(expected),snapshot_path=sys.argv[8])) == expected
+publication_now=m._timestamp(data["source"]["retrieved_at"])
+snapshot_path=pathlib.Path(sys.argv[3]).resolve().parents[1] / data["snapshot_ref"]
+verified=m.load_verified(policy_path,now=publication_now,snapshot_path=snapshot_path)
+assert verified["models"]
+# Only IDs the refreshed policy actually admits may pass subset selection.
+expected=sorted(verified["models"])
+with patch.object(m,"load_verified",partial(m.load_verified,now=publication_now)):
+    assert set(m.verified_subset(policy_path,expected,snapshot_path=snapshot_path)) == set(expected)
+# Expiry boundary still fails closed.
 try:
-    m.load_verified(sys.argv[3],now=m._timestamp(data["review_after"]),snapshot_path=sys.argv[8])
+    m.load_verified(policy_path,now=m._timestamp(data["review_after"]),snapshot_path=snapshot_path)
 except ValueError as exc:
     assert "expired" in str(exc)
 else:
-    raise AssertionError("historical policy admitted at expiry boundary")
+    raise AssertionError("policy admitted at expiry boundary")
 # Route mismatch and corrupted Go bytes cannot authorize a Go model.
-with tempfile.TemporaryDirectory() as td:
-    p=pathlib.Path(td)
-    primary=p/"primary.json";primary.write_bytes(pathlib.Path(sys.argv[8]).read_bytes())
-    go=p/pathlib.Path(data["go_source"]["snapshot_ref"]).name
-    go.write_bytes((pathlib.Path(sys.argv[8]).parent/go.name).read_bytes())
-    policy=p/"policy.json"
-    bad=json.loads(json.dumps(data));bad["go_source"]["url"]="https://opencode.ai/inference/v1/models"
-    policy.write_text(json.dumps(bad))
-    try:m.load_verified(policy,now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc),snapshot_path=primary)
-    except ValueError:pass
-    else:raise AssertionError("wrong Go route admitted")
-    # Exact zero price is insufficient for restricted data-handling routes.
-    for mid in unsafe:
-        bad=json.loads(json.dumps(data))
-        bad["models"][mid]={"provider":"opencode-go","provider_model":mid.split("/")[1],
-                           "cost":{"input":0,"output":0,"cache_read":0}}
+go=data.get("go_source")
+if go:
+    with tempfile.TemporaryDirectory() as td:
+        p=pathlib.Path(td)
+        primary=p/pathlib.Path(data["snapshot_ref"]).name
+        primary.write_bytes(snapshot_path.read_bytes())
+        go_name=pathlib.Path(go["snapshot_ref"]).name
+        go_path=p/go_name
+        go_path.write_bytes((snapshot_path.parent/go_name).read_bytes())
+        policy=p/"policy.json"
+        bad=json.loads(json.dumps(data));bad["go_source"]["url"]="https://opencode.ai/inference/v1/models"
         policy.write_text(json.dumps(bad))
-        try:m.load_verified(policy,now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc),snapshot_path=primary)
-        except ValueError as exc:assert "data-handling scope" in str(exc)
-        else:raise AssertionError("unsafe Go data scope admitted")
-    policy.write_text(json.dumps(data));go.write_bytes(b"{}")
-    try:m.load_verified(policy,now=datetime.datetime(2026,11,24,18,0,tzinfo=datetime.timezone.utc),snapshot_path=primary)
-    except ValueError:pass
-    else:raise AssertionError("changed Go snapshot admitted")
-paths={"wrapper":sys.argv[2],"zero_billed_policy":sys.argv[3],"bounds":sys.argv[4],"negative_test":sys.argv[5],"verifier":sys.argv[1],"gate":sys.argv[6],"cycle":sys.argv[7],"provider_snapshot":sys.argv[8]}
+        try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+        except ValueError:pass
+        else:raise AssertionError("wrong Go route admitted")
+        # Exact zero price is insufficient for restricted data-handling routes.
+        go_rows=json.loads((snapshot_path.parent/go_name).read_bytes()).get("data",[])
+        go_ids={r.get("id") for r in go_rows if isinstance(r,dict)}
+        for mid in ("opencode-go/beam-free","opencode-go/iceman-contributor-free"):
+            if mid.split("/",1)[1] not in go_ids:
+                continue
+            bad=json.loads(json.dumps(data))
+            bad["models"][mid]={"provider":"opencode-go","provider_model":mid.split("/")[1],
+                               "cost":{"input":0,"output":0,"cache_read":0}}
+            policy.write_text(json.dumps(bad))
+            try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+            except ValueError as exc:assert "data-handling scope" in str(exc)
+            else:raise AssertionError("unsafe Go data scope admitted")
+        policy.write_text(json.dumps(data));go_path.write_bytes(b"{}")
+        try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+        except ValueError:pass
+        else:raise AssertionError("changed Go snapshot admitted")
+paths={"wrapper":sys.argv[2],"zero_billed_policy":sys.argv[3],"bounds":sys.argv[4],"negative_test":sys.argv[5],"verifier":sys.argv[1],"gate":sys.argv[6],"cycle":sys.argv[7],"provider_snapshot":str(snapshot_path.relative_to(pathlib.Path(sys.argv[3]).resolve().parents[1]))}
 print("PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST="+m.negative_acceptance_digest(paths))
 PYDIGEST

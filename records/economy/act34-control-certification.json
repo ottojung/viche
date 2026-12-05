@@ -3,18 +3,18 @@
   "certification_id": "act34-common-zero-billed-controls-v1",
   "control_set": "act34-free-dispatch-controls-v1",
   "gate_id": "act34-economy-free-provider-control",
-  "not_before": 1796432641,
-  "expires_at": 1800320641,
+  "not_before": 1796437440,
+  "expires_at": 1800325440,
   "controls": {
     "wrapper_sha256": "c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a",
-    "negative_test_sha256": "661b23e99d00cb250f038b2fb5a821529c86c724993c1527e14bff509b9252ac",
+    "negative_test_sha256": "5cd948c810c0281df4bfc122ea55a1068f77dd7d3fc2ca396c0b4e69dd381a22",
     "bounds_sha256": "12dfcdf5920f762b36d22140187a328dcc12a9daf8836211250c41d56fe8eaa2",
-    "zero_billed_policy_sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096",
+    "zero_billed_policy_sha256": "6e21065412eb55c0b723926f72d787727a207f971aef0d3a7a10f02aaf1c9df5",
     "zero_billed_verifier_sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92",
     "gate_sha256": "487ac9d10112aa4ad28b2e240e0e403c922bf50091b4f1cf1ff9418c02cb68a6",
     "cycle_sha256": "700b244d170bb0bfb02606952e62e7b7e7eab4c2d403e59c607ed62164414a9c",
-    "provider_snapshot_sha256": "7acb07d485b4a2b2a0cc9975c13e574981a1f4e196fe21cc0785d994709498eb"
+    "provider_snapshot_sha256": "04eef7b2ba59a974da51beadb4e271fbbdafe44f00034d32314526e029d903ae"
   },
-  "control_digest": "3210e5b50ca9a88fbd212ff00bbc186914d13235f3b9126e0a29c80aa2c1cd26",
-  "policy_digest": "3b1ce9566dc5d424ef2be5c20800f1a8479dc22798294961a27870754e397163"
+  "control_digest": "94d10368147f01c71ac9f913921a652778596d21bba9be93fe46fc2597ebde70",
+  "policy_digest": "ba5797606f6f1cbbf8037d8832c3bf35f4cc0c1adfee8d49b789eb74327d71d7"
 }
