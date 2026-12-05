@@ -23,7 +23,7 @@
   "host": "billy-dev",
   "inflight_overrun_risk_disclosed": true,
   "mission_source": "government/KNOWLEDGE-OFFICES.md -> spying",
-  "negative_acceptance_digest": "b5f40a2a99a17d75f100766ef8010bfc679c0b3bb79dff4a2c66dc59f6b978d2",
+  "negative_acceptance_digest": "3b1ce9566dc5d424ef2be5c20800f1a8479dc22798294961a27870754e397163",
   "not_before": 1795560059,
   "office": "spying",
   "per_run_caps": {
@@ -51,5 +51,11 @@
   "schema": "viche-act34-operating-permit-v1",
   "signature_status": "signed",
   "signer": "c1e00002",
-  "status_note": "SIGNED recurring renewal permit. Executive c1e00002 examined exact bytes, budget b80f48... (Economy b85e4a5d measured envelope), unchanged zero-billed source/provider controls, preserved non-resettable 45-day debt and original expiry; predecessor and adverse review archived with provenance. Judiciary after-start review required within 48h of not_before. No paid or new source authority. not_before=1795560059."
+  "status_note": "SIGNED recurring renewal permit. Executive c1e00002 examined exact bytes, budget b80f48... (Economy b85e4a5d measured envelope), unchanged zero-billed source/provider controls, preserved non-resettable 45-day debt and original expiry; predecessor and adverse review archived with provenance. Judiciary after-start review required within 48h of not_before. No paid or new source authority. not_before=1795560059.",
+  "control_certification": {
+    "certification_id": "act34-common-zero-billed-controls-v1",
+    "control_set": "act34-free-dispatch-controls-v1",
+    "ref": "records/economy/act34-control-certification.json",
+    "gate_id": "act34-economy-free-provider-control"
+  }
 }
