@@ -94,6 +94,16 @@ def build(repo, town, state, variant="valid"):
     shutil.copy2(repo / "records/bills" / (BILL + ".md"), town / "records/bills" / (BILL + ".md"))
     for name in ("2026-11-24-provider-models.json", "2026-11-24-go-provider-models.json"):
         shutil.copy2(repo / "records/economy/evidence" / name, town / "records/economy/evidence" / name)
+    # Keep fixture aligned with the committed policy's referenced snapshots.
+    policy_probe = read(town / "government/knowledge-zero-billed-policy.json")
+    refs = [policy_probe.get("snapshot_ref")]
+    for key in ("source", "go_source"):
+        refs.append((policy_probe.get(key) or {}).get("snapshot_ref"))
+    for ref in refs:
+        if ref and (repo / ref).exists():
+            dst = town / ref
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(repo / ref, dst)
 
     laws = ("## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)\n"
             "## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act "
