@@ -1,0 +1,375 @@
+[
+  {
+    "case": [
+      4,
+      4,
+      7,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 0.0206,
+    "status": "none",
+    "nodes": 348,
+    "hits": 181,
+    "starts": 25,
+    "partition_prunes": 646,
+    "stats": "inversion_prunes 232 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      4,
+      4,
+      7,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 0.1597,
+    "status": "none",
+    "nodes": 125,
+    "hits": 36,
+    "starts": 25,
+    "partition_prunes": 410,
+    "stats": "inversion_prunes 200 ro_calls 115 ro_prunes 115 ro_limits 0 ro_work 305489"
+  },
+  {
+    "case": [
+      4,
+      4,
+      7,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 0.0849,
+    "status": "none",
+    "nodes": 124,
+    "hits": 36,
+    "starts": 25,
+    "partition_prunes": 404,
+    "stats": "inversion_prunes 200 ro_calls 113 ro_prunes 113 ro_limits 0 ro_work 300303"
+  },
+  {
+    "case": [
+      4,
+      4,
+      8,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 2.5606,
+    "status": "found",
+    "nodes": 4451,
+    "hits": 5010,
+    "starts": 12,
+    "partition_prunes": 6659,
+    "stats": "inversion_prunes 827 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      4,
+      4,
+      8,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 0.4044,
+    "status": "found",
+    "nodes": 606,
+    "hits": 684,
+    "starts": 12,
+    "partition_prunes": 1676,
+    "stats": "inversion_prunes 522 ro_calls 2493 ro_prunes 2447 ro_limits 46 ro_work 8714769"
+  },
+  {
+    "case": [
+      4,
+      4,
+      8,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 0.2785,
+    "status": "found",
+    "nodes": 560,
+    "hits": 468,
+    "starts": 12,
+    "partition_prunes": 1616,
+    "stats": "inversion_prunes 522 ro_calls 2365 ro_prunes 2364 ro_limits 1 ro_work 8294903"
+  },
+  {
+    "case": [
+      4,
+      4,
+      9,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 1.2959,
+    "status": "found",
+    "nodes": 20063,
+    "hits": 33135,
+    "starts": 2,
+    "partition_prunes": 26304,
+    "stats": "inversion_prunes 4249 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      4,
+      4,
+      9,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 2.8506,
+    "status": "found",
+    "nodes": 3331,
+    "hits": 10479,
+    "starts": 3,
+    "partition_prunes": 6875,
+    "stats": "inversion_prunes 3404 ro_calls 15037 ro_prunes 14406 ro_limits 630 ro_work 60202159"
+  },
+  {
+    "case": [
+      4,
+      4,
+      9,
+      25038,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 2.8061,
+    "status": "found",
+    "nodes": 2587,
+    "hits": 6706,
+    "starts": 3,
+    "partition_prunes": 6125,
+    "stats": "inversion_prunes 3294 ro_calls 13343 ro_prunes 13229 ro_limits 113 ro_work 59216809"
+  },
+  {
+    "case": [
+      5,
+      5,
+      10,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 2.9911,
+    "status": "none",
+    "nodes": 52151,
+    "hits": 77570,
+    "starts": 37,
+    "partition_prunes": 171706,
+    "stats": "inversion_prunes 65454 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      5,
+      5,
+      10,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 2.4195,
+    "status": "none",
+    "nodes": 25888,
+    "hits": 64238,
+    "starts": 37,
+    "partition_prunes": 126963,
+    "stats": "inversion_prunes 54466 ro_calls 24392 ro_prunes 24360 ro_limits 32 ro_work 162124352"
+  },
+  {
+    "case": [
+      5,
+      5,
+      10,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 4.4213,
+    "status": "none",
+    "nodes": 9519,
+    "hits": 30669,
+    "starts": 37,
+    "partition_prunes": 79943,
+    "stats": "inversion_prunes 41386 ro_calls 37526 ro_prunes 36299 ro_limits 1227 ro_work 408274717"
+  },
+  {
+    "case": [
+      5,
+      5,
+      11,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 4.2979,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 206249,
+    "starts": 2,
+    "partition_prunes": 214911,
+    "stats": "inversion_prunes 39026 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      5,
+      5,
+      11,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 11.4619,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 383453,
+    "starts": 4,
+    "partition_prunes": 297059,
+    "stats": "inversion_prunes 86012 ro_calls 92653 ro_prunes 92442 ro_limits 211 ro_work 636091864"
+  },
+  {
+    "case": [
+      5,
+      5,
+      11,
+      23283614,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 35.1139,
+    "status": "timeout"
+  },
+  {
+    "case": [
+      6,
+      6,
+      13,
+      5739452190,
+      1,
+      100000
+    ],
+    "mode": 3,
+    "cap": 0,
+    "lo": 3,
+    "hi": 12,
+    "seconds": 10.8836,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 196021,
+    "starts": 1,
+    "partition_prunes": 216697,
+    "stats": "inversion_prunes 4820 ro_calls 0 ro_prunes 0 ro_limits 0 ro_work 0"
+  },
+  {
+    "case": [
+      6,
+      6,
+      13,
+      5739452190,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 12000,
+    "lo": 5,
+    "hi": 7,
+    "seconds": 19.1348,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 197737,
+    "starts": 1,
+    "partition_prunes": 225395,
+    "stats": "inversion_prunes 4820 ro_calls 1436 ro_prunes 1411 ro_limits 25 ro_work 14329592"
+  },
+  {
+    "case": [
+      6,
+      6,
+      13,
+      5739452190,
+      1,
+      100000
+    ],
+    "mode": 4,
+    "cap": 30000,
+    "lo": 5,
+    "hi": 8,
+    "seconds": 23.5777,
+    "status": "limit",
+    "nodes": 100001,
+    "hits": 240809,
+    "starts": 1,
+    "partition_prunes": 252667,
+    "stats": "inversion_prunes 4329 ro_calls 24951 ro_prunes 24713 ro_limits 238 ro_work 511256685"
+  }
+]
