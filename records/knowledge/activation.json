@@ -91,6 +91,6 @@
   "act34_control_certification_evidence": {
     "certification_ref": "records/economy/act34-control-certification.json",
     "certification_sha256": "793ea176aa2663936e0d97abdeef240ef796866203977e60e1d1cfa89655520e",
-    "certification_origin_commit": null
+    "certification_origin_commit": "1afee4f3f82082c47d4a8f850aa0e84a45edd183"
   }
 }
