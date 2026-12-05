@@ -31,9 +31,9 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": "aff4dedce272cd8c2fe9f73350fb5dce6cb915dc",
+      "permit_origin_commit": null,
       "permit_ref": "records/knowledge/permits/foresight.json",
-      "permit_sha256": "0aec09a9a3240499fd943938844efce48f085e6b8831a7d468b85f6bf790024d",
+      "permit_sha256": "7686ecc99716eef918e746ecd899d196b816f08d99912093e16de4e38de401dd",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -47,9 +47,9 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": "aff4dedce272cd8c2fe9f73350fb5dce6cb915dc",
+      "permit_origin_commit": null,
       "permit_ref": "records/knowledge/permits/spying.json",
-      "permit_sha256": "ca66bcb72de5cd7db08e2aa4dc27526e9ad13e34374da4d84e289b4fb65f39b3",
+      "permit_sha256": "c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -63,9 +63,9 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": "aff4dedce272cd8c2fe9f73350fb5dce6cb915dc",
+      "permit_origin_commit": null,
       "permit_ref": "records/knowledge/permits/statistics.json",
-      "permit_sha256": "3d0ac35c87d98cacde8922a9174cf2e235a5e158fb6a88431a59931cc1ac5dbe",
+      "permit_sha256": "0b6354ecd0b045f3c9fd5615cf3d6e354fb4428d7ae4526b4e87750423a0ffa3",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -79,9 +79,9 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": "aff4dedce272cd8c2fe9f73350fb5dce6cb915dc",
+      "permit_origin_commit": null,
       "permit_ref": "records/knowledge/permits/strategy.json",
-      "permit_sha256": "0fd210e31d87443752d7bb4c1c8dd104a682f663ae84c93ad603fae6cf627e31",
+      "permit_sha256": "5479f28ea2f7fb3aad437523466e10572fc8f4e84e34e2607c31cc99ccd9c783",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     }
@@ -90,6 +90,7 @@
   "status": "ACTIVE",
   "act34_control_certification_evidence": {
     "certification_ref": "records/economy/act34-control-certification.json",
-    "certification_sha256": "086398142509756533aa26c38cacb5118e1540f7e77740c0af943d31b42469e4"
+    "certification_sha256": "c605ff8222996dd67651a8a6f3fde1fae358592bb66c4a165d69d0d9f3a85ce3",
+    "certification_origin_commit": null
   }
 }
