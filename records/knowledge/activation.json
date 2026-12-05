@@ -90,7 +90,7 @@
   "status": "ACTIVE",
   "act34_control_certification_evidence": {
     "certification_ref": "records/economy/act34-control-certification.json",
-    "certification_sha256": "c605ff8222996dd67651a8a6f3fde1fae358592bb66c4a165d69d0d9f3a85ce3",
+    "certification_sha256": "793ea176aa2663936e0d97abdeef240ef796866203977e60e1d1cfa89655520e",
     "certification_origin_commit": null
   }
 }
