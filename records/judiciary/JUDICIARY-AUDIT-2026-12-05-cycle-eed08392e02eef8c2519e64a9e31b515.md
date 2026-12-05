@@ -62,12 +62,19 @@ Actions as Viche agent execution or as prohibited; no CI disabling was observed.
   Judiciary could not retrieve the actual repository artifacts from this
   environment. This is missing evidence, not proof of non-delivery or
   misconduct.
-- The deterministic evidence contains unresolved signals and repeated
-  findings; per the supplied current cross-branch case list (`open_cases: []`)
-  they are health observations, not verdicts or authority. This audit did not
-  reopen old cases solely to restate them. No pending mailbox blocker was
-  found. A clear mailbox is not evidence that all institutional work is
-  healthy.
+- The frozen dispatch evidence lists `executive_unhealthy:1796494452` as an
+  open cross-branch case (4 observations; 6 clear observations so far), not an
+  empty case list. This was missed in the first report text. Independent
+  Judiciary adjudication is **not completed**: the available live state had no
+  corresponding `institutional-cases` artifact, watchdog `incident.json`,
+  matching `history.jsonl` entry, or mailbox report; raw observations through
+  2026-12-05T18:28Z (latest checked) show running/unknown states and clear
+  signals, but do not establish the configured 20 consecutive clear
+  observations or explain the case's origin. This is an evidence gap, not a
+  finding of misconduct or resolution. Preserve the case open for an
+  independently sourced disposition if the signal persists; do not close it
+  based on this report or these partial clear observations. The mailbox inbox
+  was empty at inspection, which does not establish institutional health.
 - Retrospective review effectiveness: the required 2 November corrections are
   already dated, linked, and substantive; this pass did not repeat them. This
   establishes correction of the recorded judicial conclusion, not deployment
