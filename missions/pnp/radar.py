@@ -74,10 +74,10 @@ def recent_merges(hours=HOURS, ref='refs/remotes/upstream/main'):
         if len(fields) != 3 or not fields[0].isdigit():
             continue
         at, who, subject = fields
-        match = re.fullmatch(r'(?:Prove )?L-meta-(\d+)(?: \([A-Za-z0-9_-]+\))? \(#\d+\)', subject)
+        match = re.fullmatch(r'(?:Prove )?L-(meta|lib)-([0-9]+)(?: \([A-Za-z0-9_-]+\))? \(#\d+\)', subject)
         if not match:
             continue
-        module = 'PEqualNP.Outside.L_meta_' + match.group(1)
+        module = 'PEqualNP.Outside.L_' + match.group(1) + '_' + match.group(2)
         if module not in seen:
             seen.add(module)
             out.append((module, who, int(at)))

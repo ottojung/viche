@@ -1,0 +1,110 @@
+[
+  {
+    "id": "L-meta-79820",
+    "table": 18368189229153970304,
+    "k": 16,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.02303317422047,
+    "rows": 23,
+    "vars": 4712,
+    "clauses": 40714,
+    "stats": {
+      "restarts": 2427,
+      "conflicts": 453429,
+      "decisions": 1054897,
+      "propagations": 128000885
+    }
+  },
+  {
+    "id": "L-meta-79820",
+    "table": 18368189229153970304,
+    "k": 15,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.01793444296345,
+    "rows": 23,
+    "vars": 4215,
+    "clauses": 35633,
+    "stats": {
+      "restarts": 1519,
+      "conflicts": 286458,
+      "decisions": 647840,
+      "propagations": 79217204
+    }
+  },
+  {
+    "id": "L-meta-79820",
+    "table": 18368189229153970304,
+    "k": 14,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.087051094044,
+    "rows": 23,
+    "vars": 3745,
+    "clauses": 30973,
+    "stats": {
+      "restarts": 2195,
+      "conflicts": 455006,
+      "decisions": 872741,
+      "propagations": 125346401
+    }
+  },
+  {
+    "id": "L-meta-79856",
+    "table": 18368752316611881088,
+    "k": 14,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.01358703291044,
+    "rows": 24,
+    "vars": 3878,
+    "clauses": 32010,
+    "stats": {
+      "restarts": 2120,
+      "conflicts": 450550,
+      "decisions": 858167,
+      "propagations": 126985006
+    }
+  },
+  {
+    "id": "L-meta-79856",
+    "table": 18368752316611881088,
+    "k": 13,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.27860952215269,
+    "rows": 24,
+    "vars": 3419,
+    "clauses": 27624,
+    "stats": {
+      "restarts": 1528,
+      "conflicts": 334072,
+      "decisions": 597859,
+      "propagations": 90446132
+    }
+  },
+  {
+    "id": "L-meta-79856",
+    "table": 18368752316611881088,
+    "k": 12,
+    "canonical": true,
+    "status": "budget",
+    "solution": null,
+    "seconds": 65.00967596424744,
+    "rows": 24,
+    "vars": 2988,
+    "clauses": 23626,
+    "stats": {
+      "restarts": 1465,
+      "conflicts": 437703,
+      "decisions": 670330,
+      "propagations": 112742702
+    }
+  }
+]

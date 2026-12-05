@@ -34,4 +34,6 @@ class TestRectangles(unittest.TestCase):
         self.assertFalse(r.matches(s.replace("([1, 2] : List ℕ).getD", "([2, 1] : List ℕ).getD",1)))
         code=r.emit("L-meta-99",s,2,2,[1,2],False,[(1,1),(2,2)])
         self.assertIn("theorem PEqualNP.Outside.L_meta_99 :",code)
+        lib=r.emit("L-lib-99",s,2,2,[1,2],False,[(1,1),(2,2)])
+        self.assertEqual(lib,code.replace("L_meta_99","L_lib_99"))
 if __name__=="__main__":unittest.main()

@@ -70,6 +70,12 @@ MAX_MODELS = int(os.environ.get("VICHE_ECONOMY_MAX_MODELS", "32"))
 PROBE_FRESH_SECONDS = 14 * 86400
 PROBE_DEGRADED_RETRY_SECONDS = 15 * 60
 PROBE_HEALTH_EVIDENCE_SECONDS = 6 * 3600
+# Explicit route rejections are temporary negative evidence, never revocation.
+# A timeout, a generic error, or mere catalogue absence is not a rejection.
+ROUTE_REJECTIONS = frozenset({
+    "required low variant unavailable", "model deprecated",
+    "model not included in plan", "model unavailable",
+})
 PROBE_TIMEOUT = int(os.environ.get("VICHE_ECONOMY_PROBE_TIMEOUT", "120"))
 TIER_NAMES = ["free", "contributor", "luna", "paid"]
 
@@ -282,25 +288,56 @@ def probe(model):
     try:
         done = subprocess.run(["opencode", "run", "-m", model + "#low", "--format", "json", prompt],
                               capture_output=True, text=True, timeout=PROBE_TIMEOUT, cwd="/tmp", env=service_env())
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as error:
+        # A route may reject immediately while the CLI keeps retrying until the
+        # deadline. Preserve classified structured errors in partial stdout;
+        # never treat a partial OK as a completed probe.
+        partial = error.stdout or ""
+        if isinstance(partial, bytes):
+            partial = partial.decode("utf-8", errors="replace")
+        _, detail = probe_result(subprocess.CompletedProcess([], 1, partial, ""))
+        if detail != "exit 1 without classified provider event":
+            return False, detail
         return False, "timeout after %ds" % PROBE_TIMEOUT
     return probe_result(done)
 
 
-def run_probes(candidates, limit, current):
+def probe_age(probes, model, current):
+    row = probes.get(model, {}) if isinstance(probes, dict) else {}
+    at = row.get("at") if isinstance(row, dict) else None
+    if isinstance(at, bool) or not isinstance(at, (int, float)):
+        return float("inf")
+    return current - at if 0 <= at <= current else float("inf")
+
+
+def route_rejected(probes, model, current):
+    if probe_age(probes, model, current) >= PROBE_HEALTH_EVIDENCE_SECONDS:
+        return False
+    row = probes.get(model, {})
+    detail = row.get("detail")
+    return row.get("ok") is False and isinstance(detail, str) and bool(
+        set(detail.split("; ")) & ROUTE_REJECTIONS)
+
+
+def run_probes(candidates, limit, current, configured=()):
     probes = load(ROOT / "probes.json", {})
     cooling, _ = cooldown_state(set(candidates), current)
     soft = soft_unhealthy(set(candidates), current)
+    configured = set(configured)
+    if not isinstance(probes, dict):
+        probes = {}
     def age(m):
-        return current - probes.get(m, {}).get("at", 0)
+        return probe_age(probes, m, current)
     def due(m):
-        return (m not in probes or age(m) > PROBE_FRESH_SECONDS
+        return (age(m) >= (PROBE_HEALTH_EVIDENCE_SECONDS if m in configured
+                           else PROBE_FRESH_SECONDS)
                 or (m in soft and age(m) >= PROBE_DEGRADED_RETRY_SECONDS))
     stale = [m for m in candidates if tier_of(m) == 0
-             and m not in cooling and due(m)]
-    # A failed model used by multiple workers matters more than a new
-    # catalogue entry. Keep the bounded global probe budget unchanged.
-    stale.sort(key=lambda m: (m not in soft, -age(m), m))
+             and MODEL_ID_RE.fullmatch(m) and m not in cooling and due(m)]
+    # First investigate active fleet failures, then re-establish evidence for
+    # currently authorized routes, then discover newcomers. The existing
+    # global probe limit remains unchanged; do not retry hard cooldowns.
+    stale.sort(key=lambda m: (m not in soft, m not in configured, -age(m), m))
     ran = []
     for model in stale[:limit]:
         ok, detail = probe(model)
@@ -325,6 +362,8 @@ def plan_order(cfg, catalogue_ids, probes, pol, current):
     if problems:
         raise SystemExit("Invalid authorized model config: " + "; ".join(problems))
     configured = [entry_model(e) for e in cfg["models"] if entry_model(e)]
+    if not isinstance(probes, dict):
+        probes = {}
     in_catalogue = set(catalogue_ids)
     wanted = {0: [], 1: [], 2: [], 3: []}
     dropped = []
@@ -353,11 +392,12 @@ def plan_order(cfg, catalogue_ids, probes, pol, current):
             return
         if tier == 0:
             result = probes.get(model)
-            if result is not None and not result.get("ok") and current - result.get("at", 0) < PROBE_FRESH_SECONDS:
+            age = probe_age(probes, model, current)
+            if isinstance(result, dict) and result.get("ok") is False and age < PROBE_FRESH_SECONDS:
                 dropped.append((model, "probe failed: " + str(result.get("detail", ""))))
                 return
-            if not result or not result.get("ok"):
-                return  # unprobed newcomers wait for their probe
+            if not isinstance(result, dict) or result.get("ok") is not True or age >= PROBE_FRESH_SECONDS:
+                return  # unprobed or stale newcomers wait for their probe
         elif not grandfathered:
             return  # contributor/paid/luna models are only ever kept, never auto-added
         wanted[tier].append(model)
@@ -372,7 +412,7 @@ def plan_order(cfg, catalogue_ids, probes, pol, current):
         prefer = pol["prefer"]
         p = prefer.index(model) if model in prefer else len(prefer)
         c = configured.index(model) if model in configured else len(configured)
-        return (model in pol["exclude"], p, c, model)
+        return (model in pol["exclude"], route_rejected(probes, model, current), p, c, model)
 
     fallback = [m for tier in (1, 2, 3) for m in sorted(wanted[tier], key=rank)]
     # The size limit applies to additions, never existing authorization.
@@ -514,23 +554,29 @@ def build_report(final, cfg_before, dropped, new_free, ran, changed, backup, cur
     cooling, ignored_cooldowns = cooldown_state(set(final), current)
     soft = soft_unhealthy(set(final), current)
     free = [m for m in final if tier_of(m) == 0]
-    free_available = [m for m in free if m in catalogue_ids and m not in cooling]
+    probes = load(ROOT / "probes.json", {})
+    if not isinstance(probes, dict):
+        probes = {}
+    free_catalogue_eligible = [m for m in free if m in catalogue_ids and m not in cooling]
+    rejected = [m for m in free_catalogue_eligible if route_rejected(probes, m, current)]
+    free_available = [m for m in free_catalogue_eligible if m not in rejected]
     fallback_eligible = [m for m in final if tier_of(m) != 0 and m in catalogue_ids and m not in cooling]
     missing_fallback = [m for m in final if tier_of(m) != 0 and m not in catalogue_ids]
     returns = sorted(v["until"] for m, v in cooling.items() if m in free)
     failover_depth = len(free_available) + len(fallback_eligible)
     providers = sorted({m.split("/", 1)[0] for m in free_available})
-    probes = load(ROOT / "probes.json", {})
     fresh_probes = [m for m in free_available
-                    if 0 <= current - probes.get(m, {}).get("at", 0) <= PROBE_HEALTH_EVIDENCE_SECONDS]
+                    if probe_age(probes, m, current) < PROBE_HEALTH_EVIDENCE_SECONDS]
     recent_success = [m for m in fresh_probes
-                      if probes[m].get("ok") and m not in soft]
+                      if probes[m].get("ok") is True and m not in soft]
     return {
         "at": datetime.datetime.fromtimestamp(current, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "order": [{"model": m, "tier": TIER_NAMES[tier_of(m)]} for m in final],
         "free_models": len(free),
         "free_missing_from_catalogue": [m for m in free if m not in catalogue_ids],
         "free_available_now": len(free_available),
+        "free_catalogue_eligible_now": len(free_catalogue_eligible),
+        "free_recent_route_rejections": rejected,
         "free_recently_probed_now": len(fresh_probes),
         "free_recent_successes": recent_success,
         "free_health_evidence_risk": ("high" if not recent_success else
@@ -540,7 +586,7 @@ def build_report(final, cfg_before, dropped, new_free, ran, changed, backup, cur
         "fallback_eligible_now": len(fallback_eligible),
         "fallback_eligible_models": fallback_eligible,
         "fallback_missing_from_catalogue": missing_fallback,
-        "model_eligibility_note": "Catalogue presence and no known cooldown are not proof of a successful invocation.",
+        "model_eligibility_note": "Eligible free routes exclude recent explicit low-variant or route rejections. Unknown or stale evidence is not proof of health; authorization is unchanged.",
         "next_free_returns_at": returns[0] if (returns and not free_available) else None,
         "cooling": cooling,
         "cooldown_ignored": ignored_cooldowns,
@@ -611,7 +657,8 @@ def refresh(args):
     models, new_free, gone = update_catalogue(ids, current)
     pol = policy()
     free_candidates = [m for m in ids if tier_of(m) == 0 and m not in pol["exclude"]]
-    probes, ran = run_probes(free_candidates, args.probe_limit, current)
+    probes, ran = run_probes(free_candidates, args.probe_limit, current,
+                              (entry_model(e) for e in cfg["models"]))
     before, final, dropped = plan_order(cfg, ids, probes, pol, current)
     repaired = repair_entries(cfg["models"])
     changed = (before != final or repaired != cfg["models"]

@@ -18,7 +18,7 @@ def matches(statement):
 
 def main():
     gid, source, output = sys.argv[1:]
-    m = re.fullmatch(r"L-meta-([0-9]+)", gid)
+    m = re.fullmatch(r"L-(?:meta|lib)-[0-9]+", gid)
     if m is None or not matches(Path(source).read_text()):
         return 3
     root = Path(os.environ.get("PNP_STATE_ROOT", "/var/lib/lubko/wd/viche-state/pnp"))
@@ -31,7 +31,7 @@ def main():
         print("pinned lower-bound template unavailable", file=sys.stderr)
         return 3
     result = subprocess.run([sys.executable, str(HERE / "lbassemble.py"), str(engine),
-        "PEqualNP.Outside.L_meta_" + m[1], source, output,
+        "PEqualNP.Outside." + gid.replace("-", "_"), source, output,
         "--maxstates", "4800", "--chunks", "40"])
     if result.returncode in (2, 3, 4):
         Path(output).unlink(missing_ok=True)

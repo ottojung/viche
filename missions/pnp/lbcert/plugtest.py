@@ -41,25 +41,28 @@ def merged(fn, n, scan=4000):
     files = []
     for line in ls.splitlines():
         meta, path = line.split('\t', 1)
-        m = re.fullmatch(r'lean/PEqualNP/Outside/L_meta_(\d+)\.lean', path)
+        m = re.fullmatch(r'lean/PEqualNP/Outside/L_(meta|lib)_([0-9]+)\.lean', path)
         if m:
-            files.append((int(m.group(1)), meta.split()[2]))
-    files.sort(reverse=True)
+            files.append((int(m.group(2)), m.group(1), meta.split()[2]))
+    by_family = {family: sorted((row for row in files if row[1] == family), reverse=True)
+                 for family in ("lib", "meta")}
+    files = [rows[i] for i in range(max(map(len, by_family.values())))
+             for rows in by_family.values() if i < len(rows)]
     out = []
     p = subprocess.Popen(git + ['cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    for num, sha in files[:scan]:
+    for num, family, sha in files[:scan]:
         p.stdin.write((sha + '\n').encode()); p.stdin.flush()
         k = int(p.stdout.readline().split()[2])
         text = p.stdout.read(k).decode('utf-8', 'replace'); p.stdout.read(1)
-        mod = 'PEqualNP.Outside.L_meta_%d' % num
+        mod = 'PEqualNP.Outside.L_%s_%d' % (family, num)
         m = re.search(r'(?ms)^theorem %s\s*:\s*(.*?)\s*:=\s*by\b' % re.escape(mod), text)
         if m and fn(m.group(1)):
-            out.append({'id': 'L-meta-%d' % num, 'module': mod, 'statement': m.group(1).strip(),
-                        'file': 'lean/PEqualNP/Outside/L_meta_%d.lean' % num, 'imports': historical_imports(text),
+            out.append({'id': 'L-%s-%d' % (family, num), 'module': mod, 'statement': m.group(1).strip(),
+                        'file': 'lean/PEqualNP/Outside/L_%s_%d.lean' % (family, num), 'imports': historical_imports(text),
                         'source': 'historical'})
             if len(out) >= n:
                 break
-    p.stdin.close(); p.wait()
+    p.stdin.close(); p.wait(); p.stdout.close()
     return out
 
 
@@ -131,9 +134,12 @@ def main():
     if a.open:
         cases += desk_open(fn, a.open)
     if a.statement_file:
-        num = a.module.rsplit('_', 1)[1]
-        cases.append({'id': 'L-meta-' + num, 'module': a.module, 'statement': open(a.statement_file).read().strip(),
-                      'file': 'lean/PEqualNP/Outside/L_meta_%s.lean' % num, 'imports': ['PEqualNP.Defs']})
+        m = re.fullmatch(r'PEqualNP\.Outside\.(L_(?:meta|lib)_[0-9]+)', a.module or "")
+        if not m:
+            ap.error("--statement-file requires a supported --module")
+        stem = m.group(1)
+        cases.append({'id': stem.replace('_', '-'), 'module': a.module, 'statement': open(a.statement_file).read().strip(),
+                      'file': 'lean/PEqualNP/Outside/' + stem + '.lean', 'imports': ['PEqualNP.Defs']})
     if not cases:
         sys.exit('no matching statements found')
     results = [one(a.name, g) for g in cases]

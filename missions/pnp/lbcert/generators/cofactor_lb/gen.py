@@ -116,9 +116,9 @@ def transfer(mask,match):
     return domain,raw,sub,moves,roots[i]&FULL64,essential,e2
 
 def emit(gid,stmt,body,mask,match,witness):
-    num=re.fullmatch(r"L-meta-([0-9]+)",gid)
+    num=re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid)
     if num is None:raise ValueError("invalid gap")
-    mod="PEqualNP.Outside.L_meta_"+num[1]; ns=mod+"_aux"
+    mod="PEqualNP.Outside."+gid.replace("-", "_"); ns=mod+"_aux"
     template=HERE/"template.lean"
     data=template.read_bytes()
     if hashlib.sha256(data).hexdigest()!=TEMPLATE_SHA:raise ValueError("template digest mismatch")

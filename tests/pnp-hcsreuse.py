@@ -60,6 +60,13 @@ class HCSReuse(unittest.TestCase):
         q={"id":"L-meta-11099","module":"PEqualNP.Outside.L_meta_11099","statement":s,
            "file":"lean/PEqualNP/Outside/L_meta_11099.lean","imports":["PEqualNP.Defs"]}
         validate.validate(q,g.emit(q["id"],s,sol).encode())
+        qlib={**q,"id":"L-lib-11099","module":"PEqualNP.Outside.L_lib_11099",
+              "file":"lean/PEqualNP/Outside/L_lib_11099.lean"}
+        lib=g.emit(qlib["id"],s,sol).encode()
+        validate.validate(qlib,lib)
+        self.assertEqual(lib,g.emit(q["id"],s,sol).encode().replace(b"L_meta_11099",b"L_lib_11099"))
+        with self.assertRaises(ValueError):
+            g.emit("L-pcx-11099",s,sol)
         self.assertFalse(g.valid((2,0,1),([("or",[0,5])],2)))
     def test_constant_and_transport(self):
         for n,mask,b in [(3,0,0),(3,255,1),(3,170,0),(3,85,1)]:

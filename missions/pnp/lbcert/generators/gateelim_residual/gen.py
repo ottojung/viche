@@ -38,7 +38,7 @@ def matches(s):
     return e is not None and g.key(e) in seeds()
 
 def generate(gid,s):
-    if not re.fullmatch(r"L-meta-[0-9]+",gid) or not matches(s):return None
+    if not re.fullmatch(r"L-(?:meta|lib)-[0-9]+",gid) or not matches(s):return None
     g=module("residualgate_emitter",HERE.parent/"gateelim/gen.py")
     refined=module("residualgate_refined",HERE/"refined.py")
     data=json.loads(read(HERE/"bases.json",BASE_SHA))
