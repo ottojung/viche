@@ -424,8 +424,8 @@ SWEEP_MAX_TRIES = 4
 
 
 def sweep_pass():
-    """Retain the local corpus index; sibling adaptation is deliberately not auto-checked."""
-    sibling_pass()
+    """Retain local sweep state; sibling corpus refresh runs in sibling_loop."""
+    return
 
 
 def generation_mode(now=None):
