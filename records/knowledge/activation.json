@@ -31,7 +31,7 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": null,
+      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
       "permit_ref": "records/knowledge/permits/foresight.json",
       "permit_sha256": "7686ecc99716eef918e746ecd899d196b816f08d99912093e16de4e38de401dd",
       "signer": "c1e00002",
@@ -47,7 +47,7 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": null,
+      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
       "permit_ref": "records/knowledge/permits/spying.json",
       "permit_sha256": "c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
       "signer": "c1e00002",
@@ -63,7 +63,7 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": null,
+      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
       "permit_ref": "records/knowledge/permits/statistics.json",
       "permit_sha256": "0b6354ecd0b045f3c9fd5615cf3d6e354fb4428d7ae4526b4e87750423a0ffa3",
       "signer": "c1e00002",
@@ -79,7 +79,7 @@
         "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
         "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
       },
-      "permit_origin_commit": null,
+      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
       "permit_ref": "records/knowledge/permits/strategy.json",
       "permit_sha256": "5479f28ea2f7fb3aad437523466e10572fc8f4e84e34e2607c31cc99ccd9c783",
       "signer": "c1e00002",
