@@ -1,16 +1,25 @@
 {
   "generated_by": "government/suite-status.sh",
   "act": 21,
-  "recorded_at": 1796492043,
-  "recorded_iso": "2026-12-05T17:34:03Z",
+<<<<<<< HEAD
+  "recorded_at": 1796472272,
+  "recorded_iso": "2026-12-05T12:04:32Z",
   "suite": "tests/records-smoke.sh",
-  "commit": "8fa2b7206173ba411b6f917008285a9be74fe6e3",
-  "tree": "451b31555e46b26daf92871c499c9d5547ece63e",
-  "main": "40700cc66c8cbb2d50e69bb968402dcf4e6719e5",
+  "commit": "ae168bdc0896a7ef99041e8e3fd074b2287614ed",
+  "tree": "0908b2acc358b2d707759539abc4e5de39442a5b",
+  "main": "cd7daa325cb3bc05772fa594c3beddf582b56f4f",
+=======
+  "recorded_at": 1796472272,
+  "recorded_iso": "2026-12-05T12:04:32Z",
+  "suite": "tests/records-smoke.sh",
+  "commit": "ae168bdc0896a7ef99041e8e3fd074b2287614ed",
+  "tree": "0908b2acc358b2d707759539abc4e5de39442a5b",
+  "main": "cd7daa325cb3bc05772fa594c3beddf582b56f4f",
+>>>>>>> origin/main
   "result": "green",
   "runs": [{"run":1,"result":"green","exit":0,"output_sha256":"2e5a7e79772f14b774757fd872135179a505df27eee04abba74ce9fbc40ce593"}],
   "ci_result": "unavailable",
   "ci_reconciliation": "unavailable",
-  "verifier": "judiciary",
+  "verifier": "integrator",
   "incident": false
 }
