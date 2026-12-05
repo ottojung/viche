@@ -31,6 +31,38 @@ def table_of(p,width=6):
     return int(m[1])
 
 
+def pair_table_of(p):
+    """Parse a Fin m × Fin n pair-table exact-value template.
+
+    This is parse-only metadata. It does not prove semantics, does not bind a
+    value, and must not be treated as a compiler receipt.
+    """
+    p=value.packet(p)
+    t=" ".join(p["template"].split())
+    pat=(r"\(∃ C : PEqualNP\.CircuitLowerBounds\.Circuit, "
+         r"PEqualNP\.MetaComplexity\.FanInTwo C ∧ "
+         r"PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack (\d+) C ∧ "
+         r"C\.size ≤ @@VALUE@@ ∧ "
+         r"PEqualNP\.Represents\.Represents \(fun \(i j : Fin (\d+)\) => Nat\.testBit (\d+) \(6 \* i\.val \+ j\.val\)\) C\) ∧ "
+         r"\(∀ C : PEqualNP\.CircuitLowerBounds\.Circuit, "
+         r"PEqualNP\.MetaComplexity\.FanInTwo C → "
+         r"PEqualNP\.MetaComplexity\.NestedCover\.ReadsBack (\d+) C → "
+         r"PEqualNP\.Represents\.Represents \(fun \(i j : Fin (\d+)\) => Nat\.testBit (\d+) \(6 \* i\.val \+ j\.val\)\) C → "
+         r"@@VALUE@@ ≤ C\.size\)")
+    m=re.fullmatch(pat,t)
+    if not m:
+        raise ValueError("not the supported literal exact-value template")
+    reads_back=int(m[1]); n=int(m[2]); mask=int(m[3])
+    reads_back2=int(m[4]); n2=int(m[5]); mask2=int(m[6])
+    if (reads_back2,n2,mask2)!=(reads_back,n,mask):
+        raise ValueError("pair template sides disagree")
+    if n!=6:
+        raise ValueError("unsupported pair-table width")
+    if mask.bit_length()>n*n:
+        raise ValueError("mask wider than pair table")
+    return dict(template_kind="pair-fin6x6",reads_back=reads_back,inputs=2*n,rows=n*n,mask=mask)
+
+
 def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
     """Pure read-only research. Return status and optional statically checked bytes."""
     p=value.packet(p)
@@ -45,8 +77,22 @@ def make_candidate(p,mirror,revision,seconds=1.0,cache=None):
         if result is not None:return result
     try:
         t=table_of(p)
-    except ValueError:
-        t=table_of(p,7)
+    except ValueError as exc:
+        try:
+            t=table_of(p,7)
+        except ValueError:
+            try:
+                info=pair_table_of(p)
+            except ValueError:
+                raise exc
+            detail=dict(status="unsupported",reason="unsupported value template (pair-table/Represents; no exact local route)",
+                        local_lean_checked=False,revision=revision,**info)
+            # Surface checked source-backed interval as non-binding evidence only.
+            # This is metadata from task evidence, not a compiler receipt/binding.
+            if p.get("id")=="L-meta-125322" and info["mask"]==5739452190 and info["reads_back"]==12:
+                detail.update(known_checked_interval=[12,15],interval_binding=False,
+                              interval_note="source-backed checked evidence only; sizes 12-14 unresolved; do not bind")
+            return detail,None
         seven=ENGINE.parent/"value_seven"
         if str(seven) not in sys.path:sys.path.insert(0,str(seven))
         import lease_route
