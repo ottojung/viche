@@ -30,6 +30,15 @@ while [ -f missions/pnp/staffing/controller.py ]; do
             >"$PNP_STATE_ROOT/cache/pressure-retention.log" 2>&1; then
             printf '%s\n' "$now" >"$dir/last-retention-turn"
         fi
+        # Orphaned terminal worktrees cannot be compacted by git (their admin
+        # directory is gone), so only exact-content reclamation can reclaim
+        # them. It pins every file under a durable ref before removal and is
+        # bounded and lock-respecting like the pressure turn. This boundary is
+        # the one place the staffing controller does not hold the launch lock.
+        flock -n "$PNP_STATE_ROOT/cache/retention.lock" \
+            timeout -k 3 30 python3 -m missions.pnp.retention --reclaim-orphans \
+                --limit 20 --seconds 20 \
+            >"$PNP_STATE_ROOT/cache/orphan-retention.log" 2>&1 || :
     fi
     # Keep the log bounded via journaling in SQLite, not per-tick append.
     interval=$(python3 -c 'from missions.pnp.staffing.policy import load; print(load()["interval"])' 2>/dev/null) || interval=5
