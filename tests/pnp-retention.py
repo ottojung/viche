@@ -53,6 +53,25 @@ class Retention(unittest.TestCase):
             self.assertEqual([p.parent.name for p in seen],["b","c"])
             self.assertEqual(result["cursor"],{"gap":"L-meta-1","path":None})
 
+    def test_pressure_turn_skips_busy_worktree_and_continues(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);gaps=root/"gaps";cache=root/"cache";cache.mkdir()
+            g=gaps/"L-meta-1"
+            for name in ("a","b","c"):
+                path=g/"attempts"/name/"path"
+                path.mkdir(parents=True);(path/".git").write_text("fixture")
+            seen=[]
+            def reclaim(path,**kw):
+                seen.append(path.parent.name)
+                if path.parent.name=="a":
+                    raise BlockingIOError
+                return 0
+            with patch.object(config,"GAPS_DIR",str(gaps)),patch.object(config,"CACHE_DIR",str(cache)),patch.object(config,"WORKTREES_DIR",str(root/"publish")),patch.object(retention.build_control,"disk_headroom",return_value=20*1024**3),patch.object(retention.state,"load",return_value={"state":"ACCEPTED"}),patch.object(retention,"reclaim_compiled",side_effect=reclaim):
+                result=retention.pressure_turn()
+            self.assertEqual(seen,["a","b","c"])
+            self.assertEqual(result["counts"].get("busy"),1)
+            self.assertEqual(result["cursor"],{"gap":"L-meta-1","path":None})
+
     def test_sweep_respects_deadline(self):
         with tempfile.TemporaryDirectory() as d:
             gaps = Path(d) / "gaps"

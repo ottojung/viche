@@ -462,7 +462,7 @@ def pressure_turn(scan_limit=512, seconds=35):
                     counts["publisher_compiled"] += 1
             except BlockingIOError:
                 counts["busy"] += 1
-                return finish("busy")
+                continue
             except (OSError,ValueError,subprocess.SubprocessError,backend.Uncertain):
                 counts["error"] += 1
 
@@ -481,7 +481,16 @@ def pressure_turn(scan_limit=512, seconds=35):
                         continue
                     if time.monotonic() >= end:
                         return finish("bounded")
-                    n = reclaim_compiled(path)
+                    try:
+                        n = reclaim_compiled(path)
+                    except BlockingIOError:
+                        # A live worker holds this exact worktree lock. Skip it
+                        # and keep scanning: aborting the whole turn would pin
+                        # the cursor here and reclaim nothing turn after turn.
+                        counts["busy"] += 1
+                        position.update(gap=gap,path=key)
+                        save_position(gap,key)
+                        continue
                     saved += n
                     if n:
                         counts["compiled"] += 1
@@ -495,8 +504,11 @@ def pressure_turn(scan_limit=512, seconds=35):
             if checked % 16 == 0:
                 save_position(gap)
         except BlockingIOError:
+            # Never pin the cursor on one busy gap: skip it and continue.
             counts["busy"] += 1
-            return finish("busy")
+            position.update(gap=gap,path=None)
+            save_position(gap,None)
+            continue
         except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain) as exc:
             counts["error"] += 1
             counts["error:" + type(exc).__name__] += 1
