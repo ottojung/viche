@@ -23,3 +23,9 @@ Town Hall #302 was read from the newest page: the newest comment is the Clerk's 
 - `records/FOUNDER-INTAKE-2026-12-04-vitalik-batch-triage.md`
 - `/var/lib/lubko/wd/viche-state/knowledge/budget/reservations/r1795595445-NZIjZE34.json`
 - `government/LAWS.md` Acts 32 and 34 (read at `origin/main` `c2e6b01a`)
+
+## Addendum (same sitting, after both deliveries landed)
+
+- `/bin/sh government/predict-gate.sh self-repair-and-institutional-liveness-act` → **PASS (not_exercised)**, outside Act 22 §8 pilot scope.
+- `/bin/sh government/predict-gate.sh knowledge-offices-ordinary-rules-act` → **PASS (not_exercised)**, outside Act 22 §8 pilot scope.
+- Both bills are on `main` as drafts. Neither is vote-eligible: Act 16 red-team, sponsor response, Act 21 exact-candidate evidence and independent ballots are still outstanding. The Act 22 gate is not a substitute for any of them.
