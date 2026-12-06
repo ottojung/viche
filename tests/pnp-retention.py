@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -113,6 +114,109 @@ class Retention(unittest.TestCase):
                 self.assertEqual(git(path, "rev-parse", info["ref"]), info["base"])
                 git(path, "sparse-checkout", "disable")
                 self.assertEqual((outside / "clean.lean").stat().st_size, 1000000)
+
+
+class OrphanReclamation(unittest.TestCase):
+    def test_orphan_common_requires_missing_admin(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); common = root / "fork.git"
+            (common / "objects").mkdir(parents=True)
+            (common / "HEAD").write_text("ref: refs/heads/x\n")
+            wt = root / "path"; wt.mkdir()
+            (wt / ".git").write_text(f"gitdir: {common}/worktrees/gone\n")
+            self.assertEqual(retention.orphan_common(wt), common)
+            (wt / ".git").write_text("gitdir: /nonexistent/other/gone\n")
+            self.assertIsNone(retention.orphan_common(wt))
+            (common / "worktrees" / "live").mkdir(parents=True)
+            (wt / ".git").write_text(f"gitdir: {common}/worktrees/live\n")
+            self.assertIsNone(retention.orphan_common(wt))
+
+    def test_reclaim_orphan_preserves_all_content(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); gaps = root / "gaps"; state_root = root / "state"
+            gap = "L-meta-1"; wt = gaps / gap / "attempts" / "a" / "path"
+            wt.mkdir(parents=True)
+            common = root / "fork.git"
+            subprocess.check_call(["git", "init", "-q", "--bare", str(common)])
+            tracked = b"tracked proof\n"
+            subprocess.check_output(["git", "--git-dir", str(common), "hash-object",
+                                     "-w", "--stdin"], input=tracked)
+            (wt / "Proof.lean").write_bytes(tracked)
+            (wt / "NOTES.md").write_text("unique research note\n")
+            (wt / ".git").write_text(f"gitdir: {common}/worktrees/gone\n")
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(config, "STATE_ROOT", str(state_root)), \
+                 patch.object(retention, "idle", return_value=True), \
+                 patch.object(retention, "extra_clear", return_value=True), \
+                 patch.object(retention.state, "load", return_value={"state": "ACCEPTED"}):
+                result = retention.reclaim_orphans(dry_run=False, limit=1)
+            self.assertEqual(result["counts"].get("reclaimed"), 1)
+            self.assertFalse(wt.exists())
+            marker = wt.parent / "storage-orphan.json"
+            self.assertTrue(marker.is_file())
+            row = json.loads(marker.read_text())
+            listed = subprocess.check_output(["git", "--git-dir", str(common),
+                                              "ls-tree", "-r", row["commit"]]).decode()
+            self.assertIn("Proof.lean", listed)
+            self.assertIn("NOTES.md", listed)
+            blob = subprocess.check_output(["git", "--git-dir", str(common), "rev-parse",
+                                            row["commit"] + ":NOTES.md"]).decode().strip()
+            self.assertEqual(subprocess.check_output(
+                ["git", "--git-dir", str(common), "cat-file", "-p", blob]),
+                b"unique research note\n")
+
+    def test_dir_symlink_is_archived_not_dropped(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); gaps = root / "gaps"; state_root = root / "state"
+            wt = gaps / "L-meta-2" / "attempts" / "a" / "path"
+            wt.mkdir(parents=True)
+            (wt / "target.d").mkdir()
+            (wt / "target.d" / "inner.txt").write_text("inner\n")
+            (wt / "link.d").symlink_to("target.d")
+            common = root / "fork.git"
+            subprocess.check_call(["git", "init", "-q", "--bare", str(common)])
+            (wt / ".git").write_text(f"gitdir: {common}/worktrees/gone\n")
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(config, "STATE_ROOT", str(state_root)), \
+                 patch.object(retention, "idle", return_value=True), \
+                 patch.object(retention, "extra_clear", return_value=True), \
+                 patch.object(retention.state, "load", return_value={"state": "ACCEPTED"}):
+                result = retention.reclaim_orphans(dry_run=False, limit=1)
+            self.assertEqual(result["counts"].get("reclaimed"), 1)
+            self.assertFalse(wt.exists())
+            row = json.loads((wt.parent / "storage-orphan.json").read_text())
+            listed = subprocess.check_output(["git", "--git-dir", str(common),
+                                              "ls-tree", "-r", row["commit"]]).decode()
+            self.assertIn("120000", [line.split()[0] for line in listed.splitlines()
+                                     if line.endswith("\tlink.d")])
+
+    def test_unreadable_dir_fails_closed(self):
+        if os.geteuid() == 0:
+            self.skipTest("root bypasses directory permissions")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); gaps = root / "gaps"; state_root = root / "state"
+            wt = gaps / "L-meta-3" / "attempts" / "a" / "path"
+            wt.mkdir(parents=True)
+            (wt / "keep.txt").write_text("keep\n")
+            blocked = wt / "blocked"
+            blocked.mkdir()
+            (blocked / "hidden.txt").write_text("hidden\n")
+            blocked.chmod(0)
+            common = root / "fork.git"
+            subprocess.check_call(["git", "init", "-q", "--bare", str(common)])
+            (wt / ".git").write_text(f"gitdir: {common}/worktrees/gone\n")
+            try:
+                with patch.object(config, "GAPS_DIR", str(gaps)), \
+                     patch.object(config, "STATE_ROOT", str(state_root)), \
+                     patch.object(retention, "idle", return_value=True), \
+                     patch.object(retention, "extra_clear", return_value=True), \
+                     patch.object(retention.state, "load", return_value={"state": "ACCEPTED"}):
+                    result = retention.reclaim_orphans(dry_run=False, limit=1)
+            finally:
+                blocked.chmod(0o700)
+            self.assertTrue(wt.exists(), "worktree deleted despite unreadable content")
+            self.assertNotIn("reclaimed", result["counts"])
+            self.assertIn("error", result["counts"])
 
 
 if __name__ == "__main__":

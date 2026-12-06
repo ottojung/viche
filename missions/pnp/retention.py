@@ -504,14 +504,251 @@ def sweep(limit=3, seconds=120):
     return {"counts": dict(counts), "saved_kib": saved}
 
 
+def orphan_common(path):
+    """Shared object store of an orphaned worktree, or None.
+
+    An orphan is a worktree whose ``.git`` gitfile points at a per-worktree
+    admin directory that no longer exists, while the shared object store
+    survives.  Such a checkout can never be compacted by :func:`compact`
+    because every ``git -C path`` command fails; its content is still mostly
+    present in the object store, so exact-content reclamation is safe.
+    """
+    path = Path(path)
+    try:
+        text = (path / ".git").read_text().strip()
+    except OSError:
+        return None
+    if not text.startswith("gitdir: "):
+        return None
+    admin = Path(text[len("gitdir: "):])
+    if not admin.is_absolute():
+        admin = path / admin
+    admin = admin.resolve()
+    if admin.exists() or admin.parent.name != "worktrees":
+        return None
+    common = admin.parent.parent
+    if not (common / "objects").is_dir() or not (common / "HEAD").is_file():
+        return None
+    return common
+
+
+def _orphan_files(path):
+    """Regular files and all symlinks under path, or None for unusual content.
+
+    Directory symlinks are recorded as entries (never descended into) so that
+    removal cannot discard an unarchived link.  An unreadable directory raises
+    instead of being silently skipped: the caller must fail closed rather than
+    delete content it could not enumerate.
+    """
+    files = []
+    for folder, dirs, names in os.walk(path, followlinks=False, onerror=_walk_error):
+        kept = []
+        for name in dirs:
+            q = Path(folder) / name
+            if q == path / ".git":
+                continue
+            try:
+                st = q.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(st.st_mode):
+                files.append((q, st, "symlink"))
+            else:
+                kept.append(name)
+        dirs[:] = kept
+        for name in names:
+            q = Path(folder) / name
+            if q == path / ".git":
+                continue
+            try:
+                st = q.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISREG(st.st_mode):
+                files.append((q, st, "file"))
+            elif stat.S_ISLNK(st.st_mode):
+                files.append((q, st, "symlink"))
+            else:
+                return None
+    return files
+
+
+def _walk_error(error):
+    raise error
+
+
+def _git_run(common, args, **kw):
+    kw.setdefault("stdout", subprocess.PIPE)
+    kw.setdefault("stderr", subprocess.PIPE)
+    kw.setdefault("timeout", 600)
+    return subprocess.run(["git", "--git-dir", str(common), *args], **kw)
+
+
+def _orphan_entries(path, common, dry_run):
+    """Hash every file, store unique blobs, and return index entries.
+
+    Returns ``(entries, before_kib)`` or None when the content cannot be
+    classified exactly.  Each entry is ``(mode, blob_hex, relpath)``.
+    """
+    files = _orphan_files(path)
+    if files is None:
+        return None
+    rels = [str(q.relative_to(path)) for q, _, _ in files]
+    if any("\n" in r or "\t" in r for r in rels):
+        return None
+    regular = [(q, st, r) for (q, st, kind), r in zip(files, rels) if kind == "file"]
+    links = [(q, st, r) for (q, st, kind), r in zip(files, rels) if kind == "symlink"]
+    hashes = []
+    if regular:
+        out = _git_run(common, ["hash-object", "--stdin-paths"],
+                       input=("\n".join(r for _, _, r in regular) + "\n").encode(),
+                       cwd=str(path), check=True)
+        hashes = out.stdout.decode().split()
+        if len(hashes) != len(regular):
+            return None
+    exist = set()
+    if hashes:
+        out = _git_run(common, ["cat-file", "--batch-check"],
+                       input=("\n".join(hashes) + "\n").encode(), check=True)
+        for line, h in zip(out.stdout.decode().splitlines(), hashes):
+            if not line.endswith(" missing"):
+                exist.add(h)
+    missing = [h for h in hashes if h not in exist]
+    if missing and not dry_run:
+        _git_run(common, ["hash-object", "-w", "--stdin-paths"],
+                 input=("\n".join(r for (_, _, r), h in zip(regular, hashes) if h not in exist) + "\n").encode(),
+                 cwd=str(path), check=True)
+    entries = []
+    for (q, st, r), h in zip(regular, hashes):
+        entries.append(("100755" if st.st_mode & 0o111 else "100644", h, r))
+    for q, st, r in links:
+        target = os.readlink(q)
+        if dry_run:
+            h = hashlib.sha1(b"blob %d\0" % len(target.encode()) + target.encode()).hexdigest()
+        else:
+            h = _git_run(common, ["hash-object", "-w", "--stdin"],
+                         input=target.encode(), check=True).stdout.decode().strip()
+        entries.append(("120000", h, r))
+    return entries, size_kib(path)
+
+
+def _pin_orphan(path, common, entries):
+    """Record every entry under a durable ref so nothing is lost to gc."""
+    fd, index = tempfile.mkstemp(prefix=".orphan-index-", dir=str(common))
+    os.close(fd)
+    env = dict(os.environ, GIT_INDEX_FILE=index)
+    try:
+        _git_run(common, ["read-tree", "--empty"], env=env, check=True)
+        data = "".join(f"{mode} {blob}\t{rel}\n" for mode, blob, rel in entries).encode()
+        _git_run(common, ["update-index", "--index-info"], input=data, env=env, check=True)
+        tree = _git_run(common, ["write-tree"], env=env, check=True).stdout.decode().strip()
+    finally:
+        os.unlink(index)
+    ident = dict(os.environ,
+                 GIT_AUTHOR_NAME="Viche Retention", GIT_AUTHOR_EMAIL="retention@viche.invalid",
+                 GIT_COMMITTER_NAME="Viche Retention", GIT_COMMITTER_EMAIL="retention@viche.invalid")
+    commit = _git_run(common, ["commit-tree", tree, "-m",
+                               "Orphan worktree archive: " + str(path)],
+                      env=ident, check=True).stdout.decode().strip()
+    ref = "refs/viche/orphan-archive/" + hashlib.sha256(str(path).encode()).hexdigest()
+    _git_run(common, ["update-ref", ref, commit], check=True)
+    listed = _git_run(common, ["ls-tree", "-r", tree], check=True).stdout.decode().splitlines()
+    if len(listed) != len(entries):
+        raise ValueError("orphan archive tree mismatch")
+    stored = {line.split()[2] for line in listed if len(line.split()) >= 3}
+    if stored != {blob for _, blob, _ in entries}:
+        raise ValueError("orphan archive blob mismatch")
+    return ref, commit
+
+
+def _reclaim_orphan(path, common, dry_run):
+    result = _orphan_entries(path, common, dry_run)
+    if result is None:
+        return None
+    entries, before = result
+    if dry_run:
+        return before
+    ref, commit = _pin_orphan(path, common, entries)
+    if not idle(path) or not extra_clear(path):
+        return None
+    shutil.rmtree(path)
+    state.atomic_write(str(path.parent / "storage-orphan.json"), json.dumps(
+        {"ref": ref, "commit": commit, "files": len(entries), "before_kib": before,
+         "restore": "git --git-dir=<common> worktree add", "at": time.time()},
+        sort_keys=True, indent=2) + "\n")
+    state.event(path.relative_to(config.GAPS_DIR).parts[0], "orphan_reclaim",
+                {"path": str(path), "ref": ref, "files": len(entries), "before_kib": before})
+    return before
+
+
+def reclaim_orphans(dry_run=True, limit=50, seconds=120):
+    """Reclaim orphaned terminal worktrees after preserving all content.
+
+    Every file is pinned under a durable ref in the shared object store, so
+    removal loses nothing; unique blobs are stored first.  Only terminal,
+    idle worktrees are touched, under the same locks as launch.
+    """
+    root = Path(config.GAPS_DIR).resolve()
+    if not root.is_dir():
+        return {"status": "no-gaps", "counts": {}, "saved_kib": 0}
+    deadline = time.monotonic() + seconds
+    counts = collections.Counter()
+    saved = done = 0
+    paths = sorted(p for pattern in ("*/attempts/*/workers/*/path", "*/attempts/*/path", "*/path")
+                   for p in root.glob(pattern) if (p / ".git").is_file())
+    for path in paths:
+        if done >= limit:
+            break
+        if time.monotonic() >= deadline:
+            counts["time_budget"] += 1
+            break
+        common = orphan_common(path)
+        if common is None:
+            continue
+        gap = path.relative_to(root).parts[0]
+        if not config.GAP_ID_RE.fullmatch(gap):
+            continue
+        done += 1
+        try:
+            with staff.staffing_lock(), gap_lock(gap):
+                if not terminal(state.load(gap)):
+                    counts["active"] += 1
+                    continue
+                if not idle(path):
+                    counts["in_use"] += 1
+                    continue
+                if not extra_clear(path):
+                    counts["uncertain"] += 1
+                    continue
+                result = _reclaim_orphan(path, common, dry_run)
+                if result is None:
+                    counts["uncertain"] += 1
+                else:
+                    saved += result
+                    counts["reclaimed"] += 1
+        except BlockingIOError:
+            counts["busy"] += 1
+            break
+        except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain) as exc:
+            counts["error"] += 1
+            counts["error:" + type(exc).__name__] += 1
+    return {"status": "dry-run" if dry_run else "complete",
+            "counts": dict(counts), "saved_kib": saved}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=3)
     parser.add_argument("--pressure-turn", action="store_true")
+    parser.add_argument("--reclaim-orphans", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--seconds", type=float, default=120)
     args = parser.parse_args()
     if not 1 <= args.limit <= 30:
         parser.error("limit must be 1..30")
-    if args.pressure_turn:
+    if args.reclaim_orphans:
+        result = reclaim_orphans(dry_run=args.dry_run, limit=args.limit, seconds=args.seconds)
+    elif args.pressure_turn:
         before = build_control.disk_headroom()
         result = pressure_turn()
         record_pressure(result,before,build_control.disk_headroom())
