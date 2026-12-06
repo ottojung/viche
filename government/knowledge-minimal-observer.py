@@ -62,7 +62,10 @@ def statistics():
 
 
 def foresight():
-    path = TOWN / "records/predictions/calibration.json"
+    # Prefer the live state-dir copy; fall back to the last landed Git record.
+    path = STATE / "predictions/calibration.json"
+    if not path.exists():
+        path = TOWN / "records/predictions/calibration.json"
     value, source = measured(path)
     if not isinstance(value, dict):
         return {"office": "foresight", "status": "unavailable",

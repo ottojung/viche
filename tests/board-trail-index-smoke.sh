@@ -81,6 +81,15 @@ jq -e '.issues[] | select(.issue==303) | .owning_office=="Clerk"' "$idx" >/dev/n
 # Titles come from the board.
 jq -e '.issues[] | select(.issue==303) | .title=="Three-branch legislation"' "$idx" >/dev/null
 
+# The canonical checkout is not a live workspace: the output path is
+# overridable so the boot wrapper can write the regenerated index to the state
+# directory instead of dirtying main (Founder directive, 4s1dSoNf5DiizRZ1xXpo4u).
+mkdir -p "$scratch/state/board-trail"
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 \
+  VICHE_BOARD_TRAIL_INDEX="$scratch/state/board-trail/index.json" \
+  python3 "$town/government/board-trail-index.py" >/dev/null
+[ -s "$scratch/state/board-trail/index.json" ]
+
 # Regenerating with a different clock but unchanged board content must not
 # rewrite the derived index: a timestamp-only rewrite dirties the canonical
 # checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).

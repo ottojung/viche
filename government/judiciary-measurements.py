@@ -33,7 +33,9 @@ def board_trail():
     cycle=int(os.environ.get('VICHE_BOARD_TRAIL_CYCLE','86400'))
     script=town/'government/board-trail-check.sh'
     mapping=town/'records/board-trail/originating.tsv'
-    index=town/'records/board-trail/index.json'
+    index=root/'board-trail/index.json'
+    if not index.exists():
+        index=town/'records/board-trail/index.json'
     out={'authority':'Act 18 §5','criteria':'records/PREREGISTERED-CRITERIA-2026-10-19.md (W2)',
          'status':'not_measured','executive_index_present':index.exists(),
          'measurement_reliability':'not_established',

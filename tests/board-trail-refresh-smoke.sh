@@ -20,6 +20,8 @@ if os.path.exists(os.environ["SCRATCH"] + "/fail"):
     raise SystemExit(1)
 with open(os.environ["SCRATCH"] + "/runs", "a") as fh:
     fh.write("run\n")
+with open(os.environ["SCRATCH"] + "/index-target", "a") as fh:
+    fh.write(os.environ.get("VICHE_BOARD_TRAIL_INDEX", "") + "\n")
 STUB
 
 VICHE_TOWN_ROOT=$town
@@ -30,6 +32,9 @@ export VICHE_TOWN_ROOT VICHE_STATE_ROOT
 /bin/sh "$town/government/board-trail-refresh.sh"
 [ "$(wc -l < "$mark")" -eq 1 ]
 [ -s "$scratch/state/board-trail/last-refresh" ]
+# The canonical checkout is not a live workspace: the generated index goes to
+# the state directory, never back into the town checkout.
+[ "$(cat "$scratch/index-target")" = "$scratch/state/board-trail/index.json" ]
 
 # 2. A second run inside the window is throttled (generator not invoked).
 /bin/sh "$town/government/board-trail-refresh.sh"

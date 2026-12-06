@@ -29,7 +29,12 @@ if [ -s "$stamp" ]; then
     case "$last" in ''|*[!0-9]*) last=0;; esac
     [ $((now - last)) -ge "$interval" ] || exit 0
 fi
-if python3 "$gen"; then
+# The canonical checkout is an exact copy of main and must not be used as a
+# live workspace (Founder directive, issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
+# Write the regenerated index to the state directory; the Git copy is landed
+# deliberately through Act 31 by its owning office when it belongs in Git.
+index=$state/board-trail/index.json
+if VICHE_BOARD_TRAIL_INDEX="$index" python3 "$gen"; then
     printf '%s\n' "$now" > "$stamp"
 else
     echo "Viche: board-trail index regeneration failed; index may be stale" >&2

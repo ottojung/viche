@@ -33,7 +33,8 @@ from pathlib import Path
 
 TOWN = Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
 STATE = Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state"))
-INDEX = TOWN / "records" / "board-trail" / "index.json"
+INDEX = Path(os.environ.get(
+    "VICHE_BOARD_TRAIL_INDEX", str(TOWN / "records" / "board-trail" / "index.json")))
 ORIGINATING = TOWN / "records" / "board-trail" / "originating.tsv"
 
 STAGE_MARKERS = ("proposal", "enactment", "deployment", "verification")

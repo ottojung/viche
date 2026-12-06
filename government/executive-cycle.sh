@@ -10,6 +10,12 @@ charter=${VICHE_CONSTITUTION:?founder-owned charter required}
 # Act 22 §3.3: regenerate the derived calibration report on every active
 # Executive cycle. A malformed ledger is an operational failure, not a quiet
 # successful cycle with stale or missing metrics.
+#
+# The canonical checkout is an exact copy of main and must not be used as a
+# live workspace (Founder directive, issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
+# Write the derived report to the state directory; the Git copy is landed
+# deliberately through Act 31 by its owning office when it belongs in Git.
+VICHE_PREDICT_CALIBRATION="$state/predictions/calibration.json" \
 python3 "$town/government/predict-scorer.py" || {
   echo "Viche: Act 22 calibration regeneration failed" >&2
   exit 1

@@ -82,7 +82,8 @@ test ! -e "$OUTPUT"
 touch "$scratch/state/inaugurated"
 sh "$repo/government/executive-cycle.sh"
 test "$(wc -l < "$OUTPUT")" -eq 1
-test -s "$scratch/town/records/predictions/calibration.json"
+test -s "$scratch/state/predictions/calibration.json"
+test ! -e "$scratch/town/records/predictions/calibration.json"
 jq -e '.count==2 and .eligible[0].number=="401" and .eligible[1].number=="opaque-id-xyz"' "$scratch/state/branches/eligible-issues.json" >/dev/null
 sh "$repo/government/executive-cycle.sh"
 test "$(wc -l < "$OUTPUT")" -eq 2
