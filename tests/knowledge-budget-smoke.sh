@@ -191,6 +191,33 @@ ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-session.json")" = held ] || fail 'held debt with a session was wrongly released'
 rm "$d/state/knowledge/budget/reservations/held-session.json"
 
+# A dispatch that crashed before binding a native session must still be
+# settleable by the explicit operator resolution: the exact recorded agent id
+# supplies the session identity, and the pessimistic charge remains the floor.
+SNAPCPU=$(python3 "$TOOL" snapshot "$DB" sid "$$")
+jq -n --argjson now "$NOW" --arg db "$DB" --argjson snap "$SNAPCPU" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-nosid",office:"statistics",state:"held",held_reason:"dispatch_attempted_without_meter_registration",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:$db,agent_id:"agent-1",native_session_id:null,runner_pid:null,cpu_baseline:($snap|{cpu_attribution,cpu_available,cpu_boot_id,cpu_source,cpu_seconds:(.cpu_seconds-100)}),charge:{tokens_total:100,cpu_seconds:10,wall_seconds:60},history:[]}' > "$d/state/knowledge/budget/reservations/held-nosid.json"
+ok /bin/sh "$ENGINE" resolve held-nosid 'regression: adopt exact-agent session for unbound held debt'
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-nosid.json")" = closed ] || fail 'unbound held debt could not be resolved from its exact agent session'
+[ "$(jq -r '.resolved_by' "$d/state/knowledge/budget/reservations/held-nosid.json")" = operator ] || fail 'resolution did not record the operator decision'
+[ "$(jq -r '.meter.session_id' "$d/state/knowledge/budget/reservations/held-nosid.json")" = sid ] || fail 'resolution did not read the adopted session meter'
+rm "$d/state/knowledge/budget/reservations/held-nosid.json"
+
+# If neither the reservation nor the exact agent status exposes a session, the
+# explicit resolution must fail closed and keep the debt held: an unbound
+# identity is never guessed closed.
+cat > "$d/bin/antonina" <<'SH'
+#!/bin/sh
+case "$1 $2" in
+  'agent status') printf '{"state":"killed","alive":false,"native_session_id":"","started_at":100}\n' ;;
+  *) exit 5 ;;
+esac
+SH
+chmod +x "$d/bin/antonina"
+jq -n --argjson now "$NOW" --arg db "$DB" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-nosid2",office:"statistics",state:"held",held_reason:"dispatch_attempted_without_meter_registration",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:$db,agent_id:"agent-1",native_session_id:null,runner_pid:null,charge:{tokens_total:100,cpu_seconds:10,wall_seconds:60},history:[]}' > "$d/state/knowledge/budget/reservations/held-nosid2.json"
+ok /bin/sh "$ENGINE" resolve held-nosid2 'regression: unresolved identity must fail closed'
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-nosid2.json")" = held ] || fail 'debt closed without any session identity'
+rm "$d/state/knowledge/budget/reservations/held-nosid2.json"
+
 jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"prelaunch",office:"statistics",state:"reserved",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:false,history:[]}' > "$d/state/knowledge/budget/reservations/prelaunch.json"
 ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/prelaunch.json")" = rolled_back ] || fail 'provably prelaunch stale reservation not rolled back'

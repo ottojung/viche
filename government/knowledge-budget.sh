@@ -578,6 +578,17 @@ resolve_locked() {
     if ! _rs_status=$(agent_status "$_rs_agent"); then
       tighten_held_locked "$_rs_id" 'operator_resolution_status_unreadable' "$_rs_pess"; return 0
     fi
+    # A dispatch that crashed before session registration leaves no recorded
+    # native session, so identity could never be resolved and the office stayed
+    # blocked forever. The exact recorded agent id is then the strongest
+    # available identity: adopt its session for this explicit operator
+    # resolution only. Liability is not reduced; retain_overrun_floor below
+    # keeps the pessimistic/observed charge as the floor.
+    if [ -z "$_rs_sid" ]; then
+      _rs_sid=$(printf '%s\n' "$_rs_status" | jq -r '.native_session_id // ""')
+      [ -n "$_rs_sid" ] ||
+        { tighten_held_locked "$_rs_id" 'operator_resolution_identity_unresolved' "$_rs_pess"; return 0; }
+    fi
     if ! agent_session_matches "$_rs_status" "$_rs_sid"; then
       tighten_held_locked "$_rs_id" 'operator_resolution_identity_unresolved' "$_rs_pess"; return 0
     fi
