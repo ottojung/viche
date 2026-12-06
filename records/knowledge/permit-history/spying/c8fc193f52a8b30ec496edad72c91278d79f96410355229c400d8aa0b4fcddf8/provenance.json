@@ -1,0 +1,12 @@
+{
+  "original_permit_sha256": "c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
+  "original_permit_path": "records/knowledge/permits/spying.json",
+  "archived_at": 1796534728,
+  "reason": "Superseded by the 2026-12-06 permit cycle after the 48h after-start Judiciary window for the 2026-11-25 cycle closed; old review bound superseded permit bytes. Preserved byte-identically.",
+  "preserved_artifacts": [
+    "activation-row.json",
+    "permit.json",
+    "review-attestation.json",
+    "review.json"
+  ]
+}

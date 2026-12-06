@@ -1,0 +1,12 @@
+{
+  "original_permit_sha256": "5479f28ea2f7fb3aad437523466e10572fc8f4e84e34e2607c31cc99ccd9c783",
+  "original_permit_path": "records/knowledge/permits/strategy.json",
+  "archived_at": 1796534728,
+  "reason": "Superseded by the 2026-12-06 permit cycle after the 48h after-start Judiciary window for the 2026-11-25 cycle closed; old review bound superseded permit bytes. Preserved byte-identically.",
+  "preserved_artifacts": [
+    "activation-row.json",
+    "permit.json",
+    "review-attestation.json",
+    "review.json"
+  ]
+}
