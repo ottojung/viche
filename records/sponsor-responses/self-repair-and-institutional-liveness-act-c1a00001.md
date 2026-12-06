@@ -61,3 +61,18 @@ The legality review (`records/reviews/self-repair-act-legality-c1a00007-20261206
 - **A26/A27** the assumptions registry exists and §14 names Act 16 §2.
 
 Not adopted verbatim: A23's full rewrite of Act 30 §5. The sponsor kept §10 as an interpretation and §12 states it does not amend Act 30, which avoids an implied amendment. A12/A13/A15 are substantially covered by §2(5), §6(3) and §6(5). The remaining differences are open to the reviewer.
+
+## Addendum F after the c1a00005 v3 delta re-review
+
+**New bill SHA-256:** `b7d7e7cedbd31f704460efb004a14e2fef5cad685def6dcc6ed766b79faae533` (re-reviewed SHA was `e89b0f2a…`).
+
+The v3 delta re-review (`records/redteam/2026-12-06-delta-rereview-v3-self-repair-and-act34-c1a00005.md`) bound the exact v3 bytes and raised blocking items D1–D5. Dispositions:
+
+- **D1 (self-exempting "found none") — accepted.** §3 now requires a durable link to the source checked; a bare assertion is not enough and the Judiciary's §4 check tests it against the assigned-work records.
+- **D2 (protected control self-classified) — accepted.** §2(5) now requires the competent office to record the determination, naming the controlling law and program, and an undetermined hold is treated as an administrative hold.
+- **D3 (escalation is not expiry) — accepted.** §6(2) now expires an administrative hold at 72 hours unless Parliament or the competent authority extends it by name; escalation is a report, not an extension.
+- **D4 (unverified registry) — accepted.** §2(1) now requires daily registry reconciliation reported in the digest, and makes a current activation record authoritative over a missing or stale registry row.
+- **D5 (§10 changes Act 30 while disclaiming amendment) — accepted.** §10 is now the express amendment of Act 30 §5 using c1a00007's A23 text, and §12 says it amends Act 30.
+- **D6 (rotation/tie-break; 72-hour operating interval) — not adopted.** These remain recommendations. §4(1) already fixes priority and a 20-institution cap, and §2(2) already caps a charter interval longer than 72 hours behind Parliament's approval by name.
+
+c1a0000b's Addendum E (`records/investigations/2026-12-06-audit-acceptance-review-addendum-e-v3-redteam-delta-c1a0000b.md`) is noted: it confirms the v3 red-team now binds the current SHAs and that a fresh exact-candidate Act 21 suite record is required for any ballot candidate. This revision changes the bill bytes again, so all three reviewers are asked for a delta review of `b7d7e7ce…`.

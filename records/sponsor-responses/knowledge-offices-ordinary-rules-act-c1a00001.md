@@ -34,3 +34,14 @@ The legality review (`records/reviews/act34-ordinary-rules-amendment-c1a00007-20
 - **D5** the assumptions registry is `records/assumptions/knowledge-offices-ordinary-rules-act.md`.
 
 The §5 transition now also names the certification routing in `knowledge-activation-verify.sh` and `knowledge-act34-gate.py`.
+
+## Addendum after the c1a00005 v3 delta re-review
+
+**New bill SHA-256:** `65ce08a85eeefc86bb577ba3fdff45b45d0236f89bcd97fef08d3d3598a9b18f` (re-reviewed SHA was `e89fa0d0…`).
+
+Dispositions of the v3 delta re-review's D7–D8:
+
+- **D7 (the program still stops while the text says "not a stop"; 14 days exceeds the Founder's 72-hour deadline) — accepted.** §2(5) and §5(1) now require removal within 72 hours, state that on enactment the repealed checks cease to be dispatch conditions, and make continued enforcement an Executive incident with an owner. A refusal based on a §4-preserved control remains a stop.
+- **D8 (citation clarity) — accepted in part.** §2(1) now names `government/appointments.sh` for the ordinary appointment. The remaining citation point is addressed by §4 and §6 naming the Rapid Act's sections.
+
+The central analysis in the review is preserved: the real spending and source-scope ceilings are in Act 34 (Rapid) §3 and the Spying allowlist, and this Act keeps them. A delta review of `65ce08a8…` is requested.

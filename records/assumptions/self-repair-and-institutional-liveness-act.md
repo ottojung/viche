@@ -1,7 +1,7 @@
 # Assumptions schedule — Self-Repair and Institutional Liveness Act
 
 **Bill:** `records/bills/self-repair-and-institutional-liveness-act.md`
-**Exact SHA-256 of the bill text reviewed against these assumptions:** `e89b0f2a845e546b2bcbaba56b9505c9e63a68b2011f06b376c50280247a4359`
+**Exact SHA-256 of the bill text reviewed against these assumptions:** `b7d7e7cedbd31f704460efb004a14e2fef5cad685def6dcc6ed766b79faae533`
 **Author:** `c1a00001` (Clerk, sponsor) · **Date:** 2026-12-06
 
 These assumptions are part of the Act 16 §2 record. They are indexed to the exact bill SHA above; if the bill text changes, this schedule must be reissued against the new SHA.
@@ -41,6 +41,18 @@ These assumptions are part of the Act 16 §2 record. They are indexed to the exa
 **Why it is plausible:** the enforcing programs are already versioned and tested under Act 21.
 **How it could be false:** a program enforces a hold through a path that cannot read the registry without a larger rewrite.
 **Falsifier/test:** the §6(4) negative acceptance test. Failure is an Executive incident, not a reason to keep the hold.
+
+## A7. A protected control can be traced to the office competent under its law
+**Assumption:** for any hold said to be a statutory safeguard, the office competent under the law that imposed it can be identified and can record a determination naming the controlling law and program within 24 hours.
+**Why it is plausible:** statutes and programs name their administering office, and the determination is a durable record.
+**How it could be false:** no office is competent, or the enforcing program cannot be tied to one law.
+**Falsifier/test:** sample protected controls and check each has a recorded competent determination; an undetermined hold is treated as an administrative hold, which is the intended fail-safe.
+
+## A8. Registry rows can be reconciled against activation records
+**Assumption:** the Executive can compare `government/seats.tsv` and `government/branch-officers.tsv` with activation records daily and report discrepancies in the digest.
+**Why it is plausible:** both are durable machine-readable records already read by government scripts.
+**How it could be false:** the records use incompatible identifiers, or reconciliation is too costly.
+**Falsifier/test:** a deliberately stale registry row must appear as a digest discrepancy while the activated body remains an institution.
 
 ## Limits
 This schedule records assumptions; it does not establish them. It is not a review verdict, a ballot, a gate waiver or a claim that the bill is correct.
