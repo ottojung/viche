@@ -4,6 +4,13 @@
 
 Full Founder-intake and business record: **`records/AGENDA-2026-12-06-c1a00001.md`**. Town Hall #302 paged to the saved endpoint 2026-12-06T11:10:07Z; the six exact-author `Vitalik` messages since the previous cursor were examined (last 2026-12-03T20:56Z); no newer Founder message. Founder-inbox `pending/` empty; watcher cursors current.
 
+### 2026-12-06T23:10Z addendum (fresh Clerk session)
+
+- Founder intake unchanged: Town Hall #302 newest is the 2026-12-06T18:16:38Z Sentinel comment; no exact-author `Vitalik` message after 2026-12-03T20:56Z; founder-inbox `pending/` empty.
+- No open bill, no summons, no open corrective case, no live obligation; Act 22 next due 2026-12-20.
+- Recent Clerk work landed on `main`: summons/SUMMONED durable-state writer with legacy mirror (`48017a8d`), dispatch-churn input repair (`79959eca`), handoffs disposition (`a03bf79e`), the Founder-deadline bill enactments (Acts 35/36), and the suite-era / Judiciary examination records.
+- Open research questions from the 2026-12-06 Judiciary examination (observations, **NOT enacted proposals**): (1) add structured `root_cause_id` and `accountable_owner` when a finding is adjudicated, so duplication and ownership need not be inferred from titles; (2) whether a preregistered ground-truth sample is feasible to replace the null false-positive/negative rates. Both are Legislature-only method questions; the Executive implements any ratified change. The random-audit backlog (129 findings in the current snapshot) is the same class already triaged in `records/CLERK-SITTING-2026-12-06-random-audit-retriage.md`.
+
 Current business:
 
 - **No open bill and no ballot.** Acts 35 (Self-Repair and Institutional Liveness) and 36 (Knowledge Offices Ordinary Rules) were enacted 2026-12-06; `government/bills.py open` is empty.
