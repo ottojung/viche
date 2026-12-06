@@ -40,7 +40,12 @@ import time
 TOWN = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
 STATE = pathlib.Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state"))
 ROOT = STATE / "parliament" / "daily"
-SUMMONED = TOWN / "records" / "SUMMONED.txt"
+# Durable state is authoritative; historical Git paths remain readable and are
+# never deleted (canonical-checkout principle). See issue 4s1dSoNf5DiizRZ1xXpo4u-cannula.
+SUMMONED = STATE / "SUMMONED.txt"
+SUMMONED_LEGACY = TOWN / "records" / "SUMMONED.txt"
+SUMMONS = STATE / "summons"
+SUMMONS_LEGACY = TOWN / "records" / "summons"
 MARKER = "<!-- daily-plenary -->"
 WINDOW_SECONDS = 6 * 3600
 
@@ -73,14 +78,37 @@ def seat_ids():
 
 
 def summoned_ids():
-    if not SUMMONED.is_file():
-        return []
-    return [line.strip() for line in SUMMONED.read_text().splitlines() if line.strip()]
+    # State is authoritative, but a Clerk may still have written the historical
+    # Git path by hand; read both and preserve that entry rather than dropping it.
+    ids = []
+    for path in (SUMMONED, SUMMONED_LEGACY):
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
+            seat = line.strip()
+            if seat and seat not in ids:
+                ids.append(seat)
+    return ids
+
+
+def summons_path(seat):
+    path = SUMMONS / (seat + ".md")
+    if not path.exists():
+        legacy = SUMMONS_LEGACY / (seat + ".md")
+        if legacy.is_file():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(legacy.read_text())
+    return path
 
 
 def write_summoned(ids):
-    SUMMONED.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write(SUMMONED, "".join(i + "\n" for i in ids))
+    text = "".join(i + "\n" for i in ids)
+    atomic_write(SUMMONED, text)
+    # The Founder-controlled bootstrap (constitution/boot.sh) still decides
+    # which non-Clerk seats to dispatch by grepping $town/records/SUMMONED.txt.
+    # Until that bootstrap reads durable state, keep a compatibility mirror so a
+    # real summons still dispatches; state remains the read source above.
+    atomic_write(SUMMONED_LEGACY, text)
 
 
 def record_path(day):
@@ -183,11 +211,11 @@ def convene(current):
     atomic_write(agenda, "\n".join(lines))
     added = []
     if business:
-        summons_dir = TOWN / "records" / "summons"
+        summons_dir = SUMMONS
         summons_dir.mkdir(parents=True, exist_ok=True)
         existing = summoned_ids()
         for seat in business:
-            file = summons_dir / (seat + ".md")
+            file = summons_path(seat)
             if not file.exists() or file.stat().st_size == 0 or MARKER in file.read_text():
                 atomic_write(file, "%s\n# Daily plenary sitting %s for seat %s\n\n"
                                    "Your ballot is owed on: %s.\nThe agenda is %s.\n"

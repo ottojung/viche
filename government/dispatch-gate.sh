@@ -74,6 +74,20 @@ case "$cmd" in
     git -C "$1" ls-tree -r HEAD -- government records/bills records/ballots \
       records/judiciary records/proceed records/summons records/SUMMONED.txt \
       2>/dev/null || date +%s
+    # Summons/SUMMONED now live in durable state (canonical-checkout principle),
+    # which Git cannot see; hash them so a real summons still wakes the Clerk.
+    st=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+    if [ -d "$st/summons" ]; then
+      for f in "$st"/summons/*.md; do
+        [ -f "$f" ] || continue
+        printf 'summons %s ' "${f##*/}"
+        cksum < "$f"
+      done
+    fi
+    if [ -f "$st/SUMMONED.txt" ]; then
+      printf 'SUMMONED '
+      cksum < "$st/SUMMONED.txt"
+    fi
     ;;
   check|commit)
     [ "$#" -ge 1 ] || exit 2

@@ -17,7 +17,7 @@ export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
 no() { if grep -q "$@"; then echo "unexpected match: $*" >&2; exit 1; fi; }
 ds() { python3 "$repo/government/daily-sitting.py" "$@"; }
 at() { date -u -d "$1" +%s; }
-summoned=$d/town/records/SUMMONED.txt
+summoned=$d/state/SUMMONED.txt
 record() { cat "$d/state/parliament/daily/$1.json"; }
 
 # Before inauguration nothing happens.
@@ -39,12 +39,15 @@ printf 'vote\n' > "$d/town/records/ballots/B2-vote-instructions.md"
 printf '# DRAFT — B3\n' > "$d/town/records/bills/B3.md"
 # The Clerk had already summoned seat 3 for specific work.
 printf 'c1a00003\n' > "$summoned"
-mkdir -p "$d/town/records/summons"
-printf 'Specific assignment from the Clerk.\n' > "$d/town/records/summons/c1a00003.md"
+mkdir -p "$d/state/summons"
+printf 'Specific assignment from the Clerk.\n' > "$d/state/summons/c1a00003.md"
 
 # Sitting: the eight non-Clerk seats that owe a ballot (all but seat 4).
 VICHE_DAILY_NOW=$(at 2026-11-16T17:00:00Z) ds run 2>/dev/null
 test "$(wc -l < "$summoned")" -eq 8
+# The Founder-controlled bootstrap still greps the legacy town file to decide
+# dispatch, so the durable state list must be mirrored there too.
+test "$(cat "$d/town/records/SUMMONED.txt")" = "$(cat "$summoned")"
 no '^c1a00001$' "$summoned"
 no '^c1a00004$' "$summoned"
 agenda=$d/state/parliament/daily/plenary-agenda.md
@@ -53,9 +56,9 @@ no 'B2' "$agenda"
 no 'B3' "$agenda"
 grep -q 'propose-delivery.sh --office' "$agenda"
 no 'Then stop' "$agenda"
-grep -q 'daily-plenary' "$d/town/records/summons/c1a00002.md"
-grep -q 'Your ballot is owed on: B1' "$d/town/records/summons/c1a00002.md"
-grep -q '^Specific assignment from the Clerk.$' "$d/town/records/summons/c1a00003.md"
+grep -q 'daily-plenary' "$d/state/summons/c1a00002.md"
+grep -q 'Your ballot is owed on: B1' "$d/state/summons/c1a00002.md"
+grep -q '^Specific assignment from the Clerk.$' "$d/state/summons/c1a00003.md"
 record 2026-11-16 | jq -e '.convened == true and (.added | length) == 7 and .clerk == "c1a00001"
   and .bills_listed == ["B1"] and .owed.c1a00002 == ["B1"]' >/dev/null
 
