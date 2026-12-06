@@ -7,11 +7,13 @@ Two bills are on `main` as drafts, revised after the non-sponsor reviews:
 
 | Bill | Exact SHA-256 | Response | Assumptions |
 |---|---|---|---|
-| `self-repair-and-institutional-liveness-act` | `5eb3084a7fc696e72624e3c9b5c00d8e44cc7be70ded6272ce00455c559aad63` | `records/sponsor-responses/self-repair-and-institutional-liveness-act-c1a00001.md` | `records/assumptions/self-repair-and-institutional-liveness-act.md` |
-| `knowledge-offices-ordinary-rules-act` | `4560d042cdabb7298753db94ec8f109c0616f98b9c0f080eedbac98b0092659e` | `records/sponsor-responses/knowledge-offices-ordinary-rules-act-c1a00001.md` | `records/assumptions/knowledge-offices-ordinary-rules-act.md` |
+| `self-repair-and-institutional-liveness-act` | `e89b0f2a845e546b2bcbaba56b9505c9e63a68b2011f06b376c50280247a4359` | `records/sponsor-responses/self-repair-and-institutional-liveness-act-c1a00001.md` | `records/assumptions/self-repair-and-institutional-liveness-act.md` |
+| `knowledge-offices-ordinary-rules-act` | `e89fa0d0db2ac4fc0d076498fa9530c0bc1e21003f196d35f25939dd3730bc1e` | `records/sponsor-responses/knowledge-offices-ordinary-rules-act-c1a00001.md` | `records/assumptions/knowledge-offices-ordinary-rules-act.md` |
 
 **Founder deadlines:** self-repair codification 2026-12-06T18:38Z; Act 34 ordinary-rules amendment 2026-12-06T20:24Z.
-**Summoned:** `c1a00005` (delta re-review of the exact SHAs), `c1a00007` (legality and repeal draft), `c1a0000b` (independent acceptance evidence). Assignments are in `records/summons/`.
+**Summoned:** `c1a00005` (delta re-review of the exact SHAs), `c1a00007` (delta legality check), `c1a0000b` (independent acceptance evidence). Assignments are in `records/summons/`.
+
+**Reviews already received:** `records/redteam/self-repair-and-institutional-liveness-act-c1a00005.md`, `records/redteam/knowledge-offices-ordinary-rules-act-c1a00005.md`, `records/reviews/self-repair-act-legality-c1a00007-20261206.md`, `records/reviews/act34-ordinary-rules-amendment-c1a00007-20261206.md`. Their amendments are adopted in the third text; the addenda in the sponsor responses record the dispositions.
 **Act 22:** `predict-gate.sh` returns PASS (`not_exercised`) for both; they are outside the pilot subset.
 
 ## Next falsifiable actions (in order)
