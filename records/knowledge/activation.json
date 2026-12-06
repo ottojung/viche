@@ -24,64 +24,64 @@
     "foresight": {
       "authorized_by": "act:34:foresight",
       "enabled": true,
-      "expires_at": 1799432516,
-      "not_before": 1795560059,
+      "expires_at": 1800325440,
+      "not_before": 1796534728,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
-        "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
+        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
+        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
       },
-      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
+      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
       "permit_ref": "records/knowledge/permits/foresight.json",
-      "permit_sha256": "7686ecc99716eef918e746ecd899d196b816f08d99912093e16de4e38de401dd",
+      "permit_sha256": "21006a9d6f4e6ef52eec2bcbe0fe4f94ae8aa4eebd66734e90b9fe20a8d8850e",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
     "spying": {
       "authorized_by": "act:34:spying",
       "enabled": true,
-      "expires_at": 1799432516,
-      "not_before": 1795560059,
+      "expires_at": 1800325440,
+      "not_before": 1796534728,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
-        "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
+        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
+        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
       },
-      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
+      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
       "permit_ref": "records/knowledge/permits/spying.json",
-      "permit_sha256": "c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
+      "permit_sha256": "2a533812303c3544b9ed7ab1b218f343fd178f8e154e9d818946c916d50dd75b",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
     "statistics": {
       "authorized_by": "act:34:statistics",
       "enabled": true,
-      "expires_at": 1799432516,
-      "not_before": 1795560059,
+      "expires_at": 1800325440,
+      "not_before": 1796534728,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
-        "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
+        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
+        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
       },
-      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
+      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
       "permit_ref": "records/knowledge/permits/statistics.json",
-      "permit_sha256": "0b6354ecd0b045f3c9fd5615cf3d6e354fb4428d7ae4526b4e87750423a0ffa3",
+      "permit_sha256": "f822e908d2c99fd6442c2ae563224603921059d05be7178c32d276a2ac9038c7",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
     "strategy": {
       "authorized_by": "act:34:strategy",
       "enabled": true,
-      "expires_at": 1799432516,
-      "not_before": 1795560059,
+      "expires_at": 1800325440,
+      "not_before": 1796534728,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "bpzNUUt9izRYOOcONcTy9K-implicate",
-        "officer_agent_id": "FxkZWjmZ1T5WXbO0h55tME-lightly"
+        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
+        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
       },
-      "permit_origin_commit": "296185230b519aa5f135daf6ff7c602cb06373f8",
+      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
       "permit_ref": "records/knowledge/permits/strategy.json",
-      "permit_sha256": "5479f28ea2f7fb3aad437523466e10572fc8f4e84e34e2607c31cc99ccd9c783",
+      "permit_sha256": "66f445254f7874202b5166f162fabf4781d6df7a7f1ea46322cdc5107557acb6",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     }
