@@ -76,6 +76,16 @@ fi
 VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" resolve --id bill-registration-1 --outcome true --resolver clerk --evidence fixture#1 --evidence-at 90000
 VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" resolve --id bill-registration-2 --outcome false --resolver clerk --evidence fixture#2 --evidence-at 90000
 python3 "$root/government/predict-scorer.py" --now 90001 >/dev/null
+# Regenerating with a different clock but unchanged ledger content must not
+# rewrite the derived report: a timestamp-only rewrite dirties the canonical
+# checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
+cp "$tmp/calibration.json" "$tmp/calibration.before"
+python3 "$root/government/predict-scorer.py" --now 90002 >/dev/null
+if ! cmp -s "$tmp/calibration.before" "$tmp/calibration.json"; then
+    echo 'calibration was rewritten although only the generation timestamp changed' >&2
+    exit 1
+fi
+rm -f "$tmp/calibration.before"
 python3 - "$tmp/calibration.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1]))

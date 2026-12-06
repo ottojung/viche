@@ -427,10 +427,28 @@ def main() -> int:
             "descriptive of past accuracy, not a guarantee of future accuracy",
         ],
     }
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_p.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\n")
-    tmp.replace(out_p)
+    text = json.dumps(payload, sort_keys=True, indent=2) + "\n"
+    # Act 22 §3.3 regenerates this derived report every cycle. Do not rewrite it
+    # when only the generation timestamp differs: an otherwise-identical report
+    # must not dirty the canonical checkout (Founder issue
+    # 4s1dSoNf5DiizRZ1xXpo4u-cannula). Keep the existing file, and its
+    # timestamp, until the substantive content actually changes.
+    same = False
+    try:
+        old = json.loads(out_p.read_text())
+    except (OSError, ValueError):
+        old = None
+    if isinstance(old, dict):
+        new = json.loads(text)
+        for key in ("generated_at", "generated_iso"):
+            old.pop(key, None)
+            new.pop(key, None)
+        same = old == new
+    if not same:
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out_p.with_suffix(".json.tmp")
+        tmp.write_text(text)
+        tmp.replace(out_p)
     print("predict-scorer: %d registered, %d scored, coverage=%s, Brier=%s, skill(base)=%s"
           % (len(registered), n_scored, payload["coverage"],
              payload["brier"]["aggregate"], payload["baselines"]["base_rate"]["skill_vs_ledger"]))
