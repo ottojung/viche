@@ -309,6 +309,28 @@ mv "$d/without-low" "$VICHE_ANTONINA_CONFIG"
 $eco refresh --probe-limit 0 | jq -e '.changed == true' >/dev/null
 jq -e 'all(.models[]; .variant == "low")' "$VICHE_ANTONINA_CONFIG" >/dev/null
 
+# Explicit operator retirement is the only policy input that removes an
+# authorized model, and it needs a recorded reason and authorization.
+printf '{"models":[{"model":"opencode/alpha-free","comment":"free","variant":"low"},{"model":"opencode/beta-free","comment":"free","variant":"low"}]}\n' > "$VICHE_ANTONINA_CONFIG"
+printf '{"retire":[{"model":"opencode/beta-free","reason":"permanently cannot serve the mandatory low variant","authorized_by":"P-1796545506-1e43"}]}\n' > "$d/state/economy/model-policy.json"
+VICHE_ECONOMY_NOW=1794838000 $eco refresh --probe-limit 0 >/dev/null
+case ",$(order)," in *',opencode/beta-free,'*) echo 'retired model still configured' >&2; exit 1 ;; esac
+case ",$(order)," in *',opencode/alpha-free,'*) : ;; *) echo 'retire removed an unnamed model' >&2; exit 1 ;; esac
+jq -e '[.dropped[] | select(.model == "opencode/beta-free" and (.why | startswith("retired by explicit operator decision")))] | length == 1' "$r" >/dev/null
+# An entry without a recorded authorization is ignored, not acted on.
+printf '{"retire":[{"model":"opencode/alpha-free","reason":"no authorization recorded"}]}\n' > "$d/state/economy/model-policy.json"
+VICHE_ECONOMY_NOW=1794838000 $eco refresh --probe-limit 0 >/dev/null
+case ",$(order)," in *',opencode/alpha-free,'*) : ;; *) echo 'unauthenticated retire removed a model' >&2; exit 1 ;; esac
+# Retiring every configured model is refused; the ladder is never left empty.
+printf '{"models":[{"model":"opencode/alpha-free","comment":"free","variant":"low"},{"model":"opencode/beta-free","comment":"free","variant":"low"}]}\n' > "$VICHE_ANTONINA_CONFIG"
+printf '{"retire":[{"model":"opencode/alpha-free","reason":"x","authorized_by":"P-test"},{"model":"opencode/beta-free","reason":"x","authorized_by":"P-test"}]}\n' > "$d/state/economy/model-policy.json"
+snapshot=$(cat "$VICHE_ANTONINA_CONFIG")
+printf 'opencode/alpha-free\nopencode/beta-free\nopenai/gpt-6\nopenai/gpt-6-luna\nanthropic/claude-x\nopencode-go/glm-contributor\n' > "$d/retire-cat.txt"
+rc=0; VICHE_OPENCODE_MODELS="$d/retire-cat.txt" VICHE_ECONOMY_NOW=1794838000 $eco refresh --probe-limit 0 2>/dev/null || rc=$?
+test "$rc" -ne 0
+test "$(cat "$VICHE_ANTONINA_CONFIG")" = "$snapshot"
+printf '{}\n' > "$d/state/economy/model-policy.json"
+
 # Writer invariant: only Economy writes the global ladder; the Act34 wrapper pins an isolated dir.
 for f in "$repo"/government/*; do
   [ -f "$f" ] || continue

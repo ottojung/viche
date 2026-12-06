@@ -354,7 +354,20 @@ def policy():
         if isinstance(item, dict) and item.get("model"):
             if int(item.get("until", 0)) > now():
                 exclude[item["model"]] = item
-    return {"exclude": exclude, "prefer": [m for m in data.get("prefer", []) if isinstance(m, str)]}
+    # Explicit operator retirement is the ONLY policy input that may remove a
+    # configured model. It is not health evidence and has no expiry: a model
+    # that permanently cannot serve the mandatory low variant stays out until
+    # the operator reverses the decision. An entry without a model and a
+    # recorded authorization is ignored.
+    retire = {}
+    for item in data.get("retire", []):
+        if (isinstance(item, dict) and isinstance(item.get("model"), str)
+                and str(item.get("reason", "")).strip()
+                and str(item.get("authorized_by", "")).strip()):
+            retire[item["model"]] = item
+    return {"exclude": exclude,
+            "prefer": [m for m in data.get("prefer", []) if isinstance(m, str)],
+            "retire": retire}
 
 
 def plan_order(cfg, catalogue_ids, probes, pol, current):
@@ -368,12 +381,19 @@ def plan_order(cfg, catalogue_ids, probes, pol, current):
     wanted = {0: [], 1: [], 2: [], 3: []}
     dropped = []
     seen = set()
+    retired = pol.get("retire", {})
 
     def consider(model, grandfathered):
         if model in seen:
             return
         seen.add(model)
         tier = tier_of(model)
+        # An explicit operator retirement is the only thing that may remove a
+        # configured model, and it also keeps the model from being re-added.
+        if model in retired:
+            dropped.append((model, "retired by explicit operator decision: "
+                            + str(retired[model].get("reason", ""))))
+            return
         # Authorization is durable. Discovery, failed probes, temporary policy
         # and capacity limits may never remove any configured model.
         if grandfathered:
@@ -430,7 +450,7 @@ def violations(models):
     return [(models[i], models[i + 1]) for i in range(len(models) - 1) if tiers[i] > tiers[i + 1]]
 
 
-def apply_order(cfg, final, probes, dropped, current):
+def apply_order(cfg, final, probes, dropped, current, retired=None):
     repaired = repair_entries(cfg["models"])
     problems = config_problems(repaired)
     if problems:
@@ -447,7 +467,7 @@ def apply_order(cfg, final, probes, dropped, current):
         new_entries.append({**entry, "variant": "low"})
     updated = dict(cfg)
     updated["models"] = new_entries
-    if not set(existing).issubset(final):
+    if not set(existing).issubset(set(final) | set(retired or ())):
         raise SystemExit("Refusing to revoke an authorized model")
     # Validate a candidate outside the live configuration. A failed or hung
     # validator must never transiently publish a candidate or restore stale bytes.
@@ -656,7 +676,8 @@ def refresh(args):
         return 1
     models, new_free, gone = update_catalogue(ids, current)
     pol = policy()
-    free_candidates = [m for m in ids if tier_of(m) == 0 and m not in pol["exclude"]]
+    free_candidates = [m for m in ids if tier_of(m) == 0
+                       and m not in pol["exclude"] and m not in pol["retire"]]
     probes, ran = run_probes(free_candidates, args.probe_limit, current,
                               (entry_model(e) for e in cfg["models"]))
     before, final, dropped = plan_order(cfg, ids, probes, pol, current)
@@ -665,7 +686,7 @@ def refresh(args):
                or any(not isinstance(e, dict) or e.get("variant") != "low" for e in repaired))
     backup = None
     if changed and not args.no_apply:
-        backup = apply_order(cfg, final, probes, dropped, current)
+        backup = apply_order(cfg, final, probes, dropped, current, pol.get("retire", {}))
     report = build_report(before if args.no_apply else final, before, dropped, new_free, ran, changed and not args.no_apply, backup, current, ids)
     if args.no_apply:
         report["proposed_order"] = final
