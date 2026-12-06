@@ -159,7 +159,10 @@ def terminal(rec):
             and not rec.get("intent") and not rec.get("queued_lease"))
 
 
-def compact(path):
+def compact(path, deadline=None):
+    def in_budget():
+        return deadline is None or time.monotonic() < deadline
+
     path = path.resolve()
     root = Path(config.GAPS_DIR).resolve()
     gap = path.relative_to(root).parts[0]
@@ -170,6 +173,8 @@ def compact(path):
     with staff.staffing_lock(), gap_lock(gap):
         if marker.exists():
             return "already"
+        if not in_budget():
+            return "time_budget"
         if not terminal(state.load(gap)) or not assignment.binding(path):
             return "active_or_unbound"
         if not idle(path):
@@ -183,6 +188,8 @@ def compact(path):
             return "unusual_index"
         base = git(path, "rev-parse", "HEAD").decode().strip()
         git(path, "cat-file", "-e", base + "^{commit}")
+        if not in_budget():
+            return "time_budget"
         before = size_kib(path)
         old = signature(path)
         removable = [name[2:] for name in names(flags)
@@ -203,9 +210,13 @@ def compact(path):
         if archive_limit + 512 * 1024**2 > shutil.disk_usage(path).free:
             return "insufficient_archive_space"
         archive = path.parent / "storage-delta.tar.gz"
+        if not in_budget():
+            return "time_budget"
         backup(path, archive, old[1])
         if not idle(path):
             return "in_use"
+        if not in_budget():
+            return "time_budget"
         git(path, "sparse-checkout", "set", "--no-cone", "/*", "!/" + OUT + "/")
         if signature(path) != old:
             git(path, "sparse-checkout", "disable")
@@ -442,8 +453,9 @@ def pressure_turn(scan_limit=512, seconds=35):
         except BlockingIOError:
             counts["busy"] += 1
             return finish("busy")
-        except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain):
+        except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain) as exc:
             counts["error"] += 1
+            counts["error:" + type(exc).__name__] += 1
             position.update(gap=gap,path=None)
     return finish("complete")
 
@@ -458,18 +470,22 @@ def record_pressure(result, before, after):
     state.atomic_write(str(path),"\n".join([*previous,json.dumps(row,sort_keys=True)])+"\n")
 
 
-def sweep(limit=3):
+def sweep(limit=3, seconds=120):
     root = Path(config.GAPS_DIR).resolve()
     paths = sorted(p for pattern in ("*/attempts/*/workers/*/path", "*/attempts/*/path", "*/path")
                    for p in root.glob(pattern) if (p / ".git").is_file())
     counts = collections.Counter()
     saved = 0
+    deadline = time.monotonic() + seconds
     for path in paths:
+        if time.monotonic() >= deadline:
+            counts["time_budget"] += 1
+            break
         gap = path.relative_to(root).parts[0]
         if not terminal(state.load(gap)) or (path.parent / "storage-compact.json").exists():
             continue
         try:
-            result = compact(path)
+            result = compact(path, deadline=deadline)
             if isinstance(result, int):
                 counts["compacted"] += 1
                 saved += result
@@ -483,6 +499,7 @@ def sweep(limit=3):
             break
         except (OSError, ValueError, subprocess.SubprocessError, backend.Uncertain) as exc:
             counts["error"] += 1
+            counts["error:" + type(exc).__name__] += 1
             print("deferred", path.relative_to(root), type(exc).__name__, flush=True)
     return {"counts": dict(counts), "saved_kib": saved}
 

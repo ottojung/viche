@@ -34,6 +34,25 @@ class Retention(unittest.TestCase):
             self.assertEqual([p.parent.name for p in seen],["b","c"])
             self.assertEqual(result["cursor"],{"gap":"L-meta-1","path":None})
 
+    def test_sweep_respects_deadline(self):
+        with tempfile.TemporaryDirectory() as d:
+            gaps = Path(d) / "gaps"
+            for i in range(5):
+                path = gaps / f"L-meta-{i}" / "attempts" / "a" / "path"
+                path.mkdir(parents=True)
+                (path / ".git").write_text("fixture")
+            calls = []
+            clock = iter(range(100))
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(retention, "terminal", return_value=True), \
+                 patch.object(retention.state, "load", return_value={}), \
+                 patch.object(retention, "compact",
+                              side_effect=lambda p, deadline=None: calls.append(p) or "in_use"), \
+                 patch.object(retention.time, "monotonic", side_effect=lambda: next(clock)):
+                result = retention.sweep(seconds=2)
+            self.assertEqual(result["counts"].get("time_budget"), 1)
+            self.assertLess(len(calls), 5)
+
     def test_generated_file_allowlist(self):
         base=Path("/fixture/build")
         self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))
