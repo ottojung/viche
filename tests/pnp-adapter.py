@@ -30,8 +30,23 @@ def git_cat(path, revision="refs/remotes/upstream/main"):
     )
 
 
-def mirror_available():
-    return Path(MIRROR).exists()
+def mirror_has(path, revision="refs/remotes/upstream/main"):
+    """True only when the mirror actually holds PATH at REVISION.
+
+    The mirror can exist while lagging upstream (its refresh is best-effort).
+    Skipping on mere directory existence turns a stale mirror into a hard test
+    error instead of the intended 'upstream mirror unavailable' skip.
+    """
+    if not Path(MIRROR).exists():
+        return False
+    try:
+        subprocess.check_output(
+            ["git", "--git-dir=" + MIRROR, "cat-file", "-e", f"{revision}:{path}"],
+            stderr=subprocess.DEVNULL,
+        )
+        return True
+    except (subprocess.CalledProcessError, OSError):
+        return False
 
 
 class AdapterClosureTests(unittest.TestCase):
@@ -70,7 +85,7 @@ theorem PEqualNP.Outside.L_meta_9 : True := by
         self.assertIn("base", names)
         self.assertNotIn("unused", names)
 
-    @unittest.skipUnless(mirror_available(), "upstream mirror unavailable")
+    @unittest.skipUnless(mirror_has("lean/PEqualNP/Outside/L_meta_2455.lean"), "upstream mirror unavailable")
     def test_closure_on_l_meta_2455(self):
         src = git_cat("lean/PEqualNP/Outside/L_meta_2455.lean")
         model = parse_source(src)
@@ -100,7 +115,7 @@ class AdapterAdaptTests(unittest.TestCase):
         d=detect_and_adapt(None,gap,source_text=src)
         self.assertTrue(d[0].ok,d[0].error)
 
-    @unittest.skipUnless(mirror_available(), "upstream mirror unavailable")
+    @unittest.skipUnless(mirror_has("lean/PEqualNP/Outside/L_meta_1152.lean"), "upstream mirror unavailable")
     def test_adapt_l_meta_1152_to_self(self):
         src = git_cat("lean/PEqualNP/Outside/L_meta_1152.lean")
         gap = {
@@ -114,7 +129,7 @@ class AdapterAdaptTests(unittest.TestCase):
         self.assertTrue(r.ok, r.details)
         self.assertEqual(r.details["sha256"], validate.validate(gap, r.candidate.encode("utf-8")))
 
-    @unittest.skipUnless(mirror_available(), "upstream mirror unavailable")
+    @unittest.skipUnless(mirror_has("lean/PEqualNP/Outside/L_meta_1152.lean"), "upstream mirror unavailable")
     def test_adapt_l_meta_1152_to_new_module(self):
         src = git_cat("lean/PEqualNP/Outside/L_meta_1152.lean")
         gap = {
@@ -132,7 +147,11 @@ class AdapterAdaptTests(unittest.TestCase):
 
 
 class AdapterDetectTests(unittest.TestCase):
-    @unittest.skipUnless(mirror_available(), "upstream mirror unavailable")
+    @unittest.skipUnless(
+        mirror_has("lean/PEqualNP/Outside/L_meta_2455.lean")
+        and mirror_has("lean/PEqualNP/Outside/L_meta_2457.lean"),
+        "upstream mirror unavailable",
+    )
     def test_detect_family_2455_to_2457(self):
         # Index the two family members in a temp corpus DB.
         db = sqlite3.connect(":memory:")
