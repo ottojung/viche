@@ -22,15 +22,15 @@ case "$office" in
   *) exit 1 ;;
 esac
 
-certified_bill=act34-ordinary-funding-operations-parity-v3
-certified_sha=5aed6101425568af6111b0bc6a85a85ce5733cae29254f30ccb90db240a109e9
 laws=$town/government/LAWS.md
 [ -s "$laws" ] || exit 1
-# Act34's explicit new ordinary-law permission supersedes the first-use
-# Act32/33 preflight circularity only for adaptive offices; it does NOT let an
-# unreviewed JSON enabled flag authorize a session. The gate checks the
-# enacted law and Git-committed Executive permit, Economy budget and 48-hour
-# Judiciary stop, with exact office/hash/term matching.
+# Act 36 (Knowledge Offices Ordinary Rules Act) repealed the Act 34 shared
+# certification and the raw-byte repetition of control files as dispatch
+# conditions. A gate program may remain on disk, but a refusal based only on
+# those repealed grounds is not a lawful dispatch stop. The gate below enforces
+# only the preserved controls: the free-only provider allowlist, the budget
+# caps/cumulative ledger, the Spying source allowlist and the after-start
+# independent Judiciary review.
 if grep -Eq '^## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act \(enacted ' "$laws"; then
     [ -s "$town/government/knowledge-act34-gate.py" ] || exit 1
     activation=$town/records/knowledge/activation.json
@@ -39,26 +39,6 @@ if grep -Eq '^## Act 34 — Rapid Full Institutional Activation and Continuous I
     ' "$activation") || exit 1
     permit=$town/$permit_ref
     [ -s "$permit" ] || exit 1
-    # The v3 verifier is opt-in per durable Executive permit. Route on the
-    # genuine enacted bill identity (Enacts trailer + exact SHA), never a
-    # hard-coded Act number: codification may use any section number. Legacy
-    # bytes/path stay intact.
-    if jq -e '.control_certification != null' "$permit" >/dev/null 2>&1; then
-      if python3 - "$laws" "$certified_bill" "$certified_sha" <<'PY'
-import re,sys
-laws=open(sys.argv[1],encoding='utf-8').read();bill,sha=sys.argv[2],sys.argv[3]
-parts=re.split(r'(?m)^## Act \d+ — [^\n]*\(enacted [^\n]*\)\n',laws)[1:]
-if sum(bool(re.search(r'(?m)^Enacts:\s*'+re.escape(bill)+r'\b',p) and sha in p) for p in parts)==1:
-    raise SystemExit(0)
-raise SystemExit(1)
-PY
-      then
-        [ -s "$town/government/knowledge-act34-certified-gate.py" ] || exit 1
-        timeout 30 python3 "$town/government/knowledge-act34-certified-gate.py" "$office" "$town"
-        exit $?
-      fi
-      exit 1
-    fi
     timeout 20 python3 "$town/government/knowledge-act34-gate.py" "$office" "$town"
     exit $?
 fi

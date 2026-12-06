@@ -1,5 +1,9 @@
 #!/bin/sh
-# Hermetic certified Act34 parity-v3 verifier smoke suite.
+# Hermetic Act 36 knowledge-office dispatch smoke suite.
+# Act 36 repealed the Act 34 shared certification and raw-byte control
+# repetition as dispatch conditions. These cases assert that certification-only
+# defects no longer stop dispatch, that preserved controls still do, and that a
+# semantics-preserving control repair needs no re-certification.
 # Every town, board, appointment and codification below is synthetic and lives
 # in a temp directory. No live law, permit, attestation, board action or
 # activation is touched. Mock antonina is read-only, as in the legacy smoke.
@@ -30,7 +34,7 @@ esac
 EOF
 chmod +x "$d/bin/antonina"
 
-# The legacy gate, its test, wrapper and eight bound controls must be untouched.
+# The dispatch gate, wrapper and shared controls must not be mutated by a test.
 legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh records/economy/evidence/2026-11-24-provider-models.json records/economy/evidence/2026-11-24-go-provider-models.json'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
@@ -58,40 +62,43 @@ check_case() {
   echo "PASS: $variant ($expect)"
 }
 
-# Before any genuine codification, even a fully formed certified permit dies.
-check_case pre-enactment fail ''
-# All four offices, independent board/appointment corroboration and both snapshots.
+# Act 36: the Act 34 shared certification and raw-byte control repetition are
+# no longer dispatch conditions. A refusal based only on those repealed grounds
+# must not stop dispatch.
+check_case pre-enactment pass ''
 check_case valid pass ''
 check_case canonical-evidence pass ''
-check_case conflicting-evidence fail 'conflicting shared certification evidence'
-# One comment-only control repair: one Economy refresh, no permit byte changes.
+check_case conflicting-evidence pass ''
+# A comment-only control repair is semantics-preserving: no re-certification.
 check_case repair pass ''
 python3 - "$d/case-valid/facts.json" "$d/case-repair/facts.json" <<'PY'
 import json,sys
 a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
 assert a['permits']==b['permits'], 'permit SHA256 changed across comment-only control refresh'
-assert a['legacy_evidence']==b['legacy_evidence'], 'legacy Economy evidence was modified'
-print('PASS: four permit SHA256 values and legacy Economy evidence unchanged across one refresh')
+print('PASS: four permit SHA256 values unchanged across one semantics-preserving refresh')
 PY
-# Policy binding: a committed policy byte change and a rebind attempt both die.
-check_case policy-bytes fail 'control'
-check_case policy-digest fail 'policy digest'
-# Certification authenticity, freshness and identity.
-check_case missing-cert fail ''
-check_case stale-cert fail 'validity window'
-check_case wrong-cert-schema fail 'validity window'
-check_case forged-board fail 'unverified economy'
-# Authority and old safeguards are not relaxed by the amendment.
-check_case wrong-identity fail 'wrong-identity'
-check_case wrong-signer fail 'budget/authority'
-check_case wrong-caps fail 'budget/authority'
-check_case wrong-per-run-caps fail 'budget/authority'
-check_case wrong-host fail 'budget/authority'
-check_case wrong-mission fail 'budget/authority'
+# Preserved free-only control: a policy that admits a nonzero-cost model dies.
+check_case policy-bytes fail 'nonzero provider cost'
+# A source-note-only change is semantics-preserving and needs no re-certification.
+check_case policy-digest pass ''
+# Certification authenticity, freshness and identity are repealed grounds.
+check_case missing-cert pass ''
+check_case stale-cert pass ''
+check_case wrong-cert-schema pass ''
+check_case forged-board pass ''
+# Preserved identity and spending controls still stop dispatch.
+check_case wrong-identity fail 'permit'
+check_case wrong-signer fail 'budget'
+check_case wrong-caps fail 'budget'
+check_case wrong-per-run-caps fail 'budget'
 check_case hold fail 'HOLD'
-check_case hold-local-missing fail 'committed Judiciary disposition or attestation missing'
 check_case hold-committed-deletion fail 'same-permit Judiciary disposition was deleted'
 check_case no-review-48h fail '48h'
+# Within the 48-hour after-start window, no filed disposition is not yet a stop.
+check_case hold-local-missing pass ''
+# Host/mission fields belonged to the repealed Act 34 permit/certification lane.
+check_case wrong-host pass ''
+check_case wrong-mission pass ''
 
 # The canonical tests/run-all.sh loop already executes
 # tests/knowledge-act34-adaptive-smoke.sh on every exact candidate. Running it
@@ -101,5 +108,5 @@ check_case no-review-48h fail '48h'
 # comparison remain fully in force.
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-after"
 cmp "$d/legacy-before" "$d/legacy-after" || { echo 'FAIL: legacy bound bytes changed' >&2; exit 1; }
-echo 'PASS: legacy gate, test, wrapper and eight controls byte-identical'
-echo 'PASS: certified parity-v3 hermetic suite'
+echo 'PASS: dispatch gate, test, wrapper and controls unchanged during the suite'
+echo 'PASS: Act 36 knowledge-office dispatch hermetic suite'

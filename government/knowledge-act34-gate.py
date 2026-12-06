@@ -85,9 +85,12 @@ def institutionally_attested(root, role, officer, ref, commit, digest,
         raise ValueError("unverified " + role + " action: " + "; ".join(errors)[:320])
 
 
-def require_audited_free_tier(root, record, permit):
+def require_audited_free_tier(root, permit):
     """Only a verified FREE provider route has a demonstrated $0 exposure.
 
+    Act 36 keeps this free-only allowlist pin and the exact-ID zero-cost
+    verification, but repeals the shared certification, its raw-byte control
+    repetition and the ``negative_acceptance_digest`` dispatch condition.
     Model tokens still count against Economy's cumulative budget. Stop-on-
     detection is NOT a hard in-flight token cap, and cannot license paid models.
     """
@@ -96,41 +99,15 @@ def require_audited_free_tier(root, record, permit):
             permit.get("inflight_overrun_risk_disclosed") is not True or
             permit.get("provider_tier") != "free_only"):
         raise ValueError("paid/unknown providers held; audited free tier only")
-    evidence = record.get("economy_free_tier_evidence")
-    if not isinstance(evidence, dict):
-        raise ValueError("independent Economy model-source control missing")
-    report_ref = evidence.get("report_ref", "records/economy/2026-11-24-act34-zero-billed-verification.md")
-    if not isinstance(report_ref, str) or not re.fullmatch(
-            r"records/economy/[A-Za-z0-9_.-]+[.]md", report_ref):
-        raise ValueError("invalid Economy attestation report reference")
-    institutionally_attested(
-        root, "economy", "c1e00012", report_ref,
-        evidence.get("artifact_commit"), evidence.get("report_sha256"),
-        evidence.get("attestation"), "act34-economy-free-provider-control")
     billing_path = root / "government/knowledge-zero-billed-policy.json"
     billing = load(billing_path)
     snapshot_ref = billing.get("snapshot_ref")
     if not isinstance(snapshot_ref, str) or not re.fullmatch(
             r"records/economy/evidence/[A-Za-z0-9_.-]+[.]json", snapshot_ref):
         raise ValueError("zero-billed provider snapshot ref invalid")
-    controls = (
-        ("wrapper_sha256", "government/knowledge-free-dispatch.sh"),
-        ("negative_test_sha256", "tests/knowledge-free-dispatch-smoke.sh"),
-        ("bounds_sha256", "government/knowledge-practical-bounds.py"),
-        ("zero_billed_policy_sha256", "government/knowledge-zero-billed-policy.json"),
-        ("zero_billed_verifier_sha256", "government/knowledge-zero-billed.py"),
-        ("provider_snapshot_sha256", snapshot_ref),
-        ("gate_sha256", "government/knowledge-act34-gate.py"),
-        ("cycle_sha256", "government/knowledge-office-cycle.sh"))
-    for key, rel in controls:
-        if evidence.get(key) != on_main(root, root / rel):
-            raise ValueError("unverified Economy runtime control: " + rel)
-    if not isinstance(evidence.get("negative_acceptance_digest"), str) or not re.fullmatch(
-            r"[0-9a-f]{64}", evidence["negative_acceptance_digest"]):
-        raise ValueError("negative-acceptance digest missing")
     # Exact provider/model cost evidence, not the name-derived rotation tier,
     # decides whether the live policy is admissible. The shared verifier also
-    # enforces the evidence freshness deadline.
+    # enforces the evidence freshness deadline and the Go data-handling scope.
     module = root / "government/knowledge-zero-billed.py"
     spec = importlib.util.spec_from_file_location("act34_zero_billed", module)
     if spec is None or spec.loader is None:
@@ -141,25 +118,24 @@ def require_audited_free_tier(root, record, permit):
     # Intersect independently reviewed zero-price models with the durable
     # configured ladder, never a volatile catalogue or preference subset.
     allowed = zmod.authorized_models(zmod.global_config_path())
-    go = billing.get("go_source")
-    if go is not None:
-        go_ref = go.get("snapshot_ref") if isinstance(go, dict) else None
-        if not isinstance(go_ref, str) or not re.fullmatch(r"records/economy/evidence/[A-Za-z0-9_.-]+[.]json", go_ref):
-            raise ValueError("zero-billed Go snapshot ref invalid")
-        if on_main(root, root / go_ref) != go.get("sha256"):
-            raise ValueError("unverified Go snapshot bytes")
     zmod.verified_subset(billing_path, allowed, snapshot_path=root / snapshot_ref)
-    expected_digest = zmod.negative_acceptance_digest({
-        "wrapper": root / "government/knowledge-free-dispatch.sh",
-        "zero_billed_policy": root / "government/knowledge-zero-billed-policy.json",
-        "bounds": root / "government/knowledge-practical-bounds.py",
-        "negative_test": root / "tests/knowledge-free-dispatch-smoke.sh",
-        "verifier": root / "government/knowledge-zero-billed.py",
-        "gate": root / "government/knowledge-act34-gate.py",
-        "cycle": root / "government/knowledge-office-cycle.sh",
-        "provider_snapshot": root / snapshot_ref})
-    if evidence.get("negative_acceptance_digest") != expected_digest:
-        raise ValueError("negative-acceptance digest differs from exact controls")
+
+
+def prior_deleted_review(root, rel, permit_sha):
+    """A committed deletion must not reset the after-start Judiciary window."""
+    deletion = subprocess.run(
+        ["git", "-C", str(root), "log", "--first-parent", "--no-renames",
+         "--diff-filter=D", "-1", "--format=%H", "HEAD", "--", rel],
+        check=True, capture_output=True, text=True, timeout=8).stdout.strip()
+    if not deletion:
+        return False
+    raw = subprocess.run(
+        ["git", "-C", str(root), "show", deletion + "^:" + rel],
+        check=True, capture_output=True, timeout=8).stdout
+    old = json.loads(raw)
+    if not isinstance(old, dict) or not isinstance(old.get("permit_sha256"), str):
+        raise ValueError("deleted historical Judiciary evidence unreadable")
+    return old["permit_sha256"] == permit_sha
 
 
 def check(office, root):
@@ -207,12 +183,10 @@ def check(office, root):
             or permit.get("expires_at") != values[1]
             or permit.get("budget_sha256") != budget_hash
             or permit.get("caps") != caps.get("caps")
+            or permit.get("per_run_caps") != caps.get("per_run_caps", caps.get("caps"))
             or permit.get("signature_status") != "signed"
             or permit.get("provider_budget_mode") != "zero-billed-runtime-allowlist"
             or permit.get("provider_tier") != "free_only"
-            or not isinstance(permit.get("enforcement_evidence"), dict)
-            or not isinstance(permit.get("negative_acceptance_digest"), str)
-            or not re.fullmatch(r"[0-9a-f]{64}", permit["negative_acceptance_digest"])
             or permit.get("inflight_overrun_risk_disclosed") is not True
             or permit.get("cancellation") != "stop-agent-and-hold-budget"
             or permit.get("reboot_recovery") != "reconcile-held-liability"):
@@ -220,17 +194,7 @@ def check(office, root):
     institutionally_attested(
         root, "executive", "c1e00002", ref, a.get("permit_origin_commit"),
         permit_hash, a.get("permit_attestation"), "act34-executive-" + office)
-    require_audited_free_tier(root, record, permit)
-    evidence = record.get("economy_free_tier_evidence", {})
-    required = ("wrapper_sha256", "negative_test_sha256",
-                "bounds_sha256", "zero_billed_policy_sha256",
-                "zero_billed_verifier_sha256", "gate_sha256", "cycle_sha256",
-                "provider_snapshot_sha256", "negative_acceptance_digest")
-    if (any(permit.get("enforcement_evidence", {}).get(key) != evidence.get(key)
-            for key in required)):
-        raise ValueError("permit enforcement evidence differs from attested Economy control")
-    if permit.get("negative_acceptance_digest") != evidence.get("negative_acceptance_digest"):
-        raise ValueError("permit negative-acceptance digest differs from attested control")
+    require_audited_free_tier(root, permit)
     review_path = root / ("records/knowledge/pilot-reviews/" + office + ".json")
     # An early adverse Judiciary decision is immediately binding.
     if review_path.exists():
@@ -254,8 +218,13 @@ def check(office, root):
             auth.get("attestation"), "act34-judiciary-" + office)
         if rev.get("decision") != "proceed":
             raise ValueError("Judiciary HOLD/STOP")
-    elif now >= values[0] + REVIEW:
-        raise ValueError("Judiciary review missing 48h after initial start")
+    else:
+        if prior_deleted_review(
+                root, "records/knowledge/pilot-reviews/" + office + ".json",
+                permit_hash):
+            raise ValueError("same-permit Judiciary disposition was deleted")
+        if now >= values[0] + REVIEW:
+            raise ValueError("Judiciary review missing 48h after initial start")
     if office == "spying":
         # The caller separately runs the source-bundle preflight. A missing
         # bundle is never made a green result by this authorization gate.

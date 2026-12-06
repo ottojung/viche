@@ -139,6 +139,7 @@ for office in offices:
   "authorized_by":"act:34:"+office,
   "not_before":now-25,"expires_at":now+86400*14,
   "budget_sha256":digest,"caps":cfg["offices"][office]["caps"],
+  "per_run_caps":cfg["offices"][office].get("per_run_caps",cfg["offices"][office]["caps"]),
   "provider_budget_mode":"zero-billed-runtime-allowlist",
   "provider_tier":"free_only","signature_status":"signed",
   "inflight_overrun_risk_disclosed":True,
@@ -236,9 +237,10 @@ cp "$d/original-activation.json" "$town/records/knowledge/activation.json"
 git -C "$town" add records/knowledge/activation.json
 git -C "$town" commit -qm 'Restore real historical attribution'
 
-# Act34 requires enforcement evidence and the digest on EACH permit. Remove
-# them from a source-committed permit and update its activation hash; the gate
-# must still refuse before the institutional-attestation stage.
+# Act 36 repealed enforcement_evidence and negative_acceptance_digest as
+# dispatch conditions. Mutating a source-committed permit still breaks the
+# Executive permit attestation (a preserved authority control), so the gate
+# must refuse for that reason, not for the removed fields.
 cp "$town/records/knowledge/permits/statistics.json" "$d/permit-good.json"
 python3 - "$town/records/knowledge/permits/statistics.json" "$town/records/knowledge/activation.json" <<'PY'
 from pathlib import Path
@@ -251,7 +253,7 @@ PY
 git -C "$town" add records/knowledge/permits/statistics.json records/knowledge/activation.json
 git -C "$town" commit -qm 'Negative fixture: permit lacks required enforcement evidence'
 if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
- echo 'FAIL: permit without enforcement evidence/digest accepted' >&2;exit 1
+ echo 'FAIL: mutated permit with broken Executive attestation accepted' >&2;exit 1
 fi
 cp "$d/permit-good.json" "$town/records/knowledge/permits/statistics.json"
 git -C "$town" checkout HEAD^ -- records/knowledge/activation.json
