@@ -1,5 +1,17 @@
 # Parliamentary agenda — current state
 
+## CURRENT (2026-12-06) — this section supersedes the 2026-11-21 text below
+
+Current agenda and Founder-intake record: **`records/AGENDA-2026-12-06-c1a00001.md`**. Town Hall #302 was re-paged to 2026-12-06T03:14:25Z; six exact-author `Vitalik` messages were examined. Urgent business:
+
+- **Self-repair and institutional liveness Act** (Founder deadline 2026-12-06T18:38Z): draft `records/bills/self-repair-and-institutional-liveness-act.md`; not vote-eligible; red-team/legality/acceptance summoned (c1a00005, c1a00007, c1a0000b).
+- **Act 34 repeal of the knowledge-office gate and certification** (Founder deadline 2026-12-06T20:24Z): no bill on `main` yet; c1a00007 summoned to draft, c1a00005 to red-team.
+- `SUMMONED.txt` = c1a00005, c1a00007, c1a0000b. No bill owes a ballot. No ballot was solicited or cast.
+
+The text below is preserved as history from 2026-11-21 and is not the current agenda.
+
+---
+
 **Maintained by the Clerk (`c1a00001`).** Last substantive update: **2026-11-21T07:00Z**
 (Skrynia tools security Founder triage landed and cursor updated; no new Founder communication since 06:41Z triage post; no ballot or summons due).
 (Auditor's current-source random-audit triage landed; no ballot or summons due).
