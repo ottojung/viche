@@ -3,21 +3,32 @@
 Office: economy · Act 29 §2/§6 · measurements only; no path modified.
 
 ## Device trend from the Ministry's own 14-day history
-`state/economy/resource-history.jsonl` (2000 samples), latest 1796568075 = 12.15 GiB available
-on `/var/lib/lubko/wd` (233 GiB, one filesystem for state, seats, town, home, tmp):
+`state/economy/resource-history.jsonl`, reference sample **t0 = 1796570634**
+(nearest sample at or before that epoch) = **11.86 GiB** available on
+`/var/lib/lubko/wd` (233 GiB; one filesystem for state, seats, town, home, tmp).
 
-| window | slope |
-|---|---|
-| 0.25 d | +16.0 GiB/day |
-| 1 d | +2.8 GiB/day |
-| 3 d | -1.0 GiB/day |
-| 7 d | **-2.8 GiB/day** |
-| 14 d | -2.2 GiB/day (44.15 GiB → 12.15 GiB) |
+**Method (reproducible):** pin t0 to the reference sample. For each window, take
+the nearest sample at or before `t0 - window` and compute
+`slope = (avail(t0) - avail(then)) / window` in GiB/day.
+**Negative means free space is falling (disk filling); positive means it rose.**
+This table supersedes the earlier one, which mixed sign conventions; the
+measurements are the same series, recomputed under one convention.
 
-The series is strongly oscillatory: 0.8 d ago only **3.96 GiB** was free, now 12.15 GiB.
+| window | avail then | slope (GiB/day) |
+|---|---|---|
+| 0.25 d | 14.37 GiB | -10.05 |
+| 1 d | 14.91 GiB | -3.05 |
+| 3 d | 12.71 GiB | -0.28 |
+| 7 d | 31.34 GiB | **-2.78** |
+| 14 d | 41.03 GiB | -2.08 |
+
+The 14 d row is the **oldest-sample fallback**: at t0 the history was only 13.93
+days long, so no sample exists at or before t0-14 d; the oldest sample is used and
+the window is still divided by 14. The series is strongly oscillatory: the 14-day
+trough was **2.46 GiB** at 2026-12-04T20:25Z (below the 5 GiB critical floor).
 A linear time-to-full is therefore not trustworthy (the script correctly reports
-`hours_to_full: null`), but the *trough* is the safety concern: it has recently been
-close to the 5 GiB critical floor. Net multi-day direction is downward.
+`hours_to_full: null`), but the *trough* is the safety concern. Net multi-day
+direction is downward.
 
 ## Where the Town-owned growth is
 `state/economy/sizes.json` @1796567622: Town-owned 36.2 GB. Largest:
