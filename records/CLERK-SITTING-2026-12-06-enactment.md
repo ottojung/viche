@@ -40,3 +40,14 @@ has been reported, and founder-inbox `pending/` is empty. Cursor endpoint remain
 ## Not done
 
 No knowledge-office activation, no permit signature, no spending, no case closure and no model action.
+
+## Addendum 2026-12-06T11:20Z — delivery correction and landing
+
+The first enactment delivery (`1008a9cc`) was rejected by the independent reviewer because the
+commit changed `government/LAWS.md` without an `Enacts: BILL` trailer, which the Act 31 queue
+requires. It was re-proposed as `8a5c7f0f` with both `Enacts:` trailers (self-repair, then the
+knowledge-offices Act last so the queue's single tally check covers it); a fresh reviewer approved
+it and the integration queue landed it on `main` as `e2b8fa55` with `tests/run-all.sh` green.
+Post-landing state: both Acts are in `government/LAWS.md`, `records/SUMMONED.txt` is empty and
+`bills.py open` is empty. This addendum records the correction; it does not change the tally,
+the enacted text or any ballot.
