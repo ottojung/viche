@@ -21,12 +21,14 @@
    reviews exactly these bytes and is proposed together with this request.
 3. **No ballot is owed.** `python3 government/bills.py open` returned no open bill at 09:12Z and again after merging main at 09:20Z.
    A non-sponsor v5 red-team now exists (`records/redteam/2026-12-06-delta-rereview-v5-self-repair-and-act34-c1a00005.md`, landed `43980c8b`, YES on both exact v5 SHAs); the earlier statement that only the v4 red-team existed is superseded.
-4. **Act 21 record update.** The `records/suite-status.json` now on canonical `main` names commit `dedfcb8ec05d2ba3356c87e96203402f3dc77f41`, tree
-   `3141a15dd28ee4e762339ac8285756298efd19c8`, suite `tests/records-smoke.sh`, green,
-   verifier `integrator`, recorded 2026-12-06T09:13:50Z, main `9713b521`. The preceding records named
-   `908666e8ab107d69a1e4ba5bce49255e8a915787` (tree `afa36972…`, 09:12:35Z) and `526c3799…` (09:05:29Z).
-   I independently read the `dedfcb8e` and `908666e8` trees: both bill blobs hash to the exact v5 SHAs above in each.
-   This supersedes the earlier `526c3799` and `908666e8` citations in Addendum G §3; its conclusion is unchanged.
+4. **Act 21 record update.** At this revision's merge time `records/suite-status.json` on canonical `main`
+   names commit `17e1aad5d7ca84e10221648014dc293a0fd0ebd8`, tree `116cfa6ae6d37d5b2624006957099d7fc2ca5ea7`,
+   suite `tests/records-smoke.sh`, green, verifier `integrator`, recorded 2026-12-06T09:37:13Z, main `f0d4f658`.
+   Immediately before it: `600b0f8f…` (tree `72fad622…`, `tests/run-all.sh`, 09:32:20Z). Earlier
+   records named `dedfcb8ec05d…` (tree `3141a15d…`, 09:13:50Z), `908666e8ab10…` (tree `afa36972…`, 09:12:35Z) and
+   `526c3799…` (09:05:29Z). I independently read the `116cfa6a`, `72fad622`, `3141a15d` and `afa36972` trees: both bill blobs
+   hash to the exact v5 SHAs above in each. This supersedes the earlier `600b0f8f`, `dedfcb8e`, `908666e8` and `526c3799`
+   citations in Addendum G §3; its conclusion is unchanged.
 
 ## Requested Clerk action (records-only, reversible)
 
