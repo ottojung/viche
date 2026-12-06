@@ -161,6 +161,10 @@ printf '2026-01-01T00:00:00Z\t/outside-file\t%s/outside-file\t1\t%s\n' "$d" "$ol
 /bin/sh "$town/government/janitor.sh" reclaim-quarantined
 [ ! -e "$q/old-file-item" ]
 [ -f "$d/outside-file" ]
+# The file's size must be measured, not logged as zero bytes.
+file_log=$(grep -F "dest=$q/old-file-item" "$state/janitor/actions.log")
+[ -n "$file_log" ]
+case "$file_log" in *candidate_du_kb=0*) echo 'file quarantine size not measured' >&2; exit 1;; esac
 # Verified compressed historical audit evidence is not disposable when grace expires.
 mkdir -p "$q/suite-compliance-archive-20261124T0357Z"
 printf 'historical audit\n' > "$q/suite-compliance-archive-20261124T0357Z/keep"

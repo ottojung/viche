@@ -175,7 +175,9 @@ df_field() {
 }
 
 du_kb() {
-    if [ -d "$1" ]; then
+    # Quarantine can hold a directory or a single regular file; measure both so
+    # reclaimed file items are not accounted as zero bytes.
+    if [ -e "$1" ] || [ -L "$1" ]; then
         du -s -k "$1" 2>/dev/null | awk 'NR==1{print $1; exit}'
     else
         printf '0'
