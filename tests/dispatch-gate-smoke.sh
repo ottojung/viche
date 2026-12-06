@@ -87,6 +87,25 @@ test "$sig" = '302 2026-11-16T10:00:00Z sha256:m302
 rc=0; $gate board-signature 302 999 >/dev/null 2>&1 || rc=$?; test "$rc" -eq 1
 rc=0; $gate board-signature 'a b' >/dev/null 2>&1 || rc=$?; test "$rc" -eq 2
 
+# clerk-signature: records-only churn is not an input of a Clerk sitting, but
+# a government/law change is. A raw HEAD used to wake the Clerk on every
+# integration commit (including its own continuity records).
+mkdir -p "$d/town/government" "$d/town/records/continuity"
+printf a > "$d/town/government/x"
+printf a > "$d/town/records/continuity/x"
+git -C "$d/town" init -q
+git -C "$d/town" add -A
+git -C "$d/town" -c user.name=t -c user.email=t@t commit -qm one
+sig_a=$($gate clerk-signature "$d/town")
+printf b > "$d/town/records/continuity/x"
+git -C "$d/town" -c user.name=t -c user.email=t@t commit -qam two
+test "$sig_a" = "$($gate clerk-signature "$d/town")"          # records-only churn is stable
+printf b > "$d/town/government/x"
+git -C "$d/town" -c user.name=t -c user.email=t@t commit -qam three
+test "$sig_a" != "$($gate clerk-signature "$d/town")"          # a government change wakes it
+rc=0; $gate clerk-signature "$d/not-a-repo" >/dev/null 2>&1 || rc=$?
+test "$rc" -eq 0                                              # a broken probe fails open
+
 # Act 31 own-delivery projection: only actionable delivery changes wake an
 # office. Volatile prose in "reason" (a stuck delivery's "waiting:..." message
 # flipping to null on each integrator pass) must not re-dispatch, while a real

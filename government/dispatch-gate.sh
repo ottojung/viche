@@ -25,6 +25,12 @@
 #       though nothing actionable had changed (Act 30 s.8). A genuinely new
 #       signal kind or incident id still changes the fingerprint. A broken
 #       probe emits the raw file so the office is not silenced.
+#   dispatch-gate.sh clerk-signature TOWN
+#       print the Clerk's substantive tree signature: the exact Git objects of
+#       the trees a Clerk sitting reads. A raw HEAD woke the Clerk on every
+#       integration commit anywhere, including its own continuity records,
+#       which then advanced HEAD again; records-only churn is not an input.
+#       A failure emits the current time so a broken probe still wakes it.
 #   dispatch-gate.sh stats [SINCE_EPOCH]
 #       print "<key> <dispatches> <skips>" counted from the event log.
 #
@@ -57,6 +63,17 @@ case "$cmd" in
     jq -cS '{first_seen, id,
       signals: ([.signals[]? | if type == "string" then . else (.type // "unknown") end] | sort | unique)}' \
       "$incident_file" 2>/dev/null || cat "$incident_file"
+    ;;
+  clerk-signature)
+    [ "$#" -ge 1 ] || exit 2
+    # Signature of the trees a Clerk sitting actually reads, not of HEAD.
+    # records-only commits (continuity notes, cursor appends, other offices'
+    # prose) must not wake the Clerk; a law, bill, ballot, summons, proceed
+    # request or Judiciary record must. ls-tree -r is stable and tolerates
+    # paths that do not exist yet. On failure emit the time: fail open.
+    git -C "$1" ls-tree -r HEAD -- government records/bills records/ballots \
+      records/judiciary records/proceed records/summons records/SUMMONED.txt \
+      2>/dev/null || date +%s
     ;;
   check|commit)
     [ "$#" -ge 1 ] || exit 2

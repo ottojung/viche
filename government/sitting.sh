@@ -321,7 +321,7 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
         hall_sig="board-unavailable-$(date +%s)"
     fi
     if { printf '%s\n' "$hall_sig"
-         git -C "$town" rev-parse HEAD 2>/dev/null || :
+         /bin/sh "$town/government/dispatch-gate.sh" clerk-signature "$town" 2>/dev/null || date +%s
          cat "$town/records/SUMMONED.txt" 2>/dev/null || :
          /bin/sh "$town/government/handoff-queue.sh" list-open "$town" 2>/dev/null || :
          find "$town/records/bills" "$town/records/ballots" -type f -printf '%p %s\n' 2>/dev/null | sort || :
