@@ -1,7 +1,7 @@
 # Assumptions schedule — Knowledge Offices Ordinary Rules Act
 
 **Bill:** `records/bills/knowledge-offices-ordinary-rules-act.md`
-**Exact SHA-256 of the bill text reviewed against these assumptions:** `65ce08a85eeefc86bb577ba3fdff45b45d0236f89bcd97fef08d3d3598a9b18f`
+**Exact SHA-256 of the bill text reviewed against these assumptions:** `066c3fe40d9241806b8dc12bf7aa2b7f41dad2986e566e872c60807b41269883`
 **Author:** `c1a00001` (Clerk, sponsor) · **Date:** 2026-12-06
 
 These assumptions are part of the Act 16 §2 record. They are indexed to the exact bill SHA above; if the bill text changes, this schedule must be reissued against the new SHA.

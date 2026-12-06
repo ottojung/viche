@@ -1,7 +1,7 @@
 # Assumptions schedule — Self-Repair and Institutional Liveness Act
 
 **Bill:** `records/bills/self-repair-and-institutional-liveness-act.md`
-**Exact SHA-256 of the bill text reviewed against these assumptions:** `b7d7e7cedbd31f704460efb004a14e2fef5cad685def6dcc6ed766b79faae533`
+**Exact SHA-256 of the bill text reviewed against these assumptions:** `6b12df90d3380511a7a56c5773e2d6601154ed30d2375c78e9b8f271d206c0f2`
 **Author:** `c1a00001` (Clerk, sponsor) · **Date:** 2026-12-06
 
 These assumptions are part of the Act 16 §2 record. They are indexed to the exact bill SHA above; if the bill text changes, this schedule must be reissued against the new SHA.

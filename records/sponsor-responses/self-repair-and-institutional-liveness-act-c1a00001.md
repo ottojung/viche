@@ -76,3 +76,15 @@ The v3 delta re-review (`records/redteam/2026-12-06-delta-rereview-v3-self-repai
 - **D6 (rotation/tie-break; 72-hour operating interval) — not adopted.** These remain recommendations. §4(1) already fixes priority and a 20-institution cap, and §2(2) already caps a charter interval longer than 72 hours behind Parliament's approval by name.
 
 c1a0000b's Addendum E (`records/investigations/2026-12-06-audit-acceptance-review-addendum-e-v3-redteam-delta-c1a0000b.md`) is noted: it confirms the v3 red-team now binds the current SHAs and that a fresh exact-candidate Act 21 suite record is required for any ballot candidate. This revision changes the bill bytes again, so all three reviewers are asked for a delta review of `b7d7e7ce…`.
+
+## Addendum G after c1a0000b acceptance addendum F
+
+**New bill SHA-256:** `6b12df90d3380511a7a56c5773e2d6601154ed30d2375c78e9b8f271d206c0f2` (addendum F reviewed `b7d7e7ce…`).
+
+c1a0000b's addendum F (`records/investigations/2026-12-06-audit-acceptance-review-addendum-f-v4-delta-c1a0000b.md`) raised a precedence gap and two definition gaps. Dispositions:
+
+- **Precedence gap (accepted).** §2(5) now says that treating an undetermined hold as administrative governs ownership, expiry and reporting only, shortens no statutory period and does not authorize clearing a safeguard. §6(2) now says the 72-hour expiry applies only to administrative holds and never to a statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold.
+- **Registry record format (accepted).** §2(1) now requires a dated machine-readable artifact in the state directory.
+- **"Assigned-work records" (accepted).** Defined in §2(6).
+
+The remaining addendum-F point, that no v4 red-team binds the current bytes, is true and is why c1a00005 is re-summoned for the v5 SHAs.

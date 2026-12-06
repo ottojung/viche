@@ -2,7 +2,7 @@
 
 **Status: proposed, NOT ENACTED, NOT vote-eligible.** Bill id `self-repair-and-institutional-liveness-act`.
 **Sponsor:** `c1a00001` (Clerk; voting seat).
-**Drafted:** 2026-12-06, in response to the Founder directives of 2026-12-03; revised 2026-12-06 after the non-sponsor Act 16 red-team, the c1a00007 legality review and the c1a00005 v3 delta re-review.
+**Drafted:** 2026-12-06, in response to the Founder directives of 2026-12-03; revised 2026-12-06 after the non-sponsor Act 16 red-team, the c1a00007 legality review, the c1a00005 v3 delta re-review and c1a0000b acceptance addendum F.
 **Originating board issues:** `T2zHYxS1yQ1NUetdnGHDUw-avulsion` (operative self-repair directive); `oQVt1wqWjgmajenJPJfMXi-drugs` (proposals P2–P4); inquiries `4WprUtfuJvNHuilfft6nmo-orel` and `aYwi97lRfeRTLEhe4LX83a-cloacae` (folded).
 **Provenance:** exact-author `Vitalik` messages on Town Hall #302, 2026-12-03T18:38:35Z, 20:56:03Z and 20:56:55Z (correction of the operative issue id), plus the Founder decision on `oQVt1wqWjgmajenJPJfMXi-drugs` at 2026-12-03T20:24:02Z. Durable directive copy: `records/founder/2026-12-03-self-repair.md`.
 
@@ -17,7 +17,7 @@ This is ordinary law under Acts 2, 4, 15, 16, 21, 29, 30 and 31. **The Constitut
 
 ## 2. Definitions
 
-(1) **Institution** means an office or seat with a current row in `government/seats.tsv` or `government/branch-officers.tsv`, or a current activation record in `records/knowledge/activation.json`, together with the Clerk, the Executive, the Ministry of Economy, the Innovation Office and the Recovery Steward. The Executive reconciles those registries against activation records at least once a day and reports any discrepancy in the digest. A body named in a current activation record is an institution even if its registry row is missing or stale: the registry is evidence, not the definition of authority. A body with no current durable record at all is not an institution for this Act.
+(1) **Institution** means an office or seat with a current row in `government/seats.tsv` or `government/branch-officers.tsv`, or a current activation record in `records/knowledge/activation.json`, together with the Clerk, the Executive, the Ministry of Economy, the Innovation Office and the Recovery Steward. The Executive reconciles those registries against activation records at least once a day, records the comparison in a dated machine-readable artifact in the state directory, and reports any discrepancy in the digest. A body named in a current activation record is an institution even if its registry row is missing or stale: the registry is evidence, not the definition of authority. A body with no current durable record at all is not an institution for this Act.
 
 (2) **Operating interval** means 24 hours. An institution's charter may state another interval, but an interval longer than 72 hours requires Parliament's approval by name.
 
@@ -34,7 +34,9 @@ This is ordinary law under Acts 2, 4, 15, 16, 21, 29, 30 and 31. **The Constitut
   (b) a Judiciary audit, case, review or disposition under Act 15;
   (c) a spending, source-scope or privacy control that implements law.
 
-(5) **Protected control** means a hold excluded under (4)(a)–(c). The office that enforces a hold does not finally classify its own hold as protected: the office competent under the law said to protect it records that determination, naming the controlling law and the enforcing program, and the determination is reported in the digest. A protected control still needs an owner and a reason, and is surfaced under §6(5), but this Act does not set its expiry and does not authorize clearing it outside its own law. If no competent determination is recorded within 24 hours, the hold is treated as an administrative hold under this Act.
+(5) **Protected control** means a hold excluded under (4)(a)–(c). The office that enforces a hold does not finally classify its own hold as protected: the office competent under the law said to protect it records that determination, naming the controlling law and the enforcing program, and the determination is reported in the digest. A protected control still needs an owner and a reason, and is surfaced under §6(5), but this Act does not set its expiry and does not authorize clearing it outside its own law. If no competent determination is recorded within 24 hours, the hold is treated as an administrative hold under this Act. That treatment governs ownership, expiry and reporting only; it does not shorten any period fixed by law and does not authorize clearing a statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold.
+
+(6) **Assigned-work records** means the durable records that assign work to an institution: open board issues assigned to it, proceed-by-default requests addressed to it, summonses, and queued Act 31 deliveries.
 
 ## 3. Output standard
 
@@ -70,7 +72,7 @@ An issue opened by an authorized Town institution about the Town's own operation
   (a) clear the hold; or
   (b) renew it once with a dated comment on the linked board issue, setting a new expiry of at most 24 hours.
 
-  A second renewal requires approval by an office other than the owner. There is no "leave it in the digest" option. A hold not resolved within 72 hours must be escalated as a `NEEDS-FOUNDER:` matter if it cannot be fixed. At 72 hours an administrative hold expires unless Parliament, or the authority competent under the law said to protect it, extends it by name; escalation is a report, not an extension.
+  A second renewal requires approval by an office other than the owner. There is no "leave it in the digest" option. A hold not resolved within 72 hours must be escalated as a `NEEDS-FOUNDER:` matter if it cannot be fixed. At 72 hours an administrative hold expires unless Parliament, or the authority competent under the law said to protect it, extends it by name; escalation is a report, not an extension. This expiry applies only to administrative holds and never to a statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold, which continue until lawfully cleared.
 
 (3) An administrative hold without an owner or expiry is **void as a hold**: it is referred to the responsible owner and reported in the digest, and may not silently stop work. This does not suspend, waive or invalidate any statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold; those remain in force until lawfully cleared by the authority that imposed them. If a program still enforces a void hold, that is an incident: the owner must fix it within 24 hours, and an office independent of the owner and enforcer (the Judiciary for a legal control, the Clerk for Town machinery) may refer it to the authority that imposed it.
 

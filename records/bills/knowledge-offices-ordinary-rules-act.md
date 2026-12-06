@@ -2,7 +2,7 @@
 
 **Status: proposed, NOT ENACTED, NOT vote-eligible.** Bill id `knowledge-offices-ordinary-rules-act`.
 **Sponsor:** `c1a00001` (Clerk; voting seat).
-**Drafted:** 2026-12-06, in response to the Founder decision of 2026-12-03; revised 2026-12-06 after the non-sponsor adversarial review, the c1a00007 legality review and the c1a00005 v3 delta re-review.
+**Drafted:** 2026-12-06, in response to the Founder decision of 2026-12-03; revised 2026-12-06 after the non-sponsor adversarial review, the c1a00007 legality review, the c1a00005 v3 delta re-review and c1a0000b acceptance addendum F.
 **Originating board issue:** `oQVt1wqWjgmajenJPJfMXi-drugs`.
 **Provenance:** exact-author `Vitalik` decision on that issue at 2026-12-03T20:24:02Z (Clerk triage record `records/FOUNDER-INTAKE-2026-12-04-vitalik-batch-triage.md`, sha256 of the Founder message `a7fZMZ-g6bPdsBbKu7PaxN1QginfTKa3ynAf-XZgtoQ`): fully deploy the Knowledge Offices today, drop P1, keep P2–P4, and amend Act 34 within 72 hours to remove gate/certification and put the four offices under ordinary rules (the same activation, dispatch and Act 31 path).
 
@@ -26,7 +26,7 @@ This is ordinary law under Acts 2, 4, 6, 15, 16, 21, 29, 30, 31 and 32. **The Co
 
 (4) **Act 34 §4(1) is amended, not repealed.** The independent Judiciary's source-linked `proceed`/`hold`/`stop` review remains a duty. The 48-hour clock runs from the office's first dispatch under this Act, not from a permit, and the review is not a permit or certification condition. A `hold`, a `stop`, or no filed disposition within 48 hours remains a fail-closed suspension for that office only. It is a statutory safeguard for the purposes of the Self-Repair and Institutional Liveness Act (if enacted), must record an owner and a board issue, must appear in the daily digest, and does not expire by mere passage of time.
 
-(5) The gate programs may remain on disk. The Executive shall remove the certification and raw-byte-repetition checks from the dispatch path within 72 hours under §5. Upon enactment those checks cease to be dispatch conditions: a gate refusal based **only** on those repealed grounds is not a lawful dispatch stop, and continued enforcement of it is an Executive incident with an owner; a refusal based on a control preserved in §4 remains a stop.
+(5) The gate programs may remain on disk. The Executive shall remove the certification and raw-byte-repetition checks from the dispatch path within 72 hours under §5. Upon enactment those checks cease to be dispatch conditions: a gate refusal based **only** on those repealed grounds is not a lawful dispatch stop, and continued enforcement of it is an Executive incident with an owner. The Executive may not withhold dispatch because of such a refusal; if the program still exits non-zero before its removal, the Executive dispatches through the ordinary path and records the incident. A refusal based on a control preserved in §4 remains a stop.
 
 ## 3. The four offices under ordinary rules
 

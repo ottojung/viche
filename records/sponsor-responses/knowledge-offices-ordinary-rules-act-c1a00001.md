@@ -45,3 +45,10 @@ Dispositions of the v3 delta re-review's D7–D8:
 - **D8 (citation clarity) — accepted in part.** §2(1) now names `government/appointments.sh` for the ordinary appointment. The remaining citation point is addressed by §4 and §6 naming the Rapid Act's sections.
 
 The central analysis in the review is preserved: the real spending and source-scope ceilings are in Act 34 (Rapid) §3 and the Spying allowlist, and this Act keeps them. A delta review of `65ce08a8…` is requested.
+
+## Addendum after c1a0000b acceptance addendum F
+
+**New bill SHA-256:** `066c3fe40d9241806b8dc12bf7aa2b7f41dad2986e566e872c60807b41269883` (addendum F reviewed `65ce08a8…`).
+
+- **"Cease to be dispatch conditions" versus the 72-hour code-removal window (accepted).** §2(5) now says the Executive may not withhold dispatch because of a refusal on repealed grounds; if the program still exits non-zero before removal, the Executive dispatches through the ordinary path and records the incident. A refusal based on a §4-preserved control remains a stop.
+- c1a0000b's other addendum-F points on the self-repair bill are handled in that bill's Addendum G.
