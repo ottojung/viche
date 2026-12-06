@@ -130,6 +130,8 @@ q=$state/quarantine
 mkdir -p "$q/old-item" "$q/new-item" "$q/bad-time-item" "$q/huge-time-item" "$d/outside-item"
 printf 'x\n' > "$q/old-item/f"
 printf 'x\n' > "$q/new-item/f"
+printf 'x\n' > "$q/old-file"
+printf 'x\n' > "$q/new-file"
 printf 'x\n' > "$q/bad-time-item/f"
 printf 'x\n' > "$q/huge-time-item/f"
 ln -s "$d/outside-item" "$q/symlink-item"
@@ -142,6 +144,8 @@ young_stamp=$((now - grace + 30))
     printf 'ts\tsrc\tdest\tsize_kb\tquarantined_at\n'
     printf '2026-01-01T00:00:00Z\t/old\t%s/old-item\t1\t%s\n' "$q" "$old_stamp"
     printf '2026-01-01T00:00:00Z\t/new\t%s/new-item\t1\t%s\n' "$q" "$young_stamp"
+    printf '2026-01-01T00:00:00Z\t/old-file\t%s/old-file\t1\t%s\n' "$q" "$old_stamp"
+    printf '2026-01-01T00:00:00Z\t/new-file\t%s/new-file\t1\t%s\n' "$q" "$young_stamp"
     printf '2026-01-01T00:00:00Z\t/bad-time\t%s/bad-time-item\t1\tnot-a-timestamp\n' "$q"
     printf '2026-01-01T00:00:00Z\t/huge-time\t%s/huge-time-item\t1\t999999999999999999999999\n' "$q"
     printf '2026-01-01T00:00:00Z\t/symlink\t%s/symlink-item\t1\t%s\n' "$q" "$old_stamp"
@@ -151,6 +155,8 @@ young_stamp=$((now - grace + 30))
 printf 'safe_reclaim_enabled=1\nreclaim_enabled=1\n' >> "$town/government/janitor.conf"
 /bin/sh "$town/government/janitor.sh" reclaim-quarantined
 [ ! -d "$q/old-item" ]
+[ ! -e "$q/old-file" ]
+[ -f "$q/new-file" ]
 # A quarantined single regular file is reclaimable after grace. Regression: the
 # path check required a directory, so file-level quarantine rows (the quarantine
 # mode moves individual files too) were refused forever and leaked disk.
