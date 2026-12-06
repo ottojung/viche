@@ -133,6 +133,22 @@ refresh_aggregate() {
 
 agent_status() { antonina agent status --id "$1" --json 2>/dev/null; }
 
+# True ONLY when Antonina provably shows the agent never started: it is not
+# running/alive, has no native session, no runner pid and no start time. A
+# refused dispatch ("no model available, nothing was dispatched") leaves exactly
+# this state, so no usage can exist and a stranded reservation may be rolled
+# back. Anything uncertain -- running, a session id, a runner, an unreadable
+# registry -- returns false and keeps the conservative full-cap hold.
+agent_never_started() {
+  _ns_meta=$(agent_status "$1") || return 1
+  printf '%s\n' "$_ns_meta" | jq -e '
+    (.state // "unknown") != "running" and
+    (.alive // false) != true and
+    ((.native_session_id // "") == "") and
+    ((.started_at // null) == null) and
+    (((.runner_pid // .pid) // "") == "")' >/dev/null 2>&1
+}
+
 # The reservation is pinned to ONE authoritative native meter session. Antonina
 # may recover a different session between provider invocations; reading a stale
 # or replacement row must never release or merge across identities.
@@ -773,10 +789,18 @@ reconcile_locked() {
         _rc_interval=$(jq -r '.monitor_interval_seconds // 20' "$_rc_f")
         [ "$_rc_age" -gt $((_rc_interval * 3 + 60)) ] || continue
         if [ "$(jq -r '.dispatch_attempted // false' "$_rc_f")" = true ]; then
-          # A launch was attempted but no agent/meter identity was registered:
-          # usage is genuinely unknown, so hold with a pessimistic full charge
-          # and halt further dispatch until an audited resolution.
-          hold_locked "$_rc_id" 'dispatch_attempted_without_meter_registration'
+          # A launch was attempted but no agent/meter identity was registered.
+          # If Antonina proves the agent never started (a refused dispatch:
+          # no session, runner or start time), no usage can exist, so roll the
+          # reservation back instead of stranding the office behind a permanent
+          # full-cap hold. Any uncertainty still holds at the pessimistic cap.
+          _rc_aid=$(jq -r '.agent_id // ""' "$_rc_f")
+          if [ -n "$_rc_aid" ] && agent_never_started "$_rc_aid"; then
+            res_write "$_rc_id" "$(jq -c --argjson now "$_rc_now" \
+              '.state="rolled_back" | .history += [{at:$now,event:"dispatch_refused_rollback"}]' "$_rc_f")"
+          else
+            hold_locked "$_rc_id" 'dispatch_attempted_without_meter_registration'
+          fi
         elif [ -z "$(jq -r '.agent_id // ""' "$_rc_f")" ]; then
           hold_locked "$_rc_id" 'reserved_without_agent_identity'
         else
@@ -819,6 +843,16 @@ reconcile_locked() {
         ;;
       held)
         _rc_agent=$(jq -r '.agent_id // ""' "$_rc_f")
+        _rc_hreason=$(jq -r '.held_reason // ""' "$_rc_f")
+        # The same refused-dispatch proof applies to an already-held debt: if
+        # the agent provably never started, the pessimistic cap was never a
+        # real liability. Uncertainty keeps the hold.
+        if [ "$_rc_hreason" = dispatch_attempted_without_meter_registration ] &&
+           [ -n "$_rc_agent" ] && agent_never_started "$_rc_agent"; then
+          res_write "$_rc_id" "$(jq -c --argjson now "$_rc_now" \
+            '.state="rolled_back" | .history += [{at:$now,event:"held_dispatch_refused_rollback"}]' "$_rc_f")"
+          continue
+        fi
         _rc_db=$(jq -r '.meter_db' "$_rc_f")
         _rc_sid=$(jq -r '.native_session_id // ""' "$_rc_f")
         _rc_pid=$(jq -r '.runner_pid // ""' "$_rc_f")

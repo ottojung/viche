@@ -155,6 +155,42 @@ ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.charge.tokens_total' "$d/state/knowledge/budget/reservations/ambiguous.json")" -eq 100 ] || fail 'ambiguous launch lacks pessimistic charge'
 no /bin/sh "$ENGINE" guard statistics
 rm "$d/state/knowledge/budget/reservations/ambiguous.json"
+
+# A refused dispatch is not a real liability. When Antonina proves the agent
+# never started (idle, no session/runner/start time), reconcile rolls the
+# reservation back rather than stranding the office behind a permanent hold.
+cat > "$d/bin/antonina" <<'SH'
+#!/bin/sh
+case "$1 $2" in
+  'agent status') printf '{"state":"idle","alive":false,"native_session_id":null,"started_at":null,"runner_pid":null}\n' ;;
+  *) exit 5 ;;
+esac
+SH
+chmod +x "$d/bin/antonina"
+jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"refused",office:"statistics",state:"reserved",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:true,history:[]}' > "$d/state/knowledge/budget/reservations/refused.json"
+ok /bin/sh "$ENGINE" reconcile
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/refused.json")" = rolled_back ] || fail 'provably refused dispatch was not rolled back'
+rm "$d/state/knowledge/budget/reservations/refused.json"
+
+# The same proof releases an already-held refused dispatch, but a held debt
+# whose agent has a session (a killed run) must stay held.
+jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-refused",office:"statistics",state:"held",held_reason:"dispatch_attempted_without_meter_registration",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",native_session_id:null,runner_pid:null,charge:{tokens_total:100,cpu_seconds:10,wall_seconds:60},history:[]}' > "$d/state/knowledge/budget/reservations/held-refused.json"
+ok /bin/sh "$ENGINE" reconcile
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-refused.json")" = rolled_back ] || fail 'held refused dispatch was not rolled back'
+rm "$d/state/knowledge/budget/reservations/held-refused.json"
+cat > "$d/bin/antonina" <<'SH'
+#!/bin/sh
+case "$1 $2" in
+  'agent status') printf '{"state":"killed","alive":false,"native_session_id":"sid","started_at":100}\n' ;;
+  *) exit 5 ;;
+esac
+SH
+chmod +x "$d/bin/antonina"
+jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-session",office:"statistics",state:"held",held_reason:"dispatch_attempted_without_meter_registration",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",native_session_id:"sid",runner_pid:null,charge:{tokens_total:100,cpu_seconds:10,wall_seconds:60},history:[]}' > "$d/state/knowledge/budget/reservations/held-session.json"
+ok /bin/sh "$ENGINE" reconcile
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-session.json")" = held ] || fail 'held debt with a session was wrongly released'
+rm "$d/state/knowledge/budget/reservations/held-session.json"
+
 jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"prelaunch",office:"statistics",state:"reserved",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:false,history:[]}' > "$d/state/knowledge/budget/reservations/prelaunch.json"
 ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/prelaunch.json")" = rolled_back ] || fail 'provably prelaunch stale reservation not rolled back'
