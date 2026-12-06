@@ -14,18 +14,23 @@ the nearest sample at or before `t0 - window` and compute
 This table supersedes the earlier one, which mixed sign conventions; the
 measurements are the same series, recomputed under one convention.
 
-| window | avail then | slope (GiB/day) |
-|---|---|---|
-| 0.25 d | 14.37 GiB | -10.05 |
-| 1 d | 14.91 GiB | -3.05 |
-| 3 d | 12.71 GiB | -0.28 |
-| 7 d | 31.34 GiB | **-2.78** |
-| 14 d | 41.03 GiB | -2.08 |
+| window | sample epoch | avail then | slope (GiB/day) |
+|---|---|---|---|
+| 0.25 d | 1796549025 | 14.37 GiB | -10.05 |
+| 1 d | 1796484205 | 14.91 GiB | -3.05 |
+| 3 d | 1796311312 | 12.71 GiB | -0.28 |
+| 7 d | 1795965612 | 31.34 GiB | **-2.78** |
+| 13 d | 1795446832 | 39.64 GiB | -2.14 |
 
-The 14 d row is the **oldest-sample fallback**: at t0 the history was only 13.93
-days long, so no sample exists at or before t0-14 d; the oldest sample is used and
-the window is still divided by 14. The series is strongly oscillatory: the 14-day
-trough was **2.46 GiB** at 2026-12-04T20:25Z (below the 5 GiB critical floor).
+Reproduce with: read `resource-history.jsonl`, take the last sample at or before
+`t0 - window`, and apply the formula; `avail` is bytes divided by 2^30. A 14 d
+row is deliberately omitted: the history keeps only ~14 days, so the oldest
+sample slides forward as new samples arrive and any cited 14 d value stops
+being reproducible (earlier notes printed 40.96, 40.99 and 41.03 GiB for it).
+13 d is the longest window that stays inside the retention.
+
+The series is strongly oscillatory: the 14-day trough was **2.46 GiB** at
+2026-12-04T20:25Z (below the 5 GiB critical floor).
 A linear time-to-full is therefore not trustworthy (the script correctly reports
 `hours_to_full: null`), but the *trough* is the safety concern. Net multi-day
 direction is downward.
