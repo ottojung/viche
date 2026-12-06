@@ -151,6 +151,16 @@ young_stamp=$((now - grace + 30))
 printf 'safe_reclaim_enabled=1\nreclaim_enabled=1\n' >> "$town/government/janitor.conf"
 /bin/sh "$town/government/janitor.sh" reclaim-quarantined
 [ ! -d "$q/old-item" ]
+# A quarantined single regular file is reclaimable after grace. Regression: the
+# path check required a directory, so file-level quarantine rows (the quarantine
+# mode moves individual files too) were refused forever and leaked disk.
+printf 'file payload\n' > "$q/old-file-item"
+printf 'x\n' > "$d/outside-file"
+printf '2026-01-01T00:00:00Z\t/file-src\t%s/old-file-item\t1\t%s\n' "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+printf '2026-01-01T00:00:00Z\t/outside-file\t%s/outside-file\t1\t%s\n' "$d" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ ! -e "$q/old-file-item" ]
+[ -f "$d/outside-file" ]
 # Verified compressed historical audit evidence is not disposable when grace expires.
 mkdir -p "$q/suite-compliance-archive-20261124T0357Z"
 printf 'historical audit\n' > "$q/suite-compliance-archive-20261124T0357Z/keep"

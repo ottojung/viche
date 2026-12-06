@@ -187,7 +187,9 @@ quarantine_path_ok() {
     # both sides to reject traversal, symlink escapes and policy-locality violations.
     _qpo_path=$1
     [ -n "$quarantine_dir" ] && [ "$quarantine_dir" != / ] || return 1
-    [ -d "$_qpo_path" ] || return 1
+    # A quarantined artifact may be a directory or a single regular file (the
+    # quarantine mode moves individual files too). Accept both, never a symlink.
+    { [ -d "$_qpo_path" ] || [ -f "$_qpo_path" ]; } || return 1
     [ ! -L "$_qpo_path" ] || return 1
     _qpo_root=$(readlink -f "$quarantine_dir" 2>/dev/null) || return 1
     _qpo_dest=$(readlink -f "$_qpo_path" 2>/dev/null) || return 1
