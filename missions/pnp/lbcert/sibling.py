@@ -5,6 +5,7 @@ the local generator, which builds candidates; exact checks use the managed local
 index(mirror) = {skeleton: [module, ...]} of the merged upstream Outside files at upstream/main.
 Incremental: skeletons are cached per blob sha, so a new commit costs only its new files.
 """
+import fcntl
 import json
 import os
 import re
@@ -26,6 +27,18 @@ def final_theorem(text, module):
 
 
 def index(mirror, cache_dir, ref='refs/remotes/upstream/main'):
+    # The 30 s sibling loop and the 600 s radar both rebuild this index and
+    # share the sibblobs.json.tmp path; serialize them or one os.replace races
+    # the other into FileNotFoundError.
+    with open(os.path.join(cache_dir, 'sibblobs.lock'), 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            return _index(mirror, cache_dir, ref)
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def _index(mirror, cache_dir, ref='refs/remotes/upstream/main'):
     git = ['git', '--git-dir=' + mirror]
     head = subprocess.run(git + ['rev-parse', ref], capture_output=True, text=True, check=True).stdout.strip()
     blobs_f = os.path.join(cache_dir, 'sibblobs.json')
