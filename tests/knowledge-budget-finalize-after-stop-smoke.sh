@@ -456,4 +456,93 @@ for method in resolve reconcile; do
 done
 echo 'T19 ok'
 
-echo 'PASS: terminal accounting, held floors, manual resolution and adjusted final snapshots verified'
+echo '--- T20: unmetered held row settles at constant liability and is retained ---'
+s20=$tmp/s20; db20=$tmp/m20.db
+mkdb "$db20" 100; mkcfg "$s20" "$db20" 150
+export VICHE_STATE_ROOT="$s20" TEST_DB="$db20" TEST_MODE=
+printf '{"state":"killed","alive":false,"native_session_id":"sid","runner_pid":""}\n' > "$TEST_AGENT_STATE"
+rid=$(/bin/sh "$engine" reserve statistics unmetered-agent)
+f=$s20/knowledge/budget/reservations/$rid.json
+python3 - "$f" <<'PY'
+import json,sys,time
+p=sys.argv[1]; a=json.load(open(p)); now=int(time.time())
+a.update(state='held',agent_id='unmetered-agent',native_session_id=None,runner_pid=None,
+         meter=None,usage=None,charge=dict(a['caps']),held_at=now,
+         held_reason='dispatch_attempted_without_meter_registration')
+json.dump(a,open(p,'w'))
+PY
+window=$(jq -r '.accounting_window_seconds' "$f")
+now=$(date +%s)
+before=$(python3 "$tool" aggregate "$s20/knowledge/budget/reservations" "$window" "$now")
+/bin/sh "$engine" settle-unmetered "$rid" 'terminal unmetered dispatch'
+after=$(python3 "$tool" aggregate "$s20/knowledge/budget/reservations" "$window" "$now")
+for k in tokens_total cpu_seconds wall_seconds; do
+  [ "$(printf '%s\n' "$before" | jq -r ".$k")" = "$(printf '%s\n' "$after" | jq -r ".$k")" ] ||
+    fail "settle-unmetered changed aggregate $k"
+done
+jq -e '.state=="closed" and .liability_retained==true and
+       .usage.tokens_total==.caps.tokens_total and .usage.cpu_seconds==.caps.cpu_seconds and
+       .usage.wall_seconds==.caps.wall_seconds and .usage.cost_reported==false and
+       .usage.source=="unmetered_pessimistic_charge" and
+       (.closed_reason|startswith("operator_resolved_unmetered:")) and
+       (.history|map(.event)|index("operator_resolved_unmetered")!=null)' "$f" >/dev/null ||
+  fail 'settle-unmetered did not preserve liability and provenance'
+if guard_err=$(/bin/sh "$engine" guard statistics 2>&1); then :; fi
+printf '%s' "$guard_err" | grep -q "$rid" && fail 'settled row still blocks guard'
+echo 'T20 ok'
+
+echo '--- T21: settle-unmetered refuses a row that carries identity ---'
+s21=$tmp/s21; db21=$tmp/m21.db
+mkdb "$db21" 100; mkcfg "$s21" "$db21" 150
+export VICHE_STATE_ROOT="$s21" TEST_DB="$db21" TEST_MODE=terminal
+rid=$(/bin/sh "$engine" reserve statistics identified-agent)
+python3 "$tmp/mkheld.py" "$s21/knowledge/budget/reservations/$rid.json" "$tool" "$db21" sid identified-agent 100
+if /bin/sh "$engine" settle-unmetered "$rid" 'should refuse' >/dev/null 2>&1; then
+  fail 'settle-unmetered closed a row with a native session identity'
+fi
+jq -e '.state=="held"' "$s21/knowledge/budget/reservations/$rid.json" >/dev/null ||
+  fail 'settle-unmetered changed a row it should have refused'
+echo 'T21 ok'
+
+echo '--- T22: settle-unmetered refuses a live agent ---'
+s22=$tmp/s22; db22=$tmp/m22.db
+mkdb "$db22" 100; mkcfg "$s22" "$db22" 150
+export VICHE_STATE_ROOT="$s22" TEST_DB="$db22" TEST_MODE=
+printf '{"state":"running","alive":true,"native_session_id":"sid","runner_pid":""}\n' > "$TEST_AGENT_STATE"
+rid=$(/bin/sh "$engine" reserve statistics live-agent)
+f=$s22/knowledge/budget/reservations/$rid.json
+python3 - "$f" <<'PY'
+import json,sys,time
+p=sys.argv[1]; a=json.load(open(p)); now=int(time.time())
+a.update(state='held',agent_id='live-agent',native_session_id=None,runner_pid=None,
+         charge=dict(a['caps']),held_at=now,held_reason='dispatch_attempted_without_meter_registration')
+json.dump(a,open(p,'w'))
+PY
+if /bin/sh "$engine" settle-unmetered "$rid" 'should refuse' >/dev/null 2>&1; then
+  fail 'settle-unmetered closed a row whose agent is alive'
+fi
+jq -e '.state=="held"' "$f" >/dev/null || fail 'settle-unmetered changed a live row'
+echo 'T22 ok'
+
+echo '--- T23: liability_retained survives the closed-row accounting window ---'
+s23=$tmp/s23; mkdir -p "$s23/res"
+python3 - "$s23/res" <<'PY'
+import json,sys,time,os
+d=sys.argv[1]; old=int(time.time())-4000000
+caps={"tokens_total":10,"cpu_seconds":1.0,"wall_seconds":5}
+base={"schema":"viche-knowledge-budget-reservation-v1","office":"statistics","caps":caps,
+      "state":"closed","created_at":old,"charge":None}
+for name,usage,retain in (("plain",{"tokens_total":10,"cpu_seconds":1.0,"wall_seconds":5},False),
+                         ("retained",{"tokens_total":7,"cpu_seconds":0.5,"wall_seconds":3},True)):
+    row=dict(base,id=name,usage=usage)
+    if retain: row["liability_retained"]=True
+    json.dump(row,open(os.path.join(d,name+".json"),"w"))
+PY
+agg=$(python3 "$tool" aggregate "$s23/res" 3888000 "$(date +%s)")
+[ "$(printf '%s\n' "$agg" | jq -r '.tokens_total')" = 7 ] ||
+  fail 'closed-row window did not skip the plain row or skipped the retained row'
+printf '%s\n' "$agg" | jq -e '.counted==["retained"]' >/dev/null ||
+  fail 'retained liability was not counted across the window'
+echo 'T23 ok'
+
+echo 'PASS: terminal accounting, held floors, manual resolution, adjusted final snapshots and unmetered settlement verified'

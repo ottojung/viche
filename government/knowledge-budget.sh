@@ -629,6 +629,90 @@ resolve_locked() {
 
 resolve() { init; with_lock resolve_locked "${1:-}" "${2:-}"; }
 
+# Settle a held reservation that was NEVER bound to a native meter session, at
+# a CONSTANT, non-reducing liability. This is narrower than `resolve`: it
+# refuses any row that carries a session or runner identity (those must go
+# through the identity-checked resolve path), and it records an explicit
+# pessimistic usage equal to the caps (never a measured observation). The row
+# is marked liability_retained so the accounting tool keeps charging it after
+# the ordinary closed-row window; the charge therefore cannot age out of the
+# UPPER_BOUND aggregate. It activates no office and replays no session.
+settle_unmetered_locked() {
+  _su_id=$1; _su_reason=$2
+  [ -n "$_su_reason" ] || die 'a settlement reason is required'
+  _su_cur=$(res_read "$_su_id")
+  [ "$(printf '%s\n' "$_su_cur" | jq -r '.state')" = held ] ||
+    die 'only a held reservation can be settled as unmetered'
+  _su_sid=$(printf '%s\n' "$_su_cur" | jq -r '.native_session_id // ""')
+  _su_pid=$(printf '%s\n' "$_su_cur" | jq -r '.runner_pid // ""')
+  [ -z "$_su_sid" ] || die 'refusing: reservation carries a native session identity; use resolve'
+  [ -z "$_su_pid" ] || die 'refusing: reservation carries a runner pid; use resolve'
+  _su_agent=$(printf '%s\n' "$_su_cur" | jq -r '.agent_id // ""')
+  [ -n "$_su_agent" ] || die 'refusing: reservation lacks an agent identity'
+  _su_status=$(agent_status "$_su_agent") || die 'refusing: agent status unreadable'
+  _su_alive=$(printf '%s\n' "$_su_status" | jq -r '.alive // false')
+  [ "$_su_alive" != true ] || die 'refusing: agent is still alive'
+  _su_mstate=$(printf '%s\n' "$_su_status" | jq -r '.state // "unknown"')
+  case "$_su_mstate" in
+    clearexit|failed|stopped|killed) :;;
+    *) die 'refusing: agent is not terminal';;
+  esac
+  _su_spid=$(printf '%s\n' "$_su_status" | jq -r '.runner_pid // .pid // ""')
+  if [ -n "$_su_spid" ] && kill -0 "$_su_spid" 2>/dev/null; then
+    die 'refusing: a runner process is still alive'
+  fi
+  _su_now=$(date +%s)
+  _su_caps=$(printf '%s\n' "$_su_cur" | jq -c '.caps')
+  # Floor every dimension at the caps, the existing charge and the existing
+  # usage. Never below the pre-settlement liability on any dimension.
+  _su_charge=$(printf '%s\n' "$_su_cur" | jq -ce --argjson c "$_su_caps" \
+    '{tokens_total: ([$c.tokens_total, (.charge.tokens_total // 0), (.usage.tokens_total // 0)] | max),
+      cpu_seconds: ([$c.cpu_seconds, (.charge.cpu_seconds // 0), (.usage.cpu_seconds // 0)] | max),
+      wall_seconds: ([$c.wall_seconds, (.charge.wall_seconds // 0), (.usage.wall_seconds // 0)] | max)}')
+  _su_usage=$(printf '%s\n' "$_su_charge" | jq -c --argjson now "$_su_now" \
+    '{tokens_total:.tokens_total, cpu_seconds:.cpu_seconds, wall_seconds:.wall_seconds,
+      cost:0, cost_reported:false, source:"unmetered_pessimistic_charge", at:$now}')
+  _su_new=$(printf '%s\n' "$_su_cur" | jq -c --arg r "$_su_reason" --argjson now "$_su_now" \
+    --argjson c "$_su_charge" --argjson u "$_su_usage" \
+    '.state="closed" | .charge=$c | .usage=$u | .closed_at=$now |
+     .closed_reason=("operator_resolved_unmetered:" + $r) | .resolved_by="operator" |
+     .liability_retained=true |
+     .history += [{at:$now,event:"operator_resolved_unmetered",reason:$r,retained_charge:$c}]')
+  # Prove, on an isolated copy, that the office and aggregate totals do not
+  # decrease before touching the real ledger. The retained flag also means the
+  # row is not skipped by the closed-row accounting window.
+  _su_window=$(printf '%s\n' "$_su_cur" | jq -r '.accounting_window_seconds // empty')
+  [ -n "$_su_window" ] || _su_window=$(cfgs '.accounting_window_seconds')
+  _su_before=$(python3 "$TOOL" aggregate "$RES" "$_su_window" "$_su_now") ||
+    die 'cannot compute aggregate before settlement'
+  _su_tmp=$(mktemp -d) || die 'cannot create settlement aggregate check'
+  for _su_f in "$RES"/*.json; do
+    [ -s "$_su_f" ] || continue
+    cp "$_su_f" "$_su_tmp/" || { rm -rf "$_su_tmp"; die 'cannot stage settlement check'; }
+  done
+  printf '%s\n' "$_su_new" > "$_su_tmp/$_su_id.json" ||
+    { rm -rf "$_su_tmp"; die 'cannot stage settlement row'; }
+  _su_after=$(python3 "$TOOL" aggregate "$_su_tmp" "$_su_window" "$_su_now") ||
+    { rm -rf "$_su_tmp"; die 'cannot compute aggregate after settlement'; }
+  rm -rf "$_su_tmp"
+  _su_office=$(printf '%s\n' "$_su_cur" | jq -r '.office')
+  for _su_k in tokens_total cpu_seconds wall_seconds; do
+    _su_b=$(printf '%s\n' "$_su_before" | jq -r ".$_su_k")
+    _su_a=$(printf '%s\n' "$_su_after" | jq -r ".$_su_k")
+    awk -v a="$_su_a" -v b="$_su_b" 'BEGIN{exit !(a+0 >= b+0)}' ||
+      die "refusing settlement: aggregate $_su_k would decrease ($_su_b -> $_su_a)"
+    _su_bo=$(printf '%s\n' "$_su_before" | jq -r --arg o "$_su_office" '.by_office[$o].'"$_su_k"' // 0')
+    _su_ao=$(printf '%s\n' "$_su_after" | jq -r --arg o "$_su_office" '.by_office[$o].'"$_su_k"' // 0')
+    awk -v a="$_su_ao" -v b="$_su_bo" 'BEGIN{exit !(a+0 >= b+0)}' ||
+      die "refusing settlement: office $_su_office $_su_k would decrease ($_su_bo -> $_su_ao)"
+  done
+  res_write "$_su_id" "$_su_new"
+  refresh_aggregate "$_su_window"
+  log "settled unmetered reservation $_su_id at constant liability"
+}
+
+settle_unmetered() { init; with_lock settle_unmetered_locked "${1:-}" "${2:-}"; }
+
 launch_monitor() {
   _lm_id=$1
   _lm_log="$ROOT/monitor-$_lm_id.log"
@@ -924,7 +1008,7 @@ report() {
 }
 
 cmd=${1:-}
-[ -n "$cmd" ] || { echo 'usage: knowledge-budget.sh config|guard|reserve|mark-dispatched|start|monitor|reconcile|resolve|report' >&2; exit 2; }
+[ -n "$cmd" ] || { echo 'usage: knowledge-budget.sh config|guard|reserve|mark-dispatched|start|monitor|reconcile|resolve|settle-unmetered|report' >&2; exit 2; }
 shift || :
 case "$cmd" in
   config) config_cmd "$@";;
@@ -944,6 +1028,7 @@ case "$cmd" in
   monitor) init; monitor "${1:-}";;
   reconcile) init; with_lock reconcile_locked;;
   resolve) init; with_lock resolve_locked "${1:-}" "${2:-}";;
+  settle-unmetered) init; with_lock settle_unmetered_locked "${1:-}" "${2:-}";;
   report) report;;
   *) echo "unknown command: $cmd" >&2; exit 2;;
 esac

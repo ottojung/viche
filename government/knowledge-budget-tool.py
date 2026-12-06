@@ -303,7 +303,11 @@ def charges(reservations, now, window):
             continue
         if created > now + 60:
             raise OSError("reservation timestamp is in the future: %s" % path.name)
-        if state == "closed" and now - created > window:
+        # A closed row ages out of the aggregate after the accounting window,
+        # EXCEPT a row explicitly settled with liability_retained: its charge
+        # must stay counted so a pessimistic unmetered settlement can never
+        # become a liability reduction merely by the passage of time.
+        if state == "closed" and now - created > window and row.get("liability_retained") is not True:
             continue
         caps = row.get("caps") if isinstance(row.get("caps"), dict) else {}
         usage = row.get("usage") if isinstance(row.get("usage"), dict) else {}
