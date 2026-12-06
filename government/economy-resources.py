@@ -326,7 +326,11 @@ def growth_sizes(current, urgent):
     if age < (3600 if urgent else 21600) and cache.get("dirs"):
         return cache
     dirs = []
+    skipped = []
     budget_end = time.time() + 150
+    # A 24 GiB tree can exceed a fixed 60 s du under heavy load; scale with urgency
+    # rather than silently dropping the largest consumer.
+    per_child_timeout = 180 if urgent else 60
     for base in (STATE, SEATS):
         if not base.is_dir():
             continue
@@ -336,15 +340,22 @@ def growth_sizes(current, urgent):
             continue
         for child in children:
             if time.time() > budget_end:
-                break
+                skipped.append({"path": str(child), "kb": None, "reason": "budget"})
+                continue
             try:
-                done = subprocess.run(["du", "-sk", str(child)], capture_output=True, text=True, timeout=60)
+                done = subprocess.run(["du", "-sk", str(child)], capture_output=True, text=True,
+                                      timeout=per_child_timeout)
                 kb = int(done.stdout.split()[0])
-            except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+            except subprocess.TimeoutExpired:
+                skipped.append({"path": str(child), "kb": None, "reason": "timeout"})
+                continue
+            except (OSError, ValueError, IndexError):
+                skipped.append({"path": str(child), "kb": None, "reason": "error"})
                 continue
             dirs.append({"path": str(child), "kb": kb})
     dirs.sort(key=lambda d: -d["kb"])
-    result = {"at": current, "dirs": dirs[:12], "total_kb": sum(d["kb"] for d in dirs)}
+    result = {"at": current, "dirs": dirs[:12], "skipped": skipped[:12],
+              "total_kb": sum(d["kb"] for d in dirs)}
     atomic_write(ROOT / "sizes.json", json.dumps(result, sort_keys=True) + "\n")
     return result
 
@@ -704,6 +715,7 @@ def refresh(args):
         "at": stamp(now()), "epoch": now(), "overall": RANKS[level], "resources": resources,
         "actions_this_pass": taken, "action_state": "measured-after-action", "needs_founder": needs_founder(resources, taken, previous),
         "town_owned_largest": sizes.get("dirs", [])[:8], "town_owned_total_kb": sizes.get("total_kb"),
+        "town_owned_unmeasured": sizes.get("skipped", [])[:8],
         "policy": pol,
         "capacity": capacity_assessment(resources, cpu_counter(), previous_report, now(), pol),
     }
