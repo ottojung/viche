@@ -54,6 +54,27 @@ class Retention(unittest.TestCase):
             self.assertEqual(result["counts"].get("time_budget"), 1)
             self.assertLess(len(calls), 5)
 
+    def test_orphaned_worktree_is_skipped_not_errored(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            gaps = root / "gaps"
+            path = gaps / "L-meta-1" / "attempts" / "a" / "path"
+            path.mkdir(parents=True)
+            (path / ".git").write_text("gitdir: /nonexistent/fork.git/worktrees/path1\n")
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(config, "WORKTREES_DIR", str(root / "publish")):
+                self.assertTrue(retention.orphaned(path))
+                self.assertEqual(retention.compact(path), "orphaned")
+                self.assertEqual(retention.reclaim_compiled(path), 0)
+            # A surviving gitdir, or a real .git directory, is not orphaned.
+            gitdir = root / "fork.git" / "worktrees" / "path2"
+            gitdir.mkdir(parents=True)
+            (path / ".git").write_text(f"gitdir: {gitdir}\n")
+            self.assertFalse(retention.orphaned(path))
+            other = root / "repo"
+            (other / ".git").mkdir(parents=True)
+            self.assertFalse(retention.orphaned(other))
+
     def test_generated_file_allowlist(self):
         base=Path("/fixture/build")
         self.assertTrue(retention.generated_build_file(base/"lib/x.olean",base))

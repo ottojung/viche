@@ -154,6 +154,29 @@ def size_kib(path):
     return int(subprocess.check_output(["du", "-sk", str(path)], timeout=60).split()[0])
 
 
+def orphaned(path):
+    """A worktree whose linked gitdir no longer exists.
+
+    Git refuses every command in such a checkout ("not a git repository"),
+    yet the working files (and their disk use) remain. It cannot be safely
+    compacted or have generated outputs verified, so callers skip it instead
+    of raising and burning the bounded sweep on dead paths.
+    """
+    dotgit = Path(path) / ".git"
+    if not dotgit.is_file():
+        return False
+    try:
+        text = dotgit.read_text().strip()
+    except OSError:
+        return False
+    if not text.startswith("gitdir:"):
+        return False
+    target = Path(text.split(":", 1)[1].strip())
+    if not target.is_absolute():
+        target = Path(path) / target
+    return not target.exists()
+
+
 def terminal(rec):
     return (isinstance(rec, dict) and rec.get("state") in TERMINAL
             and not rec.get("intent") and not rec.get("queued_lease"))
@@ -169,6 +192,8 @@ def compact(path, deadline=None):
     marker = path.parent / "storage-compact.json"
     if marker.exists():
         return "already"
+    if orphaned(path):
+        return "orphaned"
     # Same lock order as the staffing controller; never compete with launch.
     with staff.staffing_lock(), gap_lock(gap):
         if marker.exists():
@@ -255,6 +280,8 @@ def reclaim_compiled(path, max_files=1024, publisher=False):
     if not config.GAP_ID_RE.fullmatch(gap):
         return 0
     if publisher and path.parent != root:
+        return 0
+    if orphaned(path):
         return 0
     base = path / "lean/.lake/build"
     if not base.is_dir() or base.resolve() != base:
