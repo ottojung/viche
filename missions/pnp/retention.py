@@ -73,6 +73,10 @@ def idle(path, proc=Path("/proc")):
         except PermissionError:
             if not exited_process(entry):
                 return False
+        except OSError:
+            # The process vanished between iterdir() and stat(): it is gone, so
+            # it cannot hold this path.  Ignore it rather than aborting.
+            continue
     return True
 
 
@@ -384,6 +388,10 @@ def extra_clear(path):
         except PermissionError:
             if not exited_process(entry):
                 return False
+        except OSError:
+            # The process vanished between iterdir() and stat(): it is gone, so
+            # it cannot hold this path.  Ignore it rather than aborting.
+            continue
     for line in Path("/proc/self/mountinfo").read_text().splitlines():
         fields = line.split()
         if len(fields) > 4 and inside(fields[4], path):
@@ -737,22 +745,31 @@ def reclaim_orphans(dry_run=True, limit=50, seconds=120):
             continue
         done += 1
         try:
-            with staff.staffing_lock(), gap_lock(gap):
-                if not terminal(state.load(gap)):
-                    counts["active"] += 1
+            with staff.staffing_lock():
+                # A busy *gap* only means that one gap is launching: skip it and
+                # keep reclaiming other terminal gaps.  Only a busy global
+                # staffing lock stops the sweep.  (Breaking on a gap lock let a
+                # single active gap starve every later orphan of reclamation.)
+                try:
+                    with gap_lock(gap):
+                        if not terminal(state.load(gap)):
+                            counts["active"] += 1
+                            continue
+                        if not idle(path):
+                            counts["in_use"] += 1
+                            continue
+                        if not extra_clear(path):
+                            counts["uncertain"] += 1
+                            continue
+                        result = _reclaim_orphan(path, common, dry_run)
+                        if result is None:
+                            counts["uncertain"] += 1
+                        else:
+                            saved += result
+                            counts["reclaimed"] += 1
+                except BlockingIOError:
+                    counts["busy_gap"] += 1
                     continue
-                if not idle(path):
-                    counts["in_use"] += 1
-                    continue
-                if not extra_clear(path):
-                    counts["uncertain"] += 1
-                    continue
-                result = _reclaim_orphan(path, common, dry_run)
-                if result is None:
-                    counts["uncertain"] += 1
-                else:
-                    saved += result
-                    counts["reclaimed"] += 1
         except BlockingIOError:
             counts["busy"] += 1
             break

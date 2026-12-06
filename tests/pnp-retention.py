@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -210,6 +211,36 @@ class OrphanReclamation(unittest.TestCase):
                                               "ls-tree", "-r", row["commit"]]).decode()
             self.assertIn("120000", [line.split()[0] for line in listed.splitlines()
                                      if line.endswith("\tlink.d")])
+
+    def test_busy_gap_does_not_abort_sweep(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); gaps = root / "gaps"; state_root = root / "state"
+            common = root / "fork.git"
+            subprocess.check_call(["git", "init", "-q", "--bare", str(common)])
+            wts = {}
+            for gap in ("L-meta-1", "L-meta-2"):
+                wt = gaps / gap / "attempts" / "a" / "path"
+                wt.mkdir(parents=True)
+                (wt / "keep.txt").write_text(gap + "\n")
+                (wt / ".git").write_text(f"gitdir: {common}/worktrees/gone\n")
+                wts[gap] = wt
+
+            def gap_lock(gap):
+                if gap == "L-meta-1":
+                    raise BlockingIOError
+                return contextlib.nullcontext()
+
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(config, "STATE_ROOT", str(state_root)), \
+                 patch.object(retention, "gap_lock", gap_lock), \
+                 patch.object(retention, "idle", return_value=True), \
+                 patch.object(retention, "extra_clear", return_value=True), \
+                 patch.object(retention.state, "load", return_value={"state": "ACCEPTED"}):
+                result = retention.reclaim_orphans(dry_run=False, limit=2)
+            self.assertEqual(result["counts"].get("busy_gap"), 1)
+            self.assertEqual(result["counts"].get("reclaimed"), 1)
+            self.assertTrue(wts["L-meta-1"].exists())
+            self.assertFalse(wts["L-meta-2"].exists())
 
     def test_unreadable_dir_fails_closed(self):
         if os.geteuid() == 0:
