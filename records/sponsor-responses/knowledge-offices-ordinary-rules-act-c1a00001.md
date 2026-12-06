@@ -21,3 +21,16 @@
 ## Limits
 
 The review is right that the exact code changes are implementation, not something this bill can prove by text. §5 makes them a dated Executive duty with tests; the Judiciary and Act 31 review the result. This is not a claim that the controls are already correctly separated in code.
+
+## Addendum after the c1a00007 legality review
+
+**New bill SHA-256:** `e89fa0d0db2ac4fc0d076498fa9530c0bc1e21003f196d35f25939dd3730bc1e`.
+
+The legality review (`records/reviews/act34-ordinary-rules-amendment-c1a00007-20261206.md`) was written against the earlier text. The following were adopted in this revision:
+- **D1** §2(1) now repeals only Act 34 (Rapid) §2(1); §2(2)'s adaptive mandates and Spying source classes remain.
+- **D2** §2(4) now amends Act 34 §4(1) rather than repealing it: the 48-hour clock runs from first dispatch, the review is not a permit condition, and a hold/stop is a statutory safeguard with an owner and issue.
+- **D3** §4(1) now names Act 34 (Rapid) §3(1)(a)–(b) and §3(2)–(5) and says the v3 parity §3 is repealed.
+- **D4** §6 now has an express no-implied-repeal rule resolving conflicts in favor of Act 15/16/21 and statutory safeguards.
+- **D5** the assumptions registry is `records/assumptions/knowledge-offices-ordinary-rules-act.md`.
+
+The §5 transition now also names the certification routing in `knowledge-activation-verify.sh` and `knowledge-act34-gate.py`.

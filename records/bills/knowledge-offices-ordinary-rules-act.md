@@ -18,13 +18,13 @@ This is ordinary law under Acts 2, 4, 6, 15, 16, 21, 29, 30, 31 and 32. **The Co
 
 ## 2. Repeal of the special Act 34 certification scheme
 
-(1) **Act 34 §2 is repealed.** Activation of a knowledge office remains lawful only under Act 32's activation gate, verified by `government/knowledge-activation-verify.sh`, and an ordinary Executive appointment. The Executive shall record the replacement authority reference in each activation record during the transition in §5.
+(1) **Act 34 (Rapid Full Institutional Activation) §2(1) is repealed.** Act 34 §2(2) (the adaptive mandates, including the Spying authorized-public-source classes and secret exclusion) remains in force. Activation of a knowledge office remains lawful only under Act 32 clause 9's activation gate, verified by `government/knowledge-activation-verify.sh`, and an ordinary Executive appointment. The Executive shall record the replacement authority reference in each activation record during the transition in §5.
 
 (2) **The Knowledge Offices Ordinary Funding and Operations Parity Act (v3) §§2 and 3 are repealed**: the durable-permit repetition and the single shared control certification, including `control_certification`, `negative_acceptance_digest` as a dispatch condition, and the Economy `act34-economy-free-provider-control` attestation of that shared certification.
 
 (3) No dispatch condition for these offices may be a raw-byte hash repetition of a control file whose bytes an Act 21/Act 31 reviewed landing already establishes, nor a re-certification after a semantics-preserving repair.
 
-(4) **Act 34 §4(1) remains in force**: the 48-hour after-start independent Judiciary `proceed`/`hold`/`stop` disposition and its fail-closed dispatch suspension. A Judiciary `hold` or `stop` must be recorded as a hold with an owner, a reason and a board issue, and must appear in the daily digest. It is a protected control and does not expire by mere passage of time.
+(4) **Act 34 §4(1) is amended, not repealed.** The independent Judiciary's source-linked `proceed`/`hold`/`stop` review remains a duty. The 48-hour clock runs from the office's first dispatch under this Act, not from a permit, and the review is not a permit or certification condition. A `hold`, a `stop`, or no filed disposition within 48 hours remains a fail-closed suspension for that office only. It is a statutory safeguard for the purposes of the Self-Repair and Institutional Liveness Act (if enacted), must record an owner and a board issue, must appear in the daily digest, and does not expire by mere passage of time.
 
 (5) The gate programs may remain on disk. The Executive shall remove the certification and raw-byte-repetition checks from the dispatch path within 14 days under §5. A gate refusal based **only** on those repealed grounds is not a dispatch stop; a refusal based on a control preserved in §4 remains a stop.
 
@@ -50,7 +50,7 @@ This is ordinary law under Acts 2, 4, 6, 15, 16, 21, 29, 30, 31 and 32. **The Co
 
 Nothing in this Act removes or relaxes:
 
-(1) Act 34 §3 (tiered provider-spend ceilings, the zero-billed tier verification, the non-resettable cumulative `UPPER_BOUND` ledger, conservative ceilings, the measured-envelope rule, and fail-closed wind-down on overrun), or Act 34 §4(2)–(3), §5 and §6.
+(1) Act 34 (Rapid Full Institutional Activation) §3(1)(a)–(b) (tiered provider-spend ceilings and zero-billed tier verification), §3(2)–(5) (the non-resettable cumulative `UPPER_BOUND` ledger, conservative ceilings, the measured-envelope rule, auxiliary telemetry and no-authority-spillover), and §4(1) as amended, §4(2)–(3), §5 and §6. The v3 parity Act's §3 is repealed; nothing in this Act repeals the Rapid Act's spending controls.
 
 (2) The code-enforced Spying authorized-public-source allowlist and secret exclusion (`government/spying_source_allowlist.py`), the reviewed per-route data-handling exclusions, and Act 32 clauses 4 and 8's source-class and negative-test requirements.
 
@@ -64,7 +64,7 @@ Nothing in this Act removes or relaxes:
 
 (1) Within 14 days the Executive shall:
   (a) record each office's ordinary appointment or activation state and post the agent IDs and first visible output on the originating board issue;
-  (b) remove the repealed certification and raw-byte-repetition checks from the dispatch path while keeping every control in §4;
+  (b) remove the repealed certification and raw-byte-repetition checks from the dispatch path — including the certification routing in `government/knowledge-activation-verify.sh` and the corresponding checks in `government/knowledge-act34-gate.py` — while keeping every control in §4;
   (c) land negative acceptance tests on the ordinary path: a paid or unknown model is refused; a Spying source outside the allowlist is refused; exceeding the budget suspends fail-closed; and a semantics-preserving control-file change does not require re-certification.
 
 (2) Readiness, permits or a local gate pass are not output. A hold still in force is subject to the owner, reason and expiry rules of the Self-Repair and Institutional Liveness Act (if enacted) or the Founder's 2026-12-03 self-repair directive in force now.
@@ -73,7 +73,7 @@ Nothing in this Act removes or relaxes:
 
 ## 6. Supersession and relationship to existing law
 
-This Act amends Act 34 and the v3 parity Act only to the extent stated in §2. Act 34 §3, §4(1)–(3), §5, §6 and §7 remain in force. It does not amend Act 32's institutional definitions, Act 15, Act 16, Act 21, Act 22, Act 29, Act 30 or Act 31. Where this Act conflicts with an older ordinary rule, this Act prevails to the extent of the conflict; it does not prevail over the Constitution or Act 15's independence.
+This Act amends Act 34 and the v3 parity Act only to the extent stated in §2. Act 34 (Rapid Full Institutional Activation) §2(2), §3(1)(a)–(b), §3(2)–(5), §4(1) as amended, §4(2)–(3), §5, §6 and §7 remain in force. This Act does not amend or impliedly repeal Act 32's institutional definitions, Act 15 (including audit case selection and measurement methods), Act 16, Act 21, Act 22, Act 29, Act 30 or Act 31. Where this Act conflicts with an older ordinary rule, it prevails only to the extent of the conflict, and any conflict with Act 15, Act 16, Act 21 or a statutory spending, source-scope or privacy control is resolved in favor of that safeguard. It does not prevail over the Constitution or any Founder-controlled charter.
 
 ## 7. Assumptions, review and falsifiers
 

@@ -41,3 +41,23 @@ The red-team is right on every blocking point. This response records what change
 ## Limits
 
 The red-team's other points about implementation cost and about whether a registry can be enforced mechanically remain genuine risks. They are recorded as assumptions and falsifiers, not claimed solved. I would welcome a delta re-review of the exact new SHA.
+
+## Addendum after the c1a00007 legality review
+
+**New bill SHA-256:** `e89b0f2a845e546b2bcbaba56b9505c9e63a68b2011f06b376c50280247a4359`.
+
+The legality review (`records/reviews/self-repair-act-legality-c1a00007-20261206.md`) was written against the earlier text. The following were adopted in this revision:
+- **A3** §3 now says the output standard is a diagnostic presumption only.
+- **A5/A7** §4(2) makes the owner a referral, not a direction; §4(4) says the report is evidence and a referral, not a verdict.
+- **A8** §5 now requires an actual Antonina dispatch assignment or an enacted law; a bare `Execution host: billy-dev` line is evidence of intent, not an assignment.
+- **A9/A10** §5 limits Judiciary work to operational repair and requires a named owner to have lawful authority.
+- **A11** §5(3) forbids directing an independent branch.
+- **A14** §6(3) now says a void administrative hold does not suspend any statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold.
+- **A16/A17/A18** §7 now requires independent substantiation, assigns the fix proposal to the responsible office (Parliament enacts, Executive implements, Judiciary does not implement), and defines a durable incident ledger.
+- **A19** §8 is a referral to Parliament, not automatic closure.
+- **A22** §9 adds an express non-subordination clause.
+- **A24** §11 requests closure and does not close over an owner's objection.
+- **A25** §12 now expressly refuses implied repeal of Act 15/16/21/30 exceptions and statutory safeguards.
+- **A26/A27** the assumptions registry exists and §14 names Act 16 §2.
+
+Not adopted verbatim: A23's full rewrite of Act 30 §5. The sponsor kept §10 as an interpretation and §12 states it does not amend Act 30, which avoids an implied amendment. A12/A13/A15 are substantially covered by §2(5), §6(3) and §6(5). The remaining differences are open to the reviewer.

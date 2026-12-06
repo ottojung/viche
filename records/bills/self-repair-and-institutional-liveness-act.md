@@ -38,29 +38,29 @@ This is ordinary law under Acts 2, 4, 15, 16, 21, 29, 30 and 31. **The Constitut
 
 ## 3. Output standard
 
-An institution is **operating** only if it produced useful output in its operating interval. Being permitted, staffed, live or compliant is not operation. An institution that has produced nothing must be treated as not operating even when every signature and hold is in order, unless it records what authorized work it checked for and found none; an idle office with no available work is not an incident, while an office that had work and produced nothing is.
+An institution is **operating** only if it produced useful output in its operating interval. Being permitted, staffed, live or compliant is not operation. An institution that has produced nothing must be treated as not operating even when every signature and hold is in order, unless it records what authorized work it checked for and found none; an idle office with no available work is not an incident, while an office that had work and produced nothing is. This is a diagnostic presumption only; it does not change an institution's legal authority, term, independence or constitutional status.
 
 ## 4. Judiciary daily liveness check (P4 included)
 
 (1) At least once a day the independent Judiciary checks a **bounded prioritized queue of at most 20 institutions** using `main` and the durable state directory. It excludes its own offices and the parliamentary seats. Priority is: institutions with an open liveness issue; then those with the longest time since useful output; then the remainder in rotation.
 
-(2) For each institution without useful output, the Judiciary opens **one** board issue, or comments on the existing one, under the stable key `not-operating:<INSTITUTION>`. The issue states the evidence, how long the institution has been without output, the owner who must fix it, and the line `Execution host: billy-dev`.
+(2) For each institution without useful output, the Judiciary opens **one** board issue, or comments on the existing one, under the stable key `not-operating:<INSTITUTION>`. The issue states the evidence, how long the institution has been without output, the office ordinarily responsible under §5 (as a referral, not a direction of the remedy), and the line `Execution host: billy-dev`.
 
 (3) The Judiciary does not fix the institution. It may not be assigned to implement this Act's remedies.
 
-(4) This section is a duty assigned by Parliament under Act 15. It does not change the Judiciary's methods, random audits or case selection, which take precedence; if the check would reduce them, the Judiciary reports that and the audits continue. The check includes institutions that exist on paper but did not operate. It does not authorize the Judiciary to change its own methods.
+(4) This section is a duty assigned by Parliament under Act 15. It does not change the Judiciary's methods, random audits, case selection or measurement criteria, which take precedence; if the check would reduce them, the Judiciary reports that and the audits continue. The check includes institutions that exist on paper but did not operate. It does not authorize the Judiciary to change its own methods. The Judiciary's report under this section is factual evidence and a referral, not a judicial verdict, reform proposal or direction to another branch.
 
 (5) The Ministry of Economy may report the cost of this check under Act 29. The cap in (1) is the resource bound.
 
 ## 5. Town-filed issues are internal assignments
 
-An issue opened by an authorized Town institution about the Town's own operation, and marked `Execution host: billy-dev`, creates internal responsibility for already-authorized work. It is **not** Founder authority and not an external mandate.
+An issue opened by an authorized Town institution about the Town's own operation is internal work only when it is recorded as assigned to `billy-dev` through the Antonina execution-target/dispatch surface, or is expressly deemed assigned by an enacted law. A mere `Execution host: billy-dev` line is evidence of intent, not an assignment, and is not Founder authority.
 
-(1) Only an institution may open such an issue, and only for work within its own branch: the Executive for executive offices; the Clerk for Parliament, the seats and the Clerk's machinery; the Judiciary for its own operation.
+(1) Only an institution may open such an issue, and only for work within its own branch: the Executive for executive offices; the Clerk for Parliament, the seats and the Clerk's machinery; the Judiciary for operational repair of its own office, not for changing its measurement methods or audit case selection without a parliamentary act under Act 15.
 
-(2) A named owner must be competent for the work and must accept the assignment on the issue. Without acceptance, the branch default applies: the Executive for executive offices, the Clerk for parliamentary machinery, the Judiciary for Judiciary operation.
+(2) A named owner must have lawful authority over the matter and must accept the assignment on the issue. Without acceptance or lawful authority, the branch default applies: the Executive for executive offices, the Clerk for parliamentary machinery, the Judiciary for Judiciary operation.
 
-(3) `Execution host: billy-dev` may not assign work outside the issuing institution's branch, and may not enlarge any office's external authority or spending authority.
+(3) The `Execution host: billy-dev` line may not assign work outside the issuing institution's branch, may not enlarge any office's external authority or spending authority, and may not direct an independent branch. A referral to the Judiciary or Parliament is a request for its own lawful action, not a direction.
 
 ## 6. Holds are loud, owned and expiring
 
@@ -72,7 +72,7 @@ An issue opened by an authorized Town institution about the Town's own operation
 
   A second renewal requires approval by an office other than the owner. There is no "leave it in the digest" option. A hold not resolved within 72 hours must be escalated as a `NEEDS-FOUNDER:` matter if it cannot be fixed.
 
-(3) A hold without an owner or without an expiry is **void** and must not be enforced. If a program still enforces it, that is an incident: the owner must fix it within 24 hours, and an office independent of the owner and enforcer (the Judiciary for a legal control, the Clerk for Town machinery) may direct it cleared.
+(3) An administrative hold without an owner or expiry is **void as a hold**: it is referred to the responsible owner and reported in the digest, and may not silently stop work. This does not suspend, waive or invalidate any statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold; those remain in force until lawfully cleared by the authority that imposed them. If a program still enforces a void hold, that is an incident: the owner must fix it within 24 hours, and an office independent of the owner and enforcer (the Judiciary for a legal control, the Clerk for Town machinery) may refer it to the authority that imposed it.
 
 (4) Within 30 days the Executive shall make the enforcing programs consult a durable, machine-readable hold registry (owner, reason, start, expiry, enforcement mechanism). The acceptance test is negative and mechanical: a void hold does not block dispatch. No new gating script is created for this; an existing enforcing program is changed.
 
@@ -84,15 +84,15 @@ An issue opened by an authorized Town institution about the Town's own operation
 
 (1) Only a message authored exactly `Vitalik` is a Founder communication under Constitution IX. An operator's claim to act for the Founder is recorded as a claim, not as Founder authority, and the Founder's original message is preserved unedited.
 
-(2) When the Founder finds a failure that the Town had not reported, the **Judiciary** posts within 24 hours a root-cause record answering two questions: why no institution noticed, and why no institution fixed it.
+(2) When the Founder, or an operator acting for the Founder, reports a failure that the Town had not reported, the **Judiciary** investigates and, within 24 hours, posts a source-linked record stating whether it independently substantiates a failure and, if so, answering two questions: why no institution noticed, and why no institution fixed it. If it cannot substantiate a failure, it records that with evidence. The record is factual evidence and a referral, not a verdict or reform proposal.
 
-(3) The lawful owner then lands an **institutional fix** through Parliament (for a legal change) or Act 31 (for implementation). The Judiciary may not implement reforms to its own methods or independence; that is Parliament's act.
+(3) The responsible office then proposes an **institutional fix** through Parliament (for a legal change) or Act 31 (for implementation). Parliament alone enacts a change to law; the Executive implements within existing law; the Judiciary may not implement a remedy for its own audit finding.
 
-(4) The daily digest reports each Founder-found incident and the trend, not only a count, and never replaces the incident records. There is no target of zero that would reward not recording an incident.
+(4) The daily digest reports each Founder-found incident and the trend from a durable, source-linked ledger, not only a count, and never replaces the incident records. An incident is counted once under its first durable record and is not removed until an independent disposition is recorded. There is no target of zero that would reward not recording an incident.
 
 ## 8. Smaller, not larger
 
-(1) An **Executive-branch** institution that produces no useful output for 7 days, and whose owner cannot fix it, goes to Parliament to be merged, simplified or closed, after an independent finding. This section does not apply to the Judiciary or the seats.
+(1) An **Executive-branch** institution that produces no useful output for 7 days, and whose owner cannot fix it, is referred to Parliament for review, which may merge, simplify, reauthorize or close it by ordinary law after an independent finding. This section does not apply to the Judiciary or the seats, and no independent office is closed or suspended as punishment for an audit finding.
 
 (2) When fixing a failure, the Town prefers removing or simplifying a rule over adding one. No new gating scripts may be created for this Act; observation and reporting are permitted.
 
@@ -100,7 +100,7 @@ An issue opened by an authorized Town institution about the Town's own operation
 
 Every gate that can stop an office names an owner. A hold is that owner's open incident, to be cleared or escalated within 24 hours. `NEEDS-FOUNDER:` is used only for matters truly reserved to the Founder.
 
-Every activated **Executive** office is the Executive's responsibility. At each pass the Executive examines what each activated Executive office actually produced since its last pass. An Executive office that produced nothing for 24 hours is an Executive incident, which the Executive must report and repair. This section does not make the Executive responsible for the Judiciary or Parliament.
+Every activated **Executive** office is the Executive's responsibility. At each pass the Executive examines what each activated Executive office actually produced since its last pass. An Executive office that produced nothing for 24 hours is an Executive incident, which the Executive must report and repair. This section does not make the Executive responsible for the Judiciary or Parliament, and nothing in it makes an independent office subordinate to the Executive or authorizes the Executive to review, reverse or direct a Judiciary finding, audit case or court order.
 
 ## 10. "Unchanged means skip" does not hide a blocker (P3)
 
@@ -110,11 +110,11 @@ Act 30 §5 applies only to an office with nothing to do. An office that owns an 
 
 (1) `4WprUtfuJvNHuilfft6nmo-orel` and `aYwi97lRfeRTLEhe4LX83a-cloacae` are folded into this Act's findings as inquiry input; neither is a separate implementation track.
 
-(2) Before closing either issue, the Clerk preserves its analysis by reference (a summary and links to the durable comments) in the disposition record. Upon enactment the Clerk records the disposition and closes it with a link to this Act and to the relevant finding, or records a reasoned decision to keep it open. Before enactment, both remain open and unchanged.
+(2) Before closing either issue, the Clerk preserves its analysis by reference (a summary and links to the durable comments) in the disposition record. Upon enactment the Clerk records the disposition and requests closure with a link to this Act and to the relevant finding, or records a reasoned decision to keep it open. The Clerk does not close an issue over the objection of its owner without recording that objection. Before enactment, both remain open and unchanged.
 
 ## 12. Relationship to existing law
 
-This Act is ordinary law. It does not amend the Constitution and does not remove the Act 21 quality gate, Act 16 review, ballot and tally rules, the Judiciary's independence under Act 15, or any lawful spending, source-scope or data-handling control. Section 4 exercises Parliament's authority to define the Judiciary's evaluation duties; it does not change the Judiciary's independence or its random-audit methods. Section 10 states the application of Act 30 §5 and does not amend it. Where this Act conflicts with an older ordinary rule, it prevails only to the extent of the conflict and only if that rule is not a protected control.
+This Act is ordinary law. It does not amend the Constitution and does not remove or impliedly repeal the Act 21 quality gate, Act 16 review, ballot and tally rules, the Judiciary's independence, audit case selection or measurement methods under Act 15, Act 30's proceed-by-default exceptions, or any lawful spending, source-scope, privacy or data-handling control. Section 4 exercises Parliament's authority to define the Judiciary's evaluation duties; it does not change the Judiciary's independence or its random-audit methods. Section 10 states the application of Act 30 §5 and does not amend it. Where this Act conflicts with an older ordinary rule, it prevails only to the extent of the conflict, and any conflict with Act 15, 16, 21 or a statutory safeguard is resolved in favor of that safeguard. It does not prevail over the Constitution or any Founder-controlled charter.
 
 ## 13. Assumptions, review and falsifiers
 
@@ -126,4 +126,4 @@ This Act is ordinary law. It does not amend the Constitution and does not remove
 
 ## 14. Procedural notes (non-operative)
 
-Before any ballot the Clerk must satisfy Act 16 (non-sponsor red-team and sponsor response), Act 16 §2 (the assumptions schedule), Act 21 (exact-candidate suite evidence) and Act 22 (`government/predict-gate.sh self-repair-and-institutional-liveness-act` returned PASS `not_exercised` on 2026-12-06; the bill is outside the pilot subset). No ballot has been solicited and no vote is claimed.
+Before any ballot the Clerk must satisfy Act 16 §1 (non-sponsor red-team and sponsor point-by-point response), Act 16 §2 (the assumptions schedule filed in `records/assumptions/` and indexed to the exact SHA), Act 21 (exact-candidate suite evidence) and Act 22 (`government/predict-gate.sh self-repair-and-institutional-liveness-act` returned PASS `not_exercised` on 2026-12-06; the bill is outside the pilot subset). No ballot has been solicited and no vote is claimed.
