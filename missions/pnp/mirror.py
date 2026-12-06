@@ -16,6 +16,9 @@ FRESH = 120
 RETRY = 90
 REF = "refs/remotes/upstream/main"
 GIB = 1024**3
+# A full upstream fetch can exceed the default 900 s bound on a slow link.
+# Keep the bound by default; an operator may raise it for one maintenance run.
+FETCH_SECONDS = int(os.environ.get("PNP_MIRROR_FETCH_TIMEOUT", "900"))
 
 
 def cache():
@@ -215,7 +218,7 @@ def refresh(mirror, upstream, fork):
                 probe_seconds=round(time.monotonic()-probe_started,3)
                 if advertised!=old:
                     stage="fetch"
-                    checked(args,900,8*GIB)
+                    checked(args, FETCH_SECONDS, 8*GIB)
                 stage="verify"
                 revision=current(mirror)
                 if not revision:raise RuntimeError("missing fetched main")
