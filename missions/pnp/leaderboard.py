@@ -25,7 +25,10 @@ PATH_RE = re.compile(r"data/contributors\.[0-9a-f]{8,64}\.json\Z")
 # The export includes every credited lemma, so its size grows with the race.
 # Retain a hard bound before JSON parsing and while curl receives the body.
 HEAD_LIMIT = 1024 * 1024
-CONTRIBUTORS_LIMIT = 32 * 1024 * 1024
+# The immutable contributor export passed 32 MiB on 2026-12-06 (33,888,320
+# bytes), which made every curl fetch fail with exit 63 and froze the public
+# scoreboard. Keep a generous hard bound for parse safety, not a tight one.
+CONTRIBUTORS_LIMIT = 128 * 1024 * 1024
 
 
 def fetch_json(url, max_bytes=CONTRIBUTORS_LIMIT):
