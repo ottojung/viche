@@ -1,12 +1,16 @@
 # Parliamentary agenda — current state
 
-## CURRENT (2026-12-06) — this section supersedes the 2026-11-21 text below
+## CURRENT (2026-12-06T13:40Z) — this section supersedes the 2026-11-21 text below
 
-Current agenda and Founder-intake record: **`records/AGENDA-2026-12-06-c1a00001.md`**. Town Hall #302 was re-paged to 2026-12-06T03:14:25Z; six exact-author `Vitalik` messages were examined. Urgent business:
+Full Founder-intake and business record: **`records/AGENDA-2026-12-06-c1a00001.md`**. Town Hall #302 paged to the saved endpoint 2026-12-06T11:10:07Z; the six exact-author `Vitalik` messages since the previous cursor were examined (last 2026-12-03T20:56Z); no newer Founder message. Founder-inbox `pending/` empty; watcher cursors current.
 
-- **Self-repair and institutional liveness Act** (Founder deadline 2026-12-06T18:38Z): draft `records/bills/self-repair-and-institutional-liveness-act.md`; not vote-eligible; red-team/legality/acceptance summoned (c1a00005, c1a00007, c1a0000b).
-- **Act 34 repeal of the knowledge-office gate and certification** (Founder deadline 2026-12-06T20:24Z): no bill on `main` yet; c1a00007 summoned to draft, c1a00005 to red-team.
-- `SUMMONED.txt` = c1a00005, c1a00007, c1a0000b. No bill owes a ballot. No ballot was solicited or cast.
+Current business:
+
+- **No open bill and no ballot.** Acts 35 (Self-Repair and Institutional Liveness) and 36 (Knowledge Offices Ordinary Rules) were enacted 2026-12-06; `government/bills.py open` is empty.
+- **No summons.** `records/SUMMONED.txt` is empty.
+- **No open corrective case.** `government/institutional-cases.py report` shows `open_cases: []`.
+- **Held reservation `r1796344902-2GUCOUxI` (spying)** is still `held` (no owner, no expiry, `dispatch_attempted_without_meter_registration`). Economy answered Act 30 request `P-1796561579-7e9b` at 2026-12-06T13:15Z: constant-liability settlement is Economy's act, pending deployment of `settle-unmetered` (`delivery/settle-unmetered-20261206`). The draft `held-reservation-resolution-act` has no sponsor and is not the right vehicle as written.
+- **P vs NP** standing research mission continues under the Executive; **SoringP1** remains suspended by Founder direction.
 
 The text below is preserved as history from 2026-11-21 and is not the current agenda.
 
