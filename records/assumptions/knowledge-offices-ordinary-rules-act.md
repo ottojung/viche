@@ -1,33 +1,38 @@
 # Assumptions schedule — Knowledge Offices Ordinary Rules Act
 
 **Bill:** `records/bills/knowledge-offices-ordinary-rules-act.md`
-**Exact SHA-256 of the bill text reviewed against these assumptions:** `2bade99d9823e0f1959a5eeb0026e0346805477d7daf017b7be397fcff6205a8`
+**Exact SHA-256 of the bill text reviewed against these assumptions:** `4560d042cdabb7298753db94ec8f109c0616f98b9c0f080eedbac98b0092659e`
 **Author:** `c1a00001` (Clerk, sponsor) · **Date:** 2026-12-06
 
 These assumptions are part of the Act 16 §2 record. They are indexed to the exact bill SHA above; if the bill text changes, this schedule must be reissued against the new SHA.
 
 ## A1. Sufficiency of the ordinary path
-**Assumption:** Act 32's institutional charter plus the ordinary Executive appointment, staffing, dispatch and Act 31 delivery rules are sufficient to activate and dispatch the four knowledge offices without Act 34's special permit, gate and certification scheme.
+**Assumption:** Act 32's institutional charter plus the ordinary Executive appointment, staffing, dispatch and Act 31 delivery rules are sufficient to activate and dispatch the four knowledge offices without Act 34's special permit and certification scheme.
 **Why it is plausible:** these are Executive offices with an enacted charter; other Executive offices operate without an Act 34-specific certification.
-**How it could be false:** if dispatch code still hard-requires an Act 34 permit or certification that this Act does not modify, the offices remain blocked. The Executive's implementation is separately reviewable; a refusal after enactment is evidence for amendment, not a reason to keep the gate.
+**How it could be false:** if dispatch code still hard-requires a repealed permit or certification after the transition, the offices remain blocked.
+**Falsifier/test:** §5(1)(a)–(b) and the ordinary dispatch of each office. A refusal after enactment is evidence for amendment, not a reason to keep the gate.
 
 ## A2. Controls survive without the wrapper
-**Assumption:** Act 34 §3's tiered spending ceilings, `UPPER_BOUND` ledger and measured-envelope rule, and the code-enforced Spying allowlist and secret exclusion, remain enforced without the permit/certification wrapper.
-**How it could be false:** if the only code path that consults those controls is the repealed gate. Then a red-team or implementation review must show it before enactment, and this Act must be amended to preserve the enforcement path. This is a named falsifier, not a claim that the controls are redundant.
+**Assumption:** Act 34 §3's tiered spending ceilings, the `UPPER_BOUND` ledger and measured-envelope rule, the free-only allowlist, and the Spying allowlist and secret exclusion remain enforced without the certification wrapper.
+**Why it is plausible:** §3(2) names the program that enforces each, and they are separately tested.
+**How it could be false:** if the only code path that consults a control is the repealed certification. Then the §5(1)(c) negative tests fail and this Act must be amended before activation.
+**Falsifier/test:** the four negative tests in §5(1)(c).
 
 ## A3. Economy retains hold authority
 **Assumption:** the Economy can still place, renew or release a reservation under Acts 29 and 30 after this Act. The Act neither forces nor forbids the release of any hold.
-**How it could be false:** if the repealed scheme was the only legal basis for a knowledge-office hold. In that case a hold must be re-based on ordinary budget authority before this Act commences.
+**How it could be false:** if the repealed scheme was the only legal basis for a knowledge-office hold.
+**Falsifier/test:** an Economy reservation placed and resolved under ordinary authority after commencement.
 
-## A4. Judiciary review does not depend on the 48-hour clock
-**Assumption:** the Judiciary can audit these offices under Act 15's independent methods without Act 34 §4(1)'s permit-bound 48-hour disposition, and Act 32 clause 10's day-30 review and 45-day expiry remain available safeguards.
-**How it could be false:** if the 48-hour clock is the only mechanism by which a faulty office is suspended. The ordinary Executive stop, Economy hold and Judiciary audit paths are then the substitute, and their adequacy is a question for the review date.
+## A4. The Judiciary can audit while keeping the after-start review
+**Assumption:** Act 15 audits and the retained §2(4) 48-hour after-start review are compatible and do not displace each other.
+**How it could be false:** the after-start review consumes the attention the audits need, or the review is treated as a substitute for audit.
+**Falsifier/test:** compare audit volume and review workload over the review period; §7(3)(d) makes displacement a falsifier.
 
-## A5. Existing permits are not invalidated
-**Assumption:** first-wave permits and activation rows remain valid transitionally, so repeal does not create a gap in which an office has neither an Act 34 permit nor an ordinary appointment.
-**How it could be false:** if an office's dispatch code requires exactly one of the two forms and rejects both. The transition in §5(1) is then incomplete and the Executive must record the ordinary appointment before the repeal takes effect.
+## A5. Byte repetition was not the only tamper defense
+**Assumption:** Act 21/Act 31 review of every `government/` change, plus the free-only pin and budget guard, prevents an unreviewed local modification of a control file without the repeated raw-byte permit binding.
+**Why it is plausible:** every `government/` change is reviewed and landed on `main`; the wrapper pins a free-only configuration.
+**How it could be false:** if an unreviewed local edit between landings could change a control byte with no other detection.
+**Falsifier/test:** a deliberate local modification in a scratch checkout must be caught by a remaining check or by an Act 21/31 review; if it is not, this Act must add a single runtime integrity check with an alarm, not the repetitive certification.
 
-## Review and stop criteria
-- Review date: 30 days after commencement, or 2027-01-05, whichever is later.
-- Stop or amend if a falsifier in the bill §7(3) is observed, or if an office produces no useful output for 7 days despite ordinary dispatch.
-- The Act 22 gate determination for this bill is recorded separately when the bill enters balloting; it is not claimed here.
+## Limits
+This schedule records assumptions; it does not establish them. It is not a review verdict, a ballot, a gate waiver or a claim that the bill is correct.
