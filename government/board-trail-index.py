@@ -303,10 +303,27 @@ def build_index():
 
 def main():
     index = build_index()
-    INDEX.parent.mkdir(parents=True, exist_ok=True)
-    tmp = INDEX.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(index, sort_keys=True, indent=2) + "\n")
-    os.replace(tmp, INDEX)
+    text = json.dumps(index, sort_keys=True, indent=2) + "\n"
+    # Act 18 §7 regenerates this derived index continuously. Do not rewrite it
+    # when only the generation timestamp differs: an otherwise-identical index
+    # must not dirty the canonical checkout (Founder issue
+    # 4s1dSoNf5DiizRZ1xXpo4u-cannula). Keep the existing file, and its
+    # timestamp, until the substantive content actually changes.
+    same = False
+    try:
+        old = json.loads(INDEX.read_text())
+    except (OSError, ValueError):
+        old = None
+    if isinstance(old, dict):
+        new = json.loads(text)
+        old.pop("generated_at", None)
+        new.pop("generated_at", None)
+        same = old == new
+    if not same:
+        INDEX.parent.mkdir(parents=True, exist_ok=True)
+        tmp = INDEX.with_suffix(".json.tmp")
+        tmp.write_text(text)
+        os.replace(tmp, INDEX)
     print(f"board-trail-index: {len(index['issues'])} originating issue(s) -> {INDEX}")
     return 0
 

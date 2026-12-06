@@ -81,4 +81,15 @@ jq -e '.issues[] | select(.issue==303) | .owning_office=="Clerk"' "$idx" >/dev/n
 # Titles come from the board.
 jq -e '.issues[] | select(.issue==303) | .title=="Three-branch legislation"' "$idx" >/dev/null
 
+# Regenerating with a different clock but unchanged board content must not
+# rewrite the derived index: a timestamp-only rewrite dirties the canonical
+# checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
+cp "$idx" "$scratch/index.before"
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 VICHE_BOARD_TRAIL_NOW=9999999999 python3 "$town/government/board-trail-index.py" >/dev/null
+if ! cmp -s "$scratch/index.before" "$idx"; then
+    echo 'board-trail index was rewritten although only generated_at changed' >&2
+    exit 1
+fi
+rm -f "$scratch/index.before"
+
 echo 'Act 18 board-trail index smoke passed'
