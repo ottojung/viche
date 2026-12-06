@@ -203,9 +203,30 @@ fi
 if [ "$seat" = "$clerk" ]; then
     audit=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/oversight/random
     if [ -s "$audit/incident.json" ]; then
+        # Operational repair (recovery-steward, 2026-12-06): the incident file
+        # grows with every finding (156 KB on 2026-12-06). Inlining it verbatim
+        # pushed the sitting prompt past the kernel per-argument limit, so the
+        # founder bootstrap's single `antonina agent run --prompt "$prompt"`
+        # failed with E2BIG and the Clerk never received a prompt at all. Keep
+        # the complete durable artifact at the path below and inline only a
+        # bounded index; the agent reads the full file with its own tools.
+        # This changes no audit criterion.
+        audit_summary=$(jq -cS '{
+          at, cases_total, cases_unreported_overdue, finding_count,
+          signal_count: ((.signals // []) | length),
+          by_type: ((.signals // []) | group_by(.type) |
+            map({key: (.[0].type // "unknown"), value: length}) | from_entries),
+          case_ids: ([.signals[]? | .case_id // empty] | unique),
+          subjects: ([.signals[]? | .subject // empty] | unique)
+        }' "$audit/incident.json" 2>/dev/null) || audit_summary=
+        [ -n "$audit_summary" ] ||
+            audit_summary='{"error":"incident summary unavailable; read the durable file"}'
         cat <<EOF
 === MANDATORY RANDOM AUDIT INQUIRY ===
-$(cat "$audit/incident.json")
+$audit_summary
+Full randomized-audit incident (every signal and its detail) is preserved at
+$audit/incident.json. Read that durable file with your tools before
+adjudicating; the inline copy is a bounded index, not the complete evidence.
 === END RANDOM AUDIT INQUIRY ===
 Investigate with the existing Auditor and require evidence-backed corrective
 action. A government acknowledgement is not independent verification.
