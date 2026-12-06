@@ -443,6 +443,17 @@ class Tests(unittest.TestCase):
             with self.assertRaises(backend.Uncertain):controller.tick()
         self.assertFalse(self.fake.runs)
 
+    def test_lock_contention_is_not_a_controller_fault(self):
+        class Busy:
+            def __enter__(self): raise BlockingIOError()
+            def __exit__(self,*args): return False
+        before=store.read_health()
+        with patch.object(staff,"staffing_lock",lambda:Busy()):
+            out=controller.tick()
+        self.assertEqual(out["state"],"busy")
+        self.assertEqual(store.read_health(),before)
+        self.assertFalse(self.fake.runs)
+
     def test_persistent_vacancy_alert_not_transient(self):
         aid=self.launch()
         self.fake.finish(aid)

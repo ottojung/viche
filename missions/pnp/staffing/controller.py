@@ -20,8 +20,17 @@ def tick():
     recovery=batch and surge.recovery(now)
     if batch and not recovery:
         p={**p,"paused":True}
-    # The lock also fences legacy helpers during the migration.
-    with staff.staffing_lock():
+    # The lock also fences legacy helpers during the migration. A bounded
+    # maintenance turn (retention/continuity) may hold it briefly; contention
+    # is not a controller fault, so skip this pass without clobbering the last
+    # good health snapshot.
+    lock=staff.staffing_lock()
+    try:
+        lock.__enter__()
+    except BlockingIOError:
+        return {"at":time.time(),"state":"busy","skipped":"staffing lock held",
+                "slots":[],"desired":0,"running":0,"unknown":0}
+    try:
         running=backend.running()
         issues=[]
         slots=plan.desired(p,running,issues)
@@ -95,6 +104,8 @@ def tick():
              "unknown":sum(r["phase"]=="unknown" for r in rows)}
         store.health(out)
         return out
+    finally:
+        lock.__exit__(None,None,None)
 
 
 def main():
