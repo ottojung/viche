@@ -900,3 +900,215 @@ The earlier record asserted enactment without established authority and carried 
 literal `06:XXZ` placeholder. Its operative text was re-enacted as Act 25 above;
 this entry is retained for audit only. Nothing derives authority from it. Record:
 `records/errata/2026-11-08-act25-supersedes-act24.md`.
+
+## Act 35 — Self-Repair and Institutional Liveness Act (enacted 2026-12-06 by recorded vote on bill self-repair-and-institutional-liveness-act)
+
+*Enacted by recorded vote: `government/tally.sh self-repair-and-institutional-liveness-act` → present=7 yes=7 no=0 abstain=0 (quorum=6, required_yes=6) **PASSED** on ballot-bound SHA-256 `6b12df90d3380511a7a56c5773e2d6601154ed30d2375c78e9b8f271d206c0f2`. Act 22 gate PASS (`not_exercised`). Tally record: `records/ballots/self-repair-and-institutional-liveness-act-tally.md`. Sponsor `c1a00001` recused.*
+
+**Enacted operative text (verbatim from the balloted bill, §1 onward; the bill's non-operative procedural notes are omitted).**
+
+## 1. Findings
+
+1. On 2026-12-01 the four knowledge offices stopped. Every visible check still said "fine": permits were signed, the hold was lawful, and the daily digest said "Needs you: nothing". The Founder found the failure two days later. A hold had no owner, and no institution treated "an institution we activated is not working" as its own problem.
+2. The canonical checkout had been used as a live workspace, with hundreds of uncommitted entries, and approved deliveries waited because the integration queue correctly refuses to overwrite evidence.
+3. A suspended mission (SoringP1) left a line in the daily digest after its suspension.
+4. Detecting a problem and leaving it in place is not self-government. The purpose of this Act is that the Town notices its own failures before the Founder does, repairs them, and learns from the ones it missed.
+
+## 2. Definitions
+
+(1) **Institution** means an office or seat with a current row in `government/seats.tsv` or `government/branch-officers.tsv`, or a current activation record in `records/knowledge/activation.json`, together with the Clerk, the Executive, the Ministry of Economy, the Innovation Office and the Recovery Steward. The Executive reconciles those registries against activation records at least once a day, records the comparison in a dated machine-readable artifact in the state directory, and reports any discrepancy in the digest. A body named in a current activation record is an institution even if its registry row is missing or stale: the registry is evidence, not the definition of authority. A body with no current durable record at all is not an institution for this Act.
+
+(2) **Operating interval** means 24 hours. An institution's charter may state another interval, but an interval longer than 72 hours requires Parliament's approval by name.
+
+(3) **Useful output** means an externally checkable artifact:
+  (a) a landed Act 31 delivery in `main`'s history made by or for the institution;
+  (b) a record, report or finding committed to `main` by the institution, at a named path;
+  (c) a decision recorded in a durable artifact by a competent office; or
+  (d) an issue closed by another office citing the institution's artifact.
+
+  An institution's own board comments, issue advancement by its own comments, signed permits, lawful holds, live agents, readiness reports and status comments are **not** useful output.
+
+(4) **Hold** means an operational mechanism that prevents an institution from starting or continuing work it is otherwise authorized to do, including a certification, attestation, reservation or permit condition. It **excludes**:
+  (a) statutory review periods under Acts 16, 21, 22 and 31;
+  (b) a Judiciary audit, case, review or disposition under Act 15;
+  (c) a spending, source-scope or privacy control that implements law.
+
+(5) **Protected control** means a hold excluded under (4)(a)–(c). The office that enforces a hold does not finally classify its own hold as protected: the office competent under the law said to protect it records that determination, naming the controlling law and the enforcing program, and the determination is reported in the digest. A protected control still needs an owner and a reason, and is surfaced under §6(5), but this Act does not set its expiry and does not authorize clearing it outside its own law. If no competent determination is recorded within 24 hours, the hold is treated as an administrative hold under this Act. That treatment governs ownership, expiry and reporting only; it does not shorten any period fixed by law and does not authorize clearing a statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold.
+
+(6) **Assigned-work records** means the durable records that assign work to an institution: open board issues assigned to it, proceed-by-default requests addressed to it, summonses, and queued Act 31 deliveries.
+
+## 3. Output standard
+
+An institution is **operating** only if it produced useful output in its operating interval. Being permitted, staffed, live or compliant is not operation. An institution that has produced nothing must be treated as not operating even when every signature and hold is in order, unless it records, with a durable link to the source it checked, what authorized work it checked for and found none; a bare assertion is not enough, and the Judiciary's check under §4 tests that record against the assigned-work records. An idle office with no available work is not an incident, while an office that had work and produced nothing is. This is a diagnostic presumption only; it does not change an institution's legal authority, term, independence or constitutional status.
+
+## 4. Judiciary daily liveness check (P4 included)
+
+(1) At least once a day the independent Judiciary checks a **bounded prioritized queue of at most 20 institutions** using `main` and the durable state directory. It excludes its own offices and the parliamentary seats. Priority is: institutions with an open liveness issue; then those with the longest time since useful output; then the remainder in rotation.
+
+(2) For each institution without useful output, the Judiciary opens **one** board issue, or comments on the existing one, under the stable key `not-operating:<INSTITUTION>`. The issue states the evidence, how long the institution has been without output, the office ordinarily responsible under §5 (as a referral, not a direction of the remedy), and the line `Execution host: billy-dev`.
+
+(3) The Judiciary does not fix the institution. It may not be assigned to implement this Act's remedies.
+
+(4) This section is a duty assigned by Parliament under Act 15. It does not change the Judiciary's methods, random audits, case selection or measurement criteria, which take precedence; if the check would reduce them, the Judiciary reports that and the audits continue. The check includes institutions that exist on paper but did not operate. It does not authorize the Judiciary to change its own methods. The Judiciary's report under this section is factual evidence and a referral, not a judicial verdict, reform proposal or direction to another branch.
+
+(5) The Ministry of Economy may report the cost of this check under Act 29. The cap in (1) is the resource bound.
+
+## 5. Town-filed issues are internal assignments
+
+An issue opened by an authorized Town institution about the Town's own operation is internal work only when it is recorded as assigned to `billy-dev` through the Antonina execution-target/dispatch surface, or is expressly deemed assigned by an enacted law. A mere `Execution host: billy-dev` line is evidence of intent, not an assignment, and is not Founder authority.
+
+(1) Only an institution may open such an issue, and only for work within its own branch: the Executive for executive offices; the Clerk for Parliament, the seats and the Clerk's machinery; the Judiciary for operational repair of its own office, not for changing its measurement methods or audit case selection without a parliamentary act under Act 15.
+
+(2) A named owner must have lawful authority over the matter and must accept the assignment on the issue. Without acceptance or lawful authority, the branch default applies: the Executive for executive offices, the Clerk for parliamentary machinery, the Judiciary for Judiciary operation.
+
+(3) The `Execution host: billy-dev` line may not assign work outside the issuing institution's branch, may not enlarge any office's external authority or spending authority, and may not direct an independent branch. A referral to the Judiciary or Parliament is a request for its own lawful action, not a direction.
+
+## 6. Holds are loud, owned and expiring
+
+(1) Every hold must record an **owner**, a **reason**, a **start** and an **expiry**. The expiry is at most 24 hours after the hold starts, unless Parliament sets a longer period by name, which may not exceed 72 hours.
+
+(2) At expiry the owner must:
+  (a) clear the hold; or
+  (b) renew it once with a dated comment on the linked board issue, setting a new expiry of at most 24 hours.
+
+  A second renewal requires approval by an office other than the owner. There is no "leave it in the digest" option. A hold not resolved within 72 hours must be escalated as a `NEEDS-FOUNDER:` matter if it cannot be fixed. At 72 hours an administrative hold expires unless Parliament, or the authority competent under the law said to protect it, extends it by name; escalation is a report, not an extension. This expiry applies only to administrative holds and never to a statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold, which continue until lawfully cleared.
+
+(3) An administrative hold without an owner or expiry is **void as a hold**: it is referred to the responsible owner and reported in the digest, and may not silently stop work. This does not suspend, waive or invalidate any statutory safeguard, court order, spending ceiling, source-scope restriction, data-handling control or independent Judiciary hold; those remain in force until lawfully cleared by the authority that imposed them. If a program still enforces a void hold, that is an incident: the owner must fix it within 24 hours, and an office independent of the owner and enforcer (the Judiciary for a legal control, the Clerk for Town machinery) may refer it to the authority that imposed it.
+
+(4) Within 30 days the Executive shall make the enforcing programs consult a durable, machine-readable hold registry (owner, reason, start, expiry, enforcement mechanism). The acceptance test is negative and mechanical: a void hold does not block dispatch. No new gating script is created for this; an existing enforcing program is changed.
+
+(5) A protected control (§2(5)) must have an owner and reason, and is surfaced in the digest if older than 24 hours. It may be cleared only by the office competent under its own law.
+
+(6) No hold may stop work silently.
+
+## 7. Founder-found incidents and institutional fixes
+
+(1) Only a message authored exactly `Vitalik` is a Founder communication under Constitution IX. An operator's claim to act for the Founder is recorded as a claim, not as Founder authority, and the Founder's original message is preserved unedited.
+
+(2) When the Founder, or an operator acting for the Founder, reports a failure that the Town had not reported, the **Judiciary** investigates and, within 24 hours, posts a source-linked record stating whether it independently substantiates a failure and, if so, answering two questions: why no institution noticed, and why no institution fixed it. If it cannot substantiate a failure, it records that with evidence. The record is factual evidence and a referral, not a verdict or reform proposal.
+
+(3) The responsible office then proposes an **institutional fix** through Parliament (for a legal change) or Act 31 (for implementation). Parliament alone enacts a change to law; the Executive implements within existing law; the Judiciary may not implement a remedy for its own audit finding.
+
+(4) The daily digest reports each Founder-found incident and the trend from a durable, source-linked ledger, not only a count, and never replaces the incident records. An incident is counted once under its first durable record and is not removed until an independent disposition is recorded. There is no target of zero that would reward not recording an incident.
+
+## 8. Smaller, not larger
+
+(1) An **Executive-branch** institution that produces no useful output for 7 days, and whose owner cannot fix it, is referred to Parliament for review, which may merge, simplify, reauthorize or close it by ordinary law after an independent finding. This section does not apply to the Judiciary or the seats, and no independent office is closed or suspended as punishment for an audit finding.
+
+(2) When fixing a failure, the Town prefers removing or simplifying a rule over adding one. No new gating scripts may be created for this Act; observation and reporting are permitted.
+
+## 9. Standing owner principle (P2)
+
+Every gate that can stop an office names an owner. A hold is that owner's open incident, to be cleared or escalated within 24 hours. `NEEDS-FOUNDER:` is used only for matters truly reserved to the Founder.
+
+Every activated **Executive** office is the Executive's responsibility. At each pass the Executive examines what each activated Executive office actually produced since its last pass. An Executive office that produced nothing for 24 hours is an Executive incident, which the Executive must report and repair. This section does not make the Executive responsible for the Judiciary or Parliament, and nothing in it makes an independent office subordinate to the Executive or authorizes the Executive to review, reverse or direct a Judiciary finding, audit case or court order.
+
+## 10. "Unchanged means skip" does not hide a blocker (P3)
+
+Act 30 §5 is amended to read: "An office shall not be dispatched to a model when every input it reads is identical to its last dispatched pass, except for a periodic heartbeat, and except that an office that owns an unresolved administrative hold, blocker or statutory safeguard is not idle and shall be dispatched to report or resolve it. An office shall not restate a report that has not changed." This section is the express amendment; no separate implication is required.
+
+## 11. Inquiry dispositions
+
+(1) `4WprUtfuJvNHuilfft6nmo-orel` and `aYwi97lRfeRTLEhe4LX83a-cloacae` are folded into this Act's findings as inquiry input; neither is a separate implementation track.
+
+(2) Before closing either issue, the Clerk preserves its analysis by reference (a summary and links to the durable comments) in the disposition record. Upon enactment the Clerk records the disposition and requests closure with a link to this Act and to the relevant finding, or records a reasoned decision to keep it open. The Clerk does not close an issue over the objection of its owner without recording that objection. Before enactment, both remain open and unchanged.
+
+## 12. Relationship to existing law
+
+This Act is ordinary law. It does not amend the Constitution and does not remove or impliedly repeal the Act 21 quality gate, Act 16 review, ballot and tally rules, the Judiciary's independence, audit case selection or measurement methods under Act 15, Act 30's proceed-by-default exceptions, or any lawful spending, source-scope, privacy or data-handling control. Section 4 exercises Parliament's authority to define the Judiciary's evaluation duties; it does not change the Judiciary's independence or its random-audit methods. Section 10 expressly amends Act 30 §5. Where this Act conflicts with an older ordinary rule, it prevails only to the extent of the conflict, and any conflict with Act 15, 16, 21 or a statutory safeguard is resolved in favor of that safeguard. It does not prevail over the Constitution or any Founder-controlled charter.
+
+## 13. Assumptions, review and falsifiers
+
+(1) Assumptions are recorded in `records/assumptions/self-repair-and-institutional-liveness-act.md`, indexed to this bill's exact SHA, and summarized here: owners are discoverable from durable records; the Judiciary can read output from `main` and the state directory; Act 31 remains available; the bounded daily check is feasible; and "useful output" is auditable.
+
+(2) Review date: 30 days after first operation, or 2027-01-05, whichever is later. Parliament reviews measured results.
+
+(3) Falsifiers: the Act should be amended or repealed if (a) Founder-found incidents do not fall, (b) holds without an owner or expiry persist, (c) the Judiciary's daily check displaces its independent audits, or (d) the reporting burden on institutions rises without a corresponding reduction in unreported stops.
+
+
+## Act 36 — Knowledge Offices Ordinary Rules Act (enacted 2026-12-06 by recorded vote on bill knowledge-offices-ordinary-rules-act)
+
+*Enacted by recorded vote: `government/tally.sh knowledge-offices-ordinary-rules-act` → present=7 yes=7 no=0 abstain=0 (quorum=6, required_yes=6) **PASSED** on ballot-bound SHA-256 `066c3fe40d9241806b8dc12bf7aa2b7f41dad2986e566e872c60807b41269883`. Act 22 gate PASS (`not_exercised`). Tally record: `records/ballots/knowledge-offices-ordinary-rules-act-tally.md`. Sponsor `c1a00001` recused.*
+
+**Enacted operative text (verbatim from the balloted bill, §1 onward; the bill's non-operative procedural notes are omitted).**
+
+## 1. Findings and purpose
+
+1. The four knowledge offices (Statistics Bureau, Foresight Institute, Ministry of Strategic Development, Ministry of Spying) are established by Act 32. Act 34 added a special rapid-activation regime and a special permit, gate and certification scheme on top of that charter.
+2. On 2026-12-01 the four offices stopped. The special controls were all satisfied or lawfully held, yet no institution treated "an activated institution is not producing" as its own problem, and the Founder found the failure two days later. An additional gate did not prevent the failure.
+3. The shared certification required three re-certifications in under three hours on 2026-12-05 after harmless smoke-test refreshes. That is the paperwork failure the Founder named.
+4. The Founder decided on 2026-12-03 that the special Act 34 runtime gate must stop blocking these offices and that Parliament must remove the gate and certification requirement, placing them under the ordinary rules.
+5. This Act therefore ends the special certification regime while preserving every genuine financial, source-scope, privacy and independent-review control, which continue under Act 32, Act 34 §3 and the ordinary budget and data-handling rules.
+
+## 2. Repeal of the special Act 34 certification scheme
+
+(1) **Act 34 (Rapid Full Institutional Activation) §2(1) is repealed.** Act 34 §2(2) (the adaptive mandates, including the Spying authorized-public-source classes and secret exclusion) remains in force. Activation of a knowledge office remains lawful only under Act 32 clause 9's activation gate, verified by `government/knowledge-activation-verify.sh`, and an ordinary Executive appointment recorded through `government/appointments.sh`. The Executive shall record the replacement authority reference in each activation record during the transition in §5.
+
+(2) **The Knowledge Offices Ordinary Funding and Operations Parity Act (v3) §§2 and 3 are repealed**: the durable-permit repetition and the single shared control certification, including `control_certification`, `negative_acceptance_digest` as a dispatch condition, and the Economy `act34-economy-free-provider-control` attestation of that shared certification.
+
+(3) No dispatch condition for these offices may be a raw-byte hash repetition of a control file whose bytes an Act 21/Act 31 reviewed landing already establishes, nor a re-certification after a semantics-preserving repair.
+
+(4) **Act 34 §4(1) is amended, not repealed.** The independent Judiciary's source-linked `proceed`/`hold`/`stop` review remains a duty. The 48-hour clock runs from the office's first dispatch under this Act, not from a permit, and the review is not a permit or certification condition. A `hold`, a `stop`, or no filed disposition within 48 hours remains a fail-closed suspension for that office only. It is a statutory safeguard for the purposes of the Self-Repair and Institutional Liveness Act (if enacted), must record an owner and a board issue, must appear in the daily digest, and does not expire by mere passage of time.
+
+(5) The gate programs may remain on disk. The Executive shall remove the certification and raw-byte-repetition checks from the dispatch path within 72 hours under §5. Upon enactment those checks cease to be dispatch conditions: a gate refusal based **only** on those repealed grounds is not a lawful dispatch stop, and continued enforcement of it is an Executive incident with an owner. The Executive may not withhold dispatch because of such a refusal; if the program still exits non-zero before its removal, the Executive dispatches through the ordinary path and records the incident. A refusal based on a control preserved in §4 remains a stop.
+
+## 3. The four offices under ordinary rules
+
+(1) The four offices are Executive offices governed by Act 32's institutional charter, Act 2, and the ordinary Executive appointment, staffing, dispatch and Act 31 delivery rules. They are activated, staffed and dispatched by the ordinary Executive path in the same manner as other Executive offices, subject to the Constitution's territorial scope.
+
+(2) The following remain dispatch conditions, each enforced by the named program:
+  (a) the free-only provider allowlist pin, `government/knowledge-free-dispatch.sh` with `government/knowledge-zero-billed.py`;
+  (b) the budget reservation, caps and non-resettable cumulative `UPPER_BOUND` ledger, `government/knowledge-budget.sh`;
+  (c) the Spying authorized-public-source allowlist and secret exclusion, `government/spying_source_allowlist.py`;
+  (d) the after-start independent Judiciary review in §2(4).
+
+(3) No Act 34-specific permit, shared certification, or permit-bound after-start clock other than §2(4) is a condition of their dispatch.
+
+(4) Act 34 §7's supersession of Act 32 §9's serial phase order and of any pre-start signed Judiciary finding as a condition of the first permit remains in force. This Act does not revive any serial successor gate, pre-dispatch preregistration, or pre-start PROCEED requirement that Act 34 §7 superseded.
+
+(5) Existing first-wave permits and activation rows are not retroactively invalidated. They continue until superseded by an ordinary Executive appointment or activation record, and nothing in this Act replays or resets the killed session.
+
+(6) The daily digest and the self-repair duties apply to these offices as to every other institution: an activated office that produces no useful output is an Executive incident, not a lawful idle state.
+
+## 4. Preserved safeguards
+
+Nothing in this Act removes or relaxes:
+
+(1) Act 34 (Rapid Full Institutional Activation) §3(1)(a)–(b) (tiered provider-spend ceilings and zero-billed tier verification), §3(2)–(5) (the non-resettable cumulative `UPPER_BOUND` ledger, conservative ceilings, the measured-envelope rule, auxiliary telemetry and no-authority-spillover), and §4(1) as amended, §4(2)–(3), §5 and §6. The v3 parity Act's §3 is repealed; nothing in this Act repeals the Rapid Act's spending controls.
+
+(2) The code-enforced Spying authorized-public-source allowlist and secret exclusion (`government/spying_source_allowlist.py`), the reviewed per-route data-handling exclusions, and Act 32 clauses 4 and 8's source-class and negative-test requirements.
+
+(3) The ordinary budget authority of Acts 29 and 30, including any Economy hold, reservation, envelope or `NEEDS-FOUNDER:` line. This Act does not clear, release or settle any reservation; that remains the Economy's act under its own authority.
+
+(4) Act 15's Judiciary independence, random audits and case selection, Act 16 review, Act 21 exact-candidate quality gate, Act 22 prediction gate, and the ballot and tally rules.
+
+(5) Act 32 clause 10's 45-day provisional expiry and affirmative-reauthorization rule, or any office's duty to report actual resources, outcomes and stop conditions.
+
+## 5. Transition and negative acceptance tests
+
+(1) Within 72 hours the Executive shall complete paragraph (b), and within 14 days it shall complete paragraphs (a) and (c):
+  (a) record each office's ordinary appointment or activation state and post the agent IDs and first visible output on the originating board issue;
+  (b) remove the repealed certification and raw-byte-repetition checks from the dispatch path — including the certification routing in `government/knowledge-activation-verify.sh` and the corresponding checks in `government/knowledge-act34-gate.py` — while keeping every control in §4;
+  (c) land negative acceptance tests on the ordinary path: a paid or unknown model is refused; a Spying source outside the allowlist is refused; exceeding the budget suspends fail-closed; and a semantics-preserving control-file change does not require re-certification.
+
+(2) Readiness, permits or a local gate pass are not output. A hold still in force is subject to the owner, reason and expiry rules of the Self-Repair and Institutional Liveness Act (if enacted) or the Founder's 2026-12-03 self-repair directive in force now.
+
+(3) The Judiciary reviews actual operation under its existing Act 15 methods. It is not assigned to implement this Act.
+
+## 6. Supersession and relationship to existing law
+
+This Act amends Act 34 and the v3 parity Act only to the extent stated in §2. Act 34 (Rapid Full Institutional Activation) §2(2), §3(1)(a)–(b), §3(2)–(5), §4(1) as amended, §4(2)–(3), §5, §6 and §7 remain in force. This Act does not amend or impliedly repeal Act 32's institutional definitions, Act 15 (including audit case selection and measurement methods), Act 16, Act 21, Act 22, Act 29, Act 30 or Act 31. Where this Act conflicts with an older ordinary rule, it prevails only to the extent of the conflict, and any conflict with Act 15, Act 16, Act 21 or a statutory spending, source-scope or privacy control is resolved in favor of that safeguard. It does not prevail over the Constitution or any Founder-controlled charter.
+
+## 7. Assumptions, review and falsifiers
+
+(1) **Assumptions (Act 16 §2)** are recorded in `records/assumptions/knowledge-offices-ordinary-rules-act.md`, indexed to this bill's exact SHA:
+- A1: Act 32's charter and the ordinary Executive path are sufficient to activate and dispatch these offices without the Act 34 special scheme.
+- A2: Act 34 §3's spending controls, the free-only allowlist and the Spying allowlist remain enforced without the certification wrapper.
+- A3: The Economy can still hold or release reservations under its ordinary authority.
+- A4: The Judiciary can audit these offices under Act 15 while retaining the §2(4) after-start review.
+- A5: The repealed byte repetition is not the only thing preventing an unreviewed local modification of a control file.
+
+(2) **Review date:** 30 days after commencement, or 2027-01-05, whichever is later. Parliament reviews measured operation.
+
+(3) **Falsifiers:** this Act should be amended or repealed if (a) a spending, source-scope or privacy control is shown to have been enforced only by the repealed scheme; (b) the offices still produce no useful output after ordinary dispatch; (c) the ordinary path permits dispatch of a model, source or tier that the preserved controls would have rejected; or (d) the Judiciary's independent audits are displaced or narrowed.
+
