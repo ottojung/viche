@@ -427,6 +427,15 @@ def pressure_turn(scan_limit=512, seconds=35):
     saved = checked = 0
     counts = collections.Counter()
     position = {"gap":gap_before,"path":path_before}
+    # Orphaned terminal worktrees can never be compacted or verified, but their
+    # content is preserved under refs before removal. Reclaim a few each turn;
+    # the staffing controller offers this boundary with staff.lock free, so the
+    # backlog shrinks without competing with launches.
+    orphan = reclaim_orphans(dry_run=False, limit=6,
+                             seconds=max(5, min(20, int(seconds) // 3)))
+    saved += orphan.get("saved_kib", 0) * 1024
+    for key, n in orphan.get("counts", {}).items():
+        counts["orphan:" + key] += n
 
     def save_position(gap, path=None):
         position.update(gap=gap,path=path)

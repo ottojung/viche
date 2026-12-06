@@ -22,6 +22,23 @@ class Retention(unittest.TestCase):
         with patch.object(retention.build_control,"disk_headroom",return_value=41*1024**3):
             self.assertEqual(retention.pressure_turn()["status"],"no-pressure")
 
+    def test_pressure_turn_reclaims_orphans_under_pressure(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); gaps = root / "gaps"; gaps.mkdir()
+            (gaps / "L-meta-1").mkdir()
+            with patch.object(config, "GAPS_DIR", str(gaps)), \
+                 patch.object(config, "CACHE_DIR", str(root / "cache")), \
+                 patch.object(config, "WORKTREES_DIR", str(root / "publish")), \
+                 patch.object(retention.build_control, "disk_headroom", return_value=20*1024**3), \
+                 patch.object(retention.state, "load", return_value={"state": "ACCEPTED"}), \
+                 patch.object(retention, "reclaim_compiled", return_value=0), \
+                 patch.object(retention, "reclaim_orphans",
+                              return_value={"counts": {"reclaimed": 2}, "saved_kib": 1024}) as rec:
+                result = retention.pressure_turn()
+            rec.assert_called_once()
+            self.assertEqual(result["counts"].get("orphan:reclaimed"), 2)
+            self.assertEqual(result["saved_bytes"], 1024 * 1024)
+
     def test_pressure_cursor_advances_within_gap(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);gaps=root/"gaps";cache=root/"cache";cache.mkdir()
