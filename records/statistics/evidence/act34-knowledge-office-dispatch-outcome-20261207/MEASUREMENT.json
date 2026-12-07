@@ -1,0 +1,293 @@
+{
+  "capture_utc": "2026-12-07T01:04:30Z",
+  "capture_unix": 1796605470,
+  "assertion_count": 27,
+  "assertions_passed": 27,
+  "all_assertions_pass": true,
+  "checks": [
+    {
+      "name": "capture_time_frozen",
+      "pass": true,
+      "detail": "2026-12-07T01:04:30Z"
+    },
+    {
+      "name": "reservation_row_count_matches_frozen_summary",
+      "pass": true,
+      "detail": {
+        "recomputed": 657
+      }
+    },
+    {
+      "name": "reservation_state_histogram",
+      "pass": true,
+      "detail": {
+        "closed": 160,
+        "rolled_back": 494,
+        "active": 3
+      }
+    },
+    {
+      "name": "substantive_closes_reproduce_frozen_summary",
+      "pass": true,
+      "detail": {
+        "frozen_count": 148,
+        "recomputed_count": 148,
+        "last_closed_at": 1796568420
+      }
+    },
+    {
+      "name": "per_day_created_histogram_reproduces_summary",
+      "pass": true,
+      "detail": {
+        "2026-11-24": 4,
+        "2026-11-25": 44,
+        "2026-11-26": 35,
+        "2026-11-27": 40,
+        "2026-11-28": 22,
+        "2026-12-04": 12,
+        "2026-12-06": 473,
+        "2026-12-07": 27
+      }
+    },
+    {
+      "name": "aggregate_counted_ids_equal_closed_plus_active",
+      "pass": true,
+      "detail": {
+        "counted": 163
+      }
+    },
+    {
+      "name": "aggregate_tokens_reconcile_with_open_rows_charged_at_cap",
+      "pass": true,
+      "detail": {
+        "recomputed": 322405803,
+        "frozen": 322405803
+      }
+    },
+    {
+      "name": "aggregate_by_office_reconciles_under_same_definition",
+      "pass": true,
+      "detail": {
+        "statistics": 66510256,
+        "foresight": 30609995,
+        "strategy": 98677044,
+        "spying": 126608508
+      }
+    },
+    {
+      "name": "post_window_substantive_closes_zero",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "post_window_rollbacks_recorded",
+      "pass": true,
+      "detail": 322
+    },
+    {
+      "name": "post_window_rollbacks_cover_all_four_offices",
+      "pass": true,
+      "detail": {
+        "foresight": 81,
+        "strategy": 86,
+        "statistics": 84,
+        "spying": 71
+      }
+    },
+    {
+      "name": "post_window_rollbacks_carry_no_launch_facts",
+      "pass": true,
+      "detail": {
+        "with_native_session": 0,
+        "with_started_at": 0
+      }
+    },
+    {
+      "name": "post_window_rollback_history_is_refusal_then_rollback",
+      "pass": true,
+      "detail": {
+        "('reserved', 'dispatch_attempted', 'dispatch_refused_rollback')": 315,
+        "('reserved', 'orphaned_reservation_rollback')": 7
+      }
+    },
+    {
+      "name": "no_rolled_back_row_anywhere_carries_launch_facts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "active_rows_have_authentic_launch_facts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "every_office_boot_log_records_aggregate_corruption_refusal",
+      "pass": true,
+      "detail": {
+        "statistics": 13,
+        "foresight": 18,
+        "strategy": 32,
+        "spying": 10
+      }
+    },
+    {
+      "name": "every_office_boot_log_records_open_reservation_refusal",
+      "pass": true,
+      "detail": {
+        "statistics": 1555,
+        "foresight": 1654,
+        "strategy": 940,
+        "spying": 1061
+      }
+    },
+    {
+      "name": "every_office_boot_log_records_task_timeout",
+      "pass": true,
+      "detail": {
+        "statistics": 159,
+        "foresight": 145,
+        "strategy": 242,
+        "spying": 176
+      }
+    },
+    {
+      "name": "every_office_boot_log_records_certified_hold",
+      "pass": true,
+      "detail": {
+        "statistics": 390,
+        "foresight": 390,
+        "strategy": 390,
+        "spying": 389
+      }
+    },
+    {
+      "name": "spying_dispatch_log_records_no_model_available",
+      "pass": true,
+      "detail": "antonina: run: no model available, nothing was dispatched: every configured model is cooling down or excluded (opencode/deepseek-v4.1-flash-free quota_exhausted"
+    },
+    {
+      "name": "strategy_dispatch_log_records_agent_launch",
+      "pass": true,
+      "detail": "Started agent YR1CJwS6QG3U2uSnc65yGb-owned in the background. Observe it with `antonina agent log --id YR1CJwS6QG3U2uSnc"
+    },
+    {
+      "name": "statistics_and_foresight_dispatch_logs_record_agent_launch",
+      "pass": true,
+      "detail": {
+        "statistics": "Started agent 8M844sEr4uLxHnzzv3o90y-growled in the background. Observe it with ",
+        "foresight": "Started agent aof0u9vmzn5yIKluco2yZb-advice in the background. Observe it with `"
+      }
+    },
+    {
+      "name": "dispatch_classifier_distinguishes_launch_from_no_model",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "statistics_and_foresight_agents_live_with_session",
+      "pass": true,
+      "detail": {
+        "statistics": "running",
+        "foresight": "running"
+      }
+    },
+    {
+      "name": "strategy_and_spying_agents_not_live_at_capture",
+      "pass": true,
+      "detail": {
+        "strategy": "idle",
+        "spying": "idle"
+      }
+    },
+    {
+      "name": "agent_liveness_query_is_not_constant",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "canonical_head_frozen",
+      "pass": true,
+      "detail": "c1a3fafc6276fde2b45f871e160f575e94422dc5"
+    }
+  ],
+  "result": {
+    "capture_utc": "2026-12-07T01:04:30Z",
+    "capture_unix": 1796605470,
+    "canonical_head": "c1a3fafc6276fde2b45f871e160f575e94422dc5",
+    "ledger_row_count": 657,
+    "reservation_states": {
+      "closed": 160,
+      "rolled_back": 494,
+      "active": 3
+    },
+    "substantive_closed_positive_closes_total": 148,
+    "last_substantive_closed_at": 1796568420,
+    "last_substantive_closed_utc": "2026-12-06T14:47:00Z",
+    "window_seconds": 37050,
+    "window_hours": 10.292,
+    "post_window_substantive_closes": 0,
+    "post_window_rollbacks": 322,
+    "post_window_rollbacks_by_office": {
+      "foresight": 81,
+      "strategy": 86,
+      "statistics": 84,
+      "spying": 71
+    },
+    "post_window_rollbacks_with_launch_facts": 0,
+    "post_window_rollback_histories": {
+      "('reserved', 'dispatch_attempted', 'dispatch_refused_rollback')": 315,
+      "('reserved', 'orphaned_reservation_rollback')": 7
+    },
+    "aggregate_tokens_total": 322405803,
+    "aggregate_reconciles_at_open_row_caps": true,
+    "boot_log_occurrence_counts": {
+      "statistics": {
+        "aggregate_corrupt": 13,
+        "open_reservation": 1555,
+        "task_timeout": 159,
+        "certified_hold": 390
+      },
+      "foresight": {
+        "aggregate_corrupt": 18,
+        "open_reservation": 1654,
+        "task_timeout": 145,
+        "certified_hold": 390
+      },
+      "strategy": {
+        "aggregate_corrupt": 32,
+        "open_reservation": 940,
+        "task_timeout": 242,
+        "certified_hold": 390
+      },
+      "spying": {
+        "aggregate_corrupt": 10,
+        "open_reservation": 1061,
+        "task_timeout": 176,
+        "certified_hold": 389
+      }
+    },
+    "boot_log_counts_are_rates": false,
+    "actor_liveness_at_capture": {
+      "statistics": {
+        "state": "running",
+        "alive": true,
+        "native_session_id": true
+      },
+      "foresight": {
+        "state": "running",
+        "alive": true,
+        "native_session_id": true
+      },
+      "strategy": {
+        "state": "idle",
+        "alive": false,
+        "native_session_id": false
+      },
+      "spying": {
+        "state": "idle",
+        "alive": false,
+        "native_session_id": false
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "viche-statistics-inquiry-v1",
+  "id": "act34-held-pessimistic-close-20261207",
+  "stage": "measured",
+  "question": "The four office dispatches created 2026-12-07T02:54-03:55Z were held for meter_or_session_binding_unknown_after_launch with a null native_session_id and then closed at ~04:43Z at the full 11,320,103-token per-run ceiling with usage.source=unmetered_pessimistic_charge. Given that the authoritative Antonina session_v2 meter has a real row for each of the same four uniquely named agents, how much of that 45,280,412-token charge is not supported by the meter, and is the charge independent of actual usage?",
+  "why_now": "This is the next material state change after act34-knowledge-dispatch-outcome-20261207 (01:04Z), which recorded a 10h18m window with zero substantive closes and 322 refused rollbacks. Rather than another refused cycle, all four offices were admitted, launched real sessions, and were nevertheless held unbound and then batch-closed at the cap. It is the same unbound-hold root problem as act34-unbound-hold-recurrence-20261125, now on all four offices at once and with an explicit pessimistic-charge source. The aggregate rose from 322,405,803 to 344,337,036 tokens in ~4.5h, so whether that rise is measured work or ceiling charge is directly material to Economy, Executive and Judiciary spend and value claims.",
+  "decision_use": "Gives Economy, Executive and Judiciary a primary-source bound separating measured office usage from ceiling liability: at least ~40.8M of the 45.3M tokens these four rows charge is unsupported by the meter (10.0x inclusive, 15.9x conservative). That changes what may be claimed about the deployment's cost and efficiency and argues for prioritizing the session-binding repair over treating the closed rows as substantive metered output. It is not a renewal, efficacy, legal-authorization or hold-lawfulness verdict, and not an independent verification of any repair.",
+  "method": "Read-only snapshot at 2026-12-07T05:40:14Z. A reservation is matched to its session by the unique Antonina agent id embedded in the session title (antonina-<agent-id>-<word>), with a binding control that the session was created within 120s of the reservation. Charge is the reservation's usage.tokens_total. Meter is session_v2 token counters, reported two ways: inclusive (input+output+reasoning+cache_read+cache_write) and conservative (cache_read not double counted against input). A hermetic measure.py reads only the frozen files and runs 40 assertions; no live ledger, agent, model, provider or billing access.",
+  "population": "The four reservations created 2026-12-07T02:54-03:55Z (one per office) and the four session_v2 rows for their named agents; the aggregate at capture is used only to confirm the four ids are counted.",
+  "missingness": "No provider or billing statement was read, so session_v2 is an internal authoritative meter, not an externally reconciled one. The statistics session was still running at capture, so its at-close meter is not directly observable: captured counters are an upper bound and its overstatement is a lower bound. A held row's history does not attribute a cause beyond the recorded reason. Only these four rows were frozen; other rows' true-ups are not measured here.",
+  "limitations": "One instant; later true-up, a binding fix, a box restart or a re-close would supersede the current-state numbers without refuting the frozen observation. The token-accounting definition is stated rather than standardized across providers. This Bureau is itself the statistics case, so that one row is self-referential. No model was invoked and nothing here verifies a repair.",
+  "source_dependence": "The reservation ledger (budget tool) and session_v2 (Antonina) are different writers/instruments, so their disagreement is cross-instrument rather than two views of one file. Both nonetheless run under the same Unix UID, and this Bureau is an agent inside the statistics session, so it cannot be fully independent of that case; the other three offices are external to it. Session title matching is a naming convention of the same system, not an independent registry.",
+  "negative_controls": "(1) Session/reservation binding must be within 120s and the agent id is unique in the title, so the match is not coincidental. (2) All four charges are identical (11,320,103) despite four different sessions with different usage, so the charge is a ceiling independent of the meter. (3) Meter is strictly below the charge for every office under both the inclusive and the conservative token definition, so the conclusion does not depend on cache accounting. (4) usage.source is explicitly pessimistic and cost_reported is false, so this is not a measured charge mislabeled.",
+  "revisit_when": "When the session-binding repair lands or a held row is closed with a measured source; when the aggregate true-up changes these four rows; when session_v2 counter semantics change; or when Economy, Executive or Judiciary needs a current spend bound rather than this frozen one.",
+  "evidence": [
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CAPTURE_TIME.txt",
+      "sha256": "908e20748be39ea7408bbcec140eef50a2bffc0eed92cbadfebbc2e7d8aeb18d"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CAPTURE_UNIX.txt",
+      "sha256": "10398ac968903f59e52924067d985f886214f4f9495f938de3faef3c5e4ea87b"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CANONICAL-HEAD.txt",
+      "sha256": "25abc0d4ee0079e537a13a0d39adc2ff6c9fcf3214a986833c74eac61f2e4620"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/PROVENANCE.md",
+      "sha256": "92bf60bf7d93dc0d2d040af4504fb47cb0e2928a73c676e45336a5f6d4794bd7"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/AGGREGATE.json",
+      "sha256": "0aa305502170bb22b67a6544face1c17e840630df5f3d6658fe814f611011662"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/SESSIONS.json",
+      "sha256": "9a6d9ddc1877d2cefd09d38eb5b38ea679201078796007d2395f410ba6931931"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/measure.py",
+      "sha256": "e2794250053fae0dae4e5a97c78fcc8473efe11bf5ac62258bcadd2213715f40"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/MEASUREMENT.json",
+      "sha256": "fbde01907f812288b596f626ea8437387dace821abd46557161a6f332ee4c069"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796612051-75uWV5dT.json",
+      "sha256": "1afd710b92b28a1780257f2256a1a549f6a8637a5c6b2006cfa4e5b8d25e6794"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796612064-A0rw49mJ.json",
+      "sha256": "bb45984ecd09dc005d967b9b365bfab192ba19d7916ce358c3ea9ed1707f500e"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796615737-bQAntbP4.json",
+      "sha256": "be7083dd16f3ddeb92481ea4936dc0889cd387f9c337d72f3c2847fc435b2c8e"
+    },
+    {
+      "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796615742-9CPuY2Sa.json",
+      "sha256": "278acb19c236f5e513fe65e660bff50866152b912d5916a1017adcad47e0392e"
+    }
+  ],
+  "result": {
+    "all_assertions_pass": true,
+    "assertion_count": 40,
+    "assertions_passed": 40,
+    "caveat_statistics_session_still_running_at_capture": true,
+    "charge_to_meter_ratio_conservative": 15.879,
+    "charge_to_meter_ratio_inclusive": 10.05,
+    "charged_tokens_by_office": {
+      "foresight": 11320103,
+      "spying": 11320103,
+      "statistics": 11320103,
+      "strategy": 11320103
+    },
+    "charged_total": 45280412,
+    "meter_tokens_conservative_by_office": {
+      "foresight": 931530,
+      "spying": 794419,
+      "statistics": 321740,
+      "strategy": 803974
+    },
+    "meter_tokens_inclusive_by_office": {
+      "foresight": 1217482,
+      "spying": 1307443,
+      "statistics": 532007,
+      "strategy": 1448454
+    },
+    "meter_total_conservative": 2851663,
+    "meter_total_inclusive": 4505386,
+    "note": "The statistics session was still running at capture, so its meter counters can only have grown after the reservation closed; its actual-at-close is at most the captured value and its overstatement is at least the captured one. The other three sessions ended before the 04:43Z close.",
+    "offices": [
+      "strategy",
+      "spying",
+      "foresight",
+      "statistics"
+    ],
+    "overstatement_lower_bound_inclusive": 40775026,
+    "overstatement_upper_bound_conservative": 42428749
+  }
+}

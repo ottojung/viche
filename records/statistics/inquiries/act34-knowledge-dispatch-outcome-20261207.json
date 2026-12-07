@@ -1,0 +1,199 @@
+{
+  "schema": "viche-statistics-inquiry-v1",
+  "id": "act34-knowledge-dispatch-outcome-20261207",
+  "stage": "measured",
+  "question": "In the 10h18m between the last substantive, positively metered office dispatch close on the Act 32 budget ledger (2026-12-06T14:47:00Z) and the 2026-12-07T01:04:30Z capture, did any further substantive office dispatch close, what did the 322 reservation cycles in that window actually do, and which residual blocker classes do the frozen office bootstrap logs exhibit?",
+  "why_now": "The Founder ordered full deployment of the four knowledge offices on 2026-12-03, and the offices are being treated as operating. A ~10-hour ledger window that ends with 322 reservation cycles but no substantive close, if true, is direct primary-source evidence about whether the offices are doing work or churning refused attempts; either answer changes what the Executive, Economy and Judiciary may legitimately report about the deployment. The question is answerable from already-frozen bytes, so it costs no new live access.",
+  "decision_use": "Separates three states that are otherwise easy to conflate: an office that is running (agent alive), a reservation cycle that was created and then refused/rolled back, and a substantive dispatch that actually closed with metered usage. The result quantifies the refused-attempt storm by office, shows none of the 322 post-window cycles launched an agent, reconciles the aggregate ledger exactly (so the 'corrupt or divergent' log line is not a static token mismatch), and lists the blocker classes present in every office log (aggregate refusal, open reservation, task timeout, certified HOLD). That lets Executive/Economy target the actual refusal path instead of treating activity as output. It is not a renewal, efficacy, legal-authorization or after-start-safety verdict.",
+  "method": "Byte-freeze primary ledger, aggregate, agent-status and office log copies at 2026-12-07T01:04:30Z, then run a hermetic 27-assertion check (measure.py) that reads only the frozen files. A substantive close is state=closed with positive usage.tokens_total; the definition is validated by contrast with rolled-back rows (no usage, no launch facts) and active rows (launch facts, charged at cap by the aggregate). The aggregate is reconciled exactly as sum(closed usage)+sum(active cap), overall and per office. Per-day buckets are recomputed in UTC from created_at. Log blocker counts are literal substring occurrences in cumulative untimestamped logs, reported as lower bounds, not rates. No live board, agent, Git, ledger, provider or billing access; no model invocation.",
+  "population": "All 657 rows in the frozen Act 32 knowledge-budget reservation ledger at capture; the three active rows and the 322 rolled-back rows created after the last substantive close; the 148 all-time substantive closes; the frozen aggregate's 163 counted (closed+active) rows; and the four offices' frozen bootstrap and dispatch logs. Historical rows before the window are used only to establish the last-close baseline and the state histogram, not as co-equal current observations.",
+  "missingness": "Per-row causal attribution is unavailable: a rolled-back row's history says dispatch was attempted and refused, not whether quota, an open reservation, an aggregate refusal or a task timeout caused it. Log lines carry no timestamps and logs are cumulative since rotation, so counts cannot be assigned to the measured window or converted to rates. No provider, billing or meter database was read. Agent status is a single instant. The capture was made by the office in an earlier turn and is not re-compared to live state here.",
+  "limitations": "Every fact is one instant (01:04:30Z); later dispatches, holds, closes, rollbacks, log rotations or a box restart are outside it, and a later substantive close supersedes the current-state implication without refuting the window observation. Frozen copies are the evidence as captured, not a live audit. The blocker classes are log-level observations, not root-cause diagnoses; in particular the 'aggregate record is corrupt or divergent' line is not explained by the static aggregate mismatch (which is ruled out), so its cause remains unknown. No model was invoked. This inquiry does not verify any repair and does not claim self-verification.",
+  "source_dependence": "The reservation rows and the aggregate are two views of one budget ledger written by one system, so their agreement checks internal accounting, not an independent source. The office bootstrap logs are separate writers per office but record the same underlying dispatch loop, so cross-office repetition of a line is correlated, not independent confirmation. Agent status comes from a different instrument (Antonina) and agrees with the rows' launch facts. The dispatch-log classifier is a negative control on the log reading, not corroboration.",
+  "negative_controls": "(1) Rolled-back rows carry no usage and no launch facts while active rows do, so the substantive-close filter is not arbitrary. (2) UTC per-day buckets recomputed from created_at must equal the frozen summary; a timezone error would break it. (3) The aggregate identity is exact under the ceiling-charge definition, ruling out a static numeric mismatch as the cause of the corruption-refusal line. (4) The dispatch classifier must separate strategy (launch, no no-model line) from spying (no-model line, no launch), so it is not collapsing every log to one label. (5) The liveness query returns both a live and a non-live office, so it is not constant.",
+  "revisit_when": "When the free-model quota returns and a substantive dispatch closes after 2026-12-07T01:04:30Z; when a held reservation appears again; when the strategy timeout/open-reservation pattern or the aggregate-refusal line changes; when knowledge-budget bytes change; or when the Founder, Executive or Judiciary needs a current rather than frozen window.",
+  "evidence": [
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CAPTURE_TIME.txt",
+      "sha256": "d2de44b706ad1c6d8436e0b7c8cc8e44ea4c8c2841bbdc0801b5ef372ceb3b8b"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CAPTURE_UNIX.txt",
+      "sha256": "930b928fdd4218309f514da720a5e57968d6dac006df4eb23d7ddc285ebce7e1"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/PROVENANCE.md",
+      "sha256": "969ccc3951446ee0c6b5bea8480b51f86cb0d0a5ba49bd3f400df2bbe1ab4391"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGGREGATE.json",
+      "sha256": "d221a3098c140b52bf2277d264b5c58dcb3f724dd4106057b8083785f6fff692"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS-SUMMARY.json",
+      "sha256": "49f899088474808c8d882603b27eeac36a41538757bd876a1c0b984319507df8"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CANONICAL-HEAD.txt",
+      "sha256": "b33294cdff94c125e42c432d8a2bb674c346758a0cd8bbb68f2b500cf82a429a"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/measure.py",
+      "sha256": "e8eddb567613eb1260ee9ce3582bbcbf2185bc2a49fcfcfbaba4d6d5a2b92d4f"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/MEASUREMENT.json",
+      "sha256": "bdf9a2a20675cc165eb681e9e7c473aed932c55165de2f7d848f5045d9bc9fcf"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-statistics.json",
+      "sha256": "23357b97dfa2223268198cfaf0216f519d0b4f9248e53f5fdf83ae567c2fc79b"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-foresight.json",
+      "sha256": "75f4ba9104dbb18d510c1054502499438dbdcb42c94039660db0772459a8dc77"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-strategy.json",
+      "sha256": "670292ace8e58e5277b5b633879d9048c5481eb347e95118f9771bcf97b4ab28"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-spying.json",
+      "sha256": "508e94b25937dce1700f334ce65395c3b84bc5338e3be3509f55a4a7960902b0"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-statistics.log",
+      "sha256": "842cec87d8b0bfd61f904bebce719c526daccbdbbb860b45232c2d4fa03c15ea"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-foresight.log",
+      "sha256": "726d16f7951ba2b655ed58df56e36e2bd71d9b77b19e215cb0a42d2a88d54dbc"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-strategy.log",
+      "sha256": "6c4e4aa4ce67e6df19366d51b70f052c7ba90a4454d2583b09418443703e9140"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-spying.log",
+      "sha256": "49e4a5e0530864ec8731917ed8730e0a639ad9b34c9e9884e22a4bca4cf5289e"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-statistics.log",
+      "sha256": "f8152f008b6e2624fcedff6f53b1da3feda244d65e9837fa9ff01d010f211d19"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-foresight.log",
+      "sha256": "2d78ff34496e0cf535b3ddddd6c75da2bd0f83b9252503a05e46c9b369a09c18"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-strategy.log",
+      "sha256": "fbf5d37c225384355711aac4b77bb90d4551f5b82ae7a7ac4cdda55429697dcf"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-spying.log",
+      "sha256": "f1c286cac1def569f4be6e0c67717d2b40742b55e8bb82f417c5ea3b764291ff"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796344902-2GUCOUxI.json",
+      "sha256": "5e389ed3dd04fdcf85bdc05aa905c9f23e39e18dce4419e6cfb2e05a839e2878"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796605287-9UgSKM2C.json",
+      "sha256": "ab2a01dd1ca7a677e0819b21a0856ac6c9dbc236f541255a4ca6f4a0e405385e"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796562849-K0382kFq.json",
+      "sha256": "8e67f0af07a2fea3b74347af42c5a761bd7b91e506e2fdac72a43f0f60bde106"
+    }
+  ],
+  "result": {
+    "capture_utc": "2026-12-07T01:04:30Z",
+    "capture_unix": 1796605470,
+    "canonical_head": "c1a3fafc6276fde2b45f871e160f575e94422dc5",
+    "ledger_row_count": 657,
+    "reservation_states": {
+      "closed": 160,
+      "rolled_back": 494,
+      "active": 3
+    },
+    "substantive_closed_positive_closes_total": 148,
+    "last_substantive_closed_at": 1796568420,
+    "last_substantive_closed_utc": "2026-12-06T14:47:00Z",
+    "window_seconds": 37050,
+    "window_hours": 10.292,
+    "post_window_substantive_closes": 0,
+    "post_window_rollbacks": 322,
+    "post_window_rollbacks_by_office": {
+      "foresight": 81,
+      "strategy": 86,
+      "statistics": 84,
+      "spying": 71
+    },
+    "post_window_rollbacks_with_launch_facts": 0,
+    "post_window_rollback_histories": {
+      "('reserved', 'dispatch_attempted', 'dispatch_refused_rollback')": 315,
+      "('reserved', 'orphaned_reservation_rollback')": 7
+    },
+    "aggregate_tokens_total": 322405803,
+    "aggregate_reconciles_at_open_row_caps": true,
+    "boot_log_occurrence_counts": {
+      "statistics": {
+        "aggregate_corrupt": 13,
+        "open_reservation": 1555,
+        "task_timeout": 159,
+        "certified_hold": 390
+      },
+      "foresight": {
+        "aggregate_corrupt": 18,
+        "open_reservation": 1654,
+        "task_timeout": 145,
+        "certified_hold": 390
+      },
+      "strategy": {
+        "aggregate_corrupt": 32,
+        "open_reservation": 940,
+        "task_timeout": 242,
+        "certified_hold": 390
+      },
+      "spying": {
+        "aggregate_corrupt": 10,
+        "open_reservation": 1061,
+        "task_timeout": 176,
+        "certified_hold": 389
+      }
+    },
+    "boot_log_counts_are_rates": false,
+    "actor_liveness_at_capture": {
+      "statistics": {
+        "state": "running",
+        "alive": true,
+        "native_session_id": true
+      },
+      "foresight": {
+        "state": "running",
+        "alive": true,
+        "native_session_id": true
+      },
+      "strategy": {
+        "state": "idle",
+        "alive": false,
+        "native_session_id": false
+      },
+      "spying": {
+        "state": "idle",
+        "alive": false,
+        "native_session_id": false
+      }
+    },
+    "assertion_count": 27,
+    "assertions_passed": 27,
+    "all_assertions_pass": true,
+    "falsifiers": [
+      "A substantive office dispatch in the frozen ledger has closed_at in (1796568420, 1796605470].",
+      "Any post-window rolled-back row carries a native_session_id or started_at.",
+      "The recomputed per-day histogram differs from the frozen summary.",
+      "The aggregate does not equal sum(closed usage) + sum(active cap) overall or per office.",
+      "The frozen boot logs do not contain the quoted blocker lines."
+    ]
+  }
+}
