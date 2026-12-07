@@ -229,6 +229,48 @@ class MirrorTest(unittest.TestCase):
                     by_bytes=mirror_storage.clean(repo)
                 self.assertEqual(by_bytes["status"],"repacked")
 
+    def test_full_repack_timeout_falls_back_to_loose_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            gd=["git","--git-dir="+str(repo)]
+            for i in range(3):
+                blob=subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=("loose fallback %d"%i).encode(),text=False).strip().decode()
+                tree=subprocess.check_output(gd+["mktree"],
+                        input=("100644 blob %s\tfile\n"%blob).encode()).strip().decode()
+                commit=subprocess.check_output(
+                        gd+["-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit-tree",tree],
+                        input=("c%d"%i).encode()).strip().decode()
+                subprocess.run(gd+["update-ref","refs/heads/b%d"%i,commit],check=True)
+            real=mirror.checked
+            def checked(args,*a,**kw):
+                if "-a" in args:
+                    raise TimeoutError("full repack deadline")
+                return real(args,*a,**kw)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs,patch.object(mirror,"checked",side_effect=checked):
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                with patch.object(mirror_storage,"LOOSE_OBJECT_THRESHOLD",2):
+                    result=mirror_storage.clean(repo)
+            self.assertEqual(result["status"],"repack-failed")
+            self.assertEqual(result["loose_repack"]["status"],"loose-repacked")
+            self.assertEqual(result["loose_repack"]["after"]["loose_objects"],0)
+            self.assertEqual(mirror_storage.loose(repo)["loose_objects"],0)
+            self.assertGreater(float((root/"mirror-full-repack-retry").read_text()),time.time())
+            # A recent full-repack failure defers the expensive retry, but the
+            # bounded loose path still runs and the full -a repack is not retried.
+            for i in range(2):
+                subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=("more loose %d"%i).encode(),text=False)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror_storage,"mirror_up_to_date",return_value=True),patch.object(mirror.os,"statvfs") as fs,patch.object(mirror,"checked") as run:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                with patch.object(mirror_storage,"LOOSE_OBJECT_THRESHOLD",1):
+                    deferred=mirror_storage.clean(repo,automatic=True)
+            self.assertEqual(deferred["status"],"repack-backoff")
+            self.assertFalse(any("-a" in c.args[0] for c in run.call_args_list))
+
     def test_refs_and_worktrees_preserved(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/"src";src.mkdir()

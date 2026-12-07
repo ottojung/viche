@@ -34,6 +34,28 @@ LOOSE_BYTE_THRESHOLD = mirror.GIB // 2
 # them. No --prune, no expiry, no -A (which would loosen unreachables).
 REPACK_COMMAND = ("repack", "-a", "-d", "-k", "--threads=2",
                   "--window=0", "--no-write-bitmap-index")
+# A full repack can exceed its deadline on a large mirror. Falling back to an
+# incremental loose-only repack still folds accumulated loose objects into a
+# pack; prune-packed then removes only loose copies already stored in that
+# pack. No -a, so existing packs are not rewritten, and -k keeps unreachable
+# objects. A durable backoff prevents the same un-finishable full repack from
+# holding the write lock again on every cycle.
+LOOSE_REPACK_COMMAND = ("repack", "-d", "-k", "--threads=2",
+                        "--window=0", "--no-write-bitmap-index")
+LOOSE_REPACK_SECONDS = 300
+FULL_REPACK_BACKOFF = 6 * 3600
+
+
+def full_repack_retry_until():
+    try:
+        return float(Path(config.CACHE_DIR, "mirror-full-repack-retry").read_text())
+    except (OSError, ValueError):
+        return 0
+
+
+def record_full_repack_failure(seconds=FULL_REPACK_BACKOFF):
+    state.atomic_write(str(Path(config.CACHE_DIR, "mirror-full-repack-retry")),
+                       str(time.time() + seconds) + "\n")
 
 
 def identity(s):
@@ -197,6 +219,52 @@ def log(row):
     state.atomic_write(str(p),"\n".join([*previous,json.dumps({"at":time.time(),**row},sort_keys=True)])+"\n")
 
 
+def loose_only_repack(repo, gd, refs_before, wt_before):
+    """Bounded incremental fallback when a full repack cannot finish.
+
+    Packs only loose objects (-d drops now-redundant packs, -k keeps
+    unreachable objects) and then removes loose copies already stored in a
+    pack. Existing packs are not rewritten, so this is much cheaper than -a.
+    """
+    root = repo / "objects/pack"
+    before_ids, _ = packed(root)
+    before = loose(repo)
+    before_available = available(root)
+    cpu_before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    started = time.monotonic()
+    try:
+        mirror.checked(["nice", "-n", "8", *gd, *LOOSE_REPACK_COMMAND],
+                       LOOSE_REPACK_SECONDS, 8 * mirror.GIB)
+        mirror.checked(gd + ["prune-packed"], 60, 8 * mirror.GIB)
+    except (OSError, RuntimeError, TimeoutError, InterruptedError) as exc:
+        return {"status": "loose-repack-failed", "reason": str(exc)[-500:],
+                "before": before,
+                "duration_seconds": round(time.monotonic() - started, 3)}
+    duration = round(time.monotonic() - started, 3)
+    cpu_after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    after_ids, after = packed(root)
+    after.update(loose(repo))
+    missing = before_ids - after_ids
+    preserved = True
+    if missing:
+        q = subprocess.run(gd + ["cat-file", "--batch-check"],
+                           input="".join(x.hex() + "\n" for x in missing),
+                           text=True, capture_output=True, timeout=60)
+        preserved = not (q.returncode or len(q.stdout.splitlines()) != len(missing)
+                         or any(line.endswith(" missing") for line in q.stdout.splitlines()))
+    refs_ok = refs_snapshot(repo) == refs_before
+    wt_ok = worktrees_snapshot(repo) == wt_before
+    return {"status": "loose-repacked" if (preserved and refs_ok and wt_ok)
+                      else "loose-repack-verification-failed",
+            "before": before, "after": after,
+            "before_available": before_available, "after_available": available(root),
+            "duration_seconds": duration,
+            "cpu_seconds": round((cpu_after.ru_utime - cpu_before.ru_utime)
+                                 + (cpu_after.ru_stime - cpu_before.ru_stime), 3),
+            "refs_preserved": refs_ok, "worktrees_preserved": wt_ok,
+            "objects_preserved": preserved}
+
+
 def mirror_up_to_date(repo):
     """True when the mirror already sits at the last reported upstream revision.
 
@@ -283,11 +351,24 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
             wt_before=worktrees_snapshot(repo)
             refs_digest_before=digest(refs_before)
             wt_digest_before=digest(wt_before)
+            gd=["git","--git-dir="+str(repo)]
+            retry_until=full_repack_retry_until()
+            if automatic and not force and retry_until>time.time():
+                # A full repack already failed to finish recently. Do not hold
+                # the write lock for it again; still make bounded progress on
+                # loose-object accumulation if that is what triggered us.
+                measured=loose(repo)
+                fallback=None
+                if (measured["loose_objects"]>=LOOSE_OBJECT_THRESHOLD
+                        or measured["loose_bytes"]>=LOOSE_BYTE_THRESHOLD):
+                    fallback=loose_only_repack(repo,gd,refs_before,wt_before)
+                result.update(status="repack-backoff",full_repack_retry_until=retry_until,
+                              loose_repack=fallback)
+                log(result);return result
             log({"status":"repack-plan",**stats,"before_available":available(root),
                  "pack_count_threshold":PACK_THRESHOLD,"pack_bytes_threshold":BYTE_THRESHOLD,
                  "refs_digest":refs_digest_before,"worktrees_digest":wt_digest_before,
                  "command":list(REPACK_COMMAND)})
-            gd=["git","--git-dir="+str(repo)]
             cpu_before=resource.getrusage(resource.RUSAGE_CHILDREN)
             started=time.monotonic()
             try:
@@ -302,6 +383,13 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
                 failure={"status":"repack-failed","reason":str(exc)[-500:],
                          "refs_digest":refs_digest_before,"worktrees_digest":wt_digest_before,
                          "duration_seconds":round(time.monotonic()-started,3)}
+                if isinstance(exc,TimeoutError):
+                    record_full_repack_failure()
+                    failure["full_repack_retry_until"]=full_repack_retry_until()
+                    measured=loose(repo)
+                    if (measured["loose_objects"]>=LOOSE_OBJECT_THRESHOLD
+                            or measured["loose_bytes"]>=LOOSE_BYTE_THRESHOLD):
+                        failure["loose_repack"]=loose_only_repack(repo,gd,refs_before,wt_before)
                 # A 900s failed repack used to consume the whole 600s
                 # start-based throttle, immediately starving the next
                 # refresh. Record completion, not just attempt start.
