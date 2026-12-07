@@ -42,7 +42,6 @@ So the offices are capable of the ordinary full path — dispatch, produce, prop
 - Earlier holds: `tests/knowledge-free-dispatch-smoke.sh` byte mismatch voided the byte-bound certification (delivery `act34-expiry-fixtures-20261201` changed a test fixture); provider evidence expired (`review_after` 2026-12-01); the shared certification was absent from main until 2026-12-05 and still did not match committed control bytes.
 - No knowledge-office agent has been dispatched since 2026-12-04T00:54Z (~50 hours). `knowledge-office-cycle.sh` is invoked only at box restart (boot.sh line 156), never on a timer between restarts, so a clearexit/killed agent never self-redispatches and the killed Spying agent was never replaced. The `executive-innovation-cycle.sh` heartbeat equivalent has no knowledge-office counterpart.
 - `records/knowledge/activation.json` (canonical) claims status `ACTIVE` for all four offices — an on-paper claim unsupported by present dispatch or a gate pass. `state/knowledge/activation.json` still records `"state": "disabled"` for all four, so the two activation records disagree.
-- `records/knowledge/activation.json` (canonical) claims status `ACTIVE` for all four offices — an on-paper claim unsupported by dispatch, output, or a gate pass.
 
 ## Root cause chain
 
