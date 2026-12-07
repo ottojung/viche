@@ -506,6 +506,30 @@ def fit_needs_line(items, limit=LINE_MAX):
         chosen.pop()
 
 
+def registry_needs(now):
+    """Act 35 §2(1): reconcile institution registries against activation records.
+
+    The comparison and its dated durable artifact are produced by
+    government/institution-registry-reconcile.py; the digest only reports the
+    discrepancies. Absence of the program in a minimal fixture is not an error.
+    """
+    script = town / "government/institution-registry-reconcile.py"
+    if not script.is_file():
+        return []
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), "--now", str(int(now)), "--print"],
+            capture_output=True, text=True, timeout=30)
+        if proc.returncode != 0:
+            return ["institution registry reconciliation failed"]
+        data = json.loads(proc.stdout)
+        return ["institution registry: " + item["detail"]
+                for item in data.get("discrepancies", [])
+                if isinstance(item, dict) and item.get("detail")]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ["institution registry reconciliation unavailable"]
+
+
 def line_needs(now, scan_ok):
     needs = []
     try:
@@ -528,6 +552,7 @@ def line_needs(now, scan_ok):
                          % (len(kb_models), age(max(0, earliest - now))))
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    needs.extend(registry_needs(now))
     # Machine-derived needs go first: if the bounded line has to drop items,
     # it drops the oldest Town Hall asks, never an unacknowledged Founder
     # message or an unreadability warning.
