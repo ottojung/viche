@@ -78,6 +78,19 @@ fi
 test "$(wc -l < "$d/state/liveness/unsafe-holds/innovation-centre")" -eq 1
 test "$(wc -l < "$d/mock/replacements")" -eq 0
 
+# Positively identified model-capacity kill: a provider quota stop is not an
+# ambiguous worker termination. It reconciles to a fresh appointment, and no
+# blocking hold is left behind for an office that no automatic path could clear.
+reset_office
+printf '{"state":"killed","alive":false,"active_runner":null,"intent":null,"native_session_id":"ses_quota","steers_pending":0,"finished_at":2500.0,"backend_error":{"classification":"model_quota_exhausted","transient":false,"automatic_retry_safe":false}}\n' > "$d/mock/old-agent.json"
+if ! /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre 2>"$d/quota-err"; then
+  echo 'model-quota kill did not reconcile' >&2; exit 1
+fi
+test "$(cat "$d/mock/registry")" = new-agent
+test "$(wc -l < "$d/mock/replacements")" -eq 1
+test ! -e "$d/state/liveness/unsafe-holds/innovation-centre"
+grep -Fq 'model quota exhaustion' "$d/quota-err"
+
 # Explicit stop intent: a positive manual stop must never respawn.
 reset_office
 printf '{"state":"stopped","alive":false,"active_runner":false,"intent":"stop","native_session_id":"ses_stop","steers_pending":0,"finished_at":3000.0,"backend_error":null}\n' > "$d/mock/old-agent.json"

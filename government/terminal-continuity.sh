@@ -94,18 +94,32 @@ printf '%s\n' "$meta" | jq -e '.alive == false and (.active_runner == false or .
 # silently stranding.
 if [ "$mode" = stopped ] || [ "$mode" = killed ]; then
   invocation=$(printf '%s\n' "$meta" | jq -r '.invocation_id // .run_id // .finished_at // ""')
-  mkdir -p "$state/liveness/unsafe-holds"
-  hold=$state/liveness/unsafe-holds/$office
-  line=$(printf '%s\t%s\t%s' "$office" "$id" "$invocation")
-  if [ ! -s "$hold" ] || ! grep -Fxq "$line" "$hold"; then
-    printf '%s\n' "$line" >> "$hold"
-  fi
-  if printf '%s\n' "$meta" | jq -e '(.intent // "") == "stop"' >/dev/null; then
-    echo "Continuity: $office was intentionally stopped; no automatic replacement (hold recorded for authorized review)" >&2
+  intent=$(printf '%s\n' "$meta" | jq -r '.intent // ""')
+  capacity_cls=$(printf '%s\n' "$meta" | jq -r '.backend_error.classification // ""')
+  steers=$(printf '%s\n' "$meta" | jq -r '.steers_pending // 0')
+  # A positively identified model-capacity stop is a provider failure, not an
+  # ambiguous worker termination: the backend names quota exhaustion, there is
+  # no stop intent and no pending steer to lose. Reconcile it through the same
+  # fresh-appointment path as a failed turn (never a prompt replay) instead of
+  # a blocking hold that no automatic path can clear. Any other killed/stopped
+  # state keeps the hold-not-renew rule: a human SIGTERM still looks identical.
+  if [ "$mode" = killed ] && [ "$intent" != stop ] &&
+     [ "$capacity_cls" = model_quota_exhausted ] && [ "$steers" = 0 ]; then
+    echo "Continuity: $office killed by model quota exhaustion; fresh appointment, no prompt replay" >&2
   else
-    echo "Continuity: $office terminally $mode with ambiguous intent; no automatic replacement (hold recorded for agent-led investigation)" >&2
+    mkdir -p "$state/liveness/unsafe-holds"
+    hold=$state/liveness/unsafe-holds/$office
+    line=$(printf '%s\t%s\t%s' "$office" "$id" "$invocation")
+    if [ ! -s "$hold" ] || ! grep -Fxq "$line" "$hold"; then
+      printf '%s\n' "$line" >> "$hold"
+    fi
+    if [ "$intent" = stop ]; then
+      echo "Continuity: $office was intentionally stopped; no automatic replacement (hold recorded for authorized review)" >&2
+    else
+      echo "Continuity: $office terminally $mode with ambiguous intent; no automatic replacement (hold recorded for agent-led investigation)" >&2
+    fi
+    exit 1
   fi
-  exit 1
 fi
 printf '%s\n' "$meta" | jq -e '(.intent // "") != "stop"' >/dev/null || {
   echo "Continuity: failed $office was intentionally stopped; no automatic replacement" >&2
