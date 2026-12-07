@@ -90,12 +90,12 @@
   "status": "ACTIVE",
   "act34_control_certification_evidence": {
     "certification_ref": "records/economy/act34-control-certification.json",
-    "certification_sha256": "793ea176aa2663936e0d97abdeef240ef796866203977e60e1d1cfa89655520e",
-    "certification_origin_commit": "1afee4f3f82082c47d4a8f850aa0e84a45edd183",
+    "certification_sha256": "99f0bec9877a628dc58616eac97671a7a5f0d7b52a8d47567dda884468c94d24",
+    "certification_origin_commit": "0d34687faf487d3fabfd3bb534f74a961b4ae8ca",
     "attestation": {
-      "issue_id": "vfo98KOjaC7O6doqwtpCo3-early",
+      "issue_id": "GbzUWxaw3ioSfOfDrvGO2k-pungent",
       "expected_reviewer": "c1e00012",
-      "officer_agent_id": "A4d1y3QK1w6Rt7bmfbQYtU-currents"
+      "officer_agent_id": "TPIv7DVy66WivMp3XoVlXY-passports"
     }
   }
 }
