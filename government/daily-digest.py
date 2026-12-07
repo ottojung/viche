@@ -402,7 +402,8 @@ def townhall_needs_messages(now):
     newest first by `board show`, so stop at the last page (a short page) or as
     soon as a page is entirely older than the window. A failed page read is an
     Unavailable, never an empty result. Messages without an id (test doubles)
-    are not deduplicated.
+    are not deduplicated. A message with an unreadable createdAt timestamp is
+    also Unavailable, never silently omitted from the scan.
     """
     messages = []
     seen = set()
@@ -414,7 +415,9 @@ def townhall_needs_messages(now):
         in_window = 0
         for message in batch:
             when = iso_epoch(message.get("createdAt"))
-            if when is None or when < now - WINDOW:
+            if when is None:
+                raise Unavailable("board show message createdAt shape")
+            if when < now - WINDOW:
                 continue
             in_window += 1
             mid = message.get("id")
