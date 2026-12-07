@@ -245,6 +245,24 @@ test "$(grep -c 'seat=c1a00007 session_reset=' "$d/state/liveness/recoveries.log
 jq -e --arg prior "$seat" '.caller=="seat-liveness" and .trigger=="act19_failure_threshold" and .expected_prior_id==$prior and .reason!=""' \
   "$d/state/appointments/replacement-provenance.jsonl" >/dev/null
 
+# A stopped or killed seat invocation is still a terminal event and must enter
+# the single-source ledger with the correct columns. This branch used to sit
+# after a generic "not failed" exit, so it was unreachable dead code.
+seat_rows=$(wc -l < "$d/state/liveness/failures/events.tsv")
+set_status stopped "$((base+11))" "seat-stopped-1" "" false false "$seat_after"
+/bin/sh "$d/town/government/seat-liveness.sh" c1a00007
+test "$(wc -l < "$d/state/liveness/failures/events.tsv")" -eq "$((seat_rows+1))" ||
+  { echo 'stopped seat event was not recorded' >&2; exit 1; }
+awk -F '\t' -v seat="$seat_after" '
+  $2=="c1a00007" && $4=="seat-stopped-1" {
+    if ($3!=seat) exit 1
+    if ($8!="stopped") exit 1
+    if ($9!="false") exit 1
+    if ($10=="") exit 1
+    if ($10 ~ /seats/) exit 1
+    found=1
+  } END {exit !found}' "$d/state/liveness/failures/events.tsv" ||
+  { echo 'stopped seat ledger row has wrong columns' >&2; exit 1; }
 # A stopped/killed seat is not 'failed', but it is a terminal event and must
 # still enter the single-source ledger. The terminal handling therefore has to
 # precede the non-failed early exit; otherwise this row never exists.
