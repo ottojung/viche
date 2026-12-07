@@ -724,6 +724,26 @@ settle_unmetered_locked() {
 
 settle_unmetered() { init; with_lock settle_unmetered_locked "${1:-}" "${2:-}"; }
 
+# A dispatch command that has already returned failure cannot still be
+# starting. If Antonina proves the agent never started, release that exact
+# reservation at once instead of leaving the office blocked until reconcile's
+# anti-race age threshold (monitor_interval*3+60) expires. This is the same
+# never-started proof reconcile uses; any uncertainty keeps the reservation.
+abandon_locked() {
+  _ab_id=$1
+  _ab_cur=$(res_read "$_ab_id")
+  [ "$(printf '%s\n' "$_ab_cur" | jq -r '.state')" = reserved ] || return 0
+  _ab_agent=$(printf '%s\n' "$_ab_cur" | jq -r '.agent_id // ""')
+  [ -n "$_ab_agent" ] || return 0
+  agent_never_started "$_ab_agent" || return 0
+  _ab_now=$(date +%s)
+  res_write "$_ab_id" "$(printf '%s\n' "$_ab_cur" | jq -c --argjson now "$_ab_now" \
+    '.state="rolled_back" | .history += [{at:$now,event:"dispatch_failed_rollback"}]')"
+  refresh_aggregate "$(printf '%s\n' "$_ab_cur" | jq -r '.accounting_window_seconds // empty')"
+}
+
+abandon() { init; with_lock abandon_locked "${1:-}"; }
+
 launch_monitor() {
   _lm_id=$1
   _lm_log="$ROOT/monitor-$_lm_id.log"
@@ -844,9 +864,8 @@ finalize() { with_lock finalize_locked "$@"; }
 
 # ---- external subcommands ----------------------------------------------------
 
-guard() {
+guard_locked() {
   _g_office=$1
-  init
   cfg_load
   probe_or_die
   [ "$(cfgs ".offices.\"$_g_office\".enabled")" = true ] ||
@@ -869,6 +888,13 @@ guard() {
     die "budget exhausted: $(printf '%s\n' "$_g_adm" | jq -r '.reason')"
   printf 'guard ok: %s\n' "$_g_office"
 }
+
+# Guard reads the reservation set and compares it with the derived aggregate
+# record. Mutations write the reservation first and refresh the aggregate
+# after, so an unlocked read can observe that legitimate in-between state and
+# falsely report corruption. Take the same lock as every mutation (including
+# reconcile) so the comparison is always of one consistent ledger.
+guard() { init; with_lock guard_locked "$1"; }
 
 reconcile_locked() {
   cfg_load
@@ -1019,7 +1045,7 @@ report() {
 }
 
 cmd=${1:-}
-[ -n "$cmd" ] || { echo 'usage: knowledge-budget.sh config|guard|reserve|mark-dispatched|start|monitor|reconcile|resolve|settle-unmetered|report' >&2; exit 2; }
+[ -n "$cmd" ] || { echo 'usage: knowledge-budget.sh config|guard|reserve|mark-dispatched|start|monitor|reconcile|resolve|settle-unmetered|abandon|report' >&2; exit 2; }
 shift || :
 case "$cmd" in
   config) config_cmd "$@";;
@@ -1040,6 +1066,7 @@ case "$cmd" in
   reconcile) init; with_lock reconcile_locked;;
   resolve) init; with_lock resolve_locked "${1:-}" "${2:-}";;
   settle-unmetered) init; with_lock settle_unmetered_locked "${1:-}" "${2:-}";;
+  abandon) abandon "${1:-}";;
   report) report;;
   *) echo "unknown command: $cmd" >&2; exit 2;;
 esac

@@ -190,6 +190,10 @@ if [ -n "$reservation" ]; then
   }
 fi
 /bin/sh "$town/government/knowledge-free-dispatch.sh" run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || {
+  # The dispatch command has returned failure, so this reservation cannot
+  # still be starting. Release it at once when the agent provably never
+  # started; otherwise reconcile keeps the conservative hold.
+  [ -z "$reservation" ] || /bin/sh "$budget" abandon "$reservation" >/dev/null 2>&1 || :
   [ -z "$reservation" ] || /bin/sh "$budget" reconcile >/dev/null 2>&1 || :
   exit 1
 }

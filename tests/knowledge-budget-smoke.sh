@@ -172,6 +172,39 @@ ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/refused.json")" = rolled_back ] || fail 'provably refused dispatch was not rolled back'
 rm "$d/state/knowledge/budget/reservations/refused.json"
 
+# A reservation created moments ago by a dispatch that already returned
+# failure is deliberately younger than reconcile's anti-race threshold, so
+# reconcile skips it and the office would stay blocked for a whole cycle.
+# `abandon` uses the same never-started proof and may release it immediately.
+jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"fresh-refused",office:"statistics",state:"reserved",created_at:$now,caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:20,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:true,history:[]}' > "$d/state/knowledge/budget/reservations/fresh-refused.json"
+ok /bin/sh "$ENGINE" reconcile
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/fresh-refused.json")" = reserved ] || fail 'young reservation bypassed the anti-race age threshold'
+ok /bin/sh "$ENGINE" abandon fresh-refused
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/fresh-refused.json")" = rolled_back ] || fail 'failed-dispatch reservation was not abandoned immediately'
+rm "$d/state/knowledge/budget/reservations/fresh-refused.json"
+
+# The same command must keep a reservation whose agent might really be running.
+cat > "$d/bin/antonina" <<'SH'
+#!/bin/sh
+case "$1 $2" in
+  'agent status') printf '{"state":"running","alive":true,"native_session_id":"sid","started_at":100,"runner_pid":42}\n' ;;
+  *) exit 5 ;;
+esac
+SH
+chmod +x "$d/bin/antonina"
+jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"fresh-running",office:"statistics",state:"reserved",created_at:$now,caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:20,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:true,history:[]}' > "$d/state/knowledge/budget/reservations/fresh-running.json"
+ok /bin/sh "$ENGINE" abandon fresh-running
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/fresh-running.json")" = reserved ] || fail 'abandon released a reservation whose agent may have started'
+rm "$d/state/knowledge/budget/reservations/fresh-running.json"
+cat > "$d/bin/antonina" <<'SH'
+#!/bin/sh
+case "$1 $2" in
+  'agent status') printf '{"state":"idle","alive":false,"native_session_id":null,"started_at":null,"runner_pid":null}\n' ;;
+  *) exit 5 ;;
+esac
+SH
+chmod +x "$d/bin/antonina"
+
 # The same proof releases an already-held refused dispatch, but a held debt
 # whose agent has a session (a killed run) must stay held.
 jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-refused",office:"statistics",state:"held",held_reason:"dispatch_attempted_without_meter_registration",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",native_session_id:null,runner_pid:null,charge:{tokens_total:100,cpu_seconds:10,wall_seconds:60},history:[]}' > "$d/state/knowledge/budget/reservations/held-refused.json"
