@@ -72,6 +72,24 @@
         "output": 0,
         "cache_read": 0
       }
+    },
+    "opencode/subq-savant-1.4-free": {
+      "provider": "opencode",
+      "provider_model": "subq-savant-1.4-free",
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "opencode/seaglass-alpha-free": {
+      "provider": "opencode",
+      "provider_model": "seaglass-alpha-free",
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
     }
   },
   "go_source": {
