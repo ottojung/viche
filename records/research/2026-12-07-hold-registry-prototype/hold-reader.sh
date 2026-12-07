@@ -32,10 +32,24 @@ hold_is_active() {
   _h_block=0
   _h_corrupt=0
   _h_seen=0
-  for _h_f in "$_h_dir"/*.hold; do
-    # A directory with no matching files: the literal glob is returned.
+  for _h_f in "$_h_dir"/*; do
+    # A directory with no entries: the literal glob is returned.
     [ -e "$_h_f" ] || continue
     _h_seen=1
+    if [ -d "$_h_f" ]; then
+      # Option B is flat. A nested directory means the registry was written by
+      # something the reader does not understand: fail safe, never dispatch.
+      _h_corrupt=1; echo "HOLD-CORRUPT office=$_h_office file=$(basename "$_h_f") unexpected-directory"; continue
+    fi
+    case $_h_f in
+      *.hold) ;;
+      *)
+        # Legacy hold (office<TAB>id<TAB>invocation, no metadata) dropped into
+        # the registry without conversion. Act 35 §6(3): void as a hold and must
+        # not stop work, but it must be LOUD, not silently ignored by a *.hold glob.
+        echo "HOLD-VOID-LEGACY office=$_h_office file=$(basename "$_h_f") unowned-legacy-format"
+        continue ;;
+    esac
     [ -r "$_h_f" ] || { _h_corrupt=1; echo "HOLD-CORRUPT office=$_h_office file=$(basename "$_h_f") unreadable"; continue; }
 
     # awk emits: STATUS<TAB>owner<TAB>expiry<TAB>protected<TAB>protected_by<TAB>enforcement

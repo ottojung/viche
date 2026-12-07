@@ -157,5 +157,21 @@ status=replaced
 EOF
 check "replaced hold does not block" 1 "" statistics "$R"
 
+# 12. legacy 3-field hold dropped into the registry: void, loud, does not block
+R=$BASE/12; mkdir -p "$R/statistics"
+printf 'statistics\t8M844sEr4uLxHnzzv3o90y-growled\t1796605671.193\n' > "$R/statistics/statistics"
+check "legacy hold is void and surfaced" 1 "HOLD-VOID-LEGACY" statistics "$R"
+
+# 13. nested directory in a flat registry: fail safe, never dispatch
+R=$BASE/13; mkdir -p "$R/statistics/nested"
+check "nested directory fails safe" 2 "unexpected-directory" statistics "$R"
+
+# 14. empty registry: the negative acceptance test passes VACUOUSLY.
+# This is correct behaviour, but shows that a reader-only implementation with
+# no writer also "passes" the Act 35 §6(4) negative test. A positive control
+# (case 1 above) must be part of any acceptance test.
+R=$BASE/14; mkdir -p "$R/statistics"
+check "empty registry is indistinguishable from no hold" 1 "" statistics "$R"
+
 printf '\n%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]
