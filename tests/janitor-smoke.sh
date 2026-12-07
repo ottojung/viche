@@ -179,6 +179,15 @@ printf '2026-01-01T00:00:00Z\t%s/branches\t%s/suite-compliance-archive-20261124T
 [ -f "$q/suite-compliance-archive-20261124T0357Z/keep" ]
 grep -q 'deferred=durable-audit-evidence' "$state/janitor/actions.log"
 grep -q 'suite-compliance-archive-20261124T0357Z' "$state/janitor/quarantined.tsv"
+# Manifest-adopted compressed audit batches are recorded with the compressed
+# file itself as src, directly under branches; that form is durable evidence too
+# and must not be reclaimed when its grace expires.
+mkdir -p "$q/suite-compliance-manifest-20261207T0100Z"
+printf 'historical audit\n' > "$q/suite-compliance-manifest-20261207T0100Z/keep"
+printf '2026-01-01T00:00:00Z\t%s/branches/suite-compliance-manifest-20261207T0100Z.json.gz\t%s/suite-compliance-manifest-20261207T0100Z\t1\t%s\n' "$state" "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -f "$q/suite-compliance-manifest-20261207T0100Z/keep" ]
+grep -q 'suite-compliance-manifest-20261207T0100Z' "$state/janitor/quarantined.tsv"
 [ -d "$q/new-item" ]
 [ -d "$q/bad-time-item" ]
 [ -d "$q/huge-time-item" ]

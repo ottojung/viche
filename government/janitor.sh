@@ -19,6 +19,8 @@
 #   classify            classify inventory candidates by ownership/liveness; read-only
 #   quarantine           move classified candidates to quarantine; reversible
 #   reclaim-quarantined remove quarantined items past their grace period; destructive
+#   reconcile-quarantine adopt manifest-backed quarantine entries missing from the
+#                        ledger; never moves or deletes
 #   scratch-quarantine   stage aged, unreferenced /tmp runtime scratch for the
 #                        grace+reclaim pipeline (never deletes directly)
 #   reclaim-idle-caches  delete verifiably idle, regenerable .lake build caches
@@ -33,7 +35,7 @@ set -eu
 
 usage() {
     cat >&2 <<'EOF'
-Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite> [--dry-run]
+Usage: janitor.sh <observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|reconcile-quarantine|scratch-quarantine|reclaim-idle-caches|archive-suite> [--dry-run]
 EOF
 }
 
@@ -43,7 +45,7 @@ mode=${1:-}
 dry_run=0
 if [ "${2:-}" = "--dry-run" ]; then dry_run=1; fi
 case "$mode" in
-    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|scratch-quarantine|reclaim-idle-caches|archive-suite) : ;;
+    observe|reclaim|cycle|report|status|inventory|classify|quarantine|reclaim-quarantined|reconcile-quarantine|scratch-quarantine|reclaim-idle-caches|archive-suite) : ;;
     *) usage; exit 2 ;;
 esac
 
@@ -961,8 +963,11 @@ reclaim_quarantined() {
         # A compressed historical audit is still durable evidence, not a
         # disposable quarantine artifact. Preserve the ledger row so the
         # legacy-reference reader can locate its verified compressed bytes.
+        # This covers both the Janitor's own suite-compliance-archive-* trees
+        # and manifest-backed suite-compliance batches adopted from an earlier
+        # economy pass by reconcile-quarantine.
         case "$src:$dest" in
-            "$state/branches:$quarantine_dir"/suite-compliance-archive-*)
+            "$state/branches:$quarantine_dir"/suite-compliance-*|"$state/branches"/suite-compliance-*:*)
                 log_append "$jstate/actions.log" "$ts action=reclaim deferred=durable-audit-evidence dest=$dest"
                 printf '%s\t%s\t%s\t%s\t%s\n' "$row_ts" "$src" "$dest" "$size" "$qat" >> "$tmp"
                 continue ;;
@@ -1151,6 +1156,30 @@ archive_suite() {
     else
         log_append "$jstate/actions.log" "$ts suite-archive deferred reason=bounded-or-error"
         printf 'janitor: archive-suite deferred (bounded-or-error)\n'
+        return 1
+    fi
+}
+
+# --- adopt manifest-backed quarantine entries missing from the ledger ----------
+reconcile_quarantine() {
+    # The helper validates ownership, locality, the Act 12.4 manifest's source
+    # and timestamp, and appends ordinary ledger rows under this run's lock. It
+    # never moves or deletes anything and never invents evidence.
+    _rq_helper=$town/government/janitor-quarantine-reconcile.py
+    [ -f "$_rq_helper" ] || {
+        printf 'janitor: reconcile helper missing: %s\n' "$_rq_helper" >&2
+        return 1
+    }
+    _rq_dry=
+    if [ "$dry_run" -eq 1 ]; then _rq_dry=--dry-run; fi
+    if _rq_out=$(python3 "$_rq_helper" --state "$state" \
+            --quarantine-dir "$quarantine_dir" $_rq_dry 2>&1); then
+        _rq_summary=$(printf '%s\n' "$_rq_out" | grep '^janitor: reconcile-quarantine' | tail -n 1)
+        log_append "$jstate/actions.log" "$ts ${_rq_summary:-reconcile-quarantine complete}"
+        printf '%s\n' "$_rq_out"
+    else
+        log_append "$jstate/actions.log" "$ts reconcile-quarantine failed"
+        printf '%s\n' "$_rq_out"
         return 1
     fi
 }
@@ -1348,6 +1377,9 @@ case "$mode" in
     reclaim-quarantined)
         compute
         reclaim_quarantined
+        ;;
+    reconcile-quarantine)
+        reconcile_quarantine
         ;;
     scratch-quarantine)
         compute
