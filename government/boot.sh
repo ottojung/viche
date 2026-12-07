@@ -111,7 +111,16 @@ nonblocking_office() {
     mkdir -p "$dir" || { echo "Viche: cannot create independent task state for $key" >&2; return 0; }
     (
         flock -n 9 || exit 0
-        timeout "$deadline" "$@" || echo "Viche: independent $key task failed or timed out (deadline $deadline seconds)" >&2
+        # Distinguish an actual deadline expiry (timeout 124/137) from an
+        # ordinary non-zero exit. Reporting both as a timeout repeatedly
+        # misdirected diagnosis toward a 900s hang that was not happening.
+        timeout "$deadline" "$@" && rc=0 || rc=$?
+        case "$rc" in
+            0) ;;
+            124) echo "Viche: independent $key task timed out (deadline $deadline seconds)" >&2 ;;
+            137) echo "Viche: independent $key task killed after timeout (deadline $deadline seconds)" >&2 ;;
+            *) echo "Viche: independent $key task failed (exit $rc)" >&2 ;;
+        esac
     ) 9>"$dir/$key.lock" >>"$dir/$key.log" 2>&1 < /dev/null &
 }
 
