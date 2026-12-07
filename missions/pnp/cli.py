@@ -34,8 +34,19 @@ def _printer(data):
 
 def cmd_status(args):
     d = desk_mod.Desk()
-    docs = d.docs()
-    desk_state = d.status()
+    desk_error = None
+    try:
+        docs = d.docs()
+    except desk_mod.DeskError as e:
+        docs = ""
+        desk_error = str(e)
+    try:
+        desk_state = d.status()
+    except desk_mod.DeskError as e:
+        # The desk can be retired or unreachable.  Local state is still
+        # useful, but the remote frontier is UNKNOWN, never zero.
+        desk_state = {}
+        desk_error = desk_error or str(e)
     # A gap directory can outlive its state file (for example an archived
     # test fixture leaves only lock files behind). Such a directory is not a
     # gap: skip it so the documented operator status command reports local
@@ -46,6 +57,7 @@ def cmd_status(args):
         "headline": config.HEADER,
         "open_gaps": desk_state.get("open_gaps"),
         "held_now": desk_state.get("held_now"),
+        "desk_error": desk_error,
         "docs_bytes": len(docs),
         "leases": [{"gap": g,
                     "state": rec["state"],

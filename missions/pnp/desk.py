@@ -254,7 +254,13 @@ class Desk:
 
     def status(self):
         """Read-only.  Never infer an empty frontier from a parser failure."""
-        _, data = self._call("GET", "/status", {"handle": config.DESK_HANDLE})
+        code, data = self._call("GET", "/status", {"handle": config.DESK_HANDLE})
+        if code == 410:
+            # The v1 desk interface is retired, not empty.  Say so plainly
+            # instead of reporting a shape error.
+            raise DeskError(
+                "desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
+                "install og and reload the instructions (og attach pnp)")
         if not isinstance(data, dict) or "open_gaps" not in data:
             raise DeskError("unexpected desk status shape")
         return data

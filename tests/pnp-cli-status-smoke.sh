@@ -15,7 +15,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from missions.pnp import cli, config, state
+from missions.pnp import cli, config, desk, state
 
 class FakeDesk:
     def docs(self, refresh=False):
@@ -23,6 +23,13 @@ class FakeDesk:
 
     def status(self):
         return {"open_gaps": 1, "held_now": 1}
+
+class FakeRetiredDesk:
+    def docs(self, refresh=False):
+        return "upgrade-tool: the hub moved to version 2"
+
+    def status(self):
+        raise desk.DeskError("desk v1 is retired (HTTP 410): the PnP hub moved to version 2")
 
 with tempfile.TemporaryDirectory() as root:
     gaps = Path(root) / "gaps"
@@ -42,10 +49,24 @@ with tempfile.TemporaryDirectory() as root:
             with redirect_stdout(buf):
                 cli.cmd_status(Namespace())
 
-data = json.loads(buf.getvalue())
-gap_ids = [row.get("gap_id") for row in data["gaps"]]
-assert "L-meta-999" in gap_ids, gap_ids
-assert "L-meta-582" not in gap_ids, gap_ids
-assert all(row.get("gap_id") for row in data["gaps"]), data["gaps"]
+        data = json.loads(buf.getvalue())
+        gap_ids = [row.get("gap_id") for row in data["gaps"]]
+        assert "L-meta-999" in gap_ids, gap_ids
+        assert "L-meta-582" not in gap_ids, gap_ids
+        assert all(row.get("gap_id") for row in data["gaps"]), data["gaps"]
+        assert data["desk_error"] is None, data
+
+        # A retired/unreachable desk must not crash the operator diagnostic,
+        # and must not be reported as an empty frontier (zero).
+        with patch.object(cli.desk_mod, "Desk", FakeRetiredDesk):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                cli.cmd_status(Namespace())
+
+        down = json.loads(buf.getvalue())
+        assert down["open_gaps"] is None, down
+        assert down["held_now"] is None, down
+        assert "retired" in (down["desk_error"] or ""), down
+        assert any(row.get("gap_id") == "L-meta-999" for row in down["gaps"]), down
 print("pnp-cli-status-smoke: ok")
 PY
