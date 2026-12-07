@@ -1,0 +1,8 @@
+id: H-1796605439-0023
+status: superseded
+assigned-by: executive
+created: 2026-12-07T01:03:59Z
+evidence: ledger: no pr_opened since 2026-12-01T13:49:37Z; last verdict ACCEPTED 2026-12-01T19:10:57Z; throughput alert no_posting_activity
+work: Investigate publication drought: diagnose why no proof PR opened for ~5.4 days (posting lane outcome=unsupported, desk offer_declined capacity pause, fork-sync busy); find or produce a submittable candidate for the L-meta-171482 focus or an ordinary gap.
+closed: 2026-12-07T01:13:47Z
+note: Diagnosis complete: no publisher/fork fault; causes are upstream desk issuing pause (capacity 2/holding 1), unsupported quick posting lane, and one hard focus with active partial proofs. Evidence: /var/lib/lubko/wd/viche-state/pnp/ops/publication-drought-diagnosis-20261207.md. Residual FAULT-candidate recovery tracked as H-1796606024-daa7.

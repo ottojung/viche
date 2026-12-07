@@ -69,3 +69,23 @@ Establish why the live cycle refuses when the direct guard succeeds (inspect
 the exact budget state root and hold files used by the boot-independent
 runner), then land the applicable repair and restart the four offices. Until
 then the stoppage remains open.
+
+## Addendum (2026-12-07T19:55Z) — repairs landed, remaining blocker identified
+
+This supersedes observation 4 and the "not yet landed" section above; the
+original text is preserved.
+
+- The guard/log discrepancy is explained as contention plus model exhaustion,
+  not a gate defect. The direct guard returns `guard ok` for all four offices
+  and no open budget reservation remains. The office `dispatch.log` files
+  record `antonina: run: no model available, nothing was dispatched` for every
+  model in the free-only allowlist, all `quota_exhausted until
+  2026-12-08T00:53Z`.
+- The three repair branches named above are now on `main`: `8c07d150` landed
+  as `c6a9256d`, `63677a98` as `8cb44f64`, `61275df0` as `63d67888`
+  (verified as ancestors of current `main`).
+- Remaining blocker: model admission, tracked with provider breadth under
+  Founder issue `ppGNECpg9sGxoig3n6mHQ8-chased` (Ministry of Economy). After
+  quota returns, verify that all four offices dispatch and post live agent IDs.
+  The stoppage remains open until the offices actually run; no claim is made
+  that they do.
