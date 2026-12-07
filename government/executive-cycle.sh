@@ -7,6 +7,13 @@ seats=${VICHE_SEATS_ROOT:-/var/lib/lubko/wd/viche-seats}
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
 charter=${VICHE_CONSTITUTION:?founder-owned charter required}
 [ -f "$state/inaugurated" ] || exit 0
+# Act 35 §6(4): one shared hold reader, sourced from the script's own tree.
+_exec_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -f "$_exec_self/office-continuity.sh" ]; then
+  . "$_exec_self/office-continuity.sh"
+elif [ -f "$town/government/office-continuity.sh" ]; then
+  . "$town/government/office-continuity.sh"
+fi
 # Act 22 §3.3: regenerate the derived calibration report on every active
 # Executive cycle. A malformed ledger is an operational failure, not a quiet
 # successful cycle with stale or missing metrics.
@@ -25,7 +32,14 @@ if [ -f "$town/government/institutional-cases.py" ]; then
 fi
 id=$(/bin/sh "$town/government/appointments.sh" ensure executive)
 [ -n "$id" ] || { echo "Viche: missing executive seat" >&2; exit 1; }
-if [ -s "$state/liveness/unsafe-holds/executive" ]; then
+if type hold_blocks >/dev/null 2>&1; then
+  hold_rc=0
+  hold_msg=$(hold_blocks executive "$state/liveness") || hold_rc=$?
+  if [ "$hold_rc" -ne 1 ]; then
+    echo "Viche: unsafe Executive failed invocation is on durable hold: $hold_msg" >&2
+    exit 1
+  fi
+elif [ -s "$state/liveness/unsafe-holds/executive" ]; then
   echo "Viche: unsafe Executive failed invocation is on durable hold" >&2
   exit 1
 fi

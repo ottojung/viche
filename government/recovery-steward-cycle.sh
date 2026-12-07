@@ -6,6 +6,13 @@ seats=${VICHE_SEATS_ROOT:-/var/lib/lubko/wd/viche-seats}
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
 root=$state/recovery-steward
 cwd=$seats/branches/recovery-steward
+# Act 35 §6(4): shared hold registry reader/writer.
+_rs_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -f "$_rs_self/office-continuity.sh" ]; then
+  . "$_rs_self/office-continuity.sh"
+elif [ -f "$town/government/office-continuity.sh" ]; then
+  . "$town/government/office-continuity.sh"
+fi
 mkdir -p "$root" "$(dirname "$cwd")"
 umask 077
 exec 9>"$root/dispatch.lock"
@@ -39,6 +46,11 @@ case "$mode" in
     if [ ! -s "$hold" ] || ! grep -Fxq "$line" "$hold"; then
       printf '%s\n' "$line" >> "$hold"
     fi
+    if type oc_record_hold >/dev/null 2>&1; then
+      oc_rs_id=$(printf 'recovery-steward-%s-%s' "$id" "$invocation" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
+      oc_record_hold "$state/liveness" recovery-steward "$oc_rs_id" \
+        recovery-steward "terminal-$mode" 'recovery-steward-cycle.sh,dispatch-gate.sh'
+    fi
     echo "Recovery steward terminally $mode; manual Executive investigation required; no auto-renewal" >&2
     exit 1 ;;
   failed)
@@ -71,6 +83,20 @@ for evidence in "$state"/liveness/unsafe-holds/*; do
     break
   fi
 done
+# Consult the structured registry too: a valid (or fail-safe unreadable) hold
+# is an institutional blocker and deserves the shorter cadence. A void or
+# expired administrative record alone does not.
+if type hold_blocks >/dev/null 2>&1; then
+  for hold_dir in "$state"/liveness/holds/*; do
+    [ -d "$hold_dir" ] || continue
+    hold_rc=0
+    hold_blocks "${hold_dir##*/}" "$state/liveness" >/dev/null 2>&1 || hold_rc=$?
+    if [ "$hold_rc" -ne 1 ]; then
+      interval=600
+      break
+    fi
+  done
+fi
 # Public Post correspondence cannot preempt recovery/safety scheduling.
 if [ "$fresh" != yes ] && [ "$last" -gt 0 ] && [ "$now" -ge "$last" ] &&
    [ $((now-last)) -lt "$interval" ]; then exit 0; fi
@@ -81,7 +107,11 @@ charter=${VICHE_CONSTITUTION:-}
 # A fresh session (fresh=yes) always dispatches; a six-hour heartbeat guarantees
 # a periodic pass.
 if [ "$fresh" != yes ] && [ -f "$town/government/dispatch-gate.sh" ]; then
-  holds=$(find "$state/liveness/unsafe-holds" -maxdepth 1 -type f -size +0 2>/dev/null | sort || :)
+  if type hold_registry_digest >/dev/null 2>&1; then
+    holds=$(hold_registry_digest "$state/liveness")
+  else
+    holds=$(find "$state/liveness/unsafe-holds" -maxdepth 1 -type f -size +0 2>/dev/null | sort || :)
+  fi
   if { printf '%s\n' "$holds"
        for incident_file in "$state/branches/incident.json" "$state/oversight/random/incident.json" "$state/oversight/incident.json"; do
          if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi

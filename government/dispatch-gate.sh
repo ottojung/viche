@@ -40,6 +40,12 @@ set -eu
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
 dir=$state/dispatch-gate
 town=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+# Act 35 §6(4): consult the shared durable hold registry, never mere file
+# presence. Sourced from this script's own directory so it is one reader.
+_gate_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -f "$_gate_self/office-continuity.sh" ]; then
+  . "$_gate_self/office-continuity.sh"
+fi
 cmd=${1:-}
 [ -n "$cmd" ] || { echo 'usage: dispatch-gate.sh check|commit|board-signature|stats ...' >&2; exit 2; }
 shift
@@ -128,11 +134,23 @@ case "$cmd" in
     # unavailable, so a broken probe still fails open rather than silencing work.
     fp=$({ cat; jq -cS 'map({branch, head, status})' "$state/delivery/office/$key.json" 2>/dev/null || cat "$state/delivery/office/$key.json" 2>/dev/null || :; } | sha256sum | cut -d ' ' -f 1)
     reason=
+    hold_rc=0
+    hold_msg=
+    if type hold_blocks >/dev/null 2>&1; then
+      hold_msg=$(hold_blocks "$key" "$state/liveness") || hold_rc=$?
+    elif [ -s "$state/liveness/unsafe-holds/$key" ]; then
+      # Minimal fixture or older tree without the shared reader: preserve the
+      # legacy file-presence behavior rather than fail open on a missing function.
+      hold_rc=0; hold_msg="legacy unsafe-hold file present"
+    else
+      hold_rc=1
+    fi
     if [ "${VICHE_DISPATCH_GATE:-on}" = off ]; then
       reason=gate_off
-    elif [ -s "$state/liveness/unsafe-holds/$key" ]; then
-      # An unresolved safety hold is an owned incident, not an idle identical
-      # pass. Keep dispatching the responsible office until its hold is cleared.
+    elif [ "$hold_rc" -ne 1 ]; then
+      # An unresolved safety hold (0) is an owned incident, not an idle
+      # identical pass, and a registry defect (2) must never become silent
+      # dispatch. Keep dispatching the responsible office in both cases.
       reason=unresolved_hold
     elif [ ! -s "$json" ]; then
       reason=first_pass

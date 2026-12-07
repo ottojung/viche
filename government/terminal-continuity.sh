@@ -135,6 +135,14 @@ if [ "$mode" = stopped ] || [ "$mode" = killed ]; then
     if [ ! -s "$hold" ] || ! grep -Fxq "$line" "$hold"; then
       printf '%s\n' "$line" >> "$hold"
     fi
+    # Act 35 §6(4): the structured record is authoritative; the legacy line
+    # above is preserved history. Owner, reason, start, expiry and the
+    # enforcing programs are recorded durably.
+    if type oc_record_hold >/dev/null 2>&1; then
+      oc_tc_id=$(printf '%s-%s-%s' "$office" "$id" "$invocation" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
+      oc_record_hold "$state/liveness" "$office" "$oc_tc_id" "$office" \
+        "terminal-$mode${intent:+ intent=$intent}" 'terminal-continuity.sh,appointments.sh'
+    fi
     if [ "$intent" = stop ]; then
       echo "Continuity: $office was intentionally stopped; no automatic replacement (hold recorded for authorized review)" >&2
     else
@@ -205,6 +213,17 @@ hold=$state/liveness/unsafe-holds/$office
 if [ -s "$hold" ] && grep -Fq "$id" "$hold"; then
   mkdir -p "$state/liveness/archived-unsafe-holds"
   mv "$hold" "$state/liveness/archived-unsafe-holds/$office-$id" || :
+fi
+# The structured registry record for the OLD appointment is evidence too:
+# archive it (a move preserves bytes) so it cannot keep blocking the NEW one.
+if [ -d "$state/liveness/holds/$office" ]; then
+  mkdir -p "$state/liveness/archived-holds"
+  for hold_rec in "$state/liveness/holds/$office"/*.hold; do
+    [ -f "$hold_rec" ] || continue
+    if grep -Fq "$id" "$hold_rec"; then
+      mv "$hold_rec" "$state/liveness/archived-holds/$office-$id-${hold_rec##*/}" || :
+    fi
+  done
 fi
 printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$office" "$id" "$new" >> "$root/reappointments.tsv"
 # The positive cause is evidence for this reconciliation; archive it rather

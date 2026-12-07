@@ -78,7 +78,7 @@ if [ "${1:-}" = --gate ]; then
   case "$kind" in
     failed)
       retry_safe=$(printf '%s\n' "$metadata" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
-      [ "$retry_safe" = yes ] && [ ! -s "$state/unsafe-holds/$seat_id" ] ||
+      [ "$retry_safe" = yes ] && hold_clear "$seat_id" "$state" >/dev/null 2>&1 ||
         { echo "Viche: Clerk terminal failure not safe to re-dispatch" >&2; exit 1; } ;;
     stopped|killed)
       echo "Viche: Clerk appointment terminally $kind; reconciliation required" >&2

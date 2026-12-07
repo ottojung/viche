@@ -17,7 +17,14 @@ fi
 if [ "$seat" = "$clerk" ] && [ -f "$town/government/institutional-cases.py" ]; then
   python3 "$town/government/institutional-cases.py" reconcile >/dev/null 2>&1 || true
 fi
-if [ -s "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness/unsafe-holds/$seat" ]; then
+if type hold_blocks >/dev/null 2>&1; then
+  hold_rc=0
+  hold_msg=$(hold_blocks "$seat" "$state/liveness") || hold_rc=$?
+  if [ "$hold_rc" -ne 1 ]; then
+    echo "Viche: unsafe seat invocation, preserve work for review: $hold_msg" >&2
+    exit 1
+  fi
+elif [ -s "$state/liveness/unsafe-holds/$seat" ]; then
   echo "Viche: unsafe seat invocation, preserve work for review" >&2
   exit 1
 fi

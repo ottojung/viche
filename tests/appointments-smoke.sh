@@ -164,8 +164,16 @@ printf failed-restart-with-steer > "$MOCK/$i"
 j=$(/bin/sh "$script" replace executive "$i" appointments-smoke fixture 'pending steer fixture')
 [ "$j" = fresh-10 ]
 # Even true container orphans may not bypass an explicit unsafe hold.
-mkdir -p "$tmp/state/liveness/unsafe-holds"
-printf 'executive\told-id\tunsafe\n' > "$tmp/state/liveness/unsafe-holds/executive"
+mkdir -p "$tmp/state/liveness/holds/executive"
+hold_now=$(date +%s)
+cat > "$tmp/state/liveness/holds/executive/h1.hold" <<EOF
+office=executive
+owner=executive
+reason=unsafe
+start=$hold_now
+expiry=$((hold_now + 3600))
+enforcement=appointments.sh
+EOF
 printf failed-restart > "$MOCK/$j"
 [ "$(/bin/sh "$script" ensure executive)" = "$j" ]
 [ "$(wc -l < "$tmp/state/appointments/restart-renewals.jsonl")" -eq 1 ]

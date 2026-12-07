@@ -9,6 +9,13 @@ mkdir -p "$tmp/liveness"
 oc_mark_unsafe_hold "$tmp/liveness" executive agent-1 run-1
 oc_mark_unsafe_hold "$tmp/liveness" executive agent-1 run-1
 [ "$(wc -l < "$tmp/liveness/unsafe-holds/executive")" -eq 1 ]
+# Act 35 §6(4): the writer records the required machine-readable fields once.
+hold_rec=$(printf '%s\n' "$tmp"/liveness/holds/executive/*.hold)
+[ -f "$hold_rec" ] || { echo 'No structured hold record written' >&2; exit 1; }
+for field in owner reason start expiry enforcement; do
+  grep -Eq "^$field=.+" "$hold_rec" || { echo "Hold record missing $field" >&2; exit 1; }
+done
+[ "$(ls "$tmp/liveness/holds/executive" | wc -l)" -eq 1 ]
 oc_mark_unsafe_hold "$tmp/liveness" executive agent-1 run-2
 [ "$(wc -l < "$tmp/liveness/unsafe-holds/executive")" -eq 2 ]
 oc_surface_permanent "$tmp/liveness" agent-1 ""

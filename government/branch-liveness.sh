@@ -6,6 +6,13 @@ branch=$1
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
 root=$state/branches
+# Act 35 §6(4): shared hold registry reader.
+_bl_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -f "$_bl_self/office-continuity.sh" ]; then
+  . "$_bl_self/office-continuity.sh"
+elif [ -f "$town/government/office-continuity.sh" ]; then
+  . "$town/government/office-continuity.sh"
+fi
 mkdir -p "$root"
 umask 077
 case "$branch" in
@@ -61,7 +68,11 @@ if [ "$bootstrap_ok" = true ] && [ -n "$id" ] && [ -s "$town/government/$program
       if [ "$bootstrap_ok" = true ]; then
         retry_safe=$(printf '%s\n' "$chk" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
         [ "$retry_safe" = yes ] || bootstrap_ok=false
-        [ ! -s "$state/liveness/unsafe-holds/$key" ] || bootstrap_ok=false
+        if type hold_clear >/dev/null 2>&1; then
+          hold_clear "$key" "$state/liveness" >/dev/null 2>&1 || bootstrap_ok=false
+        else
+          [ ! -s "$state/liveness/unsafe-holds/$key" ] || bootstrap_ok=false
+        fi
       fi ;;
   esac
 fi

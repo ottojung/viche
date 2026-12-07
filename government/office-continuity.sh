@@ -250,20 +250,219 @@ oc_clear_failures() {
   return 0
 }
 
+# --- Act 35 §6(4) hold registry (shared reader and writer) ------------------
+# One implementation for every enforcing program. The authoritative registry
+# is append-only:
+#
+#   LIVENESS/holds/<office>/<hold-id>.hold    structured record, key=value lines
+#   LIVENESS/unsafe-holds/<office>            legacy 3-field lines (compat only)
+#
+# A structured record carries office, owner, reason, start, expiry (epoch
+# seconds) and enforcement (the read paths that consult it), plus optional
+# status (active|cleared|expired|renewed|replaced), protected (0|1) and
+# protected_by (the office that recorded a §2(5) determination).
+#
+# Legacy 3-field lines have no owner or expiry. They are preserved and
+# surfaced as VOID, never silently treated as a valid hold or as absent:
+# Act 35 §6(3) makes an administrative hold without owner or expiry void, so
+# it may not stop work. A structured record written alongside it governs.
+#
+# hold_blocks OFFICE [LIVENESS_DIR]
+#   0  blocked: a valid unexpired hold, or a protected control past expiry
+#      whose protection was recorded by a competent office other than the
+#      enforcer
+#   1  not blocked: no hold, or only void/expired-administrative/inactive holds
+#   2  fail-safe blocked: the registry is unreadable or a record is malformed
+# Prints a one-line reason for every non-trivial decision. No writes.
+hold_blocks() {
+  oc_h_office=$1
+  oc_h_live=${2:-${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness}
+  oc_h_now=$(date +%s)
+  oc_h_block=0
+  oc_h_corrupt=0
+
+  oc_h_dir=$oc_h_live/holds/$oc_h_office
+  if [ -e "$oc_h_dir" ]; then
+    if [ ! -d "$oc_h_dir" ] || [ ! -r "$oc_h_dir" ] || [ ! -x "$oc_h_dir" ]; then
+      echo "HOLD-FAIL-SAFE office=$oc_h_office registry-unreadable"
+      return 2
+    fi
+    for oc_h_f in "$oc_h_dir"/*; do
+      [ -e "$oc_h_f" ] || continue
+      oc_h_name=${oc_h_f##*/}
+      if [ -d "$oc_h_f" ]; then
+        oc_h_corrupt=1
+        echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unexpected-directory"
+        continue
+      fi
+      case $oc_h_name in
+        *.hold) ;;
+        *) oc_h_corrupt=1
+           echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unexpected-file"
+           continue ;;
+      esac
+      if [ ! -r "$oc_h_f" ]; then
+        oc_h_corrupt=1
+        echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unreadable"
+        continue
+      fi
+      oc_h_line=$(awk -v now="$oc_h_now" -v office="$oc_h_office" '
+        { line=$0; sub(/\r$/,"",line)
+          if (line ~ /^[[:space:]]*$/ || line ~ /^#/) next
+          i=index(line,"=")
+          if (i==0) { bad=1; next }
+          k=substr(line,1,i-1); v=substr(line,i+1)
+          if (k=="owner") o=v
+          else if (k=="reason") r=v
+          else if (k=="start") s=v
+          else if (k=="expiry") e=v
+          else if (k=="enforcement") en=v
+          else if (k=="status") st=v
+          else if (k=="protected") p=v
+          else if (k=="protected_by") pb=v }
+        END {
+          if (bad) { print "malformed\t\t\t\t\t"; exit }
+          if (st=="" || st=="active") {
+            if (o=="" || r=="" || s=="" || e=="" || en=="") {
+              print "void\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
+            if (s !~ /^[0-9]+$/ || e !~ /^[0-9]+$/) {
+              print "malformed\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
+            # Act 35 §2(5): this Act does not set a protected control expiry,
+            # and only a competent office other than the enforcer may record
+            # that determination.
+            if (e <= now && !(p==1 && pb!="" && pb!=office)) {
+              print "expired\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
+            print "active\t" o "\t" e "\t" p "\t" pb "\t" en; exit
+          }
+          if (st=="cleared" || st=="expired" || st=="renewed" || st=="replaced") {
+            print "inactive\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
+          print "malformed\t" o "\t" e "\t" p "\t" pb "\t" en
+        }' "$oc_h_f")
+      oc_h_status=$(printf '%s\n' "$oc_h_line" | cut -f1)
+      oc_h_owner=$(printf '%s\n' "$oc_h_line" | cut -f2)
+      oc_h_expiry=$(printf '%s\n' "$oc_h_line" | cut -f3)
+      oc_h_prot=$(printf '%s\n' "$oc_h_line" | cut -f4)
+      oc_h_pby=$(printf '%s\n' "$oc_h_line" | cut -f5)
+      case $oc_h_status in
+        active)
+          if [ "$oc_h_prot" = 1 ] && [ -n "$oc_h_pby" ] && [ "$oc_h_pby" != "$oc_h_office" ]; then
+            oc_h_block=1
+            echo "HOLD-BLOCK office=$oc_h_office file=$oc_h_name protected-by=$oc_h_pby expiry=$oc_h_expiry"
+          else
+            oc_h_block=1
+            echo "HOLD-BLOCK office=$oc_h_office file=$oc_h_name owner=$oc_h_owner expiry=$oc_h_expiry"
+          fi ;;
+        void)
+          echo "HOLD-VOID office=$oc_h_office file=$oc_h_name missing-required-field" ;;
+        expired)
+          echo "HOLD-EXPIRED office=$oc_h_office file=$oc_h_name expiry=$oc_h_expiry" ;;
+        inactive) : ;;
+        *)
+          oc_h_corrupt=1
+          echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unparseable" ;;
+      esac
+    done
+  fi
+
+  # Legacy compatibility path. Bytes are preserved; a nonempty legacy file is
+  # reported as void rather than silently ignored or treated as valid.
+  oc_h_legacy=$oc_h_live/unsafe-holds/$oc_h_office
+  if [ -e "$oc_h_legacy" ]; then
+    if [ -d "$oc_h_legacy" ] || [ ! -r "$oc_h_legacy" ]; then
+      oc_h_corrupt=1
+      echo "HOLD-CORRUPT office=$oc_h_office file=unsafe-holds unreadable"
+    elif [ -s "$oc_h_legacy" ]; then
+      oc_h_n=$(awk 'NF {n++} END {print n+0}' "$oc_h_legacy")
+      if [ "$oc_h_n" -gt 0 ]; then
+        echo "HOLD-VOID-LEGACY office=$oc_h_office lines=$oc_h_n unowned-legacy-format"
+      fi
+    fi
+  fi
+
+  [ "$oc_h_corrupt" = 1 ] && return 2
+  [ "$oc_h_block" = 1 ] && return 0
+  return 1
+}
+
+# Convenience predicate: true only when no active hold and the registry is
+# readable. A fail-safe registry defect is NOT clear.
+hold_clear() {
+  hold_blocks "$@"
+  oc_h_rc=$?
+  [ "$oc_h_rc" -eq 1 ]
+}
+
+# Stable projection of every hold key under a liveness dir (structured and
+# legacy), with the reader's decision. Used by dispatch-skip fingerprints so a
+# registry change is an input change and a defect is never optimized away.
+hold_registry_digest() {
+  oc_g_live=${1:-${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness}
+  {
+    for oc_g_f in "$oc_g_live"/holds/* "$oc_g_live"/unsafe-holds/*; do
+      [ -e "$oc_g_f" ] || continue
+      printf '%s\n' "${oc_g_f##*/}"
+    done
+  } | sort -u | while IFS= read -r oc_g_office; do
+    oc_g_rc=0
+    oc_g_msg=$(hold_blocks "$oc_g_office" "$oc_g_live") || oc_g_rc=$?
+    printf '%s\t%s\t%s\n' "$oc_g_office" "$oc_g_rc" "$oc_g_msg"
+  done
+}
+
+# Write one durable structured hold record. Idempotent: an existing record is
+# never rewritten, so repeated observations and append-only history survive.
+# $1 liveness dir, $2 office, $3 hold id, $4 owner, $5 reason,
+# $6 enforcement, [$7 ttl seconds], [$8 protected], [$9 protected_by]
+oc_record_hold() {
+  oc_w_dir=$1/holds/$2
+  mkdir -p "$oc_w_dir" || return 1
+  oc_w_id=$(printf '%s' "$3" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
+  [ -n "$oc_w_id" ] || oc_w_id=hold
+  oc_w_file=$oc_w_dir/$oc_w_id.hold
+  if [ -e "$oc_w_file" ]; then
+    return 0
+  fi
+  oc_w_now=$(date +%s)
+  oc_w_ttl=${7:-86400}
+  case $oc_w_ttl in ''|*[!0-9]*) oc_w_ttl=86400 ;; esac
+  oc_w_exp=$((oc_w_now + oc_w_ttl))
+  oc_w_tmp=$(mktemp "$oc_w_dir/.tmp.XXXXXX") || return 1
+  {
+    printf 'office=%s\n' "$2"
+    printf 'id=%s\n' "$oc_w_id"
+    printf 'owner=%s\n' "$4"
+    printf 'reason=%s\n' "$5"
+    printf 'start=%s\n' "$oc_w_now"
+    printf 'expiry=%s\n' "$oc_w_exp"
+    printf 'enforcement=%s\n' "$6"
+    printf 'status=active\n'
+    [ -z "${8:-}" ] || printf 'protected=%s\n' "$8"
+    [ -z "${9:-}" ] || printf 'protected_by=%s\n' "$9"
+  } > "$oc_w_tmp" || { rm -f "$oc_w_tmp"; return 1; }
+  mv -f "$oc_w_tmp" "$oc_w_file"
+}
+
 # Mark an unsafe failed invocation as requiring explicit handoff review before
 # any new session can dispatch work. The durable intent remains open in the
 # handoff queue; this marker prevents an automatic duplicate side effect.
 oc_mark_unsafe_hold() {
-  # $1 liveness dir, $2 office key, $3 agent id, $4 invocation
+  # $1 liveness dir, $2 office key, $3 agent id, $4 invocation, [$5 reason]
   mkdir -p "$1/unsafe-holds" || return 1
   oc_hold_file=$1/unsafe-holds/$2
   oc_hold_line=$(printf '%s\t%s\t%s' "$2" "$3" "$4")
   # Repeated 3-minute observations are not new invocations; the same
   # unsafe hold must be recorded ONCE, not 158 times or once per sitting.
   if [ -s "$oc_hold_file" ] && grep -Fxq "$oc_hold_line" "$oc_hold_file"; then
-    return 0
+    :
+  else
+    printf '%s\n' "$oc_hold_line" >> "$oc_hold_file"
   fi
-  printf '%s\n' "$oc_hold_line" >> "$oc_hold_file"
+  # The legacy line above is history only; this structured record is the
+  # authoritative hold an enforcing program consults.
+  oc_hold_id=$(printf '%s-%s-%s' "$2" "$3" "$4" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
+  oc_record_hold "$1" "$2" "$oc_hold_id" "${VICHE_HOLD_OWNER:-$2}" \
+    "${5:-unsafe-invocation}" \
+    'sitting.sh,appointments.sh,dispatch-gate.sh,executive-cycle.sh,branch-liveness.sh,clerk-liveness.sh'
 }
 
 # Surface a permanent or UNCLASSIFIED failure exactly once per agent and

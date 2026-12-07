@@ -21,6 +21,22 @@ fi
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 seats=${VICHE_SEATS_ROOT:-/var/lib/lubko/wd/viche-seats}
 root=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments
+live=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness
+# Act 35 §6(4): consult the shared registry. A valid or fail-safe hold still
+# blocks rotation/orphan replacement; a void or expired administrative hold
+# does not. Source from this script's own tree when possible.
+_appt_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -f "$_appt_self/office-continuity.sh" ]; then
+  . "$_appt_self/office-continuity.sh"
+elif [ -f "$town/government/office-continuity.sh" ]; then
+  . "$town/government/office-continuity.sh"
+fi
+hold_ok=true
+if type hold_clear >/dev/null 2>&1; then
+  hold_clear "$key" "$live" >/dev/null 2>&1 || hold_ok=false
+elif [ -s "$live/unsafe-holds/$key" ]; then
+  hold_ok=false
+fi
 # Defense in depth: no direct caller can bypass the enacted-charter +
 # time-limited activation gate to manufacture a knowledge appointment.
 case "$key" in
@@ -145,7 +161,7 @@ fi
 # Do not bypass any unsafe prompt hold; those require an independent review.
 restart_orphan=no
 if [ "$action" = ensure ] && [ -n "$old" ] && [ "${status:-}" = failed ] &&
-   [ ! -s "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness/unsafe-holds/$key" ] &&
+   [ "$hold_ok" = true ] &&
    [ -s "$town/government/restart-orphan.sh" ] &&
    printf '%s\n' "$meta" | /bin/sh "$town/government/restart-orphan.sh"; then
   restart_orphan=yes
@@ -162,7 +178,7 @@ fi
 rotation=no
 if [ "$action" = ensure ] && [ -n "$old" ] && [ "$live" = true ] &&
    { [ "${status:-}" = idle ] || [ "${status:-}" = clearexit ]; } &&
-   [ ! -s "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/liveness/unsafe-holds/$key" ] &&
+   [ "$hold_ok" = true ] &&
    [ "${VICHE_SESSION_ROTATION:-on}" != off ] &&
    [ -f "$town/government/handover.sh" ] &&
    /bin/sh "$town/government/handover.sh" due "$old"; then
