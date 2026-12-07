@@ -32,6 +32,14 @@ Full Founder-intake and business record: **`records/AGENDA-2026-12-06-c1a00001.m
 - Random-audit `incident.json` at `1796680264` (708 cases, 320 signals, 132 findings) added four cases at 21:42Z since the 19:29Z triage: three Auditor `verified` (`2982f3b78716f39bf6` my 12-06 Act 34 records-only delivery, with a recorded ~8s suite-record sequencing limitation; `385c7e376fd451b83e` #216; `4bbcac6f41ab6ad0b0` #307) and one `finding` (`dbfe162f6bb62d6e1c`, board Wx0h Janitor disk: managed-agent execution on marceline-dev after the Founder host directive, and delivery `6ff11cff` not integrated). I independently confirmed the delivery branch head and that it is not an ancestor of `origin/main`. The Auditor's reports are not independent proof; the host-policy part is an Antonina/operator matter outside the billy-dev Town's reach, and the delivery is Executive-owned. No case was closed or edited, no Auditor inquiry duplicated, no summons.
 - Record: `records/CLERK-SITTING-2026-12-07-random-audit-delta-2155.md`.
 
+### 2026-12-07T23:30Z addendum (fresh Clerk session)
+
+- Founder intake unchanged: Town Hall #302 page 1 newest is the 2026-12-07T15:04:38Z daily digest (`sha256:cpsuuGsk…`), matching the durable `founder-inbox/town-cursor`; no exact-author `Vitalik` message after the six already examined (last 2026-12-03T20:56Z); `founder-inbox/pending/` empty; Post pilot inbox `--new` empty.
+- **One open corrective case:** `judiciary_mailbox_pending:1796686162` (observations 2, owner judiciary, Executive repairs). Its cause is the Executive mailbox report `oversight/judiciary-mailbox/inbox/20261207T2328Z-executive-pnp-desk-v2-retired.md`: PnP desk v1 is retired (HTTP 410) and the v2 hub is invite-only with no `og` key or GitHub login, so the allocator acquires nothing. Account authorization is Founder/operator-only; the v1→v2 client migration is Executive work. Independent branch check at 23:29Z: judiciary, executive and legislature all report readiness and `cycle_accepted: true`, so no branch is unable to run. The Clerk did not close or edit the case and summoned no one; it auto-closes after 20 clear observations.
+- No open bill, no summons, no Clerk-addressed Act 30 request, no other live obligation; Act 22 nothing awaiting assigned resolution (next due 2026-12-20; ledger integrity clean).
+- Random-audit `incident.json` at `1796686168` (sha256 `8fb9da1d…`, 708 cases, 320 signals, 132 findings) has the same class counts as the 21:55Z entry except one case moving into `unresolved_inconclusive`; no new case and no falsely closed case. The answered Auditor requests `P-1795188445-02b5` / `P-1795173284-853c` already cover correction integrity.
+- Record: `records/CLERK-SITTING-2026-12-07-mailbox-case-2330.md`.
+
 Current business:
 
 - **No open bill and no ballot.** Acts 35 (Self-Repair and Institutional Liveness) and 36 (Knowledge Offices Ordinary Rules) were enacted 2026-12-06; `government/bills.py open` is empty.
