@@ -219,6 +219,27 @@ def line_handoffs(now):
     return "Blocked (handoffs): %d open, oldest %s — %s" % (len(rows), age(now - created), oldest[2][:120])
 
 
+def founder_incident_clause():
+    """Act 35 §7(4): open Founder-found incidents and their trend.
+
+    The durable ledger is kept by government/founder-incidents.py; the digest
+    only reports it. A missing tool in a minimal fixture is not an error, but an
+    unreadable ledger is reported as unavailable, never as "none".
+    """
+    script = town / "government/founder-incidents.py"
+    if not script.is_file():
+        return ""
+    try:
+        proc = subprocess.run([sys.executable, str(script), "report", "--digest"],
+                              capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return "Founder-found: unavailable"
+    text = proc.stdout.strip()
+    if proc.returncode != 0 or not text:
+        return "Founder-found: unavailable"
+    return text
+
+
 def line_cases(now):
     index = json.loads((state / "institutional-cases/index.json").read_text())
     cases = []
@@ -233,10 +254,19 @@ def line_cases(now):
             cases.append(case)
     auto_today = sum(1 for c in index.get("auto_closed", []) if (c.get("closed_at") or 0) >= now - WINDOW)
     if not cases:
-        return "Blocked (cases): none open; auto-closed in window: %d" % auto_today
-    oldest = min(cases, key=lambda c: c.get("first_seen", now))
-    return "Blocked (cases): %d open, oldest %s (%s, owner %s); auto-closed in window: %d" % (
-        len(cases), age(now - oldest.get("first_seen", now)), oldest.get("signal"), oldest.get("owner"), auto_today)
+        base = "Blocked (cases): none open; auto-closed in window: %d" % auto_today
+    else:
+        oldest = min(cases, key=lambda c: c.get("first_seen", now))
+        base = "Blocked (cases): %d open, oldest %s (%s, owner %s); auto-closed in window: %d" % (
+            len(cases), age(now - oldest.get("first_seen", now)), oldest.get("signal"),
+            oldest.get("owner"), auto_today)
+    incident = founder_incident_clause()
+    if not incident:
+        return base
+    room = LINE_MAX - len(incident) - 2
+    if len(base) > room:
+        base = base[:max(0, room - 1)].rstrip(" ;,") + "…"
+    return base + "; " + incident
 
 
 def scan_logs(now):

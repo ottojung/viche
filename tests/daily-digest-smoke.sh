@@ -8,7 +8,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/town/government" "$d/town/records" "$d/state/institutional-cases" \
   "$d/xdg-state/antonina/agents/a1" "$d/xdg-state/antonina/agents/s1" "$d/xdg-state/antonina/model-cooldowns" \
   "$d/xdg-config/antonina" "$d/home"
-cp "$repo/government/handoff-queue.sh" "$repo/government/daily-digest.py" "$d/town/government/"
+cp "$repo/government/handoff-queue.sh" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
 git -C "$d/town" init -q -b main
 git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q --allow-empty -m 'baseline'
 mkdir -p "$d/town/government/x"; printf 'law\n' > "$d/town/government/x/law.md"
@@ -42,6 +42,9 @@ chmod +x "$d/bin/antonina"
 export PATH="$d/bin:$PATH" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" HOME="$d/home" \
   XDG_STATE_HOME="$d/xdg-state" XDG_CONFIG_HOME="$d/xdg-config" VICHE_DIGEST_REPOS= VICHE_TOWNHALL_ID=302
 unset ANTONINA_HOST_XDG_STATE_HOME ANTONINA_HOST_XDG_CONFIG_HOME
+python3 "$d/town/government/founder-incidents.py" record --id found-1 --source 'board:302/comment/x' \
+  --summary 'test Founder-found incident' --owner executive \
+  --found-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
 python3 "$d/town/government/daily-digest.py" > "$d/out"
 test "$(wc -l < "$d/out")" -eq 10
 grep -Fq 'Shipped (Viche main): 1 law/code change(s), 1 records-only commit(s) — Repeal handoff preemption' "$d/out"
@@ -49,6 +52,7 @@ grep -Fq 'board issues closed (whole board): 1 — Done thing' "$d/out"
 grep -Fq 'Agent runs finished: 1 (0 clean, 1 failed, 0 stopped/killed); 1 running now' "$d/out"
 grep -Fq 'Blocked (handoffs): 1 open' "$d/out"
 grep -Fq 'Blocked (cases): 1 open, oldest 3d (judiciary_mailbox_pending, owner judiciary); auto-closed in window: 1' "$d/out"
+grep -Fq 'Founder-found: 1 open [found-1], 30d +1/-0' "$d/out"
 grep -Fq 'Quota split (context+output tokens): town 75%, SoringP1 25%' "$d/out"
 grep -Fq 'Models: 1/2 usable now — luna rate limited for' "$d/out"
 grep -Fq '0 quota, 1 rate' "$d/out"
