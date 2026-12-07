@@ -22,6 +22,12 @@ class DeskError(Exception):
     pass
 
 
+# The v1 HTTP interface is gone, not empty.  Every read or acquisition that
+# sees HTTP 410 must say this plainly instead of reporting a shape error.
+V1_RETIRED = ("desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
+              "install og and reload the instructions (og attach pnp)")
+
+
 def retry_path():
     return os.path.join(config.STATE_ROOT, "desk-retry.json")
 
@@ -258,9 +264,7 @@ class Desk:
         if code == 410:
             # The v1 desk interface is retired, not empty.  Say so plainly
             # instead of reporting a shape error.
-            raise DeskError(
-                "desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
-                "install og and reload the instructions (og attach pnp)")
+            raise DeskError(V1_RETIRED)
         if not isinstance(data, dict) or "open_gaps" not in data:
             raise DeskError("unexpected desk status shape")
         return data
@@ -301,7 +305,12 @@ class Desk:
             if not config.GAP_ID_RE.fullmatch(proof_of):
                 raise DeskError("invalid proof-of gap")
             params.update(gap=proof_of, have="proof")
-        _, data = self._call("GET", "/next", params)
+        code, data = self._call("GET", "/next", params)
+        if code == 410:
+            # Do not let a retired interface masquerade as a malformed payload:
+            # the allocator logged "unexpected desk next shape" for a day while
+            # the real cause was the v1 retirement.
+            raise DeskError(V1_RETIRED)
         if not isinstance(data, dict):
             raise DeskError("unexpected desk next shape")
         record_capacity(data)

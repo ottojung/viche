@@ -82,6 +82,18 @@ def quarantine_control():
     return {"nonmono6": "quarantined"}
 
 
+def desk_probe():
+    """Read-only proof that the desk still accepts this client.
+
+    The cached capacity file is retained from the last successful reply, so it
+    cannot detect a retired or unreachable desk.  A local process health check
+    is not a claimable lease either: the v1 retirement left the allocator
+    looping while readiness still said READY.  ``status`` is read-only; HTTP
+    410 raises the explicit retirement error.
+    """
+    return desk.Desk().status()
+
+
 def check(now=None):
     now = time.time() if now is None else now
     errors, checks = {}, {}
@@ -97,6 +109,8 @@ def check(now=None):
         return value
     run("posting_enabled", lambda: require(not posting.paused(), True))
     run("capacity", lambda: require(desk.capacity() is not None, desk.capacity()))
+    # A live, read-only desk answer, not only the cached capacity above.
+    run("desk", lambda: require(desk_probe().get("open_gaps") is not None, True))
     snapshot = frontier.load(now)
     run("frontier", lambda: require(
         bool(snapshot) and 0 <= now - snapshot.get("observed", 0) <= MAX_FRONTIER_AGE,

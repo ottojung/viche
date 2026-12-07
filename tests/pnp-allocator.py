@@ -76,6 +76,17 @@ class Tests(unittest.TestCase):
             self.assertFalse(allocator.observe()["complete"])
         self.assertIsNone(allocator.observed_roster())
 
+    def test_retired_next_reports_retirement_not_a_shape_error(self):
+        # HTTP 410 is a retired interface, not a malformed payload.  The
+        # allocator log said "unexpected desk next shape" for about a day while
+        # the real cause was the v1 retirement, hiding the diagnosis.
+        d = desk.Desk(request=lambda method, url, params=None: (410, "gone"),
+                      min_interval=0, sleep=lambda seconds: None)
+        with self.assertRaises(desk.DeskError) as caught:
+            d._next_gap()
+        self.assertIn("retired", str(caught.exception))
+        self.assertNotIn("shape", str(caught.exception))
+
     def test_cached_tick_does_not_fetch_slow_observations(self):
         with patch.object(allocator,"bound_roster",side_effect=AssertionError("network roster")),patch.object(allocator.frontier,"refresh",side_effect=AssertionError("network frontier")):
             self.assertEqual(allocator.tick(Desk(),now=NOW,cached=True)["held"],0)

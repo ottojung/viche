@@ -165,6 +165,7 @@ class Readiness(unittest.TestCase):
     def test_no_pass_on_unknown_capacity_or_refused_generator(self):
         with patch.object(readiness.posting,"paused",return_value=False), \
              patch.object(readiness.desk,"capacity",return_value=None), \
+             patch.object(readiness,"desk_probe",return_value={"open_gaps":0}), \
              patch.object(readiness.frontier,"load",return_value={"observed":1000}), \
              patch.object(readiness.cli,"held_records",return_value=[]), \
              patch.object(readiness.github,"identity",return_value="test"), \
@@ -173,6 +174,22 @@ class Readiness(unittest.TestCase):
             result=readiness.check(1000)
         self.assertFalse(result["ready"])
         self.assertEqual(set(result["errors"]),{"capacity","promise"})
+
+    def test_retired_desk_is_not_ready(self):
+        # A cached capacity value must never keep readiness green after the
+        # desk interface is retired: v1 HTTP 410 is not an empty frontier.
+        with patch.object(readiness.posting,"paused",return_value=False), \
+             patch.object(readiness.desk,"capacity",return_value=5), \
+             patch.object(readiness,"desk_probe",side_effect=readiness.desk.DeskError("desk v1 is retired")), \
+             patch.object(readiness.frontier,"load",return_value={"observed":1000}), \
+             patch.object(readiness.cli,"held_records",return_value=[]), \
+             patch.object(readiness.github,"identity",return_value="test"), \
+             patch.object(readiness.github,"repository_name",return_value="test/repo"), \
+             patch.object(readiness,"promise_probe",return_value={"seconds":1}), \
+             patch.object(readiness,"quarantine_control",return_value={"nonmono6":"quarantined"}):
+            result=readiness.check(1000)
+        self.assertFalse(result["ready"])
+        self.assertEqual(set(result["errors"]),{"desk"})
 
 
 class Scorecard(unittest.TestCase):
