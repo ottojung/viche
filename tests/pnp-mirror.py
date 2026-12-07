@@ -201,6 +201,34 @@ class MirrorTest(unittest.TestCase):
                     by_bytes=mirror_storage.clean(repo)
                 self.assertEqual(by_bytes["status"],"repacked")
 
+    def test_loose_objects_trigger_consolidation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);repo=root/"repo.git"
+            subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
+            gd=["git","--git-dir="+str(repo)]
+            for i in range(3):
+                subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=("loose payload %d"%i).encode(),text=False)
+            self.assertEqual(mirror_storage.loose(repo)["loose_objects"],3)
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror.os,"statvfs") as fs:
+                fs.return_value.f_bavail=100000000
+                fs.return_value.f_frsize=4096
+                # Pack thresholds are far away, so only loose accumulation can trigger.
+                below=mirror_storage.clean(repo)
+                self.assertEqual(below["status"],"complete")
+                self.assertEqual(below["before"]["loose_objects"],3)
+                with patch.object(mirror_storage,"LOOSE_OBJECT_THRESHOLD",2):
+                    above=mirror_storage.clean(repo)
+                self.assertEqual(above["status"],"repacked")
+                self.assertEqual(above["after"]["loose_objects"],0)
+                # Loose bytes trigger independently of the object count.
+                subprocess.check_output(gd+["hash-object","-w","--stdin"],
+                        input=b"x"*200000,text=False)
+                self.assertGreater(mirror_storage.loose(repo)["loose_bytes"],1)
+                with patch.object(mirror_storage,"LOOSE_OBJECT_THRESHOLD",10**9),patch.object(mirror_storage,"LOOSE_BYTE_THRESHOLD",1):
+                    by_bytes=mirror_storage.clean(repo)
+                self.assertEqual(by_bytes["status"],"repacked")
+
     def test_refs_and_worktrees_preserved(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/"src";src.mkdir()

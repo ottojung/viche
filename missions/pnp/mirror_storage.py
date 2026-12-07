@@ -22,6 +22,13 @@ AGE = 600
 # consolidation cannot immediately re-trigger itself.
 PACK_THRESHOLD = 32
 BYTE_THRESHOLD = 4 * mirror.GIB
+# Loose objects live outside every pack, so pack-count and pack-byte triggers
+# alone leave them to accumulate indefinitely. A repack -a -d -k folds them
+# into the consolidated pack and then runs prune-packed, which removes only
+# loose copies that are already stored in a pack. No object is deleted: -k
+# keeps unreachable objects in the new pack instead of dropping them.
+LOOSE_OBJECT_THRESHOLD = 1000
+LOOSE_BYTE_THRESHOLD = mirror.GIB // 2
 # -a rewrites all referenced objects into one pack, -d drops the now-redundant
 # packs, -k keeps unreachable objects in the new pack instead of discarding
 # them. No --prune, no expiry, no -A (which would loosen unreachables).
@@ -137,9 +144,11 @@ def packed(root):
 
 
 def needs_consolidation(stats):
-    """True only when measured pack count or pack bytes justify a repack."""
+    """True only when measured accumulation justifies a repack."""
     return (stats["packs"] >= PACK_THRESHOLD or
-            stats["pack_bytes"] >= BYTE_THRESHOLD)
+            stats["pack_bytes"] >= BYTE_THRESHOLD or
+            stats.get("loose_objects", 0) >= LOOSE_OBJECT_THRESHOLD or
+            stats.get("loose_bytes", 0) >= LOOSE_BYTE_THRESHOLD)
 
 
 def _git_out(repo, *args, timeout=60):
@@ -148,6 +157,22 @@ def _git_out(repo, *args, timeout=60):
     if r.returncode:
         raise RuntimeError("git %s failed: %s" % (args[0], r.stderr[-300:]))
     return r.stdout
+
+
+def loose(repo):
+    """Loose-object accumulation, which pack-only statistics cannot see."""
+    values = {}
+    for line in _git_out(repo, "count-objects", "-v").splitlines():
+        key, _, raw = line.partition(": ")
+        try:
+            values[key.replace("-", "_")] = int(raw)
+        except ValueError:
+            continue
+    size_kib = values.get("size", 0)
+    return {"loose_objects": values.get("count", 0),
+            "loose_bytes": size_kib * 1024,
+            "prune_packable": values.get("prune_packable", 0),
+            "garbage": values.get("garbage", 0)}
 
 
 def refs_snapshot(repo):
@@ -220,6 +245,7 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
                 log({"status":"scratch-reclaimed","files":removed,
                      "allocated_bytes":saved,"before_available":before,"after_available":available(root)})
             ids,stats=packed(root)
+            stats.update(loose(repo))
             result={"status":"dry-run" if dry else "complete","scratch_files":len(removed),
                     "scratch_bytes":saved,"before":stats,"before_available":before,
                     "after_available":available(root)}
@@ -273,6 +299,7 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
             duration=round(time.monotonic()-started,3)
             cpu_after=resource.getrusage(resource.RUSAGE_CHILDREN)
             after_ids,after_stats=packed(root)
+            after_stats.update(loose(repo))
             missing=ids-after_ids
             preserved=True;verify_detail={}
             if missing:
