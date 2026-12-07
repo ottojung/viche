@@ -87,6 +87,17 @@ mode=$(printf '%s\n' "$status" | jq -r '.state // "unknown"')
 case "$mode" in
   running) exit 0 ;;
   idle|clearexit) : ;;
+  failed|stopped|killed)
+    # Terminal appointments must go through continuity rather than being
+    # retried forever behind a permanent hold. Continuity preserves the old
+    # session/evidence and only reconciles a positively identified cause;
+    # an ambiguous kill still records a hold and exits non-zero here.
+    if /bin/sh "$town/government/terminal-continuity.sh" recover "$office"; then
+      echo "Viche $office: terminal appointment reconciled; next cycle dispatches" >&2
+      exit 0
+    fi
+    echo "Viche $office: agent state $mode requires recovery; no replay" >&2
+    exit 1 ;;
   *) echo "Viche $office: agent state $mode requires recovery; no replay" >&2; exit 1 ;;
 esac
 # Gazette is opt-in by the recipient agent; no scripted subscription graph.

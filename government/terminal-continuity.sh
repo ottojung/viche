@@ -97,15 +97,30 @@ if [ "$mode" = stopped ] || [ "$mode" = killed ]; then
   intent=$(printf '%s\n' "$meta" | jq -r '.intent // ""')
   capacity_cls=$(printf '%s\n' "$meta" | jq -r '.backend_error.classification // ""')
   steers=$(printf '%s\n' "$meta" | jq -r '.steers_pending // 0')
+  # Positive in-band causes are durable records written by the component that
+  # stopped the agent (budget supervisor hold, or the office cycle's wrapper
+  # timeout trap). They name the exact appointment, so a known internal stop is
+  # distinguishable from an out-of-band human SIGTERM. An absent, malformed or
+  # mismatched record is NOT a cause: keep the hold.
+  cause=
+  cause_file=$state/liveness/terminal-causes/$id
+  if [ -s "$cause_file" ]; then
+    cause=$(awk -F "$(printf '\t')" -v id="$id" \
+      '$3==id && $2 ~ /^[a-zA-Z0-9_.:-]+$/ {c=$2} END {print c}' "$cause_file")
+  fi
   # A positively identified model-capacity stop is a provider failure, not an
   # ambiguous worker termination: the backend names quota exhaustion, there is
   # no stop intent and no pending steer to lose. Reconcile it through the same
   # fresh-appointment path as a failed turn (never a prompt replay) instead of
   # a blocking hold that no automatic path can clear. Any other killed/stopped
   # state keeps the hold-not-renew rule: a human SIGTERM still looks identical.
-  if [ "$mode" = killed ] && [ "$intent" != stop ] &&
-     [ "$capacity_cls" = model_quota_exhausted ] && [ "$steers" = 0 ]; then
-    echo "Continuity: $office killed by model quota exhaustion; fresh appointment, no prompt replay" >&2
+  if [ "$mode" = killed ] && [ "$intent" != stop ] && [ "$steers" = 0 ] &&
+     { [ "$capacity_cls" = model_quota_exhausted ] || [ -n "$cause" ]; }; then
+    if [ -n "$cause" ]; then
+      echo "Continuity: $office positively identified in-band stop ($cause); fresh appointment, no prompt replay" >&2
+    else
+      echo "Continuity: $office killed by model quota exhaustion; fresh appointment, no prompt replay" >&2
+    fi
   else
     mkdir -p "$state/liveness/unsafe-holds"
     hold=$state/liveness/unsafe-holds/$office
@@ -163,4 +178,10 @@ if [ -s "$hold" ] && grep -Fq "$id" "$hold"; then
   mv "$hold" "$state/liveness/archived-unsafe-holds/$office-$id" || :
 fi
 printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$office" "$id" "$new" >> "$root/reappointments.tsv"
+# The positive cause is evidence for this reconciliation; archive it rather
+# than deleting it. It is keyed by the immutable old appointment id.
+if [ -n "${cause_file:-}" ] && [ -s "$cause_file" ]; then
+  mkdir -p "$state/liveness/archived-terminal-causes"
+  mv "$cause_file" "$state/liveness/archived-terminal-causes/$id" || :
+fi
 echo "Viche continuity: $office reappointed from $id to $new; no prompt replay" >&2

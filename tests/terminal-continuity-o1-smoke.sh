@@ -91,6 +91,33 @@ test "$(wc -l < "$d/mock/replacements")" -eq 1
 test ! -e "$d/state/liveness/unsafe-holds/innovation-centre"
 grep -Fq 'model quota exhaustion' "$d/quota-err"
 
+# Positively identified in-band supervisor stop: the budget engine records the
+# exact appointment and reason. It is not an ambiguous out-of-band kill, so it
+# reconciles to a fresh appointment and the old cause record is archived.
+reset_office
+mkdir -p "$d/state/liveness/terminal-causes"
+printf '2600\tbudget_supervisor_hold:meter_or_session_binding_unknown_after_launch\told-agent\tr123\n' > "$d/state/liveness/terminal-causes/old-agent"
+printf '{"state":"killed","alive":false,"active_runner":null,"intent":null,"native_session_id":"ses_timeout","steers_pending":0,"finished_at":2600.0,"backend_error":null}\n' > "$d/mock/old-agent.json"
+if ! /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre 2>"$d/timeout-err"; then
+  echo 'identified in-band stop did not reconcile' >&2; exit 1
+fi
+test "$(cat "$d/mock/registry")" = new-agent
+test "$(wc -l < "$d/mock/replacements")" -eq 1
+test ! -e "$d/state/liveness/unsafe-holds/innovation-centre"
+test -s "$d/state/liveness/archived-terminal-causes/old-agent"
+grep -Fq 'budget_supervisor_hold' "$d/timeout-err"
+
+# A malformed cause record is not identification: keep the hold.
+reset_office
+printf '2600\tnot a valid cause\told-agent\tr124\n' > "$d/state/liveness/terminal-causes/old-agent"
+printf '{"state":"killed","alive":false,"active_runner":null,"intent":null,"native_session_id":"ses_timeout2","steers_pending":0,"finished_at":2601.0,"backend_error":null}\n' > "$d/mock/old-agent.json"
+if /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre 2>/dev/null; then
+  echo 'malformed cause cleared a hold' >&2; exit 1
+fi
+test "$(cat "$d/mock/registry")" = old-agent
+grep -Fq 'old-agent' "$d/state/liveness/unsafe-holds/innovation-centre"
+rm -f "$d/state/liveness/terminal-causes/old-agent"
+
 # Explicit stop intent: a positive manual stop must never respawn.
 reset_office
 printf '{"state":"stopped","alive":false,"active_runner":false,"intent":"stop","native_session_id":"ses_stop","steers_pending":0,"finished_at":3000.0,"backend_error":null}\n' > "$d/mock/old-agent.json"

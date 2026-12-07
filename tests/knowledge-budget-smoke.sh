@@ -251,6 +251,16 @@ ok /bin/sh "$ENGINE" resolve held-nosid2 'regression: unresolved identity must f
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-nosid2.json")" = held ] || fail 'debt closed without any session identity'
 rm "$d/state/knowledge/budget/reservations/held-nosid2.json"
 
+# An in-band supervisor stop records its exact cause beside the held
+# reservation, so continuity can distinguish it from an out-of-band kill.
+# The short wall cap bounds the pre-lock binding wait in this fixture.
+jq -n --argjson now "$NOW" --arg db "$DB" '{schema:"viche-knowledge-budget-reservation-v1",id:"held-cause",office:"statistics",state:"reserved",created_at:$now,caps:{tokens_total:100,cpu_seconds:10,wall_seconds:3},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:$db,agent_id:"agent-1",dispatch_attempted:true,history:[]}' > "$d/state/knowledge/budget/reservations/held-cause.json"
+if /bin/sh "$ENGINE" start held-cause agent-1 >/dev/null 2>&1; then fail 'unbound launch unexpectedly started'; fi
+[ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/held-cause.json")" = held ] || fail 'unbound launch was not held'
+[ -s "$d/state/liveness/terminal-causes/agent-1" ] || fail 'in-band stop left no positive cause record'
+grep -Fq 'budget_supervisor_hold:meter_or_session_binding_unknown_after_launch' "$d/state/liveness/terminal-causes/agent-1" || fail 'cause record does not name the supervisor reason'
+rm -f "$d/state/knowledge/budget/reservations/held-cause.json" "$d/state/liveness/terminal-causes/agent-1"
+
 jq -n --argjson now "$NOW" '{schema:"viche-knowledge-budget-reservation-v1",id:"prelaunch",office:"statistics",state:"reserved",created_at:($now-1000),caps:{tokens_total:100,cpu_seconds:10,wall_seconds:60},accounting_window_seconds:3888000,monitor_interval_seconds:1,overrun_action:"kill",meter_db:"none",agent_id:"agent-1",dispatch_attempted:false,history:[]}' > "$d/state/knowledge/budget/reservations/prelaunch.json"
 ok /bin/sh "$ENGINE" reconcile
 [ "$(jq -r '.state' "$d/state/knowledge/budget/reservations/prelaunch.json")" = rolled_back ] || fail 'provably prelaunch stale reservation not rolled back'

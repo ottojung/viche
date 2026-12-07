@@ -261,8 +261,16 @@ wait_for_binding() {
   _wb_now=$(date +%s)
   [ "$_wb_hard_deadline" -gt "$_wb_now" ] || return 0
   _wb_allowance=$((_wb_hard_deadline - _wb_now))
-  [ "$_wb_allowance" -lt "$_wb_interval" ] || _wb_allowance=$_wb_interval
-  [ "$_wb_allowance" -le 20 ] || _wb_allowance=20
+  # Measured successful activations took up to 27 s to publish the native
+  # session id (155 reservations; median 12 s). The old 20 s (one monitor
+  # interval) wait therefore killed agents that would have bound moments
+  # later, holding their full reservation. Allow 120 s or one interval,
+  # whichever is larger, and never past the reservation's hard wall deadline.
+  # This only delays a fail-closed decision; caps, liability and the kill on
+  # a still-unbound launch are unchanged.
+  _wb_limit=$_wb_interval
+  [ "$_wb_limit" -ge 120 ] || _wb_limit=120
+  [ "$_wb_allowance" -le "$_wb_limit" ] || _wb_allowance=$_wb_limit
   if binding_ready "$_wb_agent" "$_wb_db"; then return 0; fi
   _wb_deadline=$((_wb_now + _wb_allowance))
   log "awaiting native session/meter binding for $_wb_agent (<=${_wb_allowance}s; full cap retained)"
@@ -281,6 +289,20 @@ wait_for_binding() {
 
 # ---- terminal state transitions (all assume the lock is held) ----------------
 
+# A held reservation is a fail-closed ACCOUNTING decision. It is also durable
+# evidence that the stop was made in-band by Viche's budget supervisor, not by
+# an out-of-band signal. Record that cause against the exact appointment so
+# terminal continuity can distinguish it from an ambiguous kill. This neither
+# clears the reservation nor lowers liability.
+record_terminal_cause() {
+  _tc_agent=$1; _tc_reason=$2; _tc_res=${3:-}
+  case "$_tc_agent" in ''|*[!a-zA-Z0-9_-]*) return 0;; esac
+  _tc_dir=$STATE/liveness/terminal-causes
+  mkdir -p "$_tc_dir" || return 0
+  printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$_tc_reason" "$_tc_agent" "$_tc_res" \
+    >> "$_tc_dir/$_tc_agent" 2>/dev/null || :
+}
+
 hold_locked() {
   _h_id=$1; _h_reason=$2; _h_obs=${3:-}; _h_wall=${4:-}
   _h_cur=$(res_read "$_h_id")
@@ -289,6 +311,7 @@ hold_locked() {
   esac
   _h_agent=$(printf '%s\n' "$_h_cur" | jq -r '.agent_id // ""')
   [ -z "$_h_agent" ] || stop_or_kill "$_h_agent" kill
+  [ -z "$_h_agent" ] || record_terminal_cause "$_h_agent" "budget_supervisor_hold:$_h_reason" "$_h_id"
   _h_caps=$(printf '%s\n' "$_h_cur" | jq -c '.caps')
   # A hold must never ERASE debt already measured. Keep the caps as the floor
   # and add any observed snapshot (an overrun reading may not be persisted yet)
