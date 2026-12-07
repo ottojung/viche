@@ -59,7 +59,9 @@ NEEDS_ITEM_MAX = 110
 town = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
 state = pathlib.Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state"))
 home = pathlib.Path(os.environ.get("HOME", "/home/lubko"))
-ant_state = pathlib.Path(os.environ.get("XDG_STATE_HOME", str(home / ".local/state"))) / "antonina"
+ant_state = pathlib.Path(os.environ.get(
+    "ANTONINA_HOST_XDG_STATE_HOME",
+    os.environ.get("XDG_STATE_HOME", str(home / ".local/state")))) / "antonina"
 ant_config = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config"))) / "antonina/config.json"
 townhall = os.environ.get("VICHE_TOWNHALL_ID", "302")
 other_repos = [p for p in os.environ.get("VICHE_DIGEST_REPOS", str(home / "soring301")).split(":") if p]
@@ -301,8 +303,8 @@ def line_quota(scan):
         split, total / 1e6, sum(steps.values()))
 
 
-def line_models(now, scan):
-    models = [m["model"] for m in json.loads(ant_config.read_text())["models"]]
+def cooling_models(models, now):
+    """Currently cooling cooldown entries for exactly these model IDs."""
     cooling = {}
     for path in glob.glob(str(ant_state / "model-cooldowns/*.json")):
         try:
@@ -311,6 +313,32 @@ def line_models(now, scan):
             continue
         if entry.get("model") in models and (entry.get("until") or 0) > now:
             cooling[entry["model"]] = entry
+    return cooling
+
+
+def knowledge_allowlist_models():
+    """Model IDs the knowledge offices can actually launch, or None if absent.
+
+    The offices dispatch through a dedicated free-only Antonina config
+    (knowledge-free-dispatch.sh), not the global ladder. A quota outage that
+    empties this list blocks all four offices while the global "Models:" line
+    can still show usable paid or Go routes. Reading the real allowlist keeps a
+    repeated refusal from staying invisible.
+    """
+    path = state / "knowledge/free-allowlist/antonina/config.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text())
+    entries = data.get("models") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError("knowledge allowlist malformed")
+    return [e["model"] for e in entries
+            if isinstance(e, dict) and isinstance(e.get("model"), str)]
+
+
+def line_models(now, scan):
+    models = [m["model"] for m in json.loads(ant_config.read_text())["models"]]
+    cooling = cooling_models(models, now)
     _, _, limits = scan
     detail = "; ".join("%s %s for %s" % (m.split("/")[-1], e["reason"].replace("_", " "), age(e["until"] - now))
                        for m, e in sorted(cooling.items(), key=lambda kv: kv[1]["until"]))
@@ -338,6 +366,18 @@ def line_models(now, scan):
             funding += " (NEEDS-FOUNDER)"
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    try:
+        kb_models = knowledge_allowlist_models()
+        if kb_models:
+            kb_cooling = cooling_models(kb_models, now)
+            funding += "; knowledge free-only %d/%d usable" % (
+                len(kb_models) - len(kb_cooling), len(kb_models))
+            if kb_cooling:
+                earliest = min((e.get("until") or 0) for e in kb_cooling.values())
+                if earliest > now:
+                    funding += " (earliest returns in %s)" % age(earliest - now)
+    except (OSError, ValueError, KeyError, TypeError):
+        funding += "; knowledge free-only unavailable"
     return "Models: %d/%d usable now%s; provider limit errors in window: %d quota, %d rate%s" % (
         len(models) - len(cooling), len(models), (" — " + detail) if detail else "", limits["quota"], limits["rate"], funding)
 
@@ -470,14 +510,23 @@ def line_needs(now, scan_ok):
     needs = []
     try:
         models = [m["model"] for m in json.loads(ant_config.read_text())["models"]]
-        cooling = 0
-        for path in glob.glob(str(ant_state / "model-cooldowns/*.json")):
-            entry = json.loads(pathlib.Path(path).read_text())
-            if entry.get("model") in models and (entry.get("until") or 0) > now:
-                cooling += 1
-        if models and cooling == len(models):
+        cooling = cooling_models(models, now)
+        if models and len(cooling) == len(models):
             needs.append("every configured model is rate-limited or out of quota (add quota or a model)")
     except (OSError, ValueError, KeyError):
+        pass
+    # The knowledge offices launch only from their own free-only allowlist. If
+    # every entry there is cooling, all four offices are blocked even when the
+    # global ladder still has usable Go or paid routes. Without this, a repeated
+    # identical refusal never changes an input and stays silent for days.
+    try:
+        kb_models = knowledge_allowlist_models()
+        kb_cooling = cooling_models(kb_models or [], now)
+        if kb_models and len(kb_cooling) == len(kb_models):
+            earliest = min((e.get("until") or 0) for e in kb_cooling.values())
+            needs.append("knowledge offices blocked: all %d free-only models cooling (earliest returns in %s)"
+                         % (len(kb_models), age(max(0, earliest - now))))
+    except (OSError, ValueError, KeyError, TypeError):
         pass
     # Machine-derived needs go first: if the bounded line has to drop items,
     # it drops the oldest Town Hall asks, never an unacknowledged Founder

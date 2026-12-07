@@ -41,6 +41,7 @@ MOCK
 chmod +x "$d/bin/antonina"
 export PATH="$d/bin:$PATH" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" HOME="$d/home" \
   XDG_STATE_HOME="$d/xdg-state" XDG_CONFIG_HOME="$d/xdg-config" VICHE_DIGEST_REPOS= VICHE_TOWNHALL_ID=302
+unset ANTONINA_HOST_XDG_STATE_HOME ANTONINA_HOST_XDG_CONFIG_HOME
 python3 "$d/town/government/daily-digest.py" > "$d/out"
 test "$(wc -l < "$d/out")" -eq 10
 grep -Fq 'Shipped (Viche main): 1 law/code change(s), 1 records-only commit(s) — Repeal handoff preemption' "$d/out"
@@ -60,6 +61,20 @@ grep -Fq 'Shipped (elsewhere): unavailable' "$d/out2"
 # Every model cooling is something only the Founder can fix.
 printf '{"model":"p/beam","reason":"quota_exhausted","until":%s}\n' "$((now + 7200))" > "$d/xdg-state/antonina/model-cooldowns/p@beam.json"
 python3 "$d/town/government/daily-digest.py" | grep -Fq 'every configured model is rate-limited or out of quota'
+# The knowledge offices launch only from their own free-only allowlist. When
+# every entry there is cooling, the digest must say so even though the global
+# ladder still has a usable route; otherwise a repeated identical refusal never
+# changes an input and stays invisible for days.
+mkdir -p "$d/state/knowledge/free-allowlist/antonina"
+printf '{"models":[{"model":"p/luna"},{"model":"p/beam"}]}\n' > "$d/state/knowledge/free-allowlist/antonina/config.json"
+python3 "$d/town/government/daily-digest.py" > "$d/out3"
+grep -Fq 'knowledge offices blocked: all 2 free-only models cooling' "$d/out3"
+grep -Fq 'knowledge free-only 0/2 usable' "$d/out3"
+rm -f "$d/xdg-state/antonina/model-cooldowns/p@beam.json"
+python3 "$d/town/government/daily-digest.py" > "$d/out4"
+if grep -Fq 'knowledge offices blocked' "$d/out4"; then
+  echo 'a partially usable knowledge allowlist must not be reported as fully blocked' >&2; exit 1
+fi
 # Posting: not before the configured hour, then once per UTC day.
 noon=$(( (now / 86400) * 86400 + 16 * 3600 ))
 VICHE_DIGEST_HOUR=17 python3 "$d/town/government/daily-digest.py" --post --now "$noon" >/dev/null
