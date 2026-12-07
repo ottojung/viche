@@ -64,7 +64,8 @@ cat > "$d/bin/antonina" <<'SH'
 set -eu
 case "$1 $2" in
   'agent status') echo '{"state":"idle","alive":false}' ;;
-  'agent run') printf '%s\n' "$@" > "$MOCK_RUN_LOG" ;;
+  'agent run') printf '%s\n' "$@" > "$MOCK_RUN_LOG"
+                [ "${MOCK_RUN_FAIL:-0}" != 1 ] || exit 1 ;;
   *) exit 5 ;;
 esac
 SH
@@ -96,6 +97,18 @@ test -s "$MOCK_RUN_LOG"
 grep -Fq 'Post temporarily unavailable' "$MOCK_RUN_LOG"
 jq -e '.status=="dispatched" and .verification=="not_established"' \
   "$d/state/knowledge/offices/statistics/health.json" > /dev/null
+# A failed dispatch backs off instead of creating and rolling back a fresh
+# reservation on every boot tick. The first failure is attempted; the second
+# tick inside the backoff window does not launch anything.
+rm -f "$d/state/knowledge/offices/statistics/last-dispatch"
+: > "$MOCK_RUN_LOG"
+MOCK_RUN_FAIL=1 /bin/sh "$repo/government/knowledge-office-cycle.sh" statistics || :
+test -s "$MOCK_RUN_LOG"
+test -s "$d/state/knowledge/offices/statistics/dispatch-backoff-until"
+: > "$MOCK_RUN_LOG"
+MOCK_RUN_FAIL=1 /bin/sh "$repo/government/knowledge-office-cycle.sh" statistics || :
+test ! -s "$MOCK_RUN_LOG"
+rm -f "$d/state/knowledge/offices/statistics/dispatch-backoff-until"
 # A broken/forged communication channel cannot authorize an office; no law
 # still means zero dispatches even when activation.json remains true.
 : > "$MOCK_RUN_LOG"

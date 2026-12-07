@@ -135,6 +135,16 @@ last=0
 case "$last" in ''|*[!0-9]*) last=0;; esac
 now=$(date +%s)
 [ $((now-last)) -ge "$interval" ] || exit 0
+# A failed dispatch is retried by the next boot tick (about once a minute).
+# While the model pool is exhausted or the launch path is broken that is pure
+# churn: the same reservation is created and rolled back, and the repeated
+# lines hide a real change. Back off briefly after a failure; a success clears
+# the marker. This changes no authorization: the next attempt still runs every
+# ordinary gate.
+backoff=0
+[ ! -s "$root/dispatch-backoff-until" ] || backoff=$(cat "$root/dispatch-backoff-until")
+case "$backoff" in ''|*[!0-9]*) backoff=0;; esac
+[ "$now" -ge "$backoff" ] || exit 0
 recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction "$office") || exit 1
 if [ -s "$town/government/dispatch-gate.sh" ]; then
   if ! { printf '%s\n' "$recovery"; cat "$town/government/KNOWLEDGE-OFFICES.md"; } |
@@ -206,6 +216,7 @@ fi
   # started; otherwise reconcile keeps the conservative hold.
   [ -z "$reservation" ] || /bin/sh "$budget" abandon "$reservation" >/dev/null 2>&1 || :
   [ -z "$reservation" ] || /bin/sh "$budget" reconcile >/dev/null 2>&1 || :
+  printf '%s\n' "$((now+300))" > "$root/dispatch-backoff-until"
   exit 1
 }
 if [ -n "$reservation" ]; then
@@ -214,6 +225,7 @@ if [ -n "$reservation" ]; then
     exit 1
   }
 fi
+rm -f "$root/dispatch-backoff-until"
 printf '%s\n' "$now" > "$root/last-dispatch"
 [ ! -f "$town/government/dispatch-gate.sh" ] ||
   /bin/sh "$town/government/dispatch-gate.sh" commit "$office"
