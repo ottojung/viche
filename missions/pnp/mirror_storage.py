@@ -197,6 +197,20 @@ def log(row):
     state.atomic_write(str(p),"\n".join([*previous,json.dumps({"at":time.time(),**row},sort_keys=True)])+"\n")
 
 
+def mirror_up_to_date(repo):
+    """True when the mirror already sits at the last reported upstream revision.
+
+    Recency alone is not the question for automatic repacking: a report older
+    than mirror.FRESH still proves no fetch is *needed* while the mirror is at
+    that exact revision. Requiring recency made automatic maintenance defer
+    forever, since cycle.sh starts it before the refresh and the 120s window
+    almost never covers that moment. A refresh in progress or a mirror behind
+    the reported revision still yields to the fetch.
+    """
+    status = mirror.report()
+    return status.get("status") == "ok" and status.get("revision") == mirror.current(repo)
+
+
 def clean(repo, dry=False, force=False, automatic=False, locked=False):
     """Thresholded, non-pruning consolidation under the mirror write lock.
 
@@ -256,7 +270,7 @@ def clean(repo, dry=False, force=False, automatic=False, locked=False):
             # direct competitiveness blocker, whereas repack can wait.
             # Scratch cleanup above remains available while stale. Never
             # hold the write lock for a long repack ahead of a needed fetch.
-            if automatic and not force and not mirror.fresh(repo, mirror.report()):
+            if automatic and not force and not mirror_up_to_date(repo):
                 result["status"]="repack-deferred-stale-mirror"
                 log(result);return result
             # Recheck immediately before mutation: a legacy writer may have

@@ -311,9 +311,17 @@ class MirrorTest(unittest.TestCase):
             root=Path(d);repo=root/"repo.git"
             subprocess.run(["git","init","--bare","-q",str(repo)],check=True)
             stats={"packs":32,"pack_bytes":100,"packed_entries":0,"unique_objects":0}
-            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror_storage,"packed",return_value=(set(),stats)),patch.object(mirror_storage,"available",return_value=20*mirror.GIB),patch.object(mirror,"fresh",return_value=False),patch.object(mirror,"checked") as checked:
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror_storage,"packed",return_value=(set(),stats)),patch.object(mirror_storage,"available",return_value=20*mirror.GIB),patch.object(mirror,"fresh",return_value=False),patch.object(mirror_storage,"mirror_up_to_date",return_value=False),patch.object(mirror,"checked") as checked:
                 self.assertEqual(mirror_storage.clean(repo,automatic=True)["status"],"repack-deferred-stale-mirror")
                 checked.assert_not_called()
+
+    def test_up_to_date_ignores_report_age(self):
+        with patch.object(mirror,"report",return_value={"status":"ok","revision":"abc"}),patch.object(mirror,"current",return_value="abc"):
+            self.assertTrue(mirror_storage.mirror_up_to_date("repo"))
+        with patch.object(mirror,"report",return_value={"status":"refreshing","revision":"abc"}),patch.object(mirror,"current",return_value="abc"):
+            self.assertFalse(mirror_storage.mirror_up_to_date("repo"))
+        with patch.object(mirror,"report",return_value={"status":"ok","revision":"abc"}),patch.object(mirror,"current",return_value="def"):
+            self.assertFalse(mirror_storage.mirror_up_to_date("repo"))
 
     def test_automatic_failure_throttle_from_completion(self):
         with tempfile.TemporaryDirectory() as d:
@@ -324,7 +332,7 @@ class MirrorTest(unittest.TestCase):
             def fail(*args,**kwargs):
                 clock[0]+=901
                 raise TimeoutError("simulated deadline")
-            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror_storage,"packed",return_value=(set(),stats)),patch.object(mirror_storage,"available",return_value=20*mirror.GIB),patch.object(mirror,"fresh",return_value=True),patch.object(mirror_storage,"refs_snapshot",return_value=[]),patch.object(mirror_storage,"worktrees_snapshot",return_value=[]),patch.object(mirror_storage.time,"time",side_effect=lambda:clock[0]),patch.object(mirror,"checked",side_effect=fail) as checked:
+            with patch.object(config,"CACHE_DIR",str(root)),patch.object(gitctl,"MIRROR",str(repo)),patch.object(mirror_storage,"active_writers",return_value=False),patch.object(mirror_storage,"packed",return_value=(set(),stats)),patch.object(mirror_storage,"available",return_value=20*mirror.GIB),patch.object(mirror,"fresh",return_value=True),patch.object(mirror_storage,"mirror_up_to_date",return_value=True),patch.object(mirror_storage,"refs_snapshot",return_value=[]),patch.object(mirror_storage,"worktrees_snapshot",return_value=[]),patch.object(mirror_storage.time,"time",side_effect=lambda:clock[0]),patch.object(mirror,"checked",side_effect=fail) as checked:
                 self.assertEqual(mirror_storage.clean(repo,automatic=True)["status"],"repack-failed")
                 self.assertEqual(float((root/"mirror-maintenance.last").read_text()),10901.)
                 self.assertEqual(mirror_storage.clean(repo,automatic=True)["status"],"not-due")
