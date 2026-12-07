@@ -58,6 +58,31 @@ run $((NOW + 299)) | jq -e '.actions == 0' >/dev/null
 run $((NOW + 300)) | jq -e '.actions == 3' >/dev/null
 run $((NOW + 21600)) | jq -e '.actions == 8' >/dev/null
 
+# Adaptive backoff (P-1796618736-2fa7): stable free space and repeated
+# zero-yield pressure walks lengthen the retry geometrically to a six-hour cap,
+# while a measured free-space loss resets it to the five-minute base.
+reset; fs 1000 80
+run $NOW >/dev/null
+run $((NOW + 300)) >/dev/null
+run $((NOW + 600)) >/dev/null
+jq -e '.pressure_zero_yield == 3 and .pressure_interval == 600' "$d/state/economy/action-state.json" >/dev/null
+run $((NOW + 900)) | jq -e '.actions == 0' >/dev/null
+run $((NOW + 1200)) | jq -e '.actions == 3' >/dev/null
+jq -e '.pressure_interval == 1200' "$d/state/economy/action-state.json" >/dev/null
+fs 1000 60
+run $((NOW + 1500)) | jq -e '.actions == 3' >/dev/null
+jq -e '.pressure_zero_yield == 0 and .pressure_interval == 300' "$d/state/economy/action-state.json" >/dev/null
+
+# Sub-band filesystem drift is not a yield: it must not reset the streak.
+reset; fs 1000 80
+run $NOW >/dev/null
+run $((NOW + 300)) >/dev/null
+run $((NOW + 600)) >/dev/null
+printf '{"state":{"total":%s,"avail":%s,"files":1000000,"ffree":900000}}\n' \
+  "$((1000 * GIB))" "$((80 * GIB + 1048576))" > "$d/fs.json"
+run $((NOW + 1200)) | jq -e '.actions == 3' >/dev/null
+jq -e '.pressure_zero_yield == 4 and .pressure_interval == 1200' "$d/state/economy/action-state.json" >/dev/null
+
 # A sudden new 2 GiB loss within five minutes must not wait for two hours of history.
 reset; fs 1000 400
 printf '{"at":%s,"fs":{"state":{"avail":%s}}}\n' "$((NOW - 300))" "$((402 * GIB))" > "$d/state/economy/resource-history.jsonl"

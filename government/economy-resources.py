@@ -53,6 +53,23 @@ CGROUP = pathlib.Path(os.environ.get("VICHE_ECONOMY_CGROUP", "/sys/fs/cgroup"))
 JANITOR = pathlib.Path(os.environ.get("VICHE_ECONOMY_JANITOR", str(TOWN / "government" / "janitor.sh")))
 RANKS = ["ok", "watch", "short", "critical"]
 GIB = 1024 ** 3
+# Zero-yield pressure walks cannot free anything until quarantine grace
+# expires; back off geometrically after this many unchanged attempts.
+PRESSURE_BACKOFF_AFTER = 3
+PRESSURE_BACKOFF_CAP = 6 * 3600
+# Ordinary filesystem activity moves free bytes on nearly every sample, so a
+# raw inequality can never accumulate a zero-yield streak. Treat sub-band
+# changes as noise; only a real reclaim or loss resets the backoff.
+PRESSURE_YIELD_TOLERANCE = 256 * 1024 ** 2
+
+
+def pressure_retry_seconds(level, zero_yield):
+    """Retry interval for destructive-walk pressure runs at a disk level."""
+    base = 300 if level >= 3 else 900
+    if zero_yield < PRESSURE_BACKOFF_AFTER:
+        return base
+    return min(PRESSURE_BACKOFF_CAP,
+               base * 2 ** (zero_yield - PRESSURE_BACKOFF_AFTER + 1))
 HISTORY_KEEP = 14 * 86400
 SAMPLE_EVERY = 300
 # Adjacent samples on this box are ~10 minutes apart while the allocator/checkpoint
@@ -523,6 +540,7 @@ def evaluate(pol, fs, mem, load_avg, funding, rows, current):
             rank = worst(rank, rank_up(inode_pct, pol["inode_used_pct"]))
         resources["disk:" + label] = {
             "status": RANKS[rank], "used_pct": pct, "avail_gib": round(v["avail"] / GIB, 1),
+            "avail_bytes": v["avail"],
             "total_gib": round(v["total"] / GIB, 1), "inode_used_pct": inode_pct,
             "hours_to_full": hours, "mount": v.get("mount"), "also": v.get("also", [])}
     if "headroom" in mem:
@@ -614,14 +632,50 @@ def act(pol, resources, current, dry_run):
         taken.append(result)
         return result["ok"]
 
-    pressure_interval = 300 if level >= 3 else 900
-    if level >= 2 and (level > previous_level or
+    # Adaptive backoff for zero-yield pressure runs (approved P-1796618736-2fa7).
+    # A destructive walk that frees nothing cannot free anything until the
+    # quarantine grace expires, so repeating it every five minutes only burns
+    # launches. Count consecutive attempts whose free space stayed within the
+    # measurement band and grow the interval geometrically to a six-hour cap;
+    # a real reclaim, a fresh loss or a higher disk level resets to the base.
+    # The 8 GiB/critical escalation is untouched.
+    avail = min((r.get("avail_bytes") for k, r in resources.items()
+                 if k.startswith("disk:") and r.get("avail_bytes") is not None), default=None)
+    zero_yield = int(state.get("pressure_zero_yield", 0))
+    baseline_avail = state.get("last_pressure_avail")
+    level_increased = level > previous_level
+    if baseline_avail is None:
+        # First observation in a streak: establish the baseline and count it.
+        baseline_avail = avail
+        yielded = False
+    elif level_increased or (avail is not None and
+                             abs(avail - baseline_avail) >= PRESSURE_YIELD_TOLERANCE):
+        baseline_avail = avail
+        yielded = True
+    else:
+        yielded = False
+    if yielded:
+        zero_yield = 0
+    pressure_interval = pressure_retry_seconds(level, zero_yield)
+    if level >= 2 and (level_increased or
             current-int(state.get("last_pressure_attempt",0)) >= pressure_interval):
         complete = True
         for mode in ("reclaim-quarantined","archive-suite","reclaim-idle-caches"):
             complete = step(mode,"pressure") and complete
         if not dry_run:
             state["last_pressure_attempt"] = current
+            # Only a change beyond the measurement band is a yield or a fresh
+            # loss; sub-band drift is another zero-yield run, not a reset.
+            if not yielded:
+                zero_yield += 1
+            state["pressure_zero_yield"] = zero_yield
+            state["last_pressure_avail"] = baseline_avail
+            pressure_interval = pressure_retry_seconds(level, zero_yield)
+            state["pressure_interval"] = pressure_interval
+            for item in taken:
+                if item.get("lane") == "pressure":
+                    item["pressure_interval"] = pressure_interval
+                    item["zero_yield"] = zero_yield
             if complete:
                 state["last_pressure_complete"] = current
 
