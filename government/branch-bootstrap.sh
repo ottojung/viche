@@ -54,14 +54,26 @@ reason=$(printf '%s\n' "$meta" | jq -r '.backend_error.classification // ""')
 tflag=$(printf '%s\n' "$meta" | jq -r '.backend_error.transient // false')
 invocation=$(printf '%s\n' "$meta" | jq -r '.invocation_id // .run_id // .finished_at // ""')
 finished=$(printf '%s\n' "$meta" | jq -r '.finished_at // ""')
-if [ "$mode" = failed ]; then
-  if oc_is_transient "$reason" "$tflag"; then
-    unsafe=$(printf '%s\n' "$meta" | jq -r 'if .backend_error.automatic_retry_safe == false then "yes" else "no" end')
-    retry_safe=$(printf '%s\n' "$meta" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
-    oc_record_failure "$liv" "$branch" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$cwd" || exit 1
-    [ "$retry_safe" = yes ] || oc_mark_unsafe_hold "$liv" "$branch" "$id" "$invocation"
+if [ "$mode" = failed ] || [ "$mode" = stopped ] || [ "$mode" = killed ]; then
+  # Every terminal appointment event enters the single-source per-office
+  # ledger (with retry-safe and durable evidence); the shared supervisor
+  # decision point (oc_supervisor_replacement_due) reads that ledger before
+  # any new Antonina ID may be created or the registry overwritten.
+  oc_capture_terminal_evidence "$town" "$branch" "$id" "$cwd" "$meta"
+  oc_evidence_path=$(oc_terminal_evidence_path "$id")
+  if [ "$mode" = failed ]; then
+    if oc_is_transient "$reason" "$tflag"; then
+      retry_safe=$(printf '%s\n' "$meta" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
+      oc_record_failure "$liv" "$branch" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$cwd" "$mode" "$tflag" "$oc_evidence_path" || exit 1
+      [ "$retry_safe" = yes ] || oc_mark_unsafe_hold "$liv" "$branch" "$id" "$invocation"
+    else
+      oc_record_failure "$liv" "$branch" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$cwd" "$mode" "$tflag" "$oc_evidence_path" || exit 1
+      oc_surface_permanent "$liv" "$id" "$reason"
+    fi
   else
-    oc_surface_permanent "$liv" "$id" "$reason"
+    # stopped/killed appointments enter the ledger too: the decision point
+    # must see every terminal event, and replacement stays with it.
+    oc_record_failure "$liv" "$branch" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$cwd" "$mode" "$tflag" "$oc_evidence_path" || :
   fi
 fi
 oc_commit_age_signal "$liv" "$id" "$cwd" "$now"
@@ -88,15 +100,15 @@ if [ "$reset_due" = true ]; then
   reset_due=true
   # The single replacement above completed this reset.
 fi
-# A single terminal failure with unsafe literal replay can NEVER reach the
-# three-failure oscillation threshold. Constitution VIII separately requires
-# renewed institutional continuity: replace the DEAD appointment and give a
-# fresh agent a reconciliation instruction (never reuse the old model turn).
-# Retain Act 19's existing counter/threshold for still-recoverable oscillations.
+# A terminal appointment alone never authorizes a new appointment: the shared
+# supervisor decision point (inside terminal-continuity) reads the
+# single-source per-office ledger and replaces only when it is due (Act 19
+# §3.1 threshold, or aged terminal-continuity reconcile). When it is not due
+# the office keeps its terminal appointment and the boot proceeds.
 if [ "$reset_due" != true ] &&
    { [ "$mode" = failed ] || [ "$mode" = stopped ] || [ "$mode" = killed ]; } &&
    [ -f "$town/government/terminal-continuity.sh" ]; then
-  /bin/sh "$town/government/terminal-continuity.sh" recover "$branch" || exit 1
+  /bin/sh "$town/government/terminal-continuity.sh" recover "$branch" || :
   id=$(/bin/sh "$town/government/appointments.sh" resolve "$branch")
   meta=$(antonina agent status --id "$id" --json)
 fi

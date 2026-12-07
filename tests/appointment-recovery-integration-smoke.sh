@@ -244,4 +244,17 @@ seat_after=$(/bin/sh "$d/town/government/appointments.sh" resolve c1a00007)
 test "$(grep -c 'seat=c1a00007 session_reset=' "$d/state/liveness/recoveries.log")" -eq 1
 jq -e --arg prior "$seat" '.caller=="seat-liveness" and .trigger=="act19_failure_threshold" and .expected_prior_id==$prior and .reason!=""' \
   "$d/state/appointments/replacement-provenance.jsonl" >/dev/null
+
+# A stopped/killed seat is not 'failed', but it is a terminal event and must
+# still enter the single-source ledger. The terminal handling therefore has to
+# precede the non-failed early exit; otherwise this row never exists.
+printf 'c1a00008\tContinuity member\tLegality\n' >> "$d/town/government/seats.tsv"
+mkdir -p "$d/seats/c1a00008"
+git -C "$d/seats/c1a00008" init -q
+git -C "$d/seats/c1a00008" -c user.name=test -c user.email=test@example.test commit --allow-empty -qm baseline
+seat3=$(/bin/sh "$d/town/government/appointments.sh" ensure c1a00008)
+set_status killed 108 seat-killed-invocation "" false false "$seat3"
+/bin/sh "$d/town/government/seat-liveness.sh" c1a00008
+awk -F '\t' -v id="$seat3" '$3==id && $8=="killed"' "$VICHE_STATE_ROOT/liveness/failures/events.tsv" |
+  grep -q . || { echo 'stopped/killed seat event was not recorded in the ledger' >&2; exit 1; }
 echo 'appointment recovery integration tests passed'

@@ -7,6 +7,13 @@ town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 tab=$(printf '\t')
 clerk=$(sed -n "1s/$tab.*//p" "$town/government/seats.tsv")
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+# Single-source supervisor helpers (Act 19 §3): the shared failure-event
+# recorder and the supervisor decision point read the durable per-office
+# ledger; sitting consults the same decision point before any new
+# appointment may be created for this seat.
+if [ -f "$town/government/office-continuity.sh" ]; then
+  . "$town/government/office-continuity.sh"
+fi
 if [ "$seat" = "$clerk" ] && [ -f "$town/government/institutional-cases.py" ]; then
   python3 "$town/government/institutional-cases.py" reconcile >/dev/null 2>&1 || true
 fi
@@ -26,6 +33,24 @@ mode=$(printf '%s\n' "$status" | jq -r '.state')
 if [ "$mode" = failed ]; then
   retry_safe=$(printf '%s\n' "$status" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
   [ "$retry_safe" = yes ] || { echo "Viche: seat $seat failed without retry-safe evidence" >&2; exit 1; }
+  # Single supervisor decision point (Act 19 §3): a terminal appointment by
+  # itself never authorizes a new Antonina ID or a registry overwrite. When
+  # the office ledger says replacement is due, run the shared
+  # terminal-continuity path and re-resolve so the seat is dispatched on the
+  # new appointment; otherwise the seat stays on its terminal appointment.
+  if [ -f "$town/government/office-continuity.sh" ]; then
+    # Act 19 §3.1 progress guard: tell the decision point which worktree is
+    # current, so a durable commit since the failures breaks the streak.
+    oc_worktree=${VICHE_SEATS_ROOT:-/var/lib/lubko/wd/viche-seats}/$seat
+    if oc_supervisor_replacement_due "$state/liveness" "$seat" "$(date +%s)" "$mode" 2>/dev/null; then
+      if [ -f "$town/government/terminal-continuity.sh" ]; then
+        /bin/sh "$town/government/terminal-continuity.sh" recover "$seat" 2>/dev/null || :
+      fi
+      appointed=$(/bin/sh "$town/government/appointments.sh" resolve "$seat") || exit 1
+      status=$(antonina agent status --id "$appointed" --json) || exit 1
+      mode=$(printf '%s\n' "$status" | jq -r '.state')
+    fi
+  fi
 fi
 case "$mode" in stopped|killed) exit 1;; esac
 # Resource Safety Act: defer convening when cgroup headroom is below the floor.

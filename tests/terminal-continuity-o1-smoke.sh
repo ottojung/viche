@@ -42,11 +42,28 @@ cp "$repo/government/terminal-continuity.sh" "$d/town/government/terminal-contin
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state"
 
-# Control: a positively dead failed backend turn still earns the automatic
-# reconciliatory appointment with durable evidence, never a prompt replay.
+# Control: a positively dead failed backend turn enters the single-source
+# ledger; terminal continuity by itself does not replace while the shared
+# supervisor decision point is not due — a fresh terminal event never
+# triggers an immediate new appointment.
 printf 'old-agent\n' > "$d/mock/registry"
 : > "$d/mock/replacements"
 printf '{"state":"failed","alive":false,"active_runner":false,"intent":null,"native_session_id":"ses_failed","steers_pending":0,"finished_at":1000.0,"backend_error":{"classification":"transient_backend_server_error","transient":true,"automatic_retry_safe":false}}\n' > "$d/mock/old-agent.json"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
+. "$repo/government/office-continuity.sh"
+if /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre 2>"$d/fresh-err"; then
+  echo 'terminal continuity replaced without the decision point being due' >&2; exit 1
+fi
+test "$(cat "$d/mock/registry")" = old-agent
+test "$(wc -l < "$d/mock/replacements")" -eq 0
+grep -Fq 'not due for replacement' "$d/fresh-err"
+# Once the terminal event ages past the decision point cooldown, the office
+# is due: a newly dead office earns a new reconciliatory appointment with
+# durable evidence, never a prompt replay of the uncertain turn.
+now_s=$(date +%s)
+oc_record_failure "$d/state/liveness" innovation-centre old-agent run-old-aged \
+  upstream_endpoint_unavailable "$((now_s - 3600))" yes "$now_s" \
+  "$d/seats/branches/innovation-centre" failed true ""
 /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre
 test "$(cat "$d/mock/registry")" = new-agent
 test "$(wc -l < "$d/mock/replacements")" -eq 1
@@ -57,6 +74,10 @@ reset_office() {
   : > "$d/mock/replacements"
   rm -f "$d/state/continuity/reconciliation-innovation-centre.json"
   rm -f "$d/state/liveness/unsafe-holds/innovation-centre"
+  # Each scenario is independent: the replacement boundary recorded by an
+  # earlier scenario must not suppress a later one. The durable aged ledger
+  # event remains, so the shared decision point can still be exercised.
+  rm -f "$d/state/liveness/last-reset-innovation-centre"
 }
 
 # Null-intent killed: ambiguous (human SIGTERM looks identical). No renewal;

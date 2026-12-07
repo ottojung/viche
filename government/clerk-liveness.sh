@@ -23,13 +23,20 @@ unsafe=$(printf '%s\n' "$metadata" | jq -r 'if .backend_error.automatic_retry_sa
 invocation=$(printf '%s\n' "$metadata" | jq -r '.invocation_id // .run_id // .finished_at // ""')
 finished=$(printf '%s\n' "$metadata" | jq -r '.finished_at // ""')
 if [ "$kind" = failed ]; then
+  oc_capture_terminal_evidence "$town" "$seat_id" "$id" "$seats/$seat_id" "$metadata" || :
   if oc_is_transient "$reason" "$tflag"; then
     retry_safe=$(printf '%s\n' "$metadata" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
-    oc_record_failure "$state" "$seat_id" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$seats/$seat_id"
+    oc_record_failure "$state" "$seat_id" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$seats/$seat_id" "$kind" "$tflag" "$(oc_terminal_evidence_path "$id")"
     [ "$retry_safe" = yes ] || oc_mark_unsafe_hold "$state" "$seat_id" "$id" "$invocation"
   else
+    oc_record_failure "$state" "$seat_id" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$seats/$seat_id" "$kind" "$tflag" "$(oc_terminal_evidence_path "$id")" || :
     oc_surface_permanent "$state" "$id" "$reason"
   fi
+elif [ "$kind" = stopped ] || [ "$kind" = killed ]; then
+  # Terminal events enter the single-source per-office ledger; the shared
+  # supervisor decision point reads it, and replacement stays with it.
+  oc_capture_terminal_evidence "$town" "$seat_id" "$id" "$seats/$seat_id" "$metadata" || :
+  oc_record_failure "$state" "$seat_id" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$seats/$seat_id" "$kind" "$tflag" "$(oc_terminal_evidence_path "$id")" || :
 fi
 oc_commit_age_signal "$state" "$id" "$seats/$seat_id" "$now"
 # Act 19 §3.1: failure-count-based reset, decidable from the durable record
@@ -59,7 +66,10 @@ fi
 if [ "$reset_due" != true ] &&
    { [ "$kind" = failed ] || [ "$kind" = stopped ] || [ "$kind" = killed ]; } &&
    [ -f "$town/government/terminal-continuity.sh" ]; then
-  /bin/sh "$town/government/terminal-continuity.sh" recover "$seat_id" || exit 1
+  # A terminal appointment alone never authorizes a new appointment: the
+  # shared decision point reads the single-source ledger; the Clerk stays
+  # assigned when it is not due.
+  /bin/sh "$town/government/terminal-continuity.sh" recover "$seat_id" || :
   id=$(/bin/sh "$town/government/appointments.sh" resolve "$seat_id")
   metadata=$(antonina agent status --id "$id" --json)
   kind=$(printf '%s\n' "$metadata" | jq -r '.state')

@@ -19,30 +19,36 @@ now=$(date +%s)
 tflag=$(printf '%s\n' "$meta" | jq -r '.backend_error.transient // false')
 invocation=$(printf '%s\n' "$meta" | jq -r '.invocation_id // .run_id // .finished_at // ""')
 finished=$(printf '%s\n' "$meta" | jq -r '.finished_at // ""')
-if [ "$mode" != failed ]; then
-  oc_commit_age_signal "$root" "$id" "$seats/$seat_id" "$now"
-  exit 0
-fi
-if ! oc_is_transient "$reason" "$tflag"; then
+case "$mode" in
+  failed|stopped|killed) : ;;
+  *)
+    oc_commit_age_signal "$root" "$id" "$seats/$seat_id" "$now"
+    exit 0 ;;
+esac
+# Every terminal appointment event (failed/stopped/killed) enters the
+# single-source per-office ledger with durable evidence; the shared
+# supervisor decision point below reads it. Terminal handling deliberately
+# precedes any state-based early exit so stopped/killed events are recorded.
+if [ "$mode" = stopped ] || [ "$mode" = killed ]; then
+  oc_capture_terminal_evidence "$town" "$seat_id" "$id" "$seats/$seat_id" "$meta" || :
+  oc_record_failure "$root" "$seat_id" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$seats/$seat_id" "$mode" "$tflag" "$(oc_terminal_evidence_path "$id")" || :
+elif ! oc_is_transient "$reason" "$tflag"; then
+  oc_capture_terminal_evidence "$town" "$seat_id" "$id" "$seats/$seat_id" "$meta" || :
+  oc_record_failure "$root" "$seat_id" "$id" "$invocation" "$reason" "$finished" "no" "$now" "$seats/$seat_id" "$mode" "$tflag" "$(oc_terminal_evidence_path "$id")" || :
   oc_surface_permanent "$root" "$id" "$reason"
-  # Permanent for the old invocation does not imply that a completely new
-  # investigator must be prohibited from diagnosing or repairing the cause.
-  # Do not replay the original request.
-  if [ -f "$town/government/terminal-continuity.sh" ]; then
-    /bin/sh "$town/government/terminal-continuity.sh" recover "$seat_id"
-  fi
-  exit 0
+else
+  retry_safe=$(printf '%s\n' "$meta" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
+  oc_capture_terminal_evidence "$town" "$seat_id" "$id" "$seats/$seat_id" "$meta" || :
+  oc_record_failure "$root" "$seat_id" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$seats/$seat_id" "$mode" "$tflag" "$(oc_terminal_evidence_path "$id")"
+  [ "$retry_safe" = yes ] || oc_mark_unsafe_hold "$root" "$seat_id" "$id" "$invocation"
 fi
-retry_safe=$(printf '%s\n' "$meta" | jq -r 'if .backend_error.automatic_retry_safe == true and .backend_error.transient == true then "yes" else "no" end')
-oc_record_failure "$root" "$seat_id" "$id" "$invocation" "$reason" "$finished" "$retry_safe" "$now" "$seats/$seat_id"
-[ "$retry_safe" = yes ] || oc_mark_unsafe_hold "$root" "$seat_id" "$id" "$invocation"
 oc_commit_age_signal "$root" "$id" "$seats/$seat_id" "$now"
 oc_worktree=$seats/$seat_id
 if ! oc_reset_due "$root" "$seat_id" "$now"; then
   # The ordinary Act19 threshold covers oscillations, not a dead runner.
   # A terminal old session must not freeze a seat until three failures.
   if [ -f "$town/government/terminal-continuity.sh" ]; then
-    /bin/sh "$town/government/terminal-continuity.sh" recover "$seat_id"
+    /bin/sh "$town/government/terminal-continuity.sh" recover "$seat_id" || :
   fi
   exit 0
 fi

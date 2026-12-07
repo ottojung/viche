@@ -3,6 +3,14 @@
 # POSIX /bin/sh only: no `local`, no bashisms, no top-level side effects.
 # All variables are prefixed oc_ so callers are not clobbered.
 #
+# Topology: `liveness/failures/events.tsv` is the SINGLE-SOURCE per-office
+# failure-event recorder (one durable, append-only ledger per office).
+# `oc_supervisor_replacement_due` is the SINGLE supervisor decision point:
+# every path that might replace an appointment (branch-bootstrap,
+# terminal-continuity, seat-liveness, clerk-liveness, sitting) consults it,
+# so a terminal appointment by itself never authorizes a new disposable
+# Antonina ID or a registry overwrite.
+#
 # §3.1 starting values set by the Legislature (records/bills/office-continuity-act.md):
 #   oc_threshold consecutive transient failures, oc_window seconds (30 min),
 #   oc_cooldown seconds between resets for the same office (1800 s).
@@ -28,18 +36,24 @@ oc_is_transient() {
 # Record a terminal invocation once, independently of its disposable agent ID.
 # Event identity is (agent ID, finished_at, invocation id when supplied). This
 # makes repeated polling idempotent while preserving separate runs of one agent.
-# Line format: "<finished_at> <agent-id> <invocation-id> <classification> <head>".
-# Progress guard (§3.1.2): a durable commit since the previous failure breaks
-# the consecutive streak, so the record is truncated before appending.
+# Line format (tab-separated, append-only):
+#   finished_seconds office agent_id invocation classification retry_safe
+#   head terminal_state transient_flag evidence_path
+# terminal_state (failed|stopped|killed) and the trailing columns are
+# optional: legacy rows without them stay readable. Supervisors record every
+# terminal appointment event (failed/stopped/killed) so the ledger is the
+# single source of terminal events; the supervisor decision point below reads
+# it. Progress guard (§3.1.2): a durable commit since the previous failure
+# breaks the consecutive streak, so the record is truncated before appending.
 oc_record_failure() {
   # $1 liveness dir, $2 office key, $3 agent id, $4 invocation identity,
   # $5 classification, $6 finished_at, $7 retry-safe (yes/no), $8 now,
-  # $9 workdir
+  # $9 workdir, $10 terminal_state, $11 transient flag, $12 evidence path.
   mkdir -p "$1/failures" || return 1
   oc_log=$1/failures/events.tsv
   oc_sha=$(git -C "$9" rev-parse HEAD 2>/dev/null || printf -- -)
-  if [ -n "$4" ]; then oc_event=$4; elif [ -n "$6" ]; then oc_event=$6; else return 1; fi
-  if [ -n "$6" ]; then oc_finished=$6; else return 1; fi
+  if [ -n "$4" ]; then oc_event=$4; elif [ -n "$6" ] || [ -n "$8" ]; then oc_event=${6:-$8}; else return 1; fi
+  if [ -n "$6" ]; then oc_finished=$6; elif [ -n "$8" ]; then oc_finished=$8; else return 1; fi
   case "$oc_event" in ''|*[!a-zA-Z0-9_.:-]*) return 1;; esac
   # Antonina's finished_at is often fractional UNIX seconds. Preserve the
   # exact invocation identity, but use integer seconds for the window math.
@@ -64,7 +78,33 @@ oc_record_failure() {
     printf '%s\n' "$oc_count" > "$1/reset-sequence-$2"
   fi
   if [ "$oc_sha" != - ]; then printf '%s\n' "$oc_sha" > "$oc_head_marker"; fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$oc_finished_seconds" "$2" "$3" "$oc_event" "$5" "$7" "$oc_sha" >> "$oc_log"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$oc_finished_seconds" "$2" "$3" "$oc_event" "$5" "$7" "$oc_sha" \
+    "${10:-}" "${11:-}" "${12:-}" >> "$oc_log"
+  return 0
+}
+
+# Ledger evidence path for a departed agent ID: durable terminal evidence is
+# retained at $VICHE_STATE_ROOT/appointments/terminal-evidence/<agent_id>
+# (the layout appointments.sh writes on replacement and terminal-continuity
+# receipts reference).
+oc_terminal_evidence_path() {
+  # $1 agent id
+  printf 'appointments/terminal-evidence/%s\n' "$1"
+}
+
+# Capture durable terminal evidence once per departed agent ID. Idempotent:
+# evidence captured during a replacement (appointments.sh) or an earlier
+# observation is not recaptured. Supervisors call this before
+# oc_record_failure so the ledger row can reference real evidence for every
+# terminal event, replaced or not.
+oc_capture_terminal_evidence() {
+  # $1 town, $2 office, $3 agent id, $4 cwd, $5 meta JSON
+  [ -f "$1/government/terminal-appointment-evidence.sh" ] || return 0
+  if [ -d "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments/terminal-evidence/$3" ]; then
+    return 0
+  fi
+  printf '%s\n' "$5" | /bin/sh "$1/government/terminal-appointment-evidence.sh" "$2" "$3" "$4" >/dev/null 2>&1 || :
   return 0
 }
 
@@ -94,8 +134,8 @@ oc_quiesce_for_reset() {
 }
 
 # Decide from the failure record alone (§3.1.5) whether a bounded reset is due:
-# at least oc_threshold failures inside oc_window, cooldown expired. The
-# currently-observed agent state is irrelevant to this decision.
+# at least oc_threshold transient failures inside oc_window, cooldown expired.
+# The currently-observed agent state is irrelevant to this decision.
 oc_reset_due() {
   # $1 liveness dir, $2 office key, $3 now; returns 0 when a reset is due
   oc_log=$1/failures/events.tsv
@@ -111,11 +151,21 @@ oc_reset_due() {
     oc_now_sha=$(git -C "$oc_worktree" rev-parse HEAD 2>/dev/null || true)
   fi
   oc_line=0
-  while IFS="$(printf '\t')" read -r oc_finished oc_office oc_agent oc_inv oc_cls oc_safe oc_sha; do
+  while IFS="$(printf '\t')" read -r oc_finished oc_office oc_agent oc_inv oc_cls oc_retry_safe oc_sha oc_tstate oc_transient oc_evidence; do
     oc_line=$((oc_line+1))
     [ "$oc_line" -gt "$oc_after" ] || continue
     case "$oc_finished" in ''|*[!0-9]*) continue ;; esac
     [ "$oc_office" = "$2" ] || continue
+    # Reset-eligible: an observed terminal failure the runtime classifies as
+    # transient. Legacy rows without a stored transient flag stay eligible on
+    # their classification (supervisors historically recorded only transient
+    # failures); recorded stopped/killed events are never threshold resets.
+    if [ -n "$oc_tstate" ] && [ "$oc_tstate" != "failed" ]; then continue; fi
+    if [ -n "$oc_transient" ]; then
+      if ! oc_is_transient "$oc_cls" "$oc_transient"; then continue; fi
+    else
+      oc_is_transient "$oc_cls" "" >/dev/null 2>&1 || continue
+    fi
     if [ -n "$oc_now_sha" ] && [ "$oc_sha" != "$oc_now_sha" ]; then continue; fi
     if [ $((oc_finished + oc_window)) -gt "$3" ]; then
       oc_count=$((oc_count + 1))
@@ -128,6 +178,62 @@ oc_reset_due() {
     case "$oc_last" in ''|*[!0-9]*) oc_last=0 ;; esac
   fi
   [ $((oc_last + oc_cooldown)) -le "$3" ] || return 1
+  return 0
+}
+
+# THE supervisor decision point (Act 19 §3, single-source per-office ledger):
+# consults the durable failure ledger; a terminal appointment by itself NEVER
+# authorizes a new Antonina ID or a registry overwrite. Replacement is due
+# when either:
+#   (1) the Act 19 §3.1 threshold reset is due (oc_reset_due); or
+#   (2) terminal continuity is due: the office is terminally dead
+#       ($4 in failed|stopped|killed), the ledger has a recorded terminal
+#       event for this office, that event has aged past oc_cooldown (no
+#       immediate replacement of a freshly dead office), and no reset has
+#       been recorded for the office since that event (the replacement
+#       boundary).
+# Every path that might replace an appointment (branch-bootstrap,
+# terminal-continuity, seat-liveness, clerk-liveness, sitting) must consult
+# this function first.
+oc_supervisor_replacement_due() {
+  # $1 liveness dir, $2 office, $3 now, $4 terminal state
+  if oc_reset_due "$1" "$2" "$3"; then
+    return 0
+  fi
+  case "$4" in
+    failed|stopped|killed) : ;;
+    *) return 1 ;;
+  esac
+  oc_log=$1/failures/events.tsv
+  [ -s "$oc_log" ] || return 1
+  oc_newest=0
+  while IFS="$(printf '\t')" read -r oc_f1 oc_f2 oc_f3 oc_f4 oc_f5 oc_f6 oc_f7 oc_tstate oc_transient oc_evidence; do
+    [ "$oc_f2" = "$2" ] || continue
+    # A legacy row predates the terminal columns and records an observed
+    # terminal failure; treat it as failed rather than stranding an office
+    # whose newest event can never become replaceable.
+    case "$oc_tstate" in
+      failed|stopped|killed|'') : ;;
+      *) continue ;;
+    esac
+    case "$oc_f1" in ''|*[!0-9]*) continue ;; esac
+    if [ "$oc_f1" -gt "$oc_newest" ]; then
+      oc_newest=$oc_f1
+      :
+    fi
+  done < "$oc_log"
+  [ "$oc_newest" -gt 0 ] || return 1
+  # The office is replaced only after its newest terminal event ages past
+  # the cooldown; a fresh terminal event never triggers an immediate swap.
+  [ $((oc_newest + oc_cooldown)) -gt "$3" ] && return 1
+  oc_last_reset=0
+  if [ -s "$1/last-reset-$2" ]; then
+    oc_last_reset=$(cat "$1/last-reset-$2")
+    case "$oc_last_reset" in ''|*[!0-9]*) oc_last_reset=0 ;; esac
+  fi
+  # A reset recorded since the terminal event means the office is already
+  # being re-established; do not replace it again while it is alive.
+  [ "$oc_last_reset" -lt "$oc_newest" ] || return 1
   return 0
 }
 

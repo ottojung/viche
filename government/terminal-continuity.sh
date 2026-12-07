@@ -58,6 +58,13 @@ fi
 [ "$operation" = recover ] || exit 2
 mkdir -p "$root"
 umask 077
+# The single-source supervisor decision point (Act 19 §3): consult the
+# durable per-office failure ledger before creating any new appointment.
+# Older trees without office-continuity.sh keep legacy replace-on-failure
+# behavior.
+if [ -f "$town/government/office-continuity.sh" ]; then
+    . "$town/government/office-continuity.sh"
+fi
 # Protect from concurrent boot/rescue processes; no double appointment.
 exec 9>"$root/lock-$office"
 flock -x 9
@@ -136,6 +143,23 @@ if [ "$mode" = stopped ] || [ "$mode" = killed ]; then
     exit 1
   fi
 fi
+# Single supervisor decision point (Act 19 §3): a terminal appointment by
+# itself never authorizes a new Antonina ID or a registry overwrite. When the
+# office ledger says replacement is due (the Act 19 §3.1 threshold, or the
+# aged terminal-continuity reconcile boundary), the replacement below
+# proceeds; otherwise the office keeps its terminal appointment.
+oc_now=$(date +%s)
+# Act 19 §3.1 progress guard: the decision point compares recorded failure
+# heads against the office's current worktree head, so it must be told which
+# worktree is current. Without this, a durable commit since the failures would
+# not break the consecutive-failure streak.
+oc_worktree=$cwd
+if [ -f "$town/government/office-continuity.sh" ]; then
+    if ! oc_supervisor_replacement_due "$state/liveness" "$office" "$oc_now" "$mode"; then
+        echo "Continuity: $office terminal $mode is not due for replacement (Act 19 supervisor decision point)" >&2
+        exit 1
+    fi
+fi
 printf '%s\n' "$meta" | jq -e '(.intent // "") != "stop"' >/dev/null || {
   echo "Continuity: failed $office was intentionally stopped; no automatic replacement" >&2
   exit 1
@@ -170,6 +194,11 @@ fi
 tmp=$(mktemp "$root/reconciled.XXXXXXXX")
 jq -c --arg new "$new" '. + {state:"awaiting_reconciliation",successor_agent:$new}' "$receipt" > "$tmp"
 mv -f "$tmp" "$receipt"
+# The replacement is a reset of this office's per-office streak boundary.
+if [ -f "$town/government/office-continuity.sh" ]; then
+    mkdir -p "$state/liveness"
+    printf '%s\n' "$oc_now" > "$state/liveness/last-reset-$office"
+fi
 # A hold on the OLD request is valid evidence, not a prohibition on a NEW
 # reconciliatory appointment. Archive it instead of erasing it.
 hold=$state/liveness/unsafe-holds/$office

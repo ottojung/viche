@@ -141,4 +141,54 @@ if env -u VICHE_CONSTITUTION /bin/sh "$d2/town/government/executive-cycle.sh" 2>
 fi
 test "$(wc -l < "$OUTPUT")" -eq 4
 
+# --- Part 3: §3.1 progress guard is only active when oc_worktree is set ---
+# Three transient failures recorded at an OLD head must not authorize a
+# threshold reset once the worktree has advanced. Callers that omit
+# oc_worktree silently skip that guard, which is the defect this covers.
+d3=$(mktemp -d)
+trap 'rm -rf "$d2" "$d3"' EXIT HUP INT TERM
+mkdir -p "$d3/liveness/failures" "$d3/wt"
+git -C "$d3/wt" init -q
+git -C "$d3/wt" config user.email test@example.invalid
+git -C "$d3/wt" config user.name test
+: > "$d3/wt/a"; git -C "$d3/wt" add a; git -C "$d3/wt" commit -qm one
+old_head=$(git -C "$d3/wt" rev-parse HEAD)
+: > "$d3/wt/b"; git -C "$d3/wt" add b; git -C "$d3/wt" commit -qm two
+guard_now=$(date +%s)
+i=0
+while [ "$i" -lt 3 ]; do
+  i=$((i + 1))
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+    "$((guard_now - 100 + i))" office "agent-$i" "inv-$i" \
+    upstream_endpoint_unavailable yes "$old_head" failed true "evidence-$i" \
+    >> "$d3/liveness/failures/events.tsv"
+done
+. "$repo/government/office-continuity.sh"
+oc_worktree=$d3/wt
+if oc_reset_due "$d3/liveness" office "$guard_now"; then
+  echo 'FAIL: threshold reset due although the worktree advanced past the failures' >&2
+  exit 1
+fi
+unset oc_worktree
+if ! oc_reset_due "$d3/liveness" office "$guard_now"; then
+  echo 'FAIL: without oc_worktree the legacy threshold reset no longer fires' >&2
+  exit 1
+fi
+
+# --- Part 4: a legacy 7-column row is a terminal failed event ---
+# Older supervisors wrote rows before the terminal_state/transient/evidence
+# columns existed. The replacement decision must still see such an office's
+# newest event as terminal (after the cooldown), not strand it forever.
+d4=$(mktemp -d)
+trap 'rm -rf "$d2" "$d3" "$d4"' EXIT HUP INT TERM
+mkdir -p "$d4/liveness/failures"
+legacy_now=$(date +%s)
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+  "$((legacy_now - 4000))" office-legacy agent-old inv-old \
+  upstream_endpoint_unavailable yes - >> "$d4/liveness/failures/events.tsv"
+if ! oc_supervisor_replacement_due "$d4/liveness" office-legacy "$legacy_now" failed; then
+  echo 'FAIL: legacy terminal row never becomes replaceable' >&2
+  exit 1
+fi
+
 echo 'Act 19 office-continuity and handoff smoke checks passed'

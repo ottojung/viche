@@ -52,9 +52,33 @@ if /bin/sh "$repo/government/executive-innovation-cycle.sh" 2>/dev/null; then
 fi
 test ! -e "$MOCK_ROOT/runs"
 
-# One terminal 5xx is sufficient for a NEW reconciliation appointment,
-# never for literal replay of the failed native turn. Preserve original id.
- /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre
+# A terminal 5xx is recorded in the single-source per-office ledger by the
+# office supervisor; terminal continuity by itself does not replace while
+# the shared supervisor decision point is not due — a fresh terminal event
+# never triggers an immediate new appointment.
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
+. "$repo/government/office-continuity.sh"
+oc_record_failure "$d/state/liveness" innovation-centre old-agent run-old \
+  transient_backend_server_error "$(date +%s)" "no" "$(date +%s)" \
+  "$d/seats/branches/innovation-centre" failed true ""
+: > "$MOCK_ROOT/replacements"
+if /bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre 2>"$d/fresh-err"; then
+  echo 'terminal continuity replaced without the decision point being due' >&2; exit 1
+fi
+test "$(cat "$MOCK_ROOT/registry")" = old-agent
+test "$(wc -l < "$MOCK_ROOT/replacements")" -eq 0
+grep -Fq 'not due for replacement' "$d/fresh-err"
+# Once the terminal event ages past the decision point cooldown, the office
+# is due: a newly dead office earns a NEW reconciliation appointment with
+# durable evidence, never a literal replay of the failed native turn. The
+# ledger is the single source of terminal events; age the recorded event to
+# simulate the passage of time.
+awk -v aged="$(( $(date +%s) - 3600 ))" '
+  NR == 1 { sub(/^[0-9]+/, aged); print; next }
+  { print }
+' "$d/state/liveness/failures/events.tsv" > "$d/state/liveness/failures/events.tsv.aged"
+mv "$d/state/liveness/failures/events.tsv.aged" "$d/state/liveness/failures/events.tsv"
+/bin/sh "$repo/government/terminal-continuity.sh" recover innovation-centre
 test "$(cat "$MOCK_ROOT/registry")" = new-agent
 test "$(wc -l < "$MOCK_ROOT/replacements")" -eq 1
 jq -e '.state=="awaiting_reconciliation" and .previous_agent=="old-agent" and .successor_agent=="new-agent" and .old_session_preserved==true' "$d/state/continuity/reconciliation-innovation-centre.json" >/dev/null
