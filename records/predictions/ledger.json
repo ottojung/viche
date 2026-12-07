@@ -528,6 +528,21 @@
       "resolution_date": "2026-12-20",
       "self_reference": true,
       "status": "registered"
+    },
+    {
+      "author": "foresight",
+      "bill_id": "foresight-20261207",
+      "content_hash": "sha256:41bd6351afb384bb175e7ceffba3764a6fbe01fa835be8af03f35b8dba76bb91",
+      "evidence_source": "records/knowledge/ (filed Judiciary review/disposition artifacts, including any records/knowledge/pilot-reviews/) and government/LAWS.md",
+      "id": "foresight-20261207-registration-1",
+      "kind": "registration",
+      "probability": 0.3,
+      "proposition": "By 2027-01-19, at least one of the four Act 32 knowledge offices (statistics, foresight, strategy, spying) has a filed independent Judiciary efficacy finding, meaning an explicit finding of demonstrated marginal value rather than a safety-only proceed, recorded in a durable artifact under records/; if no such finding exists by that date the proposition is false.",
+      "registered_at": 1796605309,
+      "registered_iso": "2026-12-07T01:01:49Z",
+      "resolution_date": "2027-01-19",
+      "self_reference": true,
+      "status": "registered"
     }
   ],
   "resolutions": [
