@@ -3478,7 +3478,7 @@ cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
 # No legislative transfer without an actually enacted law record.
-if /bin/sh "$repo/government/executive-innovation-cycle.sh" 2>/dev/null; then
+if /bin/sh "$repo/government/innovation-centre-cycle.sh" executive 2>/dev/null; then
   echo 'Executive migration accepted without legal enactment' >&2; exit 1
 fi
 test ! -e "$MOCK_ROOT/runs"
@@ -3652,7 +3652,7 @@ printf '#!/bin/sh\nexit 0\n' > "$d/town/government/branch.sh"
 chmod +x "$d/town/government/branch.sh"
 cp "$repo/government/institutional-cases.py" "$d/town/government/institutional-cases.py"
 cp "$repo/government/terminal-continuity.sh" "$d/town/government/terminal-continuity.sh"
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 jq -e '.executive_office==true and .legislative_branch==false and .controlled_by=="executive" and .voting_seat==false' "$d/state/executive/innovation-office/health.json" >/dev/null
 grep -Fq 'EXECUTIVE INNOVATION OFFICE' "$MOCK_ROOT/runs"
 grep -Fq 'Do not stop with a status memo' "$MOCK_ROOT/runs"
@@ -4934,7 +4934,7 @@ VICHE_CONSTITUTION=$scratch/charter
 VICHE_TOWNHALL_ID=302
 PROMPT_LOG=$scratch/invocation.txt
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_SEATS_ROOT VICHE_CONSTITUTION VICHE_TOWNHALL_ID PROMPT_LOG
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 grep -Fq 'parallel, orthogonal' "$PROMPT_LOG"
 grep -Fq 'do NOT originate or sponsor' "$PROMPT_LOG"
@@ -4954,7 +4954,7 @@ grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/member.txt"
 printf '%s\n' '## Act 32 — Institutional Knowledge and Communications Act (enacted fixture)' \
     >> "$scratch/town/government/LAWS.md"
 rm -f "$scratch/state/executive/innovation-office/last-dispatch"
- /bin/sh "$repo/government/executive-innovation-cycle.sh"
+ /bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 /bin/sh "$repo/government/sitting.sh" c1a00001 > "$scratch/enacted-clerk.txt"
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/enacted-clerk.txt"

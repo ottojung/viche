@@ -2724,7 +2724,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 # Critically, no mail change enters a model dispatch gate: all six brief
 # callsites occur after the existing normal dispatch decision.
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
-              executive-innovation-cycle.sh executive-economy-cycle.sh \
+              innovation-centre-cycle.sh \
               recovery-steward-cycle.sh; do
   grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then

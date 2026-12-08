@@ -390,7 +390,7 @@ history and dirty worktree are preserved, not replayed.
 The stable appointment identifier remains `innovation-centre` solely for
 continuity; the clean Executive development worktree is
 `viche-seats/branches/innovation-office`. The single active dispatcher is
-`government/executive-innovation-cycle.sh` after Act 25 enactment.
+`government/innovation-centre-cycle.sh executive` after Act 25 enactment.
 `state/executive/innovation-office/health.json` records operational readiness
 only. Authority and duties are in `government/EXECUTIVE-INNOVATION.md` and
 enacted `government/LAWS.md`; the former
@@ -401,7 +401,7 @@ assessment, not activity counts, establish results.
 
 ## Ministry of Economy (Act 29, enacted by Founder directive 2026-11-16)
 
-A second **Executive** unit beside the Innovation Office: appointment key `economy`, clean worktree `viche-seats/branches/economy`, health at `state/executive/economy/health.json`, working files in `state/economy/`. It is not a fourth branch or a voting seat. `government/executive-economy-cycle.sh` is its single dispatcher (after Act 29 enactment); `government/INSTITUTIONAL-MANUAL.md (economy section)` is its mandate. Half of its work is deterministic and needs no model: `government/economy.py` keeps the Antonina model list in tier order (free, contributor, paid, Luna last) and probes new free models, so the Town stays funded even when its agent is down. `government/economy.py` is the second deterministic half: it measures disk, inodes, memory and load, forecasts time to full and acts early through the Janitor's quarantine pipeline (Act 29 §6; Acts 12 and 13 safety rules unchanged). The other half is agent judgment: researching free-model limits, ranking within the free tier, choosing what to reclaim and why it is growing, and finding waste elsewhere in the Town.
+A second **Executive** unit beside the Innovation Office: appointment key `economy`, clean worktree `viche-seats/branches/economy`, health at `state/executive/economy/health.json`, working files in `state/economy/`. It is not a fourth branch or a voting seat. `government/executive-cycle.sh economy` is its single dispatcher (after Act 29 enactment); `government/INSTITUTIONAL-MANUAL.md (economy section)` is its mandate. Half of its work is deterministic and needs no model: `government/economy.py` keeps the Antonina model list in tier order (free, contributor, paid, Luna last) and probes new free models, so the Town stays funded even when its agent is down. `government/economy.py` is the second deterministic half: it measures disk, inodes, memory and load, forecasts time to full and acts early through the Janitor's quarantine pipeline (Act 29 §6; Acts 12 and 13 safety rules unchanged). The other half is agent judgment: researching free-model limits, ranking within the free tier, choosing what to reclaim and why it is growing, and finding waste elsewhere in the Town.
 
 ## DELIVERY.md
 
