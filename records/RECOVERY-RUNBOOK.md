@@ -527,7 +527,7 @@ The December 8 appointment capture preserves 4,828 typed transitions,
 malformed source row represented only by its hash and line number.
 The source log and registry digests identify the exact captured inputs.
 The capture contained no live-registry/last-transition mismatch. The
-checkpoint is committed at `records/oversight/appointments.json` and can
+checkpoint is committed at `records/recovery.json (section appointments)` and can
 be checked with `python3 government/institutional-cases.py appointment-history`
 (set VICHE_TOWN_ROOT to the checkout). The command never creates a live
 registry, agent, dispatch authorization, or restored session. The old

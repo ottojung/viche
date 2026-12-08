@@ -52,6 +52,8 @@ LAPSE_DAYS = 14
 ARCHIVE = "records/bills/enacted.jsonl"
 TERMINAL = "records/bills/terminal.jsonl"
 DRAFTS = "records/bills/drafts.jsonl"
+LEDGER = "records/bills/ledger.jsonl"
+LEGACY = {"enacted": ARCHIVE, "terminal": TERMINAL, "draft": DRAFTS}
 BILL_ID = re.compile(r"[A-Za-z0-9_-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SHA1 = re.compile(r"[0-9a-f]{40}")
@@ -74,17 +76,53 @@ def archive_ballots(row):
 
 
 @functools.lru_cache(maxsize=1)
-def archived():
-    path = TOWN / ARCHIVE
+def legislative_records():
+    """One typed ledger. Old checkouts and hermetic tests may still use the
+    original split schema; coexistence of the two representations is invalid."""
+    path = TOWN / LEDGER
     if not path.exists() and not path.is_symlink():
-        return {}
+        return None
     if not regular(path):
-        raise ValueError("legislative archive is not a regular file")
+        raise ValueError("legislative ledger is not a regular file")
+    if any((TOWN / rel).exists() or (TOWN / rel).is_symlink() for rel in LEGACY.values()):
+        raise ValueError("mixed legislative ledger formats")
+    result = {kind: [] for kind in LEGACY}
+    seen = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        if not isinstance(record, dict) or set(record) != {"kind", "record"} or record["kind"] not in result or not isinstance(record["record"], dict):
+            raise ValueError("invalid typed legislative row")
+        row = record["record"]
+        ident = row.get("id")
+        if not isinstance(ident,str) or not BILL_ID.fullmatch(ident) or ident in seen:
+            raise ValueError("duplicate or invalid typed legislative identity")
+        seen.add(ident)
+        result[record["kind"]].append(row)
+    return result
+
+
+def source_rows(kind):
+    data = legislative_records()
+    if data is not None:
+        return data[kind]
+    path = TOWN / LEGACY[kind]
+    if not path.exists() and not path.is_symlink():
+        return []
+    if not regular(path):
+        raise ValueError("legislative source is not a regular file: " + str(path))
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def source_path(kind):
+    return LEDGER if legislative_records() is not None else LEGACY[kind]
+
+
+@functools.lru_cache(maxsize=1)
+def archived():
     result = {}
     keys = {"id", "text", "sha256", "votes", "ballots_sha256",
             "source_commit", "last_activity", "first_ballot_at", "solicited"}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
+    for row in source_rows("enacted"):
         if not isinstance(row, dict) or set(row) != keys:
             raise ValueError("invalid enacted-ledger record shape")
         bill = row["id"]
@@ -144,17 +182,11 @@ def terminal():
     Unlike enacted.jsonl this ledger needs no repeated text or vote rows. It
     preserves superseded, withdrawn and lapsed drafts as well as enactments.
     """
-    path = TOWN / TERMINAL
-    if not path.exists() and not path.is_symlink():
-        return {}
-    if not regular(path):
-        raise ValueError("terminal legislative index is not regular")
     rows = {}
     commits = set()
     keys = {"id", "source_commit", "sha256", "ballots_sha256",
             "last_activity", "first_ballot_at", "solicited"}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
+    for row in source_rows("terminal"):
         if not isinstance(row, dict) or set(row) != keys:
             raise ValueError("invalid terminal legislative index row")
         ident = row["id"]
@@ -202,14 +234,8 @@ def drafts():
     immutable ballot-bound path in the same reviewed commit that removes its
     draft row. No automatic re-publication or change of authority occurs.
     """
-    path = TOWN / DRAFTS
-    if not path.exists() and not path.is_symlink():
-        return {}
-    if not regular(path):
-        raise ValueError("draft ledger is not a regular file")
     rows = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
+    for row in source_rows("draft"):
         if not isinstance(row, dict) or set(row) != {"id", "text", "sha256"}:
             raise ValueError("invalid draft ledger row")
         ident, text, digest = row["id"], row["text"], row["sha256"]
@@ -423,9 +449,9 @@ def status(bill, laws=None):
     else:
         state = "draft"
     row = archived().get(bill) or terminal().get(bill)
-    ledger = TERMINAL if bill in terminal() else ARCHIVE
+    ledger = source_path("terminal" if bill in terminal() else "enacted")
     out = {"id": bill, "state": state,
-           "file": ledger if row else DRAFTS if bill in drafts() else "records/bills/%s.md" % bill}
+           "file": ledger if row else source_path("draft") if bill in drafts() else "records/bills/%s.md" % bill}
     if row:
         out["archive_id"] = bill
     if state == "open":
@@ -459,8 +485,8 @@ def main(argv):
             return 0
         if command == "evidence-link":
             row = archived().get(bill) or terminal().get(bill)
-            ledger = TERMINAL if bill in terminal() else ARCHIVE
-            print(ledger + "#" + bill if row else DRAFTS + "#" + bill if bill in drafts() else f"records/bills/{bill}.md")
+            ledger = source_path("terminal" if bill in terminal() else "enacted")
+            print(ledger + "#" + bill if row else source_path("draft") + "#" + bill if bill in drafts() else f"records/bills/{bill}.md")
             return 0
         raw = bill_text(bill) if command == "read-text" else ballot_text(bill)
         if raw is None:

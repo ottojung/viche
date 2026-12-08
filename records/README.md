@@ -57,7 +57,7 @@ the ledger before reporting. No prediction, resolution, vote or law was changed.
 
 ## Founder intake recovery floor
 
-`records/founder-intake/checkpoint.json` preserves the two observed opaque
+`records/recovery.json (section intake)` preserves the two observed opaque
 watcher anchors and exact matching receipt identities from a settled capture
 on 2026-12-08. It deliberately excludes message bodies and credentials.
 There were 71 matching acknowledged events and one legacy receipt whose
@@ -84,7 +84,7 @@ The frozen 2026-11-20 executive board-fetch evidence packet and 2026-12-03 canon
 
 ## Terminal legislative proceedings
 
-`records/bills/terminal.jsonl` pins completed proceedings (enacted,
+`records/bills/ledger.jsonl (terminal rows)` pins completed proceedings (enacted,
 withdrawn, superseded and lapsed) to their original reachable Git commits,
 with exact bill and ballot digests, first-ballot and last-activity timestamps
 and solicitation status. `government/bills.py read-text ID` and
@@ -103,7 +103,7 @@ attestation, authorization, policy or live verifier input was edited.
 
 ### Institutional case recovery floor
 
-`records/oversight/cases.json` records 263 known corrective cases at a
+`records/recovery.json (section cases)` records 263 known corrective cases at a
 validated capture: 252 observation-based closures and 11 labelled
 verified-closed, seven of which lack complete closure evidence and remain
 unresolved. The checkpoint retains the operational projection and the
@@ -197,7 +197,7 @@ Record integrity guard: `tests/ballot-integrity.sh` (run in CI) verifies that ev
 
 ## Enacted historical bills
 
-`records/bills/enacted.jsonl` holds complete enacted bill texts, each bound
+`records/bills/ledger.jsonl (enacted rows)` holds complete enacted bill texts, each bound
 to its exact SHA-256, plus original seat/choice pairs, ballot digest, original
 solicitation status, activity timestamps and the reachable source commit.
 It does not change the vote or any operative law. Active bill proposals and
@@ -316,7 +316,7 @@ named cases remain independently runnable.
 
 ## Unsolicited legislative proposals
 
-Four existing unsolicited bills are preserved in `records/bills/drafts.jsonl`
+Four existing unsolicited bills are preserved in `records/bills/ledger.jsonl (draft rows)`
 as readable JSON lines containing their exact original text and digest.
 These are drafts, not completed or withdrawn proceedings. Read with
 `python3 government/bills.py read-text ID` (set VICHE_TOWN_ROOT to the checkout).
@@ -339,3 +339,12 @@ Run `python3 government/policy.py reporting|dialogue|economy|recovery|knowledge`
 with VICHE_TOWN_ROOT set to the current checkout. This reads only the
 current manual, refuses malformed or missing sections, and never silently
 substitutes a historical policy. No authority or office duty has changed.
+
+
+All compacted legislative rows now share the typed JSONL ledger at
+`records/bills/ledger.jsonl`, with `kind` equal to enacted, terminal, or
+draft and `record` retaining its prior exact schema. The three former split
+ledger snapshots are individually indexed in Git history. The reader refuses
+mixed split/combined formats and duplicate identities across all kinds.
+An active unsolicited draft may still be promoted to the ordinary ballot-bound
+path only by a reviewed change that removes its ledger row.

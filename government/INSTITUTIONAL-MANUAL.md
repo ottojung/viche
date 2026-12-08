@@ -390,7 +390,7 @@ history and dirty worktree are preserved, not replayed.
 The stable appointment identifier remains `innovation-centre` solely for
 continuity; the clean Executive development worktree is
 `viche-seats/branches/innovation-office`. The single active dispatcher is
-`government/executive-innovation-cycle.sh` after Act 25 enactment.
+`government/innovation-centre-cycle.sh executive` after Act 25 enactment.
 `state/executive/innovation-office/health.json` records operational readiness
 only. Authority and duties are in `government/EXECUTIVE-INNOVATION.md` and
 enacted `government/LAWS.md`; the former
@@ -401,7 +401,7 @@ assessment, not activity counts, establish results.
 
 ## Ministry of Economy (Act 29, enacted by Founder directive 2026-11-16)
 
-A second **Executive** unit beside the Innovation Office: appointment key `economy`, clean worktree `viche-seats/branches/economy`, health at `state/executive/economy/health.json`, working files in `state/economy/`. It is not a fourth branch or a voting seat. `government/executive-economy-cycle.sh` is its single dispatcher (after Act 29 enactment); `government/INSTITUTIONAL-MANUAL.md (economy section)` is its mandate. Half of its work is deterministic and needs no model: `government/economy.py` keeps the Antonina model list in tier order (free, contributor, paid, Luna last) and probes new free models, so the Town stays funded even when its agent is down. `government/economy.py` is the second deterministic half: it measures disk, inodes, memory and load, forecasts time to full and acts early through the Janitor's quarantine pipeline (Act 29 §6; Acts 12 and 13 safety rules unchanged). The other half is agent judgment: researching free-model limits, ranking within the free tier, choosing what to reclaim and why it is growing, and finding waste elsewhere in the Town.
+A second **Executive** unit beside the Innovation Office: appointment key `economy`, clean worktree `viche-seats/branches/economy`, health at `state/executive/economy/health.json`, working files in `state/economy/`. It is not a fourth branch or a voting seat. `government/executive-cycle.sh economy` is its single dispatcher (after Act 29 enactment); `government/INSTITUTIONAL-MANUAL.md (economy section)` is its mandate. Half of its work is deterministic and needs no model: `government/economy.py` keeps the Antonina model list in tier order (free, contributor, paid, Luna last) and probes new free models, so the Town stays funded even when its agent is down. `government/economy.py` is the second deterministic half: it measures disk, inodes, memory and load, forecasts time to full and acts early through the Janitor's quarantine pipeline (Act 29 §6; Acts 12 and 13 safety rules unchanged). The other half is agent judgment: researching free-model limits, ranking within the free tier, choosing what to reclaim and why it is growing, and finding waste elsewhere in the Town.
 
 ## DELIVERY.md
 
@@ -436,7 +436,7 @@ The independent review and Act 21 pre-landing gate remain mandatory.
   other than yours. If nobody has reviewed it, the queue commissions a fresh,
   independent Antonina reviewer agent. Any office may also review:
 
-      /bin/sh /var/lib/lubko/wd/viche/government/review-delivery.sh delivery/SLUG HEAD approve|reject --office YOU --reason "..."
+      /bin/sh /var/lib/lubko/wd/viche/government/propose-delivery.sh --review delivery/SLUG HEAD approve|reject --office YOU --reason "..."
 
 - **Landing** is built afresh on the current `main` each time: one squashed
   candidate commit whose parent is `main` (Act 28 §3.2); the suite run on that
@@ -469,7 +469,7 @@ conflict) and propose again. The whole queue: `integrator.py status`.
   carry `Enacts: BILL` and `government/tally.sh BILL` passes on the exact
   candidate (and it is reviewed). No script impersonates a parliamentarian.
 - A delivery marked `Act25-Phase:` (Act 26 governs those; land it by hand with
-  `reviewed-merge.sh`, kept for that purpose).
+  `propose-delivery.sh --merge`, kept for that purpose).
 
 For manual source tests, run from the source worktree using the canonical
 `/bin/sh /var/lib/lubko/wd/viche/government/suite-env.sh /bin/sh tests/YOUR-TEST.sh`.
@@ -1124,7 +1124,7 @@ These supersede any contrary text above or in older records.
     rejected, red or conflicting you are woken and told why
     (`python3 government/integrator.py office YOU`): fix it and propose again.
     Any office may review another's delivery with
-    `government/review-delivery.sh BRANCH HEAD approve|reject --office YOU --reason ...`.
+    `government/propose-delivery.sh --review BRANCH HEAD approve|reject --office YOU --reason ...`.
 
 
 ## Founder operational directive: work-conserving attention (24 November 2026)

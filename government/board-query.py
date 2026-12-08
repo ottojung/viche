@@ -457,7 +457,7 @@ def parse_originating():
 
 def bill_evidence(bid, command):
     """Resolve archived bills through the canonical legislative reader."""
-    if (TOWN / "records/bills/enacted.jsonl").is_file():
+    if any((TOWN / rel).exists() or (TOWN / rel).is_symlink() for rel in ("records/bills/ledger.jsonl", "records/bills/enacted.jsonl")):
         result = subprocess.run([sys.executable, str(TOWN / "government/bills.py"),
                                  command, bid], capture_output=True, text=True,
                                 env={**os.environ, "VICHE_TOWN_ROOT": str(TOWN)}, timeout=20)

@@ -209,7 +209,7 @@ if (cd "$policy" && VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$state \
   echo 'Policy-only changes were proposed' >&2; exit 1
 fi
 
-test -s "$repo/government/reviewed-merge.sh"
+test -s "$repo/government/propose-delivery.sh"
 test ! -e "$repo/.github/workflows/delivery-pr.yml"
 echo 'Delivery candidate inventory and guarded Git publication smoke passed'
     )
@@ -324,7 +324,7 @@ echo 'Delivery-candidates bounded parallel inspection smoke passed'
 # Hermetic wrapper: the Act 31 descendant-priority test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" descendant-priority
+exec python3 "$here/test_governance.py" descendant-priority
     )
     ;;
 
@@ -336,7 +336,7 @@ exec python3 "$here/integrator-regressions.py" descendant-priority
 # exhaustion fails closed. Hermetic; no live writers or git fetches.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" fetch-retry
+exec python3 "$here/test_governance.py" fetch-retry
     )
     ;;
 
@@ -381,7 +381,7 @@ PY
 # Hermetic wrapper: the Act 31 slot-accounting test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" slot-consumption
+exec python3 "$here/test_governance.py" slot-consumption
     )
     ;;
 
@@ -406,7 +406,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records" "$town/constitution"
-for f in suite-env.sh suite-status.sh integrator.py propose-delivery.sh review-delivery.sh dispatch-gate.sh repository-limits.py; do
+for f in suite-env.sh suite-status.sh integrator.py propose-delivery.sh dispatch-gate.sh repository-limits.py; do
   cp "$repo/government/$f" "$town/government/$f"
 done
 # Suites: red when records/BREAK and records/ARM are both present (green on
@@ -510,13 +510,13 @@ integrate
 test "$(st tool)" = reviewing
 grep -q '^agent new --title Viche reviewer: delivery/tool' "$tmp/antonina.log"
 grep -q '^agent run --id rev1-fixture ' "$tmp/antonina.log"
-grep -q "review-delivery.sh delivery/tool $head approve --office reviewer-rev1-fixture" "$tmp/antonina.log"
+grep -q "propose-delivery.sh --review delivery/tool $head approve --office reviewer-rev1-fixture" "$tmp/antonina.log"
 python3 "$town/government/integrator.py" office executive | grep -q 'under independent review'
-/bin/sh "$town/government/review-delivery.sh" delivery/tool "$head" approve --office executive --reason 'mine' >/dev/null
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/tool "$head" approve --office executive --reason 'mine' >/dev/null
 integrate
 test "$(st tool)" = reviewing                                              # self-approval ignored
 test "$(grep -c '^agent new' "$tmp/antonina.log")" -eq 1                   # no second reviewer yet
-/bin/sh "$town/government/review-delivery.sh" delivery/tool "$head" approve --office reviewer-rev1-fixture --reason 'correct' >/dev/null
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/tool "$head" approve --office reviewer-rev1-fixture --reason 'correct' >/dev/null
 integrate
 test "$(st tool)" = landed
 git -C "$remote" show main:government/tool.sh | grep -q v2
@@ -529,7 +529,7 @@ printf '#!/bin/sh\necho v3\n' > "$tmp/d/government/tool.sh"
 git -C "$tmp/d" add -A; git -C "$tmp/d" commit -qm 'tool v3'
 propose d executive tool-v3
 integrate
-/bin/sh "$town/government/review-delivery.sh" delivery/tool-v3 "$(git -C "$tmp/d" rev-parse HEAD)" reject \
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/tool-v3 "$(git -C "$tmp/d" rev-parse HEAD)" reject \
   --office c1a00005 --reason 'breaks the v2 contract' >/dev/null
 integrate
 test "$(st tool-v3)" = rejected
@@ -567,7 +567,7 @@ git -C "$tmp/g" add -A; git -C "$tmp/g" commit -qm 'edit shared on main'
 git -C "$tmp/g" push -q origin HEAD:main
 propose f c1a00006 shared
 integrate
-/bin/sh "$town/government/review-delivery.sh" delivery/shared "$(git -C "$tmp/f" rev-parse HEAD)" approve \
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/shared "$(git -C "$tmp/f" rev-parse HEAD)" approve \
   --office c1a00007 --reason ok >/dev/null
 integrate
 test "$(st shared)" = conflict
@@ -583,7 +583,7 @@ printf '## Act 99\n' >> "$tmp/i/government/LAWS.md"
 git -C "$tmp/i" add -A; git -C "$tmp/i" commit -qm 'new act'
 propose i c1a00009 law
 integrate
-/bin/sh "$town/government/review-delivery.sh" delivery/law "$(git -C "$tmp/i" rev-parse HEAD)" approve \
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/law "$(git -C "$tmp/i" rev-parse HEAD)" approve \
   --office c1a0000a --reason ok >/dev/null
 integrate
 test "$(st charter)" = refused
@@ -631,7 +631,7 @@ propose redcode executive red-code
 test "$(tail -1 "$state/delivery/proposals.tsv" | cut -f6)" = deferred:tests/run-all.sh
 integrate
 test "$(st red-code)" = reviewing
-/bin/sh "$town/government/review-delivery.sh" delivery/red-code "$(git -C "$tmp/redcode" rev-parse HEAD)" approve \
+/bin/sh "$town/government/propose-delivery.sh" --review delivery/red-code "$(git -C "$tmp/redcode" rev-parse HEAD)" approve \
   --office c1a00005 --reason 'fixture review' >/dev/null
 base_red=$(git -C "$remote" rev-parse main)
 integrate
@@ -706,7 +706,7 @@ propose long_b executive long-b
 integrate
 for v in long-a long-b; do
   src=$(printf '%s' "$v" | tr - _)
-  /bin/sh "$town/government/review-delivery.sh" "delivery/$v" "$(git -C "$tmp/$src" rev-parse HEAD)" approve --office c1a00005 --reason 'fixture review' >/dev/null
+  /bin/sh "$town/government/propose-delivery.sh" --review "delivery/$v" "$(git -C "$tmp/$src" rev-parse HEAD)" approve --office c1a00005 --reason 'fixture review' >/dev/null
 done
 propose short_a judiciary short-a
 integrate
@@ -755,7 +755,7 @@ echo 'integrator smoke passed'
 # red-rerun under host load while staying bounded below the outer wrapper.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" suite-bound-default
+exec python3 "$here/test_governance.py" suite-bound-default
     )
     ;;
 
@@ -838,7 +838,7 @@ echo 'PASS: integrator runs at ordinary priority; detached fixture monitor exits
 # closed, and a completing suite must be unaffected. Hermetic; no writers.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" suite-timeout
+exec python3 "$here/test_governance.py" suite-timeout
     )
     ;;
 
@@ -985,7 +985,7 @@ git -C "$town" push -q origin main
 base=$(git -C "$town" rev-parse HEAD)
 run() {
   VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$state \
-    /bin/sh "$repo/government/reviewed-merge.sh" "$@"
+    /bin/sh "$repo/government/propose-delivery.sh" --merge "$@"
 }
 
 if run delivery/audit-fixture --publish >/dev/null 2>&1; then
@@ -2686,7 +2686,7 @@ echo 'model-outage-watch smoke: ok'
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py PostGuardTest
+python3 tests/test_knowledge.py PostGuardTest
     )
     ;;
 
@@ -2724,7 +2724,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 # Critically, no mail change enters a model dispatch gate: all six brief
 # callsites occur after the existing normal dispatch decision.
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
-              executive-innovation-cycle.sh executive-economy-cycle.sh \
+              innovation-centre-cycle.sh \
               recovery-steward-cycle.sh; do
   grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then
@@ -2743,7 +2743,7 @@ echo 'Post pilot mail visible before enactment; untrusted mail cannot wake model
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py PostTest
+python3 tests/test_knowledge.py PostTest
     )
     ;;
 

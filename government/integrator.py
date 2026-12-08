@@ -349,8 +349,8 @@ The integrator runs the test suite on the exact merged commit; you need not run 
 Reject only for a concrete defect the proposer can fix, and say exactly what it is.
 
 Record your verdict exactly once, then stop:
-  /bin/sh {town}/government/review-delivery.sh {branch} {head} approve --office {office} --reason "one or two sentences"
-  /bin/sh {town}/government/review-delivery.sh {branch} {head} reject --office {office} --reason "the defect"
+  /bin/sh {town}/government/propose-delivery.sh --review {branch} {head} approve --office {office} --reason "one or two sentences"
+  /bin/sh {town}/government/propose-delivery.sh --review {branch} {head} reject --office {office} --reason "the defect"
 Do not modify any branch, worktree or file.
 """
 
@@ -497,7 +497,7 @@ def repository_limit_preflight(base, candidate):
 
 def canonical_preflight(base, candidate):
     """The canonical checkout must be at base and hold no untracked or edited
-    file the landing would overwrite (same rule as reviewed-merge.sh)."""
+    file the landing would overwrite (same rule as propose-delivery.sh --merge)."""
     head = git("rev-parse", "HEAD")
     if head != base:
         # The boot supervisor normally fast-forwards first; do it here too.
@@ -1000,7 +1000,7 @@ ADVICE = {
     "queued": "queued",
     "awaiting_review": "waiting for an independent reviewer",
     "reviewing": "under independent review by agent {reviewer_agent}",
-    "review_stalled": "no reviewer verdict ({reason}); ask any other office to review it with government/review-delivery.sh",
+    "review_stalled": "no reviewer verdict ({reason}); ask any other office to review it with government/propose-delivery.sh --review",
     "rejected": "REJECTED by {reason}. Fix it on your branch and propose again",
     "red": "RED: {reason}; log {log}. Fix it on your branch and propose again",
     "conflict": "CONFLICT: {reason}. Merge main into your branch and propose again",

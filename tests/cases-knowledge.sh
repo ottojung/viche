@@ -112,7 +112,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/seats" "$d/state" "$d/bin"
 g=$d/town/government
-for f in executive-economy-cycle.sh dispatch-gate.sh proceed-ledger.py proceed-ledger.py terminal-continuity.sh \
+for f in executive-cycle.sh dispatch-gate.sh proceed-ledger.py proceed-ledger.py terminal-continuity.sh \
          INSTITUTIONAL-MANUAL.md policy.py; do
   cp "$repo/government/$f" "$g/$f"
 done
@@ -181,7 +181,7 @@ export PATH="$d/bin:$PATH" VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats"
   VICHE_CONSTITUTION="$d/constitution" MODE=idle DISPATCHES="$d/runs" MOCK_REFRESH_LOG="$d/refresh.log" \
   MOCK_RESOURCES_LOG="$d/resources.log"
 : > "$d/runs"; : > "$d/refresh.log"; : > "$d/resources.log"
-cycle() { /bin/sh "$g/executive-economy-cycle.sh"; }
+cycle() { /bin/sh "$g/executive-cycle.sh" economy; }
 dispatches() { wc -l < "$d/runs"; }
 settle() { # wait for the backgrounded refresh to finish
   i=0; while [ "$i" -lt 50 ] && ! { [ -s "$d/refresh.log" ] || [ "${1:-}" = none ]; }; do sleep 0.1; i=$((i+1)); done

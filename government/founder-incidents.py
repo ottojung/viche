@@ -35,6 +35,7 @@ import pathlib
 import re
 import tempfile
 import sys
+import subprocess
 import time
 
 STATE = pathlib.Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state"))
@@ -224,7 +225,12 @@ def cmd_checkpoint(args):
 
 
 def cmd_restore(args):
-    data = json.loads(args.checkpoint.read_text())
+    if args.checkpoint.name == "recovery.json":
+        raw = subprocess.check_output([sys.executable, str(pathlib.Path(__file__).with_name("history.py")),
+            "recovery", "intake", "--root", str(args.checkpoint.parent.parent)])
+        data = json.loads(raw)
+    else:
+        data = json.loads(args.checkpoint.read_text())
     if (not isinstance(data, dict) or set(data) !=
             {"schema", "town-cursor", "feed-cursor", "acknowledged", "unverified"} or
             data["schema"] != "viche-founder-intake-checkpoint-v1" or
@@ -291,7 +297,7 @@ def main():
     args = parser.parse_args()
     try:
         return args.func(args)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         print("founder records: " + str(exc), file=sys.stderr)
         return 1
 

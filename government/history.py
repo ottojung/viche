@@ -6,6 +6,7 @@ request, runtime state, generated checkout, or mutable Git ref is needed.
 """
 import argparse
 import hashlib
+import json
 import pathlib
 import re
 import subprocess
@@ -157,9 +158,41 @@ def archived_packet(root, prefix, ref="HEAD"):
     return result
 
 
+RECOVERY = "records/recovery.json"
+RECOVERY_PATHS = {
+    "appointments": "records/oversight/appointments.json",
+    "cases": "records/oversight/cases.json",
+    "intake": "records/founder-intake/checkpoint.json",
+    "budget": "records/knowledge/budget-recovery.json",
+}
+
+
+def recovery_section(root, section):
+    """Current recovery data only, exact committed regular blob, no fallback."""
+    root = pathlib.Path(root)
+    if section not in RECOVERY_PATHS:
+        raise ValueError("unknown recovery section")
+    path = root / RECOVERY
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("missing regular recovery floor")
+    raw = path.read_bytes()
+    if raw != committed_blob(root, "HEAD", RECOVERY):
+        raise ValueError("recovery floor differs from committed bytes")
+    if any((root / old).exists() or (root / old).is_symlink() for old in RECOVERY_PATHS.values()):
+        raise ValueError("mixed recovery floor formats")
+    data = json.loads(raw)
+    if (not isinstance(data, dict) or set(data) != {"schema", "sections"}
+            or data["schema"] != "viche-recovery-floor-v1"
+            or not isinstance(data["sections"],dict)
+            or set(data["sections"]) != set(RECOVERY_PATHS)
+            or not all(isinstance(v,dict) for v in data["sections"].values())):
+        raise ValueError("invalid recovery floor structure")
+    return json.dumps(data["sections"][section],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf-8")+b"\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("list", "show", "verify", "search", "read"))
+    ap.add_argument("command", choices=("list", "show", "verify", "search", "read", "recovery"))
     ap.add_argument("query", nargs="?")
     ap.add_argument("--ref", default="HEAD", help="commit for the read command")
     ap.add_argument("--limit", type=int, default=100, help="maximum matching lines displayed by search")
@@ -167,6 +200,9 @@ def main():
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
     args = ap.parse_args()
     try:
+        if args.command == "recovery":
+            sys.stdout.buffer.write(recovery_section(args.root,args.query))
+            return 0
         if args.command == "read":
             if not args.query:
                 raise ValueError("read requires an exact historical path")

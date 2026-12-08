@@ -523,17 +523,7 @@ echo 'Canonical reconcile smoke passed'
 # Hermetic: no board, agent, model or state files are read.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-target=$here/digest-needs-supersession.py
-# The regression test lands with the daily-digest fix in the separate delivery
-# digest-needs-supersession-20261128. Until that delivery is on main, the pure
-# helpers the test asserts do not exist there and running it would fail against
-# the unfixed renderer, turning the canonical suite red (Act 21 section 1).
-# Skip cleanly in that ordering; once the fix lands, the test runs on every pass.
-if [ ! -f "$target" ]; then
-    printf 'SKIP: %s not present (digest fix not yet landed)\n' "$target"
-    exit 0
-fi
-exec python3 "$target"
+exec python3 "$here/test_governance.py" digest-needs-supersession
     )
     ;;
 
@@ -3478,7 +3468,7 @@ cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
 # No legislative transfer without an actually enacted law record.
-if /bin/sh "$repo/government/executive-innovation-cycle.sh" 2>/dev/null; then
+if /bin/sh "$repo/government/innovation-centre-cycle.sh" executive 2>/dev/null; then
   echo 'Executive migration accepted without legal enactment' >&2; exit 1
 fi
 test ! -e "$MOCK_ROOT/runs"
@@ -3652,7 +3642,7 @@ printf '#!/bin/sh\nexit 0\n' > "$d/town/government/branch.sh"
 chmod +x "$d/town/government/branch.sh"
 cp "$repo/government/institutional-cases.py" "$d/town/government/institutional-cases.py"
 cp "$repo/government/terminal-continuity.sh" "$d/town/government/terminal-continuity.sh"
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 jq -e '.executive_office==true and .legislative_branch==false and .controlled_by=="executive" and .voting_seat==false' "$d/state/executive/innovation-office/health.json" >/dev/null
 grep -Fq 'EXECUTIVE INNOVATION OFFICE' "$MOCK_ROOT/runs"
 grep -Fq 'Do not stop with a status memo' "$MOCK_ROOT/runs"
@@ -4419,8 +4409,8 @@ git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
-python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
-python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/recovery.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
+python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
 python3 - "$repo" "$scratch" <<'PYRECOVERY'
 import importlib.util,json,pathlib,sys
@@ -4430,7 +4420,28 @@ def read(path): return json.loads(path.read_text())
 def load(name):
  spec=importlib.util.spec_from_file_location(name,repo/"government"/(name+".py"))
  m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
-intake=read(repo/"records/founder-intake/checkpoint.json")
+bundle=read(repo/"records/recovery.json")["sections"]
+history=load("history")
+for section in history.RECOVERY_PATHS:
+ assert json.loads(history.recovery_section(repo,section))==bundle[section]
+# Isolated clone: reject modified, missing, and mixed recovery data.
+import subprocess
+fixture=scratch/"recovery-tamper"
+subprocess.run(["git","clone","-q","--shared",str(repo),str(fixture)],check=True)
+path=fixture/"records/recovery.json"
+original=path.read_bytes()
+for raw in (original+b" ", b"{}"):
+ path.write_bytes(raw)
+ try:history.recovery_section(fixture,"cases")
+ except (ValueError,subprocess.CalledProcessError):pass
+ else:raise AssertionError("uncommitted recovery data accepted")
+path.write_bytes(original)
+shadow=fixture/history.RECOVERY_PATHS["cases"]
+shadow.parent.mkdir(parents=True,exist_ok=True); shadow.write_text("{}")
+try:history.recovery_section(fixture,"cases")
+except ValueError:pass
+else:raise AssertionError("mixed recovery formats accepted")
+intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
 assert not list((inbox/"pending").iterdir())
@@ -4438,13 +4449,13 @@ assert not list((inbox/"sent").iterdir())
 assert (inbox/"recovery-review-required").is_file()
 if intake["unverified"]:
  assert read(inbox/"recovery-unverified.json")==intake["unverified"]
-budget=read(repo/"records/knowledge/budget-recovery.json")
+budget=bundle["budget"]
 restored=state/"knowledge/budget"
 assert (restored/"recovery-unverified.json").is_file()
 assert {p.stem for p in (restored/"reservations").glob("*.json")}=={r["id"] for r in budget["rows"]}
 for row in budget["rows"]:
  assert read(restored/"reservations"/(row["id"]+".json"))==row
-cases=read(repo/"records/oversight/cases.json")
+cases=bundle["cases"]
 report=read(scratch/"cases.json")
 assert report["recovery_review_required"] is True
 case_module=load("institutional-cases")
@@ -4690,6 +4701,30 @@ if b list >/dev/null 2>&1; then echo 'shadowed draft accepted' >&2; exit 1; fi
 # The same exact draft can be promoted in a normal reviewed change.
 rm "$t/records/bills/drafts.jsonl"
 test "$(state idea)" = draft
+# The combined format uses the same exact validation rules.
+python3 - "$t" <<'PYTYPED'
+import pathlib,json,hashlib,sys
+root=pathlib.Path(sys.argv[1])/"records/bills"
+p=root/"idea.md"
+raw=p.read_bytes()
+row={"kind":"draft","record":{"id":"idea","text":raw.decode(),"sha256":hashlib.sha256(raw).hexdigest()}}
+(root/"ledger.jsonl").write_text(json.dumps(row)+"\n")
+p.unlink()
+PYTYPED
+test "$(state idea)" = draft
+test "$(b evidence-link idea)" = 'records/bills/ledger.jsonl#idea'
+touch "$t/records/bills/drafts.jsonl"
+if b list >/dev/null 2>&1; then echo 'mixed legislative formats accepted' >&2; exit 1; fi
+rm "$t/records/bills/drafts.jsonl"
+cp "$t/records/bills/ledger.jsonl" "$d/typed.jsonl"
+cat "$d/typed.jsonl" >> "$t/records/bills/ledger.jsonl"
+if b list >/dev/null 2>&1; then echo 'duplicate legislative identity accepted' >&2; exit 1; fi
+cp "$d/typed.jsonl" "$t/records/bills/ledger.jsonl"
+b read-text idea > "$d/idea-typed.md"
+cmp "$d/idea.md" "$d/idea-typed.md"
+rm "$t/records/bills/ledger.jsonl"
+cp "$d/idea-typed.md" "$t/records/bills/idea.md"
+test "$(state idea)" = draft
 printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
 test "$(state idea)" = open
 echo 'bills smoke passed'
@@ -4934,7 +4969,7 @@ VICHE_CONSTITUTION=$scratch/charter
 VICHE_TOWNHALL_ID=302
 PROMPT_LOG=$scratch/invocation.txt
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_SEATS_ROOT VICHE_CONSTITUTION VICHE_TOWNHALL_ID PROMPT_LOG
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 grep -Fq 'parallel, orthogonal' "$PROMPT_LOG"
 grep -Fq 'do NOT originate or sponsor' "$PROMPT_LOG"
@@ -4954,7 +4989,7 @@ grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/member.txt"
 printf '%s\n' '## Act 32 — Institutional Knowledge and Communications Act (enacted fixture)' \
     >> "$scratch/town/government/LAWS.md"
 rm -f "$scratch/state/executive/innovation-office/last-dispatch"
- /bin/sh "$repo/government/executive-innovation-cycle.sh"
+ /bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 /bin/sh "$repo/government/sitting.sh" c1a00001 > "$scratch/enacted-clerk.txt"
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/enacted-clerk.txt"

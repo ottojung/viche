@@ -31,8 +31,11 @@ init() {
   # A fresh production state directory must not silently reset the historical
   # spend ledger. Explicit fixture roots opt out unless they name a checkpoint.
   if [ -z "${VICHE_BUDGET_STATE+x}" ] || [ -n "${VICHE_BUDGET_RECOVERY_CHECKPOINT:-}" ]; then
-    checkpoint=${VICHE_BUDGET_RECOVERY_CHECKPOINT:-$TOWN/records/knowledge/budget-recovery.json}
-    if [ -f "$checkpoint" ]; then
+    checkpoint=${VICHE_BUDGET_RECOVERY_CHECKPOINT:-$TOWN/records/recovery.json}
+    if [ -z "${VICHE_BUDGET_RECOVERY_CHECKPOINT:-}" ] && [ ! -e "$checkpoint" ] && [ ! -L "$checkpoint" ]; then
+      checkpoint=$TOWN/records/knowledge/budget-recovery.json
+    fi
+    if [ -e "$checkpoint" ] || [ -L "$checkpoint" ]; then
       set -- "$RES"/*.json
       if [ ! -e "$1" ] || { [ -e "$ROOT/recovery-unverified.json" ] && [ ! -s "$ROOT/aggregate.json" ]; }; then
         with_lock python3 "$TOWN/government/knowledge-budget-tool.py" recovery restore "$checkpoint" "$ROOT" >&2 ||

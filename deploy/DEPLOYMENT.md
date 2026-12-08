@@ -111,7 +111,7 @@ real service recovery and real external connectivity require separate checks.
 
 ### Knowledge-budget disaster recovery (partial)
 
-The canonical `records/knowledge/budget-recovery.json` records a quiescent,
+The canonical `records/recovery.json (section budget)` records a quiescent,
 sanitized checkpoint of known charged liabilities, including retained
 pessimistic settlements. Capture from the current budget state under its
 exclusive lock with `python3 government/knowledge-budget-tool.py recovery capture RESERVATIONS`;
