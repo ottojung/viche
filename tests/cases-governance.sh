@@ -346,7 +346,7 @@ LAWS
 printf 'Founder reports policy fixture\n' \
     > "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/INNOVATION-LEGISLATURE-DIALOGUE.md" "$scratch/town/government/"
-cp "$repo/government/EXECUTIVE-INNOVATION.md" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$scratch/town/government/"
 cat > "$scratch/town/government/branch-bootstrap.sh" <<'SH'
 #!/bin/sh
 exit 0

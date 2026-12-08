@@ -1360,11 +1360,11 @@ printf '\n%s passed, %s failed\n' "$pass" "$fail"
 # Ensure host assignment cannot silently be reinterpreted as a ban on CI.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-grep -Fq 'GitHub Actions may run CI' "$repo/government/executive-agenda.md"
+grep -Fq 'GitHub Actions may run CI' "$repo/government/INSTITUTIONAL-MANUAL.md"
 grep -Fq 'Never delete or disable working workflows' "$repo/government/executive-cycle.sh"
 grep -Fq 'GitHub-hosted CI builds, tests and Lean verification' "$repo/government/sitting.sh"
 grep -Fq 'GitHub-hosted CI' "$repo/government/audit-cycle.sh"
-grep -Fq 'CI on GitHub-hosted runners' "$repo/government/OVERSIGHT.md"
+grep -Fq 'CI on GitHub-hosted runners' "$repo/government/INSTITUTIONAL-MANUAL.md"
 grep -Fq 'not restrict GitHub' "$repo/records/FOUNDER-CI-HOST-CLARIFICATION-2026-10-16.md"
 echo 'Host assignment and GitHub Actions CI policy smoke checks passed'
     )
@@ -1437,7 +1437,7 @@ MODE=idle MODEL=test-provider/example VARIANT=low ACTIVITY=1000
 DISPATCHES=$scratch/runs
 export PATH VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION
 export VICHE_INNOVATION_NOW MODE MODEL VARIANT ACTIVITY DISPATCHES
-cp "$repo/government/INNOVATION-CENTRE.md" "$scratch/town/government/INNOVATION-CENTRE.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 # A pre-transfer fixture has no Executive Innovation Office Act enacted.
 printf '# Historic Act 14 pilot; no Act 25\n' > "$scratch/town/government/LAWS.md"
@@ -1446,10 +1446,10 @@ printf '{"observed_at":23000}\n' > "$scratch/state/institutional-outcomes/latest
 printf '{"observed_at":23000,"count":0}\n' > "$scratch/state/institutional-cases/index.json"
 printf '{"observed_at":23000}\n' > "$scratch/state/branches/judiciary-measurements.json"
 # Standing written mandate must agree with the dispatch prompt.
-grep -Fq "Existing-software evaluation (Founder guidance)" "$scratch/town/government/INNOVATION-CENTRE.md"
-grep -Fq "neither mandatory nor presumptively superior" "$scratch/town/government/INNOVATION-CENTRE.md"
-grep -Fq "Highest-marginal-return focus (Founder guidance)" "$scratch/town/government/INNOVATION-CENTRE.md"
-grep -Fq "opportunity cost" "$scratch/town/government/INNOVATION-CENTRE.md"
+grep -Fq "Existing-software evaluation (Founder guidance)" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
+grep -Fq "neither mandatory nor presumptively superior" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
+grep -Fq "Highest-marginal-return focus (Founder guidance)" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
+grep -Fq "opportunity cost" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
 /bin/sh "$repo/government/innovation-centre-cycle.sh"
 [ "$(wc -l < "$DISPATCHES")" -eq 1 ]
 jq -e '.legislative_branch==true and .voting_seat==false and .separate_summons==true and .readiness=="dispatched"' "$scratch/state/legislature/innovation-centre/health.json" >/dev/null

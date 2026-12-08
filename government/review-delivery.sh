@@ -6,7 +6,7 @@
 # The integrator lands a delivery that needs review only after an approval of
 # that exact HEAD by an office other than the one that proposed it; a later
 # reject replaces an earlier approve. The office name is an assertion recorded
-# for audit, as reviewer identities always were (government/DELIVERY.md).
+# for audit, as reviewer identities always were (government/INSTITUTIONAL-MANUAL.md).
 set -eu
 [ "$#" -ge 3 ] || { echo 'usage: review-delivery.sh delivery/SLUG HEAD approve|reject --office OFFICE --reason TEXT' >&2; exit 2; }
 branch=$1 head=$2 verdict=$3

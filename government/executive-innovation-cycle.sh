@@ -55,8 +55,8 @@ external productive missions: invent no new external project.
 $(cat "$charter")
 === END CONSTITUTION ===
 Read the CANONICAL $town/government/LAWS.md,
-$town/government/BRANCHES.md and
-$town/government/EXECUTIVE-INNOVATION.md (not stale local copies). Preserve all earlier Centre research,
+$town/government/INSTITUTIONAL-MANUAL.md and
+$town/government/INSTITUTIONAL-MANUAL.md (not stale local copies). Preserve all earlier Centre research,
 Git worktrees, evidence, and rejected ideas. Prioritize high marginal benefit
 relative to total cost, uncertainty, risks and opportunity costs.
 Compare existing Free Software before proposing new subsystems.

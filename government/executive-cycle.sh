@@ -113,8 +113,8 @@ NOT a parliamentary sitting. Do not do the parliamentary Clerk work.
 $(cat "$charter")
 === END AUTHORITATIVE CONSTITUTION ===
 Follow current Founder mandates and current ordinary laws. Report contradictory older law rather than treating an unenacted bill as law.
-Before interacting with Antonina board or agents, read $town/government/antonina-interface.md. Use the documented commands and JSON shapes; consult command-specific --help when uncertain. Treat parser failures as errors, never as empty work or zero comments.
-Follow the current task-independent operational agenda at $town/government/executive-agenda.md.
+Before interacting with Antonina board or agents, read $town/government/INSTITUTIONAL-MANUAL.md. Use the documented commands and JSON shapes; consult command-specific --help when uncertain. Treat parser failures as errors, never as empty work or zero comments.
+Follow the current task-independent operational agenda at $town/government/INSTITUTIONAL-MANUAL.md.
 === FOUNDER-AUTHORIZED ACTIVE MISSION MANDATES ===
 $mission_mandates
 === END ACTIVE MISSION MANDATES ===
@@ -124,7 +124,7 @@ $eligible
 REVIEWABLE WORKTREE INVENTORY (facts, not authority to merge):
 $delivery
 
-To land Viche work, commit on a branch in your worktree and run $town/government/propose-delivery.sh --office executive SLUG; the Act 31 integration queue verifies and lands it (see $town/government/DELIVERY.md). Do not land by hand and do not rebuild a delivery because main moved. A PR is not required. Law reaches main only with an "Enacts: BILL" trailer and a passing tally; the Constitution never does.
+To land Viche work, commit on a branch in your worktree and run $town/government/propose-delivery.sh --office executive SLUG; the Act 31 integration queue verifies and lands it (see $town/government/INSTITUTIONAL-MANUAL.md). Do not land by hand and do not rebuild a delivery because main moved. A PR is not required. Law reaches main only with an "Enacts: BILL" trailer and a passing tally; the Constitution never does.
 Act on every eligible issue by constructive work. Read descriptions and
 comments; do not treat an empty target registry as no work. Respect standing
 mission mandates and their own explicit completion conditions.
