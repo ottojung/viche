@@ -93,3 +93,11 @@ checks the source and timestamps independently. Active drafts and the
 still-referenced parity-v3 verification input remain ordinary files.
 New live files may not shadow an indexed terminal proceeding. A new draft
 must use a new version identity. Archival does not enact or reopen a bill.
+
+Historical operating permits: the four direct predecessor artifacts referenced
+by the current active permits remain at their exact paths. Earlier review,
+activation, permit, provenance and budget records remain in reachable Git
+history and are indexed by their original full paths. Resolve an older
+directory reference by using `python3 government/history.py list PATH` and
+retrieve individual original bytes with `show PATH`. No current permit,
+attestation, authorization, policy or live verifier input was edited.
