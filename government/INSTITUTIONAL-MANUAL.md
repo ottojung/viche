@@ -436,7 +436,7 @@ The independent review and Act 21 pre-landing gate remain mandatory.
   other than yours. If nobody has reviewed it, the queue commissions a fresh,
   independent Antonina reviewer agent. Any office may also review:
 
-      /bin/sh /var/lib/lubko/wd/viche/government/review-delivery.sh delivery/SLUG HEAD approve|reject --office YOU --reason "..."
+      /bin/sh /var/lib/lubko/wd/viche/government/propose-delivery.sh --review delivery/SLUG HEAD approve|reject --office YOU --reason "..."
 
 - **Landing** is built afresh on the current `main` each time: one squashed
   candidate commit whose parent is `main` (Act 28 §3.2); the suite run on that
@@ -469,7 +469,7 @@ conflict) and propose again. The whole queue: `integrator.py status`.
   carry `Enacts: BILL` and `government/tally.sh BILL` passes on the exact
   candidate (and it is reviewed). No script impersonates a parliamentarian.
 - A delivery marked `Act25-Phase:` (Act 26 governs those; land it by hand with
-  `reviewed-merge.sh`, kept for that purpose).
+  `propose-delivery.sh --merge`, kept for that purpose).
 
 For manual source tests, run from the source worktree using the canonical
 `/bin/sh /var/lib/lubko/wd/viche/government/suite-env.sh /bin/sh tests/YOUR-TEST.sh`.
@@ -1124,7 +1124,7 @@ These supersede any contrary text above or in older records.
     rejected, red or conflicting you are woken and told why
     (`python3 government/integrator.py office YOU`): fix it and propose again.
     Any office may review another's delivery with
-    `government/review-delivery.sh BRANCH HEAD approve|reject --office YOU --reason ...`.
+    `government/propose-delivery.sh --review BRANCH HEAD approve|reject --office YOU --reason ...`.
 
 
 ## Founder operational directive: work-conserving attention (24 November 2026)
