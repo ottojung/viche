@@ -7,7 +7,6 @@
   "expires_at": 1799020800,
   "max_evidence_age_seconds": 7776000,
   "max_board_pages": 5,
-
   "antonina": {
     "founder_author": "Vitalik",
     "messages": {
@@ -98,10 +97,109 @@
         "scope": "founder-mandate-hub: 2026-11-24 later primary diagnosis of the activation defect (suite fixtures) with permit control explicitly unchanged",
         "captured_at": 1795599517,
         "note": "Pinned from authoritative board data for Spying later-validation observation; an already-in-scope exact-author Vitalik message in an already-authorized issue, not a new source class or scope. Change is subject to independent Act 31 review."
+      },
+      "sha256:j1AO0AA4Fwz9corI_JGjD_ij6hUvC6wD03-hvdiRfrk": {
+        "id": "sha256:j1AO0AA4Fwz9corI_JGjD_ij6hUvC6wD03-hvdiRfrk",
+        "issue": "302",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T18:38:35.040Z",
+        "body_sha256": "sha256:b0ca83c55c8b2432552647de467c35e9bb31e2ece5eb1ccc62a8b9eb21506ec7",
+        "scope": "Founder 2026-12-03 summary: knowledge offices were not running and the canonical checkout is used as a live workspace; assigns owners and acceptance criteria",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:VgtnUe0SltUkym9v8WfGmQXNbVM0mFvsNrXTQzfbasI": {
+        "id": "sha256:VgtnUe0SltUkym9v8WfGmQXNbVM0mFvsNrXTQzfbasI",
+        "issue": "oQVt1wqWjgmajenJPJfMXi-drugs",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T19:00:09.073Z",
+        "body_sha256": "sha256:a21a4c1531d77b577f34052d8f778049a8f06f0371f6f0514b3392425b45de8e",
+        "scope": "Founder 2026-12-03 relay of Economy findings: shared Act 34 certification missing, provider evidence expired, reservation still held",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:a7fZMZ-g6bPdsBbKu7PaxN1QginfTKa3ynAf-XZgtoQ": {
+        "id": "sha256:a7fZMZ-g6bPdsBbKu7PaxN1QginfTKa3ynAf-XZgtoQ",
+        "issue": "oQVt1wqWjgmajenJPJfMXi-drugs",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:24:02.738Z",
+        "body_sha256": "sha256:b55f7fe7d03aeaf9c1c9fa3ae05b51091674bd1d9eb7bbf08fe2b3968c71df00",
+        "scope": "Founder 2026-12-03 decision: fully deploy the four knowledge offices as ordinary offices; remove the Act 34 gate; keep spending bounded",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:5UdIubKQ-nC2gE2PgaJAHSRF-ZuvGg_B4mv4-NrO1hg": {
+        "id": "sha256:5UdIubKQ-nC2gE2PgaJAHSRF-ZuvGg_B4mv4-NrO1hg",
+        "issue": "4s1dSoNf5DiizRZ1xXpo4u-cannula",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T18:37:46.036Z",
+        "body_sha256": "sha256:7473d61c4f59f648831770c0534e0907a05e8e9393c839f9f1345843afa05c08",
+        "scope": "Founder 2026-12-03 directive: canonical checkout must be an exact copy of main; writers move to state or Act 31; never delete evidence",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:XbIHwHbIMuEEcygKdiGvY9PziVW50DmZqrLan22RB-o": {
+        "id": "sha256:XbIHwHbIMuEEcygKdiGvY9PziVW50DmZqrLan22RB-o",
+        "issue": "4WprUtfuJvNHuilfft6nmo-orel",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:55:59.536Z",
+        "body_sha256": "sha256:2d19e37ad793fd3a162113eb2524424e8e712a3c470ab607a90c8fc0dca46b12",
+        "scope": "Founder 2026-12-03 directive requiring Judiciary, Clerk and Executive to act and report today",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:I8o_CshBSM0vNCGO0G1R7PNvf4W0eY5-yZdA3G917_g": {
+        "id": "sha256:I8o_CshBSM0vNCGO0G1R7PNvf4W0eY5-yZdA3G917_g",
+        "issue": "4WprUtfuJvNHuilfft6nmo-orel",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:56:45.275Z",
+        "body_sha256": "sha256:5a5231428f143fb37ca6eea71505dfbaf437fe70aebe7895f43af624cf3fa441",
+        "scope": "Founder 2026-12-03 correction: the directive belongs to issue T2zHYxS1yQ1NUetdnGHDUw-avulsion",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:Z9Ys7jjI8rRq7DO_s_9GwszP381BeMkX4zH7bW-hucQ": {
+        "id": "sha256:Z9Ys7jjI8rRq7DO_s_9GwszP381BeMkX4zH7bW-hucQ",
+        "issue": "302",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:56:03.071Z",
+        "body_sha256": "sha256:2e26a796a0118ca2c63e31d90eef3eff9116335038a44cd64f9fd5c5847acb81",
+        "scope": "Founder 2026-12-03 directive: the town must notice and repair its own failures before the Founder does; every hold has an owner and 24h limit",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:HztxBGci3A0pl95RF6SF7oPTuXlC-juYQH_oz6Gw3rM": {
+        "id": "sha256:HztxBGci3A0pl95RF6SF7oPTuXlC-juYQH_oz6Gw3rM",
+        "issue": "302",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:56:55.535Z",
+        "body_sha256": "sha256:524a6138edd94da6c31af1be1c94576dcd902277e7df4b9c295679e2e5abc8e5",
+        "scope": "Founder 2026-12-03 correction of the directive issue id to T2zHYxS1yQ1NUetdnGHDUw-avulsion",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:7g-RwRygMu4kvSKYsJxkLmRU8LKU0x-uCftsVLN1JTk": {
+        "id": "sha256:7g-RwRygMu4kvSKYsJxkLmRU8LKU0x-uCftsVLN1JTk",
+        "issue": "T2zHYxS1yQ1NUetdnGHDUw-avulsion",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T20:56:36.072Z",
+        "body_sha256": "sha256:2d19e37ad793fd3a162113eb2524424e8e712a3c470ab607a90c8fc0dca46b12",
+        "scope": "Founder 2026-12-03 directive: Judiciary, Clerk and Executive act on it today and report on the issue",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:tL1i24-6konXfqckMZ99WCZB3UeKo5WlJUcxjjG-Ppc": {
+        "id": "sha256:tL1i24-6konXfqckMZ99WCZB3UeKo5WlJUcxjjG-Ppc",
+        "issue": "ppGNECpg9sGxoig3n6mHQ8-chased",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T22:06:53.708Z",
+        "body_sha256": "sha256:41d6f1f9cebb94caaf3d4798f55238931727caafc7755044dfc46acddcf2d906",
+        "scope": "Founder 2026-12-03 directive: long-term model-provider mission, owned by the Ministry of Economy",
+        "captured_at": 1796695438,
+        "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
       }
     }
   },
-
   "github_public": {
     "repos": {
       "ottojung/viche": {
@@ -111,7 +209,6 @@
       }
     }
   },
-
   "project_sources": {
     "sources": {
       "records/knowledge/baseline-20261119.json": {
