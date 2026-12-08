@@ -77,8 +77,8 @@ if [ -f "$town/government/obligation-expiry.py" ]; then
     python3 "$town/government/obligation-expiry.py" sweep > /dev/null ||
         echo "Viche: obligation expiry sweep failed" >&2
 fi
-if [ -f "$town/government/proceed-ledger.py" ]; then
-    python3 "$town/government/proceed-ledger.py" sweep "$town" ||
+if [ -f "$town/government/obligation-expiry.py" ]; then
+    python3 "$town/government/obligation-expiry.py" proceed sweep "$town" ||
         echo "Viche: proceed-by-default sweep failed" >&2
 fi
 if [ -f "$town/government/bills.py" ]; then
@@ -275,12 +275,12 @@ fi
 
 # Founder directive 2026-11-16: ten-line daily digest on Town Hall, once per
 # UTC day after VICHE_DIGEST_HOUR. No model call; serialized; never blocks.
-if [ -f "$town/government/daily-digest.py" ] && [ -n "${VICHE_TOWNHALL_ID:-}" ]; then
+if [ -f "$town/government/founder-incidents.py" ] && [ -n "${VICHE_TOWNHALL_ID:-}" ]; then
     digest_state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/digest
     mkdir -p "$digest_state"
     (
         flock -n 9 || exit 0
-        timeout 600 nice python3 "$town/government/daily-digest.py" --post ||
+        timeout 600 nice python3 "$town/government/founder-incidents.py" digest --post ||
             echo "Viche: daily digest failed; retried next cycle" >&2
     ) 9>"$digest_state/digest.lock" >>"$digest_state/digest.log" 2>&1 < /dev/null &
 fi

@@ -112,7 +112,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/seats" "$d/state" "$d/bin"
 g=$d/town/government
-for f in executive-cycle.sh dispatch-gate.sh proceed-ledger.py proceed-ledger.py terminal-continuity.sh \
+for f in executive-cycle.sh dispatch-gate.sh obligation-expiry.py terminal-continuity.sh \
          INSTITUTIONAL-MANUAL.md history.py; do
   cp "$repo/government/$f" "$g/$f"
 done
@@ -677,7 +677,7 @@ for f in "$repo"/government/*; do
   [ -f "$f" ] || continue
   grep -q 'antonina/config.json' "$f" || continue
   case "$(basename "$f")" in
-    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|INSTITUTIONAL-MANUAL.md|daily-digest.py) : ;;
+    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|INSTITUTIONAL-MANUAL.md|founder-incidents.py) : ;;
     *) echo "unexpected global-config reference in $(basename "$f")" >&2; exit 1 ;;
   esac
 done
