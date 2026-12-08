@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
+import tempfile
 import time
 import uuid
 
@@ -503,6 +504,160 @@ def search(db,args):
        "ORDER BY created_at DESC,id DESC LIMIT ?",(q,q,args.limit)).fetchall()
     return [msg_dict(r,db) for r in rows]
 
+# Portable recovery snapshot: a consistent read transaction of public Post,
+# not a copy of the database's unallocated pages, WAL, or local credentials.
+# Explicit content review and publication remain separate responsibilities.
+CHECKPOINT_SCHEMA = "viche-post-checkpoint-v1"
+CHECKPOINT_TABLES = {
+    "messages": "chain_depth,created_at,id",
+    "deliveries": "message_id,recipient",
+    "subscriptions": "subscriber,topic",
+    "events": "event_id",
+    "quarantine": "message_id",
+    "guard_scans": "scanned_at",
+}
+
+
+def canonical_checkpoint(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def checkpoint_document(db):
+    db.execute("BEGIN")
+    try:
+        if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise ValueError("Post integrity check failed")
+        if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            raise ValueError("Post foreign key check failed")
+        if db.execute("SELECT 1 FROM quarantine LIMIT 1").fetchone():
+            raise ValueError("Post checkpoint refuses quarantined correspondence")
+        tables = {}
+        for table, order in CHECKPOINT_TABLES.items():
+            tables[table] = [dict(row) for row in db.execute(
+                "SELECT * FROM " + table + " ORDER BY " + order)]
+            for row in tables[table]:
+                if post_guard.check_ids(*row.values()):
+                    raise ValueError("Post checkpoint refuses credential-like content")
+        payload = {"schema": CHECKPOINT_SCHEMA, "captured_at": clock(),
+                   "tables": tables}
+        return {"payload": payload,
+                "sha256": hashlib.sha256(canonical_checkpoint(payload)).hexdigest()}
+    finally:
+        db.rollback()
+
+
+def write_new_file(path, raw):
+    # Publish only a fully written, fsynced file; never overwrite a destination.
+    path = Path(path)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".post-checkpoint-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as output_file:
+            output_file.write(raw)
+            output_file.flush()
+            os.fsync(output_file.fileno())
+        os.link(tmp, path)
+        directory = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        os.unlink(tmp)
+
+
+def export_checkpoint(args):
+    if not args.public_reviewed:
+        raise ValueError("checkpoint contains public correspondence; explicit review is required")
+    source = location()
+    if not source.is_file():
+        raise ValueError("existing Post database required; no empty snapshot")
+    with sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        db.row_factory = sqlite3.Row
+        document = checkpoint_document(db)
+    raw = canonical_checkpoint(document) + b"\n"
+    if len(raw) >= 1_000_000:
+        raise ValueError("Post checkpoint exceeds per-file repository limit")
+    write_new_file(args.destination, raw)
+    return {"checkpoint": str(args.destination),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "counts": {k: len(v) for k, v in document["payload"]["tables"].items()},
+            "warning": "Point-in-time public-content snapshot; later actions are not covered"}
+
+
+def restore_checkpoint(args):
+    source, destination = Path(args.checkpoint), Path(args.destination)
+    if destination.resolve() == location().resolve():
+        raise ValueError("restore to an isolated database, not the configured live Post")
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("restore destination already exists")
+    raw = source.read_bytes()
+    if len(raw) >= 1_000_000:
+        raise ValueError("Post checkpoint exceeds per-file repository limit")
+    doc = json.loads(raw)
+    if not isinstance(doc, dict) or set(doc) != {"payload", "sha256"}:
+        raise ValueError("invalid Post checkpoint envelope")
+    payload = doc["payload"]
+    if (not isinstance(payload, dict) or set(payload) != {"schema", "captured_at", "tables"}
+            or payload["schema"] != CHECKPOINT_SCHEMA
+            or type(payload["captured_at"]) is not int or payload["captured_at"] <= 0
+            or hashlib.sha256(canonical_checkpoint(payload)).hexdigest() != doc["sha256"]):
+        raise ValueError("invalid Post checkpoint schema or digest")
+    tables = payload["tables"]
+    if not isinstance(tables, dict) or set(tables) != set(CHECKPOINT_TABLES):
+        raise ValueError("invalid Post checkpoint tables")
+    if tables["quarantine"]:
+        raise ValueError("Post checkpoint refuses quarantined correspondence")
+    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".post-restore-", dir=destination.parent)
+    os.close(fd)
+    try:
+        db = sqlite3.connect(tmp)
+        try:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
+            db.executescript(SCHEMA)
+            with db:
+                for table, order in CHECKPOINT_TABLES.items():
+                    rows = tables[table]
+                    if not isinstance(rows, list):
+                        raise ValueError("invalid Post checkpoint rows")
+                    columns = [row[1] for row in db.execute("PRAGMA table_info(" + table + ")")]
+                    for row in rows:
+                        if (not isinstance(row, dict) or set(row) != set(columns)
+                                or any(type(value) not in (str, int, type(None)) for value in row.values())
+                                or post_guard.check_ids(*row.values())):
+                            raise ValueError("invalid or unsafe Post checkpoint row")
+                        db.execute("INSERT INTO " + table + "(" + ",".join(columns)
+                                   + ") VALUES(" + ",".join("?" for _ in columns) + ")",
+                                   [row[column] for column in columns])
+            if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("restored Post integrity check failed")
+            if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise ValueError("restored Post foreign key check failed")
+            rebuilt = checkpoint_document(db)["payload"]["tables"]
+            if rebuilt != tables:
+                raise ValueError("restored Post rows do not exactly match checkpoint")
+        finally:
+            db.close()
+        # Isolated staged database only. A human/authorized recovery process
+        # must reconcile post-capture events before installing it as live state.
+        with open(tmp, "rb") as handle:
+            os.fsync(handle.fileno())
+        os.link(tmp, destination)
+        directory = os.open(destination.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        os.unlink(tmp)
+    return {"restored": str(destination), "captured_at": payload["captured_at"],
+            "counts": {k: len(v) for k, v in tables.items()},
+            "live_activation": False, "post_capture_reconciliation_required": True}
+
+
 def parser():
     p=argparse.ArgumentParser(description=__doc__)
     s=p.add_subparsers(dest="command",required=True)
@@ -549,10 +704,27 @@ def parser():
     q=s.add_parser("search");q.add_argument("--text",required=True)
     q.add_argument("--limit",type=int,default=50)
     q=s.add_parser("backup");q.add_argument("--destination",required=True)
+    q=s.add_parser("export-checkpoint")
+    q.add_argument("--destination",required=True,type=Path)
+    q.add_argument("--public-reviewed",action="store_true")
+    q=s.add_parser("restore-checkpoint")
+    q.add_argument("--checkpoint",required=True,type=Path)
+    q.add_argument("--destination",required=True,type=Path)
     return p
 
 def main():
     args=parser().parse_args()
+    if args.command in ("export-checkpoint", "restore-checkpoint"):
+        try:
+            output(export_checkpoint(args) if args.command == "export-checkpoint"
+                   else restore_checkpoint(args))
+            return 0
+        except (ValueError, KeyError, TypeError, sqlite3.Error, OSError) as exc:
+            # JSON parser and SQLite errors can contain input fragments;
+            # never echo those during checkpoint handling.
+            print("viche-post: checkpoint operation rejected (" + type(exc).__name__ + ")",
+                  file=sys.stderr)
+            return 1
     db=connect()
     try:
         if args.command in ("send","publish"): result=publish(db,args)

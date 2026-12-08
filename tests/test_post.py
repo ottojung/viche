@@ -246,6 +246,49 @@ class PostTest(unittest.TestCase):
         self.cli("backup","--destination",str(backup))
         self.assertTrue(backup.exists())
 
+    def test_portable_checkpoint_exact_restore_and_no_overwrite(self):
+        root = Path(self.temp.name)
+        checkpoint = root / "checkpoint.json"
+        restored = root / "restored.sqlite3"
+        msg = self.send("--key", "checkpoint-example")["id"]
+        self.cli("ack", "--office", "judiciary", "--id", msg)
+        self.cli("subscribe", "--office", "judiciary", "--topic", "test/checkpoint")
+        self.cli("export-checkpoint", "--destination", str(checkpoint), ok=False)
+        self.assertFalse(checkpoint.exists())
+        export = self.cli("export-checkpoint", "--destination", str(checkpoint),
+                          "--public-reviewed")
+        self.assertEqual(export["counts"]["messages"], 1)
+        self.assertEqual(export["counts"]["deliveries"], 1)
+        result = self.cli("restore-checkpoint", "--checkpoint", str(checkpoint),
+                          "--destination", str(restored))
+        self.assertFalse(result["live_activation"])
+        self.assertTrue(result["post_capture_reconciliation_required"])
+        self.cli("restore-checkpoint", "--checkpoint", str(checkpoint),
+                 "--destination", str(restored), ok=False)
+        original = self.env["VICHE_POST_DB"]
+        self.env["VICHE_POST_DB"] = str(restored)
+        trace = self.cli("trace", "--id", msg)
+        self.assertEqual(trace["deliveries"][0]["status"], "acknowledged")
+        self.assertTrue(self.send("--key", "checkpoint-example")["duplicate"])
+        self.env["VICHE_POST_DB"] = original
+        data = json.loads(checkpoint.read_text())
+        data["payload"]["tables"]["messages"][0]["body"] = "tampered content"
+        checkpoint.write_text(json.dumps(data))
+        target = root / "tampered.sqlite3"
+        self.cli("restore-checkpoint", "--checkpoint", str(checkpoint),
+                 "--destination", str(target), ok=False)
+        self.assertFalse(target.exists())
+
+    def test_checkpoint_refuses_quarantine(self):
+        msg = self.send()["id"]
+        with sqlite3.connect(self.env["VICHE_POST_DB"]) as db:
+            db.execute("INSERT INTO quarantine VALUES(?,?,?)",
+                       (msg, int(time.time()), '["credential-assignment"]'))
+        checkpoint = Path(self.temp.name) / "unsafe.json"
+        self.cli("export-checkpoint", "--destination", str(checkpoint),
+                 "--public-reviewed", ok=False)
+        self.assertFalse(checkpoint.exists())
+
 # Public-content safety tests
 #!/usr/bin/env python3
 

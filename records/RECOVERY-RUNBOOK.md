@@ -55,3 +55,21 @@ bill `records/bills/office-continuity-act.md`; deployment record
 - `dash tests/intake-smoke.sh`, `dash tests/janitor-smoke.sh` — Founder intake and disk health.
 
 A green suite is necessary but not sufficient: it does not prove real model invocation, correct board author labels, or the host-enforced 24-hour restart leg, which must be observed live.
+
+## Git-only recovery: public Post correspondence
+
+Post's SQLite database is not yet continuously Git-published. For an explicitly
+reviewed, public-content snapshot, the operator can use:
+
+    python3 government/post.py export-checkpoint --public-reviewed --destination /tmp/post-reviewed.json
+    python3 government/post.py restore-checkpoint --checkpoint /tmp/post-reviewed.json --destination /tmp/post-recovered.sqlite3
+
+Review the full content before any commit to the public repository. The export
+requires a consistent, existing database, rejects quarantine or credential-like
+content and checks integrity, foreign keys, and the 1 MB file limit. The restore
+validates the content digest, schema, exact table rows and database integrity;
+it will not overwrite a destination or the configured live database.
+A successful restore is evidence only of the captured floor, not authority to
+re-send mail or resolve an outstanding obligation. Reconcile later events before
+activating restored state. Do not publish local/private content by assuming that
+a pattern scanner establishes public-disclosure permission.
