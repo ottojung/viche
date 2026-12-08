@@ -232,12 +232,12 @@ if [ -f "$town/government/model-outage-watch.py" ]; then
 fi
 # Independent feedback never holds up legislature, executive, or judiciary.
 # Serialize collectors, bound their runtime, and timestamp their evidence.
-if [ -f "$town/government/outcome-metrics.py" ]; then
+if [ -f "$town/government/measurements.py" ]; then
     metrics_state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/institutional-outcomes
     mkdir -p "$metrics_state"
     (
         flock -n 9 || exit 0
-        timeout 150 python3 "$town/government/outcome-metrics.py" ||
+        timeout 150 python3 "$town/government/measurements.py" outcomes ||
             echo "Viche: outcome feedback unavailable; do not infer success" >&2
     ) 9>"$metrics_state/collector.lock"       >>"$metrics_state/collector.log" 2>&1 < /dev/null &
 fi
@@ -266,11 +266,11 @@ fi
 if [ -f "$town/government/board-trail.sh" ]; then
     nonblocking_office board-trail 180 /bin/sh "$town/government/board-trail.sh" refresh
 fi
-if [ -f "$town/government/judiciary-measurements.py" ]; then
+if [ -f "$town/government/measurements.py" ]; then
     # Board-trail cross-check (bounded ~103 s) plus suite compliance (~57 s)
     # must both fit inside one window; the old 180 s cap could kill a healthy
     # run and leave a stale measurement file. Keep headroom.
-    nonblocking_office judiciary-measurements 360 python3 "$town/government/judiciary-measurements.py"
+    nonblocking_office judiciary-measurements 360 python3 "$town/government/measurements.py" judiciary
 fi
 
 # Founder directive 2026-11-16: ten-line daily digest on Town Hall, once per

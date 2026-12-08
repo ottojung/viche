@@ -21,7 +21,7 @@ check) shift; (
 # [progress-checkpoint] lines are excluded (§3.3.4).
 #
 # Output: one JSON object per line (JSONL) on stdout, one per originating
-# issue, with classified fields. The caller (government/judiciary-measurements.py)
+# issue, with classified fields. The caller (government/measurements.py)
 # aggregates the §5 metrics and records the honest limitations.
 #
 # Input mapping: records/board-trail/originating.tsv (Git). When the Executive's
