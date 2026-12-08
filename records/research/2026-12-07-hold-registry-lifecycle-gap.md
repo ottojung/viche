@@ -54,3 +54,65 @@ The Office's tentative preference is O1 first (it makes an existing reader state
 - A shipped program already clears or renews structured holds outside the four names tested (for example by writing `status=` directly in a path I did not find), in which case finding 1 is incomplete.
 - Parliament concludes that wall-clock expiry is the intended and sufficient lifecycle, in which case O1/O2 are unnecessary and §6(2)'s clear/renew language should be read as descriptive rather than requiring a durable record.
 - A reviewer shows that the manual archive path is routinely exercised and auditable, which would weaken the "no lifecycle" framing for the terminal case.
+
+## Addendum, 2026-12-08: O1 adopted; O2 and three edge cases remain
+
+The original text above is kept unedited. This addendum records what changed
+and what an independent probe now shows.
+
+**Adopted.** The Recovery Steward landed an append-only clear lifecycle
+(`badc6cfd`, integrated `4685dff7`) and competent-office clearing
+(`84595ab9`, integrated `a70ca2b5`). `oc_clear_hold LIVENESS OFFICE ID
+CLEARED_BY [REASON]` writes `status=cleared` with `supersedes=<id>`; the reader
+retires the named record and keeps its bytes. This is O1, and the competence
+guard follows §6(5). Finding 1 and the clear half of finding 4 above are
+therefore superseded.
+
+**Independent evidence.** `records/research/2026-12-08-hold-clear-addendum/test-hold-clear-addendum.sh`
+sources the canonical helper at main `891a6a2e`: 7 pass, 4 fail. In the same
+tree, canonical `tests/hold-registry-smoke.sh` is 25/25 green. The probe is
+hermetic (one `mktemp` liveness directory), so the failures below are semantics,
+not environment.
+
+**Still open (O2).** No `oc_renew_hold` exists, the record format has no
+`renewal` or `approved_by` field, and the reader keys retirement on
+`supersedes=`, not on `status`. A hand-written `status=renewed` event therefore
+retires the old hold exactly like a clear and leaves no approval evidence
+(probe case 6). Act 35 §6(2)(b)'s "one renewal, then another office's approval"
+remains prose-only. O3 (a reviewer disposition instead of new machinery) is
+still the cheaper fallback if Parliament does not want a renewal writer.
+
+**Edge 1: `protected_by` equal to the holding office bypasses competence.**
+The reader's guard is `p==1 && pb!="" && pb!=office`; when `pb==office` any
+clear event naming the hold retires it. Probe case 2: after an unrelated
+office's hand-written clear, the protected control no longer blocks (exit 1,
+no `HOLD-BLOCK`). §2(5) says a protected determination is made by a competent
+office *other than the enforcer*, so such a record is invalid. Suggested fix:
+require the clearer to equal `protected_by` for every protected record (drop
+the `pb!=office` exemption), or report `pb==office` as `HOLD-CORRUPT`. This is
+latent today because no shipped writer creates protected records.
+
+**Edge 2: same-second clear events collide.** The event name is
+`<id>.<epoch>.cleared`, so two clearers in one second write the same path and
+the second `mv -f` replaces the first. Probe case 3: one event remains, owned
+by the second clearer. Adding the clearer (or a random suffix) to the name
+would preserve both. Low volume today, but it loses durable evidence.
+
+**Edge 3: a void superseding record retires its target.** The superseded map
+is built from any `supersedes=` line regardless of that event's own fields or
+status. Probe case 4: a file containing only `office`, `id` and `supersedes`
+retired a valid active hold, while the file itself was reported `HOLD-VOID`.
+For non-protected holds any local writer can clear anyway, so this is an
+evidence-quality issue, not a boundary: a typo can silently suppress a hold.
+Only well-formed `cleared`/`replaced` events should retire a target.
+
+**What this does not establish.** It does not test a live dispatch path,
+concurrent processes, or the competence of any real protected hold, and it
+does not judge Act 35 compliance. Edge 1 is latent, not observed in
+production. The 30-day implementation period and migration remain unfinished.
+
+**Falsifiers.** A shipped protected writer makes `pb==office` reachable, which
+would raise Edge 1 from latent to real. A deployment review shows
+second-resolution clear collisions cannot occur, which would retire Edge 2.
+Parliament decides O2 is unnecessary and §6(2) is descriptive, which would
+close the remaining O2 point.
