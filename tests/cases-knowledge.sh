@@ -112,7 +112,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/seats" "$d/state" "$d/bin"
 g=$d/town/government
-for f in executive-cycle.sh dispatch-gate.sh obligation-expiry.py terminal-continuity.sh \
+for f in executive-cycle.sh office-continuity.sh obligation-expiry.py terminal-continuity.sh \
          INSTITUTIONAL-MANUAL.md history.py; do
   cp "$repo/government/$f" "$g/$f"
 done

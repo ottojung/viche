@@ -238,14 +238,14 @@ fi
 # Founder directive 2026-11-16 (item 4): the same frozen draw with the same
 # incident, cases and mailbox needs no second 30-minute pass. A fresh sample
 # (new cycle id), any change to the inputs, or the six-hour heartbeat dispatches.
-if [ -f "$town/government/dispatch-gate.sh" ]; then
+if [ -f "$town/government/office-continuity.sh" ]; then
   mailbox_list=$(find "$mailbox/inbox" -maxdepth 1 -type f 2>/dev/null | sort || :)
   if { printf '%s\n' "$cycle_id" "$recovery" "$proceed" "$mailbox_list"
        for incident_file in "$root/incident.json" "$root/random/incident.json"; do
-         if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
+         if [ -s "$incident_file" ]; then /bin/sh "$town/government/office-continuity.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
        done
        printf '%s\n' "$cases" | jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || printf '%s\n' "$cases"; } |
-     /bin/sh "$town/government/dispatch-gate.sh" check judiciary "${VICHE_JUDICIARY_GATE_MAX_AGE:-21600}" > "$root/gate.log"; then
+     /bin/sh "$town/government/office-continuity.sh" check judiciary "${VICHE_JUDICIARY_GATE_MAX_AGE:-21600}" > "$root/gate.log"; then
     :
   else
     echo "Judiciary: audit dispatch skipped, nothing it reads has changed since the last pass" >&2
@@ -276,4 +276,4 @@ if ! antonina agent run --id "$id" --cwd "$seats/branches/judiciary" --prompt "$
   exit 1
 fi
 printf '%s\t%s\taccepted_not_verified\n' "$now" "$incident" >> "$root/audit-dispatches.tsv"
-[ ! -f "$town/government/dispatch-gate.sh" ] || /bin/sh "$town/government/dispatch-gate.sh" commit judiciary
+[ ! -f "$town/government/office-continuity.sh" ] || /bin/sh "$town/government/office-continuity.sh" commit judiciary

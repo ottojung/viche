@@ -406,7 +406,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records" "$town/constitution"
-for f in suite-status.sh integrator.py propose-delivery.sh dispatch-gate.sh repository-limits.py; do
+for f in suite-status.sh integrator.py propose-delivery.sh office-continuity.sh repository-limits.py; do
   cp "$repo/government/$f" "$town/government/$f"
 done
 # Suites: red when records/BREAK and records/ARM are both present (green on
@@ -608,14 +608,14 @@ test "$(st report)" = landed
 ls "$state/delivery/"suite-canonical-*.json >/dev/null
 
 # 9. An office's dispatch gate wakes when its delivery changes state.
-cp "$repo/government/dispatch-gate.sh" "$town/government/dispatch-gate.sh"
-echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 >/dev/null
-/bin/sh "$town/government/dispatch-gate.sh" commit c1a00004
-if echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 >/dev/null; then
+cp "$repo/government/office-continuity.sh" "$town/government/office-continuity.sh"
+echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 >/dev/null
+/bin/sh "$town/government/office-continuity.sh" commit c1a00004
+if echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 >/dev/null; then
   echo 'gate did not skip unchanged inputs' >&2; exit 1
 fi
 printf '[{"status":"landed"}]\n' > "$state/delivery/office/c1a00004.json"
-echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 | grep -q inputs_changed
+echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 | grep -q inputs_changed
 
 # 10. Deferring the proposer suite cannot let red code land.
 seat redcode
@@ -2580,7 +2580,7 @@ rm -f /tmp/mission-boundary-matches-$$
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/town/missions/alpha" "$d/town/missions/bravo" "$d/state"
-cp "$repo/government/mission-cycle.sh" "$d/town/government/mission-cycle.sh"
+cp "$repo/government/executive-cycle.sh" "$d/town/government/executive-cycle.sh"
 
 cat > "$d/town/missions/alpha/cycle.sh" <<'HOOK'
 #!/bin/sh
@@ -2592,7 +2592,7 @@ echo "deliberate failure" >&2
 exit 9
 HOOK
 VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    /bin/sh "$d/town/government/mission-cycle.sh"
+    /bin/sh "$d/town/government/executive-cycle.sh" missions
 n=0
 while [ ! -f "$d/state/alpha-success" ] && [ "$n" -lt 50 ]; do
     sleep .04
@@ -2613,7 +2613,7 @@ cat > "$d/town/missions/bravo/executive.sh" <<'HOOK'
 touch "$VICHE_STATE_ROOT/bravo-unauthorized"
 HOOK
 VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    /bin/sh "$d/town/government/mission-cycle.sh" executive
+    /bin/sh "$d/town/government/executive-cycle.sh" missions executive
 n=0
 while [ ! -f "$d/state/alpha-executive" ] && [ "$n" -lt 50 ]; do
     sleep .04

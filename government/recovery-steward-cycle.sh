@@ -49,7 +49,7 @@ case "$mode" in
     if type oc_record_hold >/dev/null 2>&1; then
       oc_rs_id=$(printf 'recovery-steward-%s-%s' "$id" "$invocation" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
       oc_record_hold "$state/liveness" recovery-steward "$oc_rs_id" \
-        recovery-steward "terminal-$mode" 'recovery-steward-cycle.sh,dispatch-gate.sh'
+        recovery-steward "terminal-$mode" 'recovery-steward-cycle.sh,office-continuity.sh'
     fi
     echo "Recovery steward terminally $mode; manual Executive investigation required; no auto-renewal" >&2
     exit 1 ;;
@@ -106,7 +106,7 @@ charter=${VICHE_CONSTITUTION:-}
 # Founder directive 2026-11-16 (item 4): skip a pass whose inputs did not change.
 # A fresh session (fresh=yes) always dispatches; a six-hour heartbeat guarantees
 # a periodic pass.
-if [ "$fresh" != yes ] && [ -f "$town/government/dispatch-gate.sh" ]; then
+if [ "$fresh" != yes ] && [ -f "$town/government/office-continuity.sh" ]; then
   if type hold_registry_digest >/dev/null 2>&1; then
     holds=$(hold_registry_digest "$state/liveness")
   else
@@ -114,13 +114,13 @@ if [ "$fresh" != yes ] && [ -f "$town/government/dispatch-gate.sh" ]; then
   fi
   if { printf '%s\n' "$holds"
        for incident_file in "$state/branches/incident.json" "$state/oversight/random/incident.json" "$state/oversight/incident.json"; do
-         if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
+         if [ -s "$incident_file" ]; then /bin/sh "$town/government/office-continuity.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
        done
        if [ -f "$town/government/institutional-cases.py" ]; then
          python3 "$town/government/institutional-cases.py" report 2>/dev/null |
            jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || :
        fi; } |
-     /bin/sh "$town/government/dispatch-gate.sh" check recovery-steward "${VICHE_RECOVERY_GATE_MAX_AGE:-21600}" > "$root/gate.log"; then
+     /bin/sh "$town/government/office-continuity.sh" check recovery-steward "${VICHE_RECOVERY_GATE_MAX_AGE:-21600}" > "$root/gate.log"; then
     :
   else
     echo "Recovery steward: pass skipped, nothing it reads has changed since the last pass" >&2
@@ -157,6 +157,6 @@ if ! antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$
   exit 1
 fi
 printf '%s\n' "$now" > "$root/last-dispatch"
-[ ! -f "$town/government/dispatch-gate.sh" ] || /bin/sh "$town/government/dispatch-gate.sh" commit recovery-steward
+[ ! -f "$town/government/office-continuity.sh" ] || /bin/sh "$town/government/office-continuity.sh" commit recovery-steward
 printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$id" "$fresh" >> "$root/dispatches.tsv"
 echo "Recovery steward dispatched: $id"

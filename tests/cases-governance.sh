@@ -639,7 +639,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/state" "$d/bin"
 export VICHE_STATE_ROOT="$d/state" PATH="$d/bin:$PATH"
-gate="/bin/sh $repo/government/dispatch-gate.sh"
+gate="/bin/sh $repo/government/office-continuity.sh"
 
 check() { # key max_age input -> sets rc, prints reason
   rc=0
@@ -1433,7 +1433,7 @@ fi
 # 14. integration: dispatch-gate consults the registry, not mere presence.
 G=$BASE/gate
 mkdir -p "$G/state"
-gate="/bin/sh $repo/government/dispatch-gate.sh"
+gate="/bin/sh $repo/government/office-continuity.sh"
 gate_rc=0; gate_out=$(printf x | VICHE_STATE_ROOT="$G/state" $gate check exec 7200) || gate_rc=$?
 [ "$gate_rc" = 0 ] && [ "$gate_out" = first_pass ] || { fail=$((fail + 1)); echo "FAIL gate baseline: $gate_rc $gate_out"; }
 mkdir -p "$G/state/liveness/holds/exec"
