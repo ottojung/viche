@@ -913,3 +913,14 @@ For a future renewal, a newly reviewed standalone permit may be published
 through the existing route, removing the embedded fields for that office.
 No expiry, caps, funding mode, scope or authorization is changed by this
 storage migration.
+
+
+### Provider evidence storage
+
+The current reviewed zero-billed policy pins the exact original provider
+snapshots by source commit, path and SHA-256. Read-only Git object retrieval
+preserves the original provider bytes, date, freshness check, exact model ID,
+cost dimensions and privacy scope. It does not authorize historical models
+after evidence expiry. New evidence refreshes may publish fresh standalone
+snapshots and omit the corresponding snapshot_commit field. A conflicting
+standalone copy or uncommitted pin is rejected.

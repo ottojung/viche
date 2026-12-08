@@ -14,6 +14,7 @@ from pathlib import Path
 import pathlib
 import re
 import tempfile
+import subprocess
 
 SCHEMA = "viche-zero-billed-model-policy-v1"
 MODEL_ID = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
@@ -33,6 +34,41 @@ def _timestamp(value):
     if parsed.tzinfo is None:
         raise ValueError("review_after must include a timezone")
     return parsed
+
+
+def provider_snapshot(policy_path, source, relative, local_path):
+    """Provider observations are immutable evidence, not executable policy.
+    An explicit committed source pin may refer to the original Git blob.
+    Never discover older observations or substitute a different source.
+    """
+    if "snapshot_commit" not in source:
+        return Path(local_path).read_bytes()
+    root = Path(policy_path).resolve().parent.parent
+    commit = source["snapshot_commit"]
+    if (not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)
+            or not isinstance(relative, str)
+            or not re.fullmatch(r"records/economy/evidence/[A-Za-z0-9_.-]+[.]json", relative)
+            or Path(local_path).absolute() != root / relative):
+        raise ValueError("invalid archived provider source pin")
+    path = root / relative
+    if path.exists() or path.is_symlink():
+        raise ValueError("mixed provider source layouts")
+    rel_policy = Path(policy_path).resolve().relative_to(root).as_posix()
+    if (Path(policy_path).is_symlink()
+            or Path(policy_path).read_bytes() != subprocess.check_output(
+                ["git", "-C", str(root), "show", "HEAD:" + rel_policy], timeout=8)):
+        raise ValueError("archived provider policy must be committed")
+    subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"],
+                   check=True, capture_output=True, timeout=8)
+    listing = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", commit, "--", relative], timeout=8)
+    meta, sep, name = listing.rstrip(b"\0").partition(b"\t")
+    fields = meta.split()
+    if (not sep or name != relative.encode() or len(fields) != 3
+            or fields[0] not in (b"100644", b"100755") or fields[1] != b"blob"):
+        raise ValueError("provider source is not a regular Git blob")
+    if subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", "HEAD", "--", relative], timeout=8):
+        raise ValueError("mixed committed provider source layouts")
+    return subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", fields[2].decode()], timeout=8)
 
 
 def load_verified(path, now=None, snapshot_path=None):
@@ -64,7 +100,7 @@ def load_verified(path, now=None, snapshot_path=None):
         raise ValueError("zero-billed provider snapshot binding invalid")
     if snapshot_path is None:
         raise ValueError("zero-billed provider snapshot missing")
-    snapshot_bytes = Path(snapshot_path).read_bytes()
+    snapshot_bytes = provider_snapshot(path, source, snapshot_ref, snapshot_path)
     if hashlib.sha256(snapshot_bytes).hexdigest() != snapshot_sha:
         raise ValueError("zero-billed provider snapshot digest mismatch")
     snapshot = json.loads(snapshot_bytes)
@@ -87,7 +123,7 @@ def load_verified(path, now=None, snapshot_path=None):
         # The two source snapshots share the evidence directory. Do not
         # accept path traversal or a different provider's endpoint.
         go_path = Path(snapshot_path).parent / pathlib.PurePosixPath(go["snapshot_ref"]).name
-        go_bytes = go_path.read_bytes()
+        go_bytes = provider_snapshot(path, go, go["snapshot_ref"], go_path)
         if hashlib.sha256(go_bytes).hexdigest() != go["sha256"]:
             raise ValueError("zero-billed Go snapshot digest mismatch")
         go_data = json.loads(go_bytes)
