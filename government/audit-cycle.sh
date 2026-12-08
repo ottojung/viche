@@ -203,7 +203,7 @@ current dispatch token, or with a token from another dispatch, are rejected.
 Use verified_fixed with new evidence only for later independent correction.
 
 Inspect the complete, current ordinary laws at $town/government/LAWS.md and
-oversight guidance at $town/government/OVERSIGHT.md.
+oversight guidance at $town/government/INSTITUTIONAL-MANUAL.md.
 Independently investigate adverse signals and limitations, publish reproducible
 findings and measurement limitations for legislative consideration. Present findings, methods, sampling uncertainty, false positives, missing
 measurements and the effectiveness of the Judiciary's OWN operations to the

@@ -623,7 +623,7 @@ git -C "$scratch/town" add -A
 git -C "$scratch/town" commit -qm 'Executive cycle fixture baseline'
 git -C "$scratch/town" update-ref refs/remotes/origin/main HEAD
 grep -Fq "Before interacting with Antonina board or agents" "$repo/government/executive-cycle.sh"
-grep -Fq "government/antonina-interface.md" "$repo/government/executive-agenda.md"
+grep -Fq "## antonina-interface.md" "$repo/government/INSTITUTIONAL-MANUAL.md"
 sh "$repo/government/executive-cycle.sh"
 test ! -e "$OUTPUT"
 touch "$scratch/state/inaugurated"
@@ -1142,7 +1142,7 @@ echo 'model-outage-watch smoke: ok'
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post_guard.py
+python3 tests/test_post.py PostGuardTest
     )
     ;;
 
@@ -1199,7 +1199,7 @@ echo 'Post pilot mail visible before enactment; untrusted mail cannot wake model
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py
+python3 tests/test_post.py PostTest
     )
     ;;
 

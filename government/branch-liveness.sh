@@ -15,10 +15,12 @@ elif [ -f "$town/government/office-continuity.sh" ]; then
 fi
 mkdir -p "$root"
 umask 077
+clerk_argument=
 case "$branch" in
   legislature)
     key=$(sed -n '1s/[[:space:]].*//p' "$town/government/seats.tsv")
-    program=clerk-liveness.sh
+    program=parliament-liveness.sh
+    clerk_argument=clerk
     duty=constitutional_sitting ;;
   executive)
     key=executive
@@ -39,8 +41,8 @@ if [ "$branch" != legislature ]; then
 fi
 id=
 if [ "$branch" = legislature ]; then
-  clerk_script=$town/government/clerk-liveness.sh
-  [ -f "$clerk_script" ] && /bin/sh "$clerk_script" || bootstrap_ok=false
+  clerk_script=$town/government/parliament-liveness.sh
+  [ -f "$clerk_script" ] && /bin/sh "$clerk_script" clerk || bootstrap_ok=false
   id=$(/bin/sh "$town/government/appointments.sh" resolve "$key" 2>/dev/null) || bootstrap_ok=false
 else
   registry=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments/appointments.tsv
@@ -77,7 +79,7 @@ if [ "$bootstrap_ok" = true ] && [ -n "$id" ] && [ -s "$town/government/$program
   esac
 fi
 if [ "$bootstrap_ok" = true ] && [ -n "$id" ] && [ -s "$town/government/$program" ]; then
-  if /bin/sh "$town/government/$program" > "$root/$branch-cycle.log" 2>&1; then
+  if /bin/sh "$town/government/$program" ${clerk_argument:-} > "$root/$branch-cycle.log" 2>&1; then
     cycle_ok=true
   fi
 fi

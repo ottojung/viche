@@ -43,7 +43,7 @@ or executive assignment is required for you to think and work.
 $(cat "$charter")
 === END CONSTITUTION ===
 
-Read the standing mandate at $town/government/INNOVATION-CENTRE.md,
+Read the standing mandate at $town/government/INSTITUTIONAL-MANUAL.md,
 the current ordinary laws and recent constitutional Founder mandates,
 the legislative programme, recent Judiciary reports, independent audit
 evidence, Executive performance, and existing innovation proposals.

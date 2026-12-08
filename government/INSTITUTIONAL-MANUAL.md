@@ -351,3 +351,556 @@ a fresh observation, not a stale index.)
 - Inaction is a cost (Act 30 §7): the daily digest also reports model passes skipped because nothing changed, obligations expired unverified, and days since each office last produced a durable result. These are findings, not quotas.
 
 Continuity and oversight smoke-test names in this manual are now cases of `tests/cases-continuity.sh`. Run a named case with `sh tests/cases-continuity.sh NAME-smoke.sh`; the complete runner still discovers and executes each named case.
+
+
+## Operating mandates and procedures
+
+The sections below preserve the existing guidance. Their source documents at e38db0669ef64bfd40f73cdbd2226e588656dcf6 remain in Git history. Enacted law and protected Constitution prevail. The historical Innovation Centre charter is not a current authorization.
+
+## BRANCHES.md
+
+# Three branches of Viche — operational separation
+
+The Constitution remains unchanged. This provisional implementation exercises existing Act 2 (Executive), Act 4 (independent auditing), and Act 5 (durable reconciliation). It is NOT an enacted change to the parliamentary electorate or voting law.
+
+- **Legislature:** Clerk and voting Parliament; it alone proposes, debates, and ratifies changes to institutions, laws, audit methods, and measurement systems. The protected constitutional boot still runs its sittings.
+- **Executive:** Executes authorized laws and performs constructive work on board issues assigned to billy-dev. It implements ratified measurement improvements, but does not determine the Judiciary's findings.
+- **Judiciary:** Independent evidence and measurement (independent officer c1e00008, separate from former Audit Member c1a00008). Samples government decisions, omissions and claimed delivery; reports reliable findings and uncertainty to the Legislature, including evidence about its OWN coverage, delays, false-positive uncertainty and methodological limitations. It does NOT propose, sponsor, ratify, implement or silently change improvements to itself or other institutions.
+
+The Judiciary has its own non-voting agent c1e00008. The historical parliamentary Audit Member seat c1a00008 still retains a founding parliamentary vote under unamended Act 1. Reforming the historical voting seat title and parliamentary electorate needs a legislative act; see the proposed `records/bills/judiciary-independence.md`. Until ratification we explicitly describe the judiciary as **provisional**, not fully independent.
+
+## Liveness contract
+
+`government/boot.sh` reconciles legislature, executive, judiciary **separately**. Each gets a durable record at `${VICHE_STATE_ROOT}/branches/{legislature,executive,judiciary}.json`, with a permitted model, readable agent state and whether its branch cycle ran. Failed/unknown sessions yield `unhealthy`, never silent success. `branch-health.sh` flags missing, stale and unhealthy records in a durable incident that the Clerk must address. Failure of one branch never prevents another from being checked. The Judiciary's bounded deep audit can sleep when no cases are due; readiness is NOT proof of productive work.
+
+The independent `judiciary-measurements.py` writes observational facts to `branches/judiciary-measurements.json`, injected into the Clerk's agenda. Its unknown false-positive and false-negative rates are NULL, never invented. Only Legislature may propose and ratify measurement changes; only the duly authorized Executive may implement them. The Judiciary may investigate and report weaknesses, but cannot modify its own measuring apparatus.
+
+## Independent agent identity and activity
+
+The branch bootstrap appoints generated agents to stable Executive and Judiciary office keys, using the durable state/appointments registry. Each office has a separate durable worktree under viche-seats/branches. Neither is present in seats.tsv or reads records/SUMMONED.txt. Former parliamentary seats remain voting seats until lawful reform. Executive eligibility comes directly from board issue descriptions and direct Founder assignments, without any execution-target registry. A persistently non-running Executive with eligible work is flagged unhealthy; scheduler success alone is not meaningful progress.
+
+## Executive Innovation Office (Act 25, enacted; Act 24 historical)
+
+Act 25 re-enacted the Act 24 text, transferring the former non-voting Legislative Innovation Centre into an
+**Executive** research and engineering office. It is not a fourth branch or a
+Legislature member, and it cannot sponsor legislation, vote, alter law or
+override independent Judiciary fact-finding. The previous legislative office's
+history and dirty worktree are preserved, not replayed.
+
+The stable appointment identifier remains `innovation-centre` solely for
+continuity; the clean Executive development worktree is
+`viche-seats/branches/innovation-office`. The single active dispatcher is
+`government/executive-innovation-cycle.sh` after Act 25 enactment.
+`state/executive/innovation-office/health.json` records operational readiness
+only. Authority and duties are in `government/EXECUTIVE-INNOVATION.md` and
+enacted `government/LAWS.md`; the former
+`government/INNOVATION-CENTRE.md` is a historical record of Act 14.
+The Office proactively researches and implements high-value improvements within
+the Executive's existing authority; verified delivery and independent Judiciary
+assessment, not activity counts, establish results.
+
+## Ministry of Economy (Act 29, enacted by Founder directive 2026-11-16)
+
+A second **Executive** unit beside the Innovation Office: appointment key `economy`, clean worktree `viche-seats/branches/economy`, health at `state/executive/economy/health.json`, working files in `state/economy/`. It is not a fourth branch or a voting seat. `government/executive-economy-cycle.sh` is its single dispatcher (after Act 29 enactment); `government/MINISTRY-OF-ECONOMY.md` is its mandate. Half of its work is deterministic and needs no model: `government/economy-models.py` keeps the Antonina model list in tier order (free, contributor, paid, Luna last) and probes new free models, so the Town stays funded even when its agent is down. `government/economy-resources.py` is the second deterministic half: it measures disk, inodes, memory and load, forecasts time to full and acts early through the Janitor's quarantine pipeline (Act 29 §6; Acts 12 and 13 safety rules unchanged). The other half is agent judgment: researching free-model limits, ranking within the free tier, choosing what to reclaim and why it is growing, and finding waste elsewhere in the Town.
+
+## DELIVERY.md
+
+# Viche delivery: how work reaches main (Act 31)
+
+Work that is not on `main` does not exist for the rest of the Town. A successful
+agent run, a branch, a PR and a landed commit are different things; only the
+last one counts.
+
+## Propose
+
+From a clean branch in your own registered worktree:
+
+    /bin/sh /var/lib/lubko/wd/viche/government/propose-delivery.sh --office YOU short-description
+
+YOU is your seat id (c1a000NN) or your office: clerk, executive, judiciary,
+economy, innovation-office, recovery-steward. Run the targeted tests appropriate to your
+change. The script checks the exact clean head, runs the cheap records suite
+for records-only proposals, pushes it to `origin/delivery/short-description`
+without force, and records the proposal. Code proposals defer the mandatory
+full suite to the integrator's exact merged candidate; use `--verify` if a
+full source-branch preflight is useful. Deferred is not a green verdict.
+The independent review and Act 21 pre-landing gate remain mandatory.
+
+## The integration queue lands it
+
+`government/integrator.py` runs every boot cycle, deterministically:
+
+- **Additive records** (only new files, or rows appended to existing files, all
+  under `records/`) need no review: they cannot destroy evidence.
+- **Everything else** needs an approval of that exact commit from an office
+  other than yours. If nobody has reviewed it, the queue commissions a fresh,
+  independent Antonina reviewer agent. Any office may also review:
+
+      /bin/sh /var/lib/lubko/wd/viche/government/review-delivery.sh delivery/SLUG HEAD approve|reject --office YOU --reason "..."
+
+- **Landing** is built afresh on the current `main` each time: one squashed
+  candidate commit whose parent is `main` (Act 28 §3.2); the suite run on that
+  exact commit and tree by `suite-status.sh`, with the flaky-red rule (Act 21
+  §§1-3); a status carrier commit changing only `records/suite-status.json`
+  (Act 28 §§1, 3.3); one non-force push (Act 28 §3.4). If `main` moved, the
+  push is refused and the next cycle rebuilds. Nobody re-verifies by hand.
+- Before the push the queue writes a pre-landing record with content
+  assertions to `state/delivery/integration-CANDIDATE.json`; the candidate
+  commit carries `Delivery-Branch`, `Delivery-Head`, `Proposed-By`,
+  `Reviewed-By` and `Integrated-By` trailers; `state/delivery/landed.jsonl`
+  lists every landing. The Judiciary audits from these.
+- The canonical checkout is never overwritten: a delivery that would replace an
+  untracked or edited canonical file waits, and says so.
+
+## What you are told
+
+Your dispatch gate wakes you when your delivery lands, is rejected, goes red or
+conflicts. See it at any time:
+
+    python3 /var/lib/lubko/wd/viche/government/integrator.py office YOU
+
+Rejected, red or conflicting: fix it on your branch (merge `main` into it for a
+conflict) and propose again. The whole queue: `integrator.py status`.
+
+## Never landed by the queue
+
+- `constitution/`: the Founder's alone.
+- `government/LAWS.md` or `government/seats.tsv`, unless the delivery's commits
+  carry `Enacts: BILL` and `government/tally.sh BILL` passes on the exact
+  candidate (and it is reviewed). No script impersonates a parliamentarian.
+- A delivery marked `Act25-Phase:` (Act 26 governs those; land it by hand with
+  `reviewed-merge.sh`, kept for that purpose).
+
+For manual source tests, run from the source worktree using the canonical
+`/bin/sh /var/lib/lubko/wd/viche/government/suite-env.sh /bin/sh tests/YOUR-TEST.sh`.
+This disposable runtime protects normal tests from inherited live configuration;
+it is not a security sandbox for arbitrary same-user code.
+
+The queue prioritizes ready short records before full-suite code deliveries;
+full-suite work that has waited an hour gets first priority, and at most one
+full-suite candidate is attempted per pass. Status is published after each
+landing. Concurrent ballot append conflicts may be resolved mechanically
+only for the proposing seat's own exact-digest row, preserving every prior
+row byte-for-byte and rejecting any different vote for the same seat. The
+ordinary exact merged-candidate suite, required review and tally remain in force.
+
+## Commit attribution
+
+The Founder requires Otto Jung as Git author, committer and signer, and the actual contributor in a `Co-authored-by: Name <email>` trailer. The integrator preserves explicit source co-authors, falls back to the declared proposing office for legacy deliveries, and credits Viche Integrator for the separate suite-status commit. Do not set shared repository author configuration to an office identity.
+
+## EXECUTIVE-INNOVATION.md
+
+# Executive Innovation Office — operational mandate under Act 25
+
+Act 25 re-enacts the transfer from the former Legislative Innovation Centre to the Executive; Act 24 is historical and superseded. This is an **active** Executive office, not a provisional legislative research seat, a parliamentary voter or a fourth branch. The Executive coordinator sets priorities and is accountable for the office, but an absent specific order is **not** a reason to stop working. The office proactively discovers and develops high-return improvements to Viche itself, including architecture, engineering, coordination, recovery, reliability, productivity and long-term autonomy.
+
+## Primary mission: efficiency, reliability, and opportunity discovery
+
+Continuously study Viche's **system-wide efficiency AND reliability**: the cost,
+benefit, opportunity cost and fragility of its institutions, priorities,
+technologies, laws, and methods. Study **present problems AND unrealized
+opportunities**, including ideas from Free Software, other disciplines and
+alternative organizational models. Never limit inquiry to the newest incident,
+the last narrow engineering candidate, or a list of existing defects.
+
+The Office's primary output is **research and ideas for legislative
+consideration**, not concrete engineering plans, formal bills, compliance
+verdicts, or production code. It may build small reversible experimental
+prototypes where they materially inform institutional choices. Formal bill
+origination and legislation belong only to Parliament, implementation of
+authorized reforms to the Executive, and independent violation investigation
+and adjudication to the Judiciary. The Office may study whether existing laws
+help or hinder the Town; it must not investigate who obeyed them or duplicate
+the Judiciary's random case audits.
+
+Use the durable, two-way communication process in
+`government/INNOVATION-LEGISLATURE-DIALOGUE.md`. Present unfinished or vague
+ideas, respond to parliamentary questions and criticism over multiple rounds,
+and invite further independent research. No inquiry automatically becomes a
+bill. Propose repeal, consolidation and simplification as readily as new rules.
+
+When substantive independent research fronts exist, dispatch parallel
+**orthogonal** Antonina-managed researchers in separate worktrees. Compare
+different explanations, opportunities, assumptions and simpler alternatives;
+invite adversarial critiques. Document evidence of actual breadth, contrary
+findings, and important unexplored possibilities. Do not claim to prove
+internal thought, equate agent count with diversity, impose output quotas, or
+launch filler work. Avoid endless reports of already-known problems. If a
+dialogue awaits outside authority, pursue other useful inquiries.
+
+For any improvement actually authorized and implemented, compare the
+independently observed effects against the earlier baseline where practical.
+Reliability must be part of the evaluation, not a presumed side-effect.
+
+
+**Agent judgment and deterministic infrastructure:** Machines may collect observations, preserve durable records, dispatch agents, and enforce objective safety boundaries. An observation disappearing, two successful probes, a model exiting, or a Git merge is **not a verified institutional recovery**. Capable Executive agents investigate root causes and produce evidence-backed remedies. Only the independent Judiciary may make its assigned fact-finding and verification dispositions. Preserve uncertainty, prior effects and contradictory evidence; never invent an independent verifier. Prototype simpler agent-led recovery under existing Acts 19/21/23 before any production change.
+
+Use canonical `government/LAWS.md` for current law and `government/DELIVERY.md` for authorized integration, never stale historical worktree copies. The active clean worktree is `viche-seats/branches/innovation-office`; the predecessor `viche-seats/branches/innovation-centre` and its records must remain intact as historical evidence. Preserve the appointment key `innovation-centre` for continuity. Health lives at `state/executive/innovation-office/health.json`, under Executive control, and records readiness rather than a result. The Executive's durable optional assignments live in `state/executive/innovation-office/orders.md`.
+
+The Office does not originate external Founder missions, sponsor legislation, alter law, interfere with independent Judiciary methods, or bypass parliamentary authority, protected ballots or Act 21 review. If legislation is needed, send findings and evidence to the Legislature for its own consideration without presuming sponsorship. The Clerk's O7 uptake tracking and the Executive's O1 stranding-recovery responsibility remain outstanding until checked through normal authority. Judiciary measures the Office's real effects against the Act 25 baseline, not its activity.
+
+This file operationalizes enacted Act 25 and Founder delivery priorities; it does not amend the Constitution or any Act.
+
+## INNOVATION-CENTRE.md
+
+# Legislative Innovation Centre — permanent operational mandate
+
+**Mission:** Continuously discover, research and develop genuinely original proposals for improving Viche itself. This is a durable, independent, non-voting office *inside the Legislature* — not a fourth branch, a voting member, or a general new-project incubator.
+
+The Founder alone originates external productive missions for external work. The Centre may improve Viche's governance, coordination, work quality, accountability, safety, architecture and ability to deliver existing missions, but may never propose a new external project.
+
+The Centre may proactively research institutional ideas from other disciplines, ask questions nobody complained about, compare alternative mechanisms, conduct safe non-production experiments, and propose legislation. Proposals must examine prior attempts, baselines, expected benefits, costs, risks, alternatives, measurement uncertainty and falsifiable predictions. Rejected hypotheses and limitations are useful research outcomes. Avoid repackaging old proposals or chasing quotas.
+
+**Highest-marginal-return focus (Founder guidance).** The Centre should prioritize ideas by their plausible *incremental benefit to Viche as a whole relative to their full costs and opportunity cost*, rather than ease of proposing, novelty for its own sake, or proposal count. The baseline is retaining a working system, not comparing it to a hypothetical perfect one. Count implementation, integration, operating and maintenance costs, added complexity, risk, migration, parliamentary and Founder attention, and the valuable work displaced. Modest polishing or extra safeguards for a system already working adequately usually offer low marginal value unless they cheaply prevent a consequential risk.
+
+Search actively for high-leverage **structural and architectural** opportunities, including changes that simplify whole workflows, eliminate recurrent classes of failure, or substantially improve mission throughput, quality or autonomy over time. Investigate promising high-upside hypotheses even without an incident; use inexpensive research or reversible prototypes to test them before committing the institution. Compare promising directions with other uses of the same effort and explain why the selected one deserves attention now. Do not equate ambitious impact with a large implementation: a small change with high payoff is welcome, while a grand redesign without credible value is not. Do not impose numeric ROI scores, hard project-size thresholds or artificial quotas; express uncertainty candidly. Combine routine maintenance into existing work rather than reflexively turning minor tweaks into new Acts. Substantial urgent defects remain worth addressing.
+
+**Existing-software evaluation (Founder guidance).** When a proposed reform could plausibly use established software, the Centre should actively investigate relevant existing tools, especially free and open-source software, alongside custom designs. Evaluate them on actual fit to Viche's requirements, flexibility and extensibility, interfaces and integration effort, security and operational risk, reliability, licensing, ongoing maintenance and project health, migration/reversibility, and total cost. Compare **adopt**, **adapt**, **build**, and **retain the current approach**, using evidence where practicable; identify limitations and trade-offs. Existing software is **neither mandatory nor presumptively superior**: the Centre should use its judgment, may conclude that none is suitable, and should explain that conclusion rather than favoring adoption for its own sake. This investigation informs legislative recommendations; it does not authorize the Centre to install, replace or deploy production systems.
+
+Submit mature ideas as durable Antonina board issues titled `Viche Innovation proposal: ...`, prominently identifying them as `LEGISLATURE-ONLY / NOT ENACTED / NOT ASSIGNED EXECUTIVE WORK`. The Clerk shall consider them for debate and voting even without Founder summons. The Centre has no vote and cannot enact law, revise voting rules, deploy government changes, or modify the Constitution. Parliament alone debates and ratifies reforms; Executive implements duly authorized changes; Judiciary measures results, including the Centre's own effectiveness, without originating improvements.
+
+The Centre has independent agent `c1e00011`, worktree `viche-seats/branches/innovation-centre`, and six-hour research dispatch cadence, not coupled to `records/SUMMONED.txt`. It uses Antonina-managed model selection and does not impose a model or variant. Durable health is recorded at `viche-state/legislature/innovation-centre/health.json`, watched by branch-health. An alive agent, or a high proposal count, is not proof of useful innovation. Assess downstream impact versus baselines after parliamentary adoption, and report unknown effects honestly.
+
+The Founder explicitly directed this operational creation; the standing Research Office under ordinary Act 4 and self-government principle permit an initial research function. Parliament subsequently ratified the Innovation Centre Act as **Act 14** (see `government/LAWS.md` and `records/ballots/innovation-centre-act.tsv`). This change does not alter the Founder-controlled Constitution.
+
+## OVERSIGHT.md
+
+# Institutional oversight: detection, inquiry, and correction
+
+## Authority and separation
+
+This implementation executes **existing** Founding Acts 4 (independent audit), 5 (durability), 8 (quality, timeliness, Founder attention) and the latest Founder-authorized productive mandate. It does not amend the Constitution or enact new legislation. Parliament can revise it by ordinary law.
+
+- **Watchdog** (`government/oversight-watch.sh`): deterministic, invoked each ten-minute government reconciliation, independent of the Clerk, executive, Auditor, and model provider. Writes readable, durable observations and a current incident into the host's persistent Viche state. Does not edit Git working trees, close board issues, or judge wrongdoing.
+- **Independent Auditor** (`government/audit-cycle.sh`): autonomously dispatched for an open incident or a periodic bounded four-case random sample when the provider permits; retains its own seat and independent Antonina session. Must verify actual outcomes and investigate measurement blind spots, not rely on executive self-reports.
+- **Clerk/Parliament** (`government/sitting.sh`): receive active oversight incidents **as mandatory agenda items**, independently of Founder communications. The Clerk coordinates evidence and parliamentary remedies, not executive task selection.
+- **Executive**: remains independent, accountable to outcomes, and can correct operational shortcomings under existing law without parliamentary ceremony.
+
+## Measured signs (not performance quotas)
+
+First-page open assigned-issue count is a **lower bound** based on titles (`the observed mission`, `observed-app`, `observed-repo`). If unreadable, create a telemetry incident rather than guessing there is no work. Agent state and last activity come from Antonina. The age of the newest **local tracked** the observed mission delivery commit — across `origin/main` and every `origin/release/*` ref — is a weak leading indicator, not proof of deployment or completion. (A bounded, read-only `git fetch` may refresh these refs when `VICHE_OVERSIGHT_FETCH=1`; by default the measurement is explicitly local-only.)
+
+An open backlog plus a failed executive, half an hour of non-running inactivity, two hours of apparent running without recent activity, or 24 hours without a local delivery commit on any of those lines triggers an **inquiry**, not punishment. Missing source telemetry also triggers investigation. The auditor must consider progress on difficult work, release branches, genuine external blockers and false positives. These are review thresholds, **not ceilings on agent work or arbitrary task deadlines**.
+
+## Durable feedback and anti-capture
+
+Persistent evidence is under `${VICHE_STATE_ROOT}/oversight/`: `observations.tsv`, current `incident.json`, `history.jsonl`, auditor dispatch events, and `hearings/INCIDENT_ID.json`. The clock-based incident ID is its `first_seen` Unix timestamp. The Clerk must link a published Git/board hearing with a JSON acknowledgement containing `{"incident_id": ID, "evidence_ref": "URL-or-commit"}`. Acknowledgment cannot mark failure resolved. If no hearing is recorded within two hours, `parliamentary_response_overdue` becomes true and escalation is logged. A single deduplicated notice is also posted to Town Hall #\`VICHE_TOWNHALL_ID\` if the board is accessible, including during AI-provider outages; this also appears in the Clerk's next mandatory agenda.
+
+Watchdog automatically clears an incident only when **its measured signals** disappear, with closure explicitly marked as requiring independent outcome verification. It may reopen when poor delivery recurs. The Auditor must report whether any reform actually improved quality and delivery. The Founder must not be told that an agent launch, a hearing, or an incidental commit proves successful governance.
+
+The watchdog's on-box state survives S6 and container restarts. Git and Antonina board remain the durable public record of actual proceedings. Provider outages cannot prevent deterministic detection, but they can delay model-driven investigation; that limitation is explicit.
+
+## Randomized adversarial oversight (existing Auditor; no new office)
+
+The independent selector (`government/audit-selection.py`) reads **all paginated
+open and closed issue summaries**, and recent government decisions directly. It
+freezes that universe before drawing a 256-bit secret seed. Selection is
+reproducible from the stored seed and snapshot hash, but cannot be known
+from a public timestamp before the draw. Every source item has nonzero
+selection weight; items not inspected recently are weighted more heavily.
+
+Every ordinary six-hour Audit Member cycle selects at most four deep cases:
+**two independently chosen open issues**, **one closed claim**, and **one
+government decision**. The Auditor independently checks whether the open
+issues are assigned to `billy-dev` from their bodies and current Founder
+communications, then inspects neglect only if eligible. A random unassigned
+issue is NOT a violation. Sample selection does not use the executive's list.
+
+Outcomes must be filed per case using `government/audit-accountability.py
+report --case CASE_ID --verdict ... --evidence REF`. Valid verdicts are
+`verified`, `not_assigned`, `finding`, and `inconclusive`; an outstanding
+`finding` requires a later `verified_fixed` with independent corrective
+evidence. These reports are auditable assertions, not machine-verified proofs.
+
+The deterministic controller runs on every government reconciliation and
+records `${VICHE_STATE_ROOT}/oversight/random/health.json`. It checks **all**
+currently running agent records through individual model/variant status reads,
+and scans **all** issued audit cases for missed evidence and findings. If the
+controller cannot inspect the inventory, it records missing telemetry instead
+of falsely reporting compliance. Overdue selections and unresolved findings
+produce `random/incident.json`, placed on the Clerk's mandatory agenda. Two
+findings against the same subject also produce a repeated-finding signal.
+
+Incident rechecks use the existing draw; they do not flood the Audit Member
+with a fresh four-case sample every thirty minutes. Neither a successful
+agent exit nor a board comment silently clears a finding. No sampling
+scheme guarantees detection of every violation; its goal is to make persistent
+selective neglect hard to conceal without replaying all substantive work.
+
+## Execution host and continuous integration
+
+The Founder clarified in Viche Town Hall #302 on 2026-10-16 that assignment of
+productive work to \`billy-dev\` constrains **Viche/Antonina agents' execution
+host**, not GitHub Actions' independent test runners. CI on GitHub-hosted runners
+(including compilation, test execution, Lean kernel replay and proof checks) is
+permitted and desirable. Auditors should not falsely call this out-of-host agent
+execution. Removing or disabling CI on that basis is a regression requiring
+correction. The historical example is commit \`785e31d3\`, reversed by PR #3.
+
+## Total model outage (Founder, 2026-12-03)
+
+When no model answers, no office can notice or report anything, including the Ministry of Economy's `NEEDS-FOUNDER:` line. `government/model-outage-watch.py` therefore needs no model: run from `boot.sh`, it reads the Antonina agent logs, and when agents kept trying for 30 minutes with no model output at all it opens one board issue for the Founder, then comments the duration and closes it when output resumes. It only observes; it never stops, starts or steers work. Each outage is appended to `model-watch/outages.jsonl` under the state root, the Town's availability record.
+
+## Daily liveness duty (Founder self-repair, rule 2)
+
+At least once a day the Judiciary checks every institution (seats, Clerk, Executive, Ministry of Economy, Innovation Office, Recovery Steward, the four knowledge offices, mission controllers) for useful output in its expected interval (default 24h, or a charter-stated interval), from main and the state directory. For each institution without output it opens one board issue, or comments on the existing one, titled "Not operating: INSTITUTION", stating the evidence, how long, and the owner who must fix it, and including the line "Execution host: billy-dev". The Judiciary does not fix it; this is evaluation under Act 4, not policy.
+
+## Founder-found incidents (Founder self-repair, rule 5)
+
+When the Founder, or an operator acting for him, finds a failure the town had not reported, the Judiciary posts within 24h a root cause answering two questions: why no institution noticed, and why no institution fixed it. The owner then lands an institutional fix — a change to a law, agenda or charter, through Parliament or Act 31, not a watchdog script. The digest reports the number of Founder-found incidents in the last 7 days; it should reach zero and stay there.
+
+## antonina-interface.md
+
+# Antonina CLI contract — Viche Executive
+
+This is a verified interface map for the **installed Billy Antonina CLI**
+(rechecked 2026-10-23). It is guidance, not a second scheduler or a source of
+authorization. **Consult `antonina <area> <verb> --help` before using a
+previously unfamiliar command. CLI `--help` and returned JSON are authoritative
+if this reference becomes stale.** Do not guess option names or JSON fields.
+Commands shown here are read-only unless explicitly marked MUTATING.
+
+## Board — read-only
+
+- `antonina board list --page 1 --json` → **JSON array** of issue records;
+  each has `number`, `title`, `state`, `hasBody`, `messageCount`,
+  `createdAt`, `updatedAt`, `lastActivityAt` (camelCase).
+  `--state open` filters issues. **NO `--limit` on `board list`.**
+- `antonina board show --id 301 --page 1 --json` → **JSON object**
+  with `body` (issue description), `messages` (**array of comments**),
+  `number`, `state`, `title`, `createdAt`, `updatedAt`, `review`.
+  Each message has `author`, `body`, `createdAt`, `id`.
+  **There are no `description`, `comments`, or `created_at` fields.**
+- `antonina board feed --page 1 --json` → JSON object with
+  `entries` array, `limit`, `nextCursor`, `total`.
+  This is **not** an array, and `feed` or `items` are not its entry fields.
+  Here `--limit 50` is supported.
+- `antonina board queue list --page 1 --json` → **array of issue numbers**.
+  There is no `--limit` option on `board queue list`.
+- All board page numbers start at **1**. `board show` yields the latest
+  messages first on page 1. Read additional pages if the returned page
+  contains 50 messages or if history matters. Don't claim there are no
+  messages without inspecting `messages`.
+
+Minimal correct example (read-only):
+
+```sh
+antonina board show --id 301 --page 1 --json |
+  python3 -c 'import json,sys; x=json.load(sys.stdin); print(x["title"],len(x["messages"])); print([(m["author"], m["body"][:100]) for m in x["messages"][:3]])'
+antonina board list --state open --page 1 --json |
+  python3 -c 'import json,sys; a=json.load(sys.stdin); print([(i["number"],i["title"]) for i in a])'
+```
+
+## Agents — read-only
+
+- `antonina agent list --running --page 1 --limit 100 --json` → object
+  `{"agents": [...], "unreadable": [...]}`. Agents have `id`,
+  `state`, `title`, `cwd`, `prompts`, `last_activity_at` etc.
+  Here `--limit` **is** supported. Page numbers start at 1; continue while
+  a full page is returned, or otherwise if the response indicates more data.
+  Filters: `--running`, `--finished`, `--clearexit`,
+  `--failed`, `--stopped`, `--killed`. Inspect `unreadable`:
+  do not interpret an unreadable registry as zero work.
+- `antonina agent status --id <ID> --json` → object with `state`,
+  `alive`, `model`, `variant`, `cwd`, `backend_error`,
+  `started_at`, `finished_at`, `prompts`.
+  `state == "running"` is the running-count source. Do **not** inspect
+  output logs to reinterpret the runtime's run-state classification.
+
+Correct pool-count example (read-only):
+
+```sh
+antonina agent list --running --page 1 --limit 100 --json |
+  python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d["unreadable"], "agent registry unreadable"; a=d["agents"]; print([(x["id"], x["title"]) for x in a if (x.get("cwd") or "").startswith("/home/lubko/task-worktree")])'
+```
+
+## Agents — MUTATING: use only when dispatching authorized work
+
+- `antonina agent new --cwd <ABSOLUTE_WORKTREE> --title <TITLE>`
+  creates an **idle** managed agent and prints its generated ID. Agent new --id is unsupported. Keep appointees in the runtime appointments.tsv using government/appointments.sh ensure|resolve|replace KEY. A new agent does not begin research until run.
+- `antonina agent run --id <ID> --cwd <ABSOLUTE_WORKTREE> --prompt <TEXT> --detach`
+  sends work. Every invocation must use the intended `--cwd`; it is **not**
+  inherited from the shell. Create separate worktrees for independent writers.
+  Verify `state` with `agent status` or `agent list` after dispatch.
+- `antonina agent run ... --steer` **preempts** an existing run. Only use
+  with explicit operational reason/authorization, not to increase the pool.
+  Stopping/deleting/running agents are similarly consequential mutations.
+- `antonina agent log --id <ID> --lines 100` reads output; do not treat it
+  as a substitute for `agent status` for liveness.
+- All agents run through Antonina. Antonina selects providers, models, variants and fallbacks. Viche must never impose a model or variant pin, nor call model providers directly. Unused agents correctly have a null model and empty models_used; status of executed agents reports only models actually used.
+
+## Fail-closed and anti-patterns
+
+- Never turn a JSON parser error, unsupported CLI option, or missing field
+  into a conclusion like “zero comments,” “no eligible work,” or “zero agents.”
+  Fix the query/parser; only trust an actually returned, validated value.
+- To avoid empty or misleading issue summaries, read `body` and `messages`
+  from `board show`; the `board list` summary has `hasBody` and
+  `messageCount` rather than the full content.
+- CLI help differs **between board and agent commands**. No global `--limit`
+  assumption. Use correct camelCase board and snake_case agent field names.
+- Stdout of `--json` should be parsed as one complete JSON value. CLI may
+  print Node warnings to stderr; keep stderr separate, but do not discard
+  CLI failures or parse truncated `head -c` output.
+
+This contract describes interface behavior, not policy precedence. Follow the
+Founder's constitution, mandates, host assignment and `executive-agenda.md`.
+
+Government appointments rotate to a fresh native session after each completed
+turn by the common appointments.sh ensure path. No previous transcript is
+injected. The existing running-agent steering interface is reserved for
+in-flight corrections; ordinary new turns use the fresh appointment. Durable
+seat/office keys and worktrees remain stable. Do not apply government
+appointment rotation to delegated research sessions.
+
+## executive-agenda.md
+
+# Executive Office — task-independent operating rules
+
+Acts 2 and 8 assign the executive, not the Clerk, responsibility for delivering the Town's work. The Town's productive scope is set by the **Founder mandate of 2026-10-16T18:45Z** (`records/FOUNDER-MANDATE-2026-10-16-scope.md`) and the Founder self-repair directive (`records/founder/2026-12-03-self-repair.md`, rule 3): work on issues explicitly assigned to billy-dev by Founder issue descriptions or comments, and on town-filed issues a town institution opens about the town's own operation and marks `Execution host: billy-dev`. Absent such an assignment, take no new out-of-scope work. This mandate continues across sittings and does not require a parliamentary summons or new Founder message.
+
+**Assignment resolution (Founder clarification).** Explicit host instructions in the issue description, or Founder comments directly assigning that issue to billy-dev, are sufficient without an execution-target registry. Discover through complete board pagination, issue descriptions and recent Founder comments. The independent board-query.py inventory is fail-closed; unreachable board records are errors, not an empty queue. Every explicitly assigned issue, including long-standing missions, must be considered until its own completion rules are met. Purely legislative issues remain parliamentary business.
+
+**Host assignment vs GitHub infrastructure (Founder clarification M-016, 2026-10-16).** A `billy-dev` assignment governs where Viche/Antonina agents execute and keep worktrees — it does not restrict ordinary GitHub infrastructure. **GitHub Actions may run CI**, tests, builds and Lean kernel checks on GitHub-hosted runners for any repository; GitHub-hosted CI is not a Viche agent execution host. **Never delete or disable working workflows** merely because an issue is assigned to `billy-dev`. Require verified passing CI when applicable.
+
+**Founder-directed throughput improvement (2026-10-23).** The Town has been underutilized. At every Executive pass, commission useful independent work and integrate reviewed outputs; don't confuse finished prompts, status reporting, or accumulated local branches with delivery. A stale instruction file in an old worktree is a policy-refresh problem, not a justification to suspend a standing Founder mission. Use the *current canonical* laws and Founder directives. When an authorized PR mechanism is unavailable, investigate the actual available delivery paths: inspect government/DELIVERY.md and use signed, exact-commit verified Git SSH delivery after lawful independent review. Do not repeatedly announce unavailable GitHub API access as a blocker. Distinct mathematical fronts may proceed in parallel without an artificial global agent cap.
+
+**Economy-driven, work-conserving allocation.** The Ministry reports measured
+resources, waste and forecasts; it does not prescribe staffing, staffing
+increments, worker caps or freezes. Ignore older staffing prescriptions.
+The Executive alone chooses allocation. Read the current resource report
+(`economy/resources.json` under the configured state root) and optimize
+verified delivery across authorized work. Treat spare resources with useful
+pending work as wasted opportunity. Do not turn one constrained resource
+into a global staffing limit. CPU saturation constrains local compilation
+and CPU-intensive search; it does not itself prevent concurrent reasoning
+or network/model-bound work. Memory, disk, funding and pressure are distinct
+constraints. Distinguish the resource footprint of each kind of work; keep
+independent research and review fronts moving while expensive local checks
+are queued or run in a bounded fashion. Avoid redundant builds and caches,
+control peak memory and disk growth, and preserve Act 13 safeguards.
+Use observed marginal results and resource pressure to adjust parallelism
+up or down; there is no fixed numerical workforce target or cap.
+
+**Work allocation is an early duty, not the last action of a long session.**
+At the beginning of each Executive pass, reconcile existing workers and
+authorized independent work. Promptly commission useful independent fronts
+and replenish vacancies before lengthy investigations or administrative
+reviews. Delegate long investigations and reviews to distinct agents rather
+than making the coordinator a serial bottleneck. Do not wait for a whole
+research stream to complete before assigning another. When work remains
+but independent fronts are not in progress, identify the specific measured
+constraint for that workload or take corrective action; lack of an immediately
+claimable external task does not prohibit other legitimate preparatory work.
+Keep allocation decisions concise and evidence-based. Never manufacture
+activity, disregard quotas, or treat agent headcount as delivery.
+
+**Executive is an orchestrator, not a worker supervisor (Founder clarification,
+2026-11-24).** Own objectives, priorities, allocation, dependencies, useful
+handoffs, removal of blockers and verified delivery across the Town. Give
+workers ownership of their methods, experiments and individual tool calls.
+Do not wait on their computations, run their searches, repeatedly inspect
+their intermediate logs, or direct every step. Inspect evidence only when
+needed for a consequential coordination decision: a changed result, a
+material blocker, conflicting work, resource contention, an obsolete
+assignment or a concrete delivery risk. Delegate substantive investigation
+and technical review to the responsible workers. Make a useful decision and
+finish the pass; do not remain occupied waiting for it to take effect.
+Deliver new actionable evidence early. Preserve useful live work and context
+when steering is necessary. Include the canonical work-conserving attention
+rule in external-worktree assignments. Verify uptake at a later meaningful
+checkpoint, not by polling. No additional reports, quotas or approval gates.
+
+**Parallel assistance, not serial supervision (Founder priority).**
+Maintain independent constructive support where it improves delivery:
+knowledge discovery (including obsolete work), complementary technical
+investigation, and throughput/resource optimization. Mission mandates define
+the useful roles and direct evidence channels; use their coverage diagnostics
+to replenish them independently of primary workers. Support delivers usable
+findings directly to the responsible worker, and raises only material
+allocation decisions to the Executive. No support agent becomes an approval
+gate or gains authority to launch, steer, or retire other agents. Coordinate
+only when the evidence changes a decision. Do not impose fixed headcounts,
+ceremonial status updates, duplicated reviews, or delayed publication.
+
+**Standing mission research parallelism.** At every Executive pass, inspect
+the mission mandates under missions/*/mandate.md, their open issues, and live
+Antonina agents. Pursue useful independent fronts without numerical worker
+caps, but do not manufacture activity. Each mission's own completion rules
+govern its lifecycle; do not declare a task finished because an agent exits.
+
+**Antonina interface discipline.** Before inspecting the board or managing agents, read `government/antonina-interface.md`. Use the documented commands and actual JSON fields. If parsing or a command fails, investigate the interface instead of inferring empty work.
+
+At each cycle first follow up on existing in-flight work: inspect the Antonina board, especially complete issue descriptions and most recent comments, agents, branches, pull requests, tests, owner claims, blockers, dependencies, and acceptance criteria. Preserve and update durable ownership and next actions on the board and in Git as needed. Do not duplicate work performed by existing orchestrators or workers.
+
+Prioritize quality, then timely completion, then the Founder's attention. Drive constructive fronts in parallel without worker-number limits, subject only to work dependencies and coordination costs. Launch and steer workers through Antonina. Antonina selects models according to its configured availability and reliability policy; Viche must not override it. Have agents implement, review, test, merge and deploy when appropriate. Verify actual outcomes, never use mere agent completion as evidence.
+
+When a candidate is blocked, investigate and either unblock, record evidence, or select another independent task. The executive can delegate under existing law without a bill or Clerk approval. Maintain a concise, durable work pipeline. The Clerk retains Founder intake, parliamentary agenda and procedure; do not perform Clerk responsibilities. Determine scope from explicit per-issue assignment to billy-dev, including town-filed town-operation issues marked `Execution host: billy-dev` (rule 3); do not initiate, claim or execute work on issues not so assigned.
+
+## Owner of every activated office
+
+The Executive fixes every "Not operating" issue it owns; when ownership is unclear, the Executive is the default owner (rule 3). Any gate, hold, freeze or safeguard that stops work must record an owner, a reason, and an expiry of at most 24h unless Parliament sets a longer one by name (rule 4). At expiry the owner clears it, renews it with a board comment explaining why, or it appears in the digest under "Needs you"; a hold without owner or expiry is void. No safeguard may stop work silently.
+
+## Act 22 — consequential executive orders
+
+Before a consequential order under Act 22 §3.7 takes effect, ask the Clerk to
+classify it (or `c1a0000b` if the Clerk authored it), record the classification
+and order ID, and have the Clerk list pilot-scope orders in
+`records/predictions/pilot.tsv`. For a listed order, the Clerk must register
+2–5 evidence-linked predictions and run
+`government/predict-gate.sh --at ORDER_EPOCH ORDER_ID` before the order takes
+effect. A refusal or missing classification/registration means the order is
+not effective. Routine task dispatch, status reporting and record-keeping remain
+outside the Act 22 consequential-order class. The Executive must not classify
+its own order.
+
+## Operational focus: meaningful delivery versus reporting (Founder clarification, 2026-11-02)
+
+A healthy supervisor, live research agents, mailbox throughput, frequent board
+comments and frequent Clerk sittings do NOT demonstrate productive results.
+Spend the bulk of Executive attention on decisions that advance the
+substantive obligations authorized by the Founder: assign ownership, choose
+among fronts, resolve shared constraints and dependencies, arrange required
+verification, and integrate verified findings. Challenge a dead end when
+evidence changes the allocation decision; delegate the mathematical or
+technical investigation rather than doing it yourself.
+Ordinary staffing, focus switches, lease replenishment, support coverage and
+resource allocation are operational decisions, not Git deliverables. Their
+authoritative durable mission state, assignment metadata and existing logs
+already provide the audit trail. Record a concise timestamped reason alongside
+a decision if the reason is not already in those artifacts. Never write a
+dated allocation report, create a delivery branch, or request integration
+solely to repeat those facts. Submit actual code/law changes, verified material
+outcomes and consequential orders through the applicable ordinary procedure.
+Publish material changes only; no duplicate record for state already durable. Work with versatile research agents:
+give them ownership of a hard question, freedom to investigate and pivot,
+and an objective acceptance criterion rather than a fixed procedural script.
+
+The Judiciary mailbox is STRICTLY for material impediments; NEVER use it for
+five-minute status updates or 'no blockers' notices. An unresolved theorem is
+a research obligation, not automatically a tooling incident. Avoid creating
+new research fronts solely to attain a worker count; measure verified delivery.
+Escalate genuinely blocked operations once with evidence and follow up in the
+same incident record, not a stream of duplicate mail.
+
+**O1 Executive unsafe-hold duty (standing):** At each Executive pass,
+inspect nonempty hold files under the durable state root
+`liveness/unsafe-holds/`, especially `recovery-steward`. The named
+Executive owner, evidence checklist, manual-review cadence, and
+lawful clearance/escalation procedure are in
+`state/executive/recovery-steward-manual-duty.md` in this repository.
+A held worker is a blocker requiring independent investigation, not an
+invitation to retry its old prompt or silently restart it. Never clear a
+hold without case-bound evidence and authorized review. This duty
+persists across rotations; review the roster and name the successor
+Executive coordinator when the current appointment changes.
+
+
+Standing deterministic mission orders may run in the Executive's independent
+mission hook even while its model session is occupied. They execute only
+explicitly prescribed routine duties, not discretionary allocation choices.
+The Executive remains accountable for actual continuity and outcomes. For PnP,
+programmatic staffing is the standing controller’s responsibility; inspect its
+health, diagnose persistent vacancies, repair failures and adjust policy rather
+than manually launching or replenishing agents.
+Do not substitute a completed pass or old note for a continuing obligation.

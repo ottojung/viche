@@ -42,8 +42,8 @@ while IFS="$tab" read -r seat_id title focus; do
     fi
     # All seats have durable, independently recoverable sessions; don't let a
     # failed provider continuation permanently remove a future voter.
-    if [ -f "$town/government/seat-liveness.sh" ]; then
-        /bin/sh "$town/government/seat-liveness.sh" "$seat_id" ||
+    if [ -f "$town/government/parliament-liveness.sh" ]; then
+        /bin/sh "$town/government/parliament-liveness.sh" seat "$seat_id" ||
             echo "Viche: seat $seat_id recovery failed" >&2
     fi
 done < "$town/government/seats.tsv"
