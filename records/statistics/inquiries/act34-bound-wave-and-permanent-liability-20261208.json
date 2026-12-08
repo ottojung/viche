@@ -1,122 +1,149 @@
 {
-  "decision_use": "Gives Economy, Executive and Judiciary a frozen primary-source split of the 45-day ledger: (a) the current four-office wave is cleanly bound (four real session_v2 ids, dispatch_attempted\u2192activated, no held event), so today's dispatches do not rest on the 2026-12-07 unbound-hold defect and their ceiling charges will true down only on a normal measured close; (b) 101,880,927 tokens of already-closed pessimistic/capped settlement are permanent, of which the 2026-12-07 four are 45,280,412 pinned at the ceiling although their real meter rows total only 5,251,018 \u2014 at least 40,029,394 tokens unsupported by the meter; and (c) aggregate.json is exactly the documented conservative accounting (closed usage + 45,280,412 active ceiling), not corruption and not a measured-spend figure. This is a substrate/accounting measurement only: not a renewal, efficacy, legal-authorization or repair-verification verdict.",
+  "decision_use": "Gives Economy, Executive and Judiciary a frozen primary-source split of the 45-day ledger: (a) the current four-office wave is cleanly bound (four real session_v2 ids, dispatch_attempted→activated, no held event), so today's dispatches do not rest on the 2026-12-07 unbound-hold defect and their ceiling charges will true down only on a normal measured close; (b) 101,880,927 tokens of already-closed pessimistic/capped settlement are permanent, of which the 2026-12-07 four are 45,280,412 pinned at the ceiling although their real meter rows total only 5,251,018 — at least 40,029,394 tokens unsupported by the meter; and (c) aggregate.json is exactly the documented conservative accounting (closed usage + 45,280,412 active ceiling), not corruption and not a measured-spend figure. This is a substrate/accounting measurement only: not a renewal, efficacy, legal-authorization or repair-verification verdict.",
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/CAPTURE_TIME.txt",
-      "sha256": "f2af86229b66d8368c2839762c8c8641b70ac0808c4319c34e3ca8df2545012c"
+      "sha256": "f2af86229b66d8368c2839762c8c8641b70ac0808c4319c34e3ca8df2545012c",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/CAPTURE_UNIX.txt",
-      "sha256": "475afca2778d238b10dcd17f95c39551769dadd92c1d271ea578caa8f89d7b94"
+      "sha256": "475afca2778d238b10dcd17f95c39551769dadd92c1d271ea578caa8f89d7b94",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/CANONICAL_HEAD.txt",
-      "sha256": "a60f3f0935b79ae029218fab2dc6fe216edf4509b82e3e28969a14b09657df30"
+      "sha256": "a60f3f0935b79ae029218fab2dc6fe216edf4509b82e3e28969a14b09657df30",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/AGGREGATE.json",
-      "sha256": "b3f4e5c7929a6f9347639e5c0c97f844050bbda9f4c6fc3dd3c7225ce7c66778"
+      "sha256": "b3f4e5c7929a6f9347639e5c0c97f844050bbda9f4c6fc3dd3c7225ce7c66778",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/RECOMPUTED_AGGREGATE.json",
-      "sha256": "b3f4e5c7929a6f9347639e5c0c97f844050bbda9f4c6fc3dd3c7225ce7c66778"
+      "sha256": "b3f4e5c7929a6f9347639e5c0c97f844050bbda9f4c6fc3dd3c7225ce7c66778",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/SESSIONS.json",
-      "sha256": "246a3baaea9241d94bbe34fde70b1cbc457b0fea35ef4d12859199fb87eb1915"
+      "sha256": "246a3baaea9241d94bbe34fde70b1cbc457b0fea35ef4d12859199fb87eb1915",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PROVENANCE.md",
-      "sha256": "35df995a1b87ec5190c67582c9de505e4b8f8f3a6a06bb709c9f6bc8d8b169ae"
+      "sha256": "35df995a1b87ec5190c67582c9de505e4b8f8f3a6a06bb709c9f6bc8d8b169ae",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/measure.py",
-      "sha256": "ae9733ed13c4b121723b6ad48593d981adbc73aa852e0bc4d6219c487d7eb579"
+      "sha256": "ae9733ed13c4b121723b6ad48593d981adbc73aa852e0bc4d6219c487d7eb579",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/MEASUREMENT.json",
-      "sha256": "315dfa9de536dfbfd06c5af7f087ca8d87f0b652c62e966ab4bbd474504843c9"
+      "sha256": "315dfa9de536dfbfd06c5af7f087ca8d87f0b652c62e966ab4bbd474504843c9",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/ACTIVE_RESERVATIONS/r1796691281-jEuuWQN6.json",
-      "sha256": "f583db938847fb64555fbf1712c55bf7e7aff5ba7c899645428e1618b7c3fea6"
+      "sha256": "f583db938847fb64555fbf1712c55bf7e7aff5ba7c899645428e1618b7c3fea6",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/ACTIVE_RESERVATIONS/r1796691288-Iu4WyGGz.json",
-      "sha256": "942547c559bb5133b08409c3db5c68aaaa4dd924ea777a9cf1761288c4c0456f"
+      "sha256": "942547c559bb5133b08409c3db5c68aaaa4dd924ea777a9cf1761288c4c0456f",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/ACTIVE_RESERVATIONS/r1796691296-7g78vzwG.json",
-      "sha256": "f7c8d0046b025adbdd2728540e7962466d6af25e2e18e690bd1ef9bf5de2c862"
+      "sha256": "f7c8d0046b025adbdd2728540e7962466d6af25e2e18e690bd1ef9bf5de2c862",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/ACTIVE_RESERVATIONS/r1796691311-aawNmBhD.json",
-      "sha256": "97fa5e79e4571cbf1c51e8960413e8e835ad7a2005d1ae30dd039bd55277168a"
+      "sha256": "97fa5e79e4571cbf1c51e8960413e8e835ad7a2005d1ae30dd039bd55277168a",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1795595445-NZIjZE34.json",
-      "sha256": "91bbcad2d5a16f378b86cc41305965d73cc2446915024b0a5cc1a55ac8e57fb8"
+      "sha256": "91bbcad2d5a16f378b86cc41305965d73cc2446915024b0a5cc1a55ac8e57fb8",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1795627844-h4STKKF6.json",
-      "sha256": "4d92050e4acc967b10720141690a1c22d2acd3537ed61f2f5fd52205749c9472"
+      "sha256": "4d92050e4acc967b10720141690a1c22d2acd3537ed61f2f5fd52205749c9472",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1795863890-jr2Gc7lP.json",
-      "sha256": "47d9a6a4ca25b945b2220b6a4d3265dd4383346bf784439680d51268341eff57"
+      "sha256": "47d9a6a4ca25b945b2220b6a4d3265dd4383346bf784439680d51268341eff57",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1795866399-zAn2ydlU.json",
-      "sha256": "eb49189d48a1c4ed19396c9c7c79ce52b4c10c17e5adf0382e811439bd271a62"
+      "sha256": "eb49189d48a1c4ed19396c9c7c79ce52b4c10c17e5adf0382e811439bd271a62",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796343883-UxPkitKv.json",
-      "sha256": "1f47a0a94e36b5f66ee37e699709c181d5d6c92e4ddce0dab34fcf8c5fbda25d"
+      "sha256": "1f47a0a94e36b5f66ee37e699709c181d5d6c92e4ddce0dab34fcf8c5fbda25d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796343897-ZONeKO1T.json",
-      "sha256": "8f619f964c1ba3c4c0dabdecd60df924b7af0d9b85b21339f99838f1cc4a9e49"
+      "sha256": "8f619f964c1ba3c4c0dabdecd60df924b7af0d9b85b21339f99838f1cc4a9e49",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796343933-gtq0VaqP.json",
-      "sha256": "426ca84f80126255154352bf337e26bcd71d22e4fc229ea134d43a33720b0101"
+      "sha256": "426ca84f80126255154352bf337e26bcd71d22e4fc229ea134d43a33720b0101",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796343949-vhc9J4wx.json",
-      "sha256": "4283a750de9873bfdfb52fbabde03428f9c4c20bbadea358afb67ea68b8b78f5"
+      "sha256": "4283a750de9873bfdfb52fbabde03428f9c4c20bbadea358afb67ea68b8b78f5",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796344296-iQXqHxuZ.json",
-      "sha256": "fa8712214f197dd4e6d3dd8fc9d5025490a431532bc438645c364cd74905db3a"
+      "sha256": "fa8712214f197dd4e6d3dd8fc9d5025490a431532bc438645c364cd74905db3a",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796344902-2GUCOUxI.json",
-      "sha256": "8e335acf546ab38eefdfbffd21e2f187bc9703c8c32f8bdfbe5be80496bd51c1"
+      "sha256": "8e335acf546ab38eefdfbffd21e2f187bc9703c8c32f8bdfbe5be80496bd51c1",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796612051-75uWV5dT.json",
-      "sha256": "86dbbfd8e895075bc0c8b7d33dbbfbaa6a20683dac8308de6bb99e2193ab4033"
+      "sha256": "86dbbfd8e895075bc0c8b7d33dbbfbaa6a20683dac8308de6bb99e2193ab4033",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796612064-A0rw49mJ.json",
-      "sha256": "984d496b6e094ecb67235a5b6f0a8f84e69235a6890ec8c90b10a395e766bb29"
+      "sha256": "984d496b6e094ecb67235a5b6f0a8f84e69235a6890ec8c90b10a395e766bb29",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796615737-bQAntbP4.json",
-      "sha256": "9b2318971164f59fc32aa066e348d6866e4043ede473d0da86671de4a446c607"
+      "sha256": "9b2318971164f59fc32aa066e348d6866e4043ede473d0da86671de4a446c607",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-bound-wave-and-permanent-liability-20261208/PERMANENT_RESERVATIONS/r1796615742-9CPuY2Sa.json",
-      "sha256": "8d4879704b3477cf74cc05095ec7936ee99779733c672423156d6348df73794f"
+      "sha256": "8d4879704b3477cf74cc05095ec7936ee99779733c672423156d6348df73794f",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     }
   ],
   "id": "act34-bound-wave-and-permanent-liability-20261208",
   "limitations": "One instant. If any of the four active rows is held and then operator-resolved at the ceiling, its temporary charge becomes permanent liability and this classification changes. If a normal close trues one down, its share of the temporary component disappears as predicted. The statistics active row is this Bureau's own appointment (self-referential); the other three offices are external. The Census does not adjudicate whether the operator settlements were lawful or justified, only their ledger accounting effect.",
-  "method": "Read-only snapshot at 2026-12-08T00:58:03Z. Active reservations are matched to sessions by the unique agent id in the session title (antonina-<agent-id>-<word>) with a \u00b1120s creation control. The aggregate is independently recomputed with the canonical read-only tool `knowledge-budget-tool.py aggregate <reservations> 3888000 <unix>` and compared byte-for-byte. The documented per-state charge rule (closed\u2192usage, held\u2192charge, active\u2192caps) is tested as an identity against the frozen aggregate. The permanent-liability census selects every closed reservation whose usage.source is unmetered_pessimistic_charge or operator_capped_correction_from_whole_host_upper_bound_overrun. A hermetic measure.py reads only the frozen files and runs 77 assertions; no live agent, model, provider or billing access.",
+  "method": "Read-only snapshot at 2026-12-08T00:58:03Z. Active reservations are matched to sessions by the unique agent id in the session title (antonina-<agent-id>-<word>) with a ±120s creation control. The aggregate is independently recomputed with the canonical read-only tool `knowledge-budget-tool.py aggregate <reservations> 3888000 <unix>` and compared byte-for-byte. The documented per-state charge rule (closed→usage, held→charge, active→caps) is tested as an identity against the frozen aggregate. The permanent-liability census selects every closed reservation whose usage.source is unmetered_pessimistic_charge or operator_capped_correction_from_whole_host_upper_bound_overrun. A hermetic measure.py reads only the frozen files and runs 77 assertions; no live agent, model, provider or billing access.",
   "missingness": "The four active sessions were still running at capture, so their meter counters are a lower bound on final usage and will grow before a normal close; their ceiling charges are therefore an upper bound at capture. No provider or billing statement was read, so session_v2 is an internal authoritative meter, not externally reconciled. For two older pessimistic rows (2026-11-25 foresight, 2026-11-28 spying) no nonzero meter row exists, so their overstatement cannot be bounded from the meter. Only rows present on the ledger at capture were measured; settled rows removed from the directory are not visible.",
   "negative_controls": "(1) The four active rows have distinct sessions with different meter values yet identical 11,320,103 ceiling charges, so the active charge is a ceiling independent of usage. (2) The independently recomputed aggregate is byte-identical to the deployed aggregate.json, so a stale or divergent aggregate would be detected. (3) Every resolved pessimistic charge equals its own caps.tokens_total exactly, so it is a ceiling, not a measured value mislabeled. (4) Every non-retained active/held row's meter is strictly below its ceiling, so the temporary/permanent split does not depend on cache accounting. (5) The 5 liability_retained rows are those whose closure the code explicitly keeps counted past the accounting window, matching the 'permanent' classification.",
   "population": "The four reservations created 2026-12-08T00:54:41-00:55:11Z (one per office) and their session_v2 rows; the full 173-row counted aggregate; and the 14 closed operator pessimistic/capped reservations on the ledger (9 nonzero, 5 liability_retained) with the session_v2 rows for their agent ids.",
-  "question": "At the 2026-12-08T00:54-00:55Z four-office wave \u2014 the first admission after the Executive's 2026-12-07/08 office-repair, turn-timeout and lock-wait deliveries \u2014 did all four offices bind a real native session and become active without a hold (unlike the 2026-12-07 null-session held wave), and on the same Act 32 ledger how much committed liability is temporary active-ceiling charge that will true down on a normal measured close versus permanent operator-settled pessimistic liability already pinned at the per-run ceiling?",
+  "question": "At the 2026-12-08T00:54-00:55Z four-office wave — the first admission after the Executive's 2026-12-07/08 office-repair, turn-timeout and lock-wait deliveries — did all four offices bind a real native session and become active without a hold (unlike the 2026-12-07 null-session held wave), and on the same Act 32 ledger how much committed liability is temporary active-ceiling charge that will true down on a normal measured close versus permanent operator-settled pessimistic liability already pinned at the per-run ceiling?",
   "result": {
     "active_wave": {
       "all_bound": true,

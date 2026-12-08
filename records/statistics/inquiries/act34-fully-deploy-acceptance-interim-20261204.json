@@ -15,119 +15,148 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/CAPTURE_TIME.txt",
-      "sha256": "e035630184e9e212d015949afb343eb0b0ecebd988a1226a2e54dc2f5df100c2"
+      "sha256": "e035630184e9e212d015949afb343eb0b0ecebd988a1226a2e54dc2f5df100c2",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/CAPTURE_UNIX.txt",
-      "sha256": "59b9956104303888e8a0ba4328a0c37a8917aeab5e19b0bde672e27281e77b38"
+      "sha256": "59b9956104303888e8a0ba4328a0c37a8917aeab5e19b0bde672e27281e77b38",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/PROVENANCE.md",
-      "sha256": "778a643b66f6d87266d47e9672c22add41340616c61343d61e21fefe653c0cb4"
+      "sha256": "778a643b66f6d87266d47e9672c22add41340616c61343d61e21fefe653c0cb4",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-list.json",
-      "sha256": "8fbaf69a239f0d123ee4f414e6dc49580e023f21e963785ab5ebbbcb81fe6398"
+      "sha256": "8fbaf69a239f0d123ee4f414e6dc49580e023f21e963785ab5ebbbcb81fe6398",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-foresight.json",
-      "sha256": "ed00d67f535de0492915592d80d90cafa37f4f479e415c1de4d21d34e116d592"
+      "sha256": "ed00d67f535de0492915592d80d90cafa37f4f479e415c1de4d21d34e116d592",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-negative-control.json",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-spying.json",
-      "sha256": "34acf5ece41f8657294393a9fe0f01790002d42ed135c2693a6bef5cfbe19229"
+      "sha256": "34acf5ece41f8657294393a9fe0f01790002d42ed135c2693a6bef5cfbe19229",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-statistics.json",
-      "sha256": "eaf26db67d517798e8b992762a39abf47cc711c447709a1f45853b76467a8bde"
+      "sha256": "eaf26db67d517798e8b992762a39abf47cc711c447709a1f45853b76467a8bde",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/agent-status-strategy.json",
-      "sha256": "1ee00ea974c0f74aae480c51fc8c11677bc91a6f80a442c949e11fbe89f1cb7f"
+      "sha256": "1ee00ea974c0f74aae480c51fc8c11677bc91a6f80a442c949e11fbe89f1cb7f",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/board-issue.json",
-      "sha256": "46cd611e170b67d358cb7c738efdcbc2a0dd52d7df89754c7e9c55763b38ac2f"
+      "sha256": "46cd611e170b67d358cb7c738efdcbc2a0dd52d7df89754c7e9c55763b38ac2f",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-commits-since-directive.txt",
-      "sha256": "fa628fb7fa9236e937e3102c5e2574cbde9ef89d141b94ab1329df5e004fef8b"
+      "sha256": "fa628fb7fa9236e937e3102c5e2574cbde9ef89d141b94ab1329df5e004fef8b",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-head.txt",
-      "sha256": "af96682398934c9c0e71a71c894fdf79a342a034f62f38fa44578f126773264f"
+      "sha256": "af96682398934c9c0e71a71c894fdf79a342a034f62f38fa44578f126773264f",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/canonical-knowledge-activation-verify.sh",
-      "sha256": "b2182906b90b4a1f3df5aede5688f2b6310dcb6f797c4e860493a4065c373417"
+      "sha256": "b2182906b90b4a1f3df5aede5688f2b6310dcb6f797c4e860493a4065c373417",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/executive-branch-head.txt",
-      "sha256": "2e442c7e578454b174ac8da1e6881c96224a32bbb9f6e0168676e7dbb23508f3"
+      "sha256": "2e442c7e578454b174ac8da1e6881c96224a32bbb9f6e0168676e7dbb23508f3",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-foresight.txt",
-      "sha256": "e3290bb680c9c815024e631a8850b589995c9803fd451418a946e16f8bc2416d"
+      "sha256": "e3290bb680c9c815024e631a8850b589995c9803fd451418a946e16f8bc2416d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-negative-control.txt",
-      "sha256": "91d957f8f2748a950526d4d21e0d5cd3bf5518e6c60b1beb470a13be1f978b1d"
+      "sha256": "91d957f8f2748a950526d4d21e0d5cd3bf5518e6c60b1beb470a13be1f978b1d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-spying.txt",
-      "sha256": "c98f62a06465ae54c83c51ddf7622b3608698a46d9016306d29366dc8e887ec8"
+      "sha256": "c98f62a06465ae54c83c51ddf7622b3608698a46d9016306d29366dc8e887ec8",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-statistics.txt",
-      "sha256": "f66ea1b44a3479f6b605d4f711ee0bd3a93b25cfc561dc05fdd12bb5a32e85fd"
+      "sha256": "f66ea1b44a3479f6b605d4f711ee0bd3a93b25cfc561dc05fdd12bb5a32e85fd",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/gate-strategy.txt",
-      "sha256": "cd7ad55048cb6aec87be3c348c2e295448900a4bdc3aba49281656f464f8bf69"
+      "sha256": "cd7ad55048cb6aec87be3c348c2e295448900a4bdc3aba49281656f464f8bf69",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/integrator-all-offices.txt",
-      "sha256": "29397cb7e517a2a001e68a47cb1b234b2e49d3f27072c205b29e79a7ce662e1d"
+      "sha256": "29397cb7e517a2a001e68a47cb1b234b2e49d3f27072c205b29e79a7ce662e1d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/integrator-executive.txt",
-      "sha256": "291cf6652595a8d3c193f3175bcb2387ecbef9a82ea07744940e3cfba4311d4b"
+      "sha256": "291cf6652595a8d3c193f3175bcb2387ecbef9a82ea07744940e3cfba4311d4b",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/measure.py",
-      "sha256": "312f49d8f38240dc5a6f5f48ff4da0d2a414d1f75046bbfbf0f1bd391b6fbd51"
+      "sha256": "312f49d8f38240dc5a6f5f48ff4da0d2a414d1f75046bbfbf0f1bd391b6fbd51",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/measurement.json",
-      "sha256": "2b91b1bab71e0b1cd5392a7d90718b48c65250a1f9e27a0a1699d36c415f7523"
+      "sha256": "2b91b1bab71e0b1cd5392a7d90718b48c65250a1f9e27a0a1699d36c415f7523",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/office-branch-commits.txt",
-      "sha256": "95db573bd1fd657ff5982e314fb24cdc21d515fc08617dd6cbbf2a561f7ac624"
+      "sha256": "95db573bd1fd657ff5982e314fb24cdc21d515fc08617dd6cbbf2a561f7ac624",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/proposed-diff.txt",
-      "sha256": "04de5915bee5d756d90f5c06eec1b8e8d777a093de78890ff0b030943a557712"
+      "sha256": "04de5915bee5d756d90f5c06eec1b8e8d777a093de78890ff0b030943a557712",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/proposed-knowledge-activation-verify.sh",
-      "sha256": "c22c5fbc4fc6cc4d7dad6a45ba8c01868465e2e01f5c51e9e506546df65bcd7a"
+      "sha256": "c22c5fbc4fc6cc4d7dad6a45ba8c01868465e2e01f5c51e9e506546df65bcd7a",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/reservation-r1795595445-current.json",
-      "sha256": "a6a5b5cc59ac5174d8fc5a71cf08d614e075f5f1413a56375a73eb261f2cb083"
+      "sha256": "a6a5b5cc59ac5174d8fc5a71cf08d614e075f5f1413a56375a73eb261f2cb083",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/reservation-r1795595445-preserved.json",
-      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-fully-deploy-acceptance-interim-20261204/strategy-commit-contains.txt",
-      "sha256": "bdbfb13d7c4f66ac5b030df4439c0e92f87057b8797d758ded0add7d76a78882"
+      "sha256": "bdbfb13d7c4f66ac5b030df4439c0e92f87057b8797d758ded0add7d76a78882",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     }
   ],
   "result": {

@@ -15,51 +15,63 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CAPTURE_TIME.txt",
-      "sha256": "d2de44b706ad1c6d8436e0b7c8cc8e44ea4c8c2841bbdc0801b5ef372ceb3b8b"
+      "sha256": "d2de44b706ad1c6d8436e0b7c8cc8e44ea4c8c2841bbdc0801b5ef372ceb3b8b",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CAPTURE_UNIX.txt",
-      "sha256": "930b928fdd4218309f514da720a5e57968d6dac006df4eb23d7ddc285ebce7e1"
+      "sha256": "930b928fdd4218309f514da720a5e57968d6dac006df4eb23d7ddc285ebce7e1",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/PROVENANCE.md",
-      "sha256": "751dcbf2c6876a623707650e4d5a257137d331b7fd041b3845eca09d80cc4bee"
+      "sha256": "751dcbf2c6876a623707650e4d5a257137d331b7fd041b3845eca09d80cc4bee",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGGREGATE.json",
-      "sha256": "d221a3098c140b52bf2277d264b5c58dcb3f724dd4106057b8083785f6fff692"
+      "sha256": "d221a3098c140b52bf2277d264b5c58dcb3f724dd4106057b8083785f6fff692",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS-SUMMARY.json",
-      "sha256": "49f899088474808c8d882603b27eeac36a41538757bd876a1c0b984319507df8"
+      "sha256": "49f899088474808c8d882603b27eeac36a41538757bd876a1c0b984319507df8",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/CANONICAL-HEAD.txt",
-      "sha256": "b33294cdff94c125e42c432d8a2bb674c346758a0cd8bbb68f2b500cf82a429a"
+      "sha256": "b33294cdff94c125e42c432d8a2bb674c346758a0cd8bbb68f2b500cf82a429a",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/measure.py",
-      "sha256": "1d72f49f686f19276be70afcc70c8303cf38ecdaafbde60a13641583914e9a9d"
+      "sha256": "1d72f49f686f19276be70afcc70c8303cf38ecdaafbde60a13641583914e9a9d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/MEASUREMENT.json",
-      "sha256": "bdf9a2a20675cc165eb681e9e7c473aed932c55165de2f7d848f5045d9bc9fcf"
+      "sha256": "bdf9a2a20675cc165eb681e9e7c473aed932c55165de2f7d848f5045d9bc9fcf",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-statistics.json",
-      "sha256": "23357b97dfa2223268198cfaf0216f519d0b4f9248e53f5fdf83ae567c2fc79b"
+      "sha256": "23357b97dfa2223268198cfaf0216f519d0b4f9248e53f5fdf83ae567c2fc79b",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-foresight.json",
-      "sha256": "75f4ba9104dbb18d510c1054502499438dbdcb42c94039660db0772459a8dc77"
+      "sha256": "75f4ba9104dbb18d510c1054502499438dbdcb42c94039660db0772459a8dc77",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-strategy.json",
-      "sha256": "670292ace8e58e5277b5b633879d9048c5481eb347e95118f9771bcf97b4ab28"
+      "sha256": "670292ace8e58e5277b5b633879d9048c5481eb347e95118f9771bcf97b4ab28",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGENT-STATUS-spying.json",
-      "sha256": "508e94b25937dce1700f334ce65395c3b84bc5338e3be3509f55a4a7960902b0"
+      "sha256": "508e94b25937dce1700f334ce65395c3b84bc5338e3be3509f55a4a7960902b0",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796344902-2GUCOUxI.json",
@@ -78,11 +90,13 @@
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS.tsv",
-      "sha256": "76755f066f7b6d2bfd226f1589efa2876768e0a047cfcb94c37ecb907c553706"
+      "sha256": "76755f066f7b6d2bfd226f1589efa2876768e0a047cfcb94c37ecb907c553706",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/FROZEN-LOGS.json",
-      "sha256": "2ef9126de5571eb1cf91a3a1a034bcd52b0b42bbf76bc0483b59ccfc75ac80c7"
+      "sha256": "2ef9126de5571eb1cf91a3a1a034bcd52b0b42bbf76bc0483b59ccfc75ac80c7",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     }
   ],
   "result": {

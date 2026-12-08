@@ -1,8 +1,0 @@
-=== YOUR DELIVERIES (integration queue, Act 31) ===
-- delivery/pnp-receipt-provenance-rebase-20261201 (f77143f23b74): CONFLICT: conflicts with main in missions/pnp/lbcert/autosolve.py. Merge main into your branch and propose again
-- delivery/proceed-answers-20261203 (c1f1cc64efa1): approved; landing (waiting: edited canonical file would be overwritten: records/proceed/P-1795551157-fe36.txt)
-- delivery/proceed-answers-clean-20261203 (1c771f8d5395): approved; landing (waiting: canonical checkout is at 667ac3f5cf76, not main b4390defc33e)
-- delivery/proceed-audit-p1795551157-fe36-20261203 (5fedbe4b4d8b): approved; landing (waiting: edited canonical file would be overwritten: records/proceed/P-1795551157-fe36.txt)
-- delivery/issue4-preserving-overlap-p3 (a7915d6d186b): landed on main as 064f40c6b300b9f7e33babdc71787e246fc1110b
-- delivery/act34-gate-disable-20261203 (caacd3053db2): under independent review by agent QX0ncBQcFS4Q5do7j4D82C-tiny
-=== END YOUR DELIVERIES ===

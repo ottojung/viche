@@ -15,51 +15,63 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CAPTURE_TIME.txt",
-      "sha256": "908e20748be39ea7408bbcec140eef50a2bffc0eed92cbadfebbc2e7d8aeb18d"
+      "sha256": "908e20748be39ea7408bbcec140eef50a2bffc0eed92cbadfebbc2e7d8aeb18d",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CAPTURE_UNIX.txt",
-      "sha256": "10398ac968903f59e52924067d985f886214f4f9495f938de3faef3c5e4ea87b"
+      "sha256": "10398ac968903f59e52924067d985f886214f4f9495f938de3faef3c5e4ea87b",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/CANONICAL-HEAD.txt",
-      "sha256": "25abc0d4ee0079e537a13a0d39adc2ff6c9fcf3214a986833c74eac61f2e4620"
+      "sha256": "25abc0d4ee0079e537a13a0d39adc2ff6c9fcf3214a986833c74eac61f2e4620",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/PROVENANCE.md",
-      "sha256": "92bf60bf7d93dc0d2d040af4504fb47cb0e2928a73c676e45336a5f6d4794bd7"
+      "sha256": "92bf60bf7d93dc0d2d040af4504fb47cb0e2928a73c676e45336a5f6d4794bd7",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/AGGREGATE.json",
-      "sha256": "0aa305502170bb22b67a6544face1c17e840630df5f3d6658fe814f611011662"
+      "sha256": "0aa305502170bb22b67a6544face1c17e840630df5f3d6658fe814f611011662",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/SESSIONS.json",
-      "sha256": "9a6d9ddc1877d2cefd09d38eb5b38ea679201078796007d2395f410ba6931931"
+      "sha256": "9a6d9ddc1877d2cefd09d38eb5b38ea679201078796007d2395f410ba6931931",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/measure.py",
-      "sha256": "e2794250053fae0dae4e5a97c78fcc8473efe11bf5ac62258bcadd2213715f40"
+      "sha256": "e2794250053fae0dae4e5a97c78fcc8473efe11bf5ac62258bcadd2213715f40",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/MEASUREMENT.json",
-      "sha256": "fbde01907f812288b596f626ea8437387dace821abd46557161a6f332ee4c069"
+      "sha256": "fbde01907f812288b596f626ea8437387dace821abd46557161a6f332ee4c069",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796612051-75uWV5dT.json",
-      "sha256": "1afd710b92b28a1780257f2256a1a549f6a8637a5c6b2006cfa4e5b8d25e6794"
+      "sha256": "1afd710b92b28a1780257f2256a1a549f6a8637a5c6b2006cfa4e5b8d25e6794",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796612064-A0rw49mJ.json",
-      "sha256": "bb45984ecd09dc005d967b9b365bfab192ba19d7916ce358c3ea9ed1707f500e"
+      "sha256": "bb45984ecd09dc005d967b9b365bfab192ba19d7916ce358c3ea9ed1707f500e",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796615737-bQAntbP4.json",
-      "sha256": "be7083dd16f3ddeb92481ea4936dc0889cd387f9c337d72f3c2847fc435b2c8e"
+      "sha256": "be7083dd16f3ddeb92481ea4936dc0889cd387f9c337d72f3c2847fc435b2c8e",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     },
     {
       "path": "records/statistics/evidence/act34-held-pessimistic-close-20261207/RESERVATIONS/r1796615742-9CPuY2Sa.json",
-      "sha256": "278acb19c236f5e513fe65e660bff50866152b912d5916a1017adcad47e0392e"
+      "sha256": "278acb19c236f5e513fe65e660bff50866152b912d5916a1017adcad47e0392e",
+      "commit": "a5666511b73ea6fd35af8e2b57a353340a564a16"
     }
   ],
   "result": {

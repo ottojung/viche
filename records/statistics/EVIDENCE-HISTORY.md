@@ -25,3 +25,12 @@ Archived cases:
 - `act34-reland-20261125`
 - `act34-unbound-hold-recurrence-20261125`
 - `act34-wave4-trueup-20261125`
+
+## December 4–8 frozen packets
+
+All 82 source files are available unchanged at reachable commit `a5666511b73ea6fd35af8e2b57a353340a564a16`. All 82 affected evidence references explicitly pin that commit. The current measured inquiry documents remain in the tree. These historical measurement inputs are not the live accounting ledger or operative authorization. For exact replay, extract only the required historical packet into a disposable audit directory using the command above.
+
+- `act34-bound-wave-and-permanent-liability-20261208`
+- `act34-fully-deploy-acceptance-interim-20261204`
+- `act34-held-pessimistic-close-20261207`
+- `act34-knowledge-office-dispatch-outcome-20261207`
