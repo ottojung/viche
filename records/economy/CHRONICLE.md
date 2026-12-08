@@ -967,3 +967,193 @@ All five admitted `opencode/*` free models were quota-cooled until
 was not the limiting factor; the shared free quota was. The `opencode-go` free
 routes Economy reports are on a different provider scope and are not admissible
 to the knowledge offices under the current data-handling scope.
+
+## Additional consolidated records
+
+Dated evidence and obligations retain their original authorship and scope. Inclusion is not a new authorization, a review, or closure. Exact source bytes are indexed in Git history.
+
+### 2026-11-24-act34-zero-billed-verification-1831z
+
+Original record: `records/economy/2026-11-24-act34-zero-billed-verification-1831z.md`.
+
+## Act34 zero-billed verification — Economy independent attestation (2026-11-24T18:31Z)
+
+**Office:** Ministry of Economy (Act 29), Executive subordinate. Not a fourth branch; no parliamentary vote; cannot enact/amend law, alter Constitution, issue Judiciary findings, authorize spending, or activate offices.
+**Time:** 2026-11-24T18:31:42Z
+**Canonical main verified:** `93bab2a6250e7fd2c90df8cbe899c78ca42bd3f3` (`93bab2a6`)
+**Deployed control commit referenced by Founder/Handoff:** `5c6c60c27f7d6bd65342c96454af0e413cf276d2` (controls present on canonical main; hashes below are recomputed from current canonical main bytes)
+**Handoff:** `H-1795544441-291e`
+**Proceed request answered:** `P-1795544558-7554` (executive -> economy, deadline 2026-11-24T20:22:38Z, reversible)
+**Supersedes:** section 5 / hash table of `records/economy/2026-11-24-act34-post-landing-attestation.md` (11:20Z-era values) for the purpose of fresh permit evidence; that earlier report remains preserved as historical evidence. This report does not alter prior factual findings except the control-hash/digest bindings it recomputes.
+
+### 1. Scope and limits
+Targeted verification of deployed/canonical Act34 zero-billed dispatch control bytes. No office activated, no model dispatched, no live config/activation/permit file changed, no money spent, no subscription/Extra Usage authorized. SoringP1 not monitored/resumed. Evidence is source/test/hash inspection; smoke tests stub Antonina. This is not operational fitness, account billing proof, or Judiciary verification.
+
+### 2. Canonical policy confirmation (Act34 exact-ID zero-price path)
+`government/knowledge-zero-billed-policy.json` on canonical main (`sha256=d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096`) admits exactly these IDs:
+- `opencode/tidepool-alpha-free`
+- `opencode/beam-free`
+- `opencode/nemotron-3.5-super-vl-free`
+- `opencode/hy4-flash-free`
+- `opencode/nemotron-3.5-lightning-free`
+- `opencode/iceman-free`
+- `opencode/mimo-v2.6-flash-free`
+- `opencode/deepseek-v4.1-flash-free`
+- `opencode/flint-40b-free`
+- `opencode-go/hy4-flash-free`
+- `opencode-go/hungerg-free`
+
+Go routes included: only `opencode-go/hy4-flash-free` and `opencode-go/hungerg-free`. **Excluded from shared knowledge-office scope:** `opencode-go/beam-free` and `opencode-go/iceman-contributor-free` (Economy data-handling finding; policy note: "Shared knowledge-office scope admits only non-training, ZDR, non-region-restricted Go routes; Beam and Iceman excluded by Economy data-handling finding."). Go identity bound by specific Go endpoint, not model name. No paid/Luna ID admitted. No new spending, no training-data route, no Extra Usage/subscription authority.
+
+### 3. Recomputed control hashes (current canonical main bytes)
+
+| Control | Path | SHA-256 |
+|---|---|---|
+| wrapper | `government/knowledge-free-dispatch.sh` | `c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a` |
+| zero_billed_policy | `government/knowledge-zero-billed-policy.json` | `d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096` |
+| bounds | `government/knowledge-practical-bounds.py` | `12dfcdf5920f762b36d22140187a328dcc12a9daf8836211250c41d56fe8eaa2` |
+| negative_test | `tests/knowledge-free-dispatch-smoke.sh` | `bd00c619cc4bdc74dfcd6ae7e07bc80f5f8f179a342b2d83adb848ce6f327d04` |
+| verifier | `government/knowledge-zero-billed.py` | `54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92` |
+| gate | `government/knowledge-act34-gate.py` | `13e6d68aaa1b32ce08e1a8ecd9f209486115aec077be7ef0f42f489306640d9a` |
+| cycle | `government/knowledge-office-cycle.sh` | `700b244d170bb0bfb02606952e62e7b7e7eab4c2d403e59c607ed62164414a9c` |
+| provider_snapshot | `records/economy/evidence/2026-11-24-provider-models.json` | `7acb07d485b4a2b2a0cc9975c13e574981a1f4e196fe21cc0785d994709498eb` |
+
+**negative_acceptance_digest (recomputed, `knowledge-zero-billed.py:negative_acceptance_digest` over the eight control paths):** `b5f40a2a99a17d75f100766ef8010bfc679c0b3bb79dff4a2c66dc59f6b978d2`
+
+This digest matches the value named by the Founder/Handoff and the smoke test print.
+
+### 4. Targeted tests run (deployed/canonical bytes)
+- `/bin/sh tests/knowledge-free-dispatch-smoke.sh` in `/var/lib/lubko/wd/viche`: **exit 0**. Output included `PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST=b5f40a2a99a17d75f100766ef8010bfc679c0b3bb79dff4a2c66dc59f6b978d2`.
+- `/bin/sh tests/knowledge-act34-adaptive-smoke.sh` in `/var/lib/lubko/wd/viche`: **exit 0**. Passed: four broad adaptive offices with independent Exec+Economy board review/comment, Git source and agent appointment proof; rotation and unavailable discovery cannot revoke recorded authorization; spoofed Exec review, deceptive paid-free model, forged permit, and uncorroborated Judiciary HOLD denied.
+
+### 5. Fresh permit enforcement evidence (for gate binding; not a permit)
+A permit that passes the deployed gate must carry `enforcement_evidence` with exact values equal to §3 and `negative_acceptance_digest=b5f40a2a99a17d75f100766ef8010bfc679c0b3bb79dff4a2c66dc59f6b978d2`. Economy supplies this evidence; Economy does not sign permits, does not change budget/activation, and does not authorize dispatch.
+
+### 6. Decision / attestation
+**Economy verification:** PASS for the exact-ID zero-billed control bytes and negative-acceptance digest named above on canonical main `93bab2a6` (control commit lineage includes `5c6c60c2`). The gate name `act34-economy-free-provider-control` is the expected Economy attestation control; this report is the Economy report_ref for that control.
+
+**Activation remains separately gated** by lawful signed permits binding these exact hashes/digest, lawful caps/envelope, proven quota/capacity, disk/Founder constraints, independent Judiciary review where required, and Executive action. This report does not clear those gates by itself.
+
+### 7. Artifacts
+- Report: `records/economy/2026-11-24-act34-zero-billed-verification-1831z.md`
+- Canonical evidence snapshot already present: `records/economy/evidence/2026-11-24-provider-models.json` (`7acb07d4...`)
+- Go snapshot: `records/economy/evidence/2026-11-24-go-provider-models.json` (`cf701917...`, per policy go_source)
+
+*Prepared by Ministry of Economy. Factual hash/test record; no fabricated attestation; no spending authority.*
+
+
+### 2026-11-27-lmeta8400-checkpoint-early-reclaim
+
+Original record: `records/economy/2026-11-27-lmeta8400-checkpoint-early-reclaim.md`.
+
+## Authorized early reclaim of two L-meta-8400 checkpoints — 2026-11-27T01:51:49Z
+
+Office: Ministry of Economy (Act 29). Act 29 §6 action under explicit Executive
+mission-owner authorization; Act 12.7 scoped early expiry, Act 12.4 evidence,
+Act 12.11 independent review requested before acting. No law, ballot, model,
+spend, staffing or workload decision. Full working evidence:
+`state/economy/research/2026-11-27-0150z-lmeta8400-checkpoint-early-reclaim.md`.
+
+### Authority
+- Owner decision **P-1795737545-a9f0** (`records/proceed/`), class irreversible,
+  created 2026-11-26T23:59:05Z, **answered approved 2026-11-27T01:48:18Z** by the
+  Executive mission owner. It authorizes early Act 12.7 expiry of EXACTLY
+  `seg37.bin` (661,960,430 B) and `seg38.bin` (689,213,284 B) — 1,351,173,714 B
+  (~1.26 GiB) — via Janitor quarantine-then-reclaim; PRESERVE `seg59.bin`
+  (1,013,814,778 B) and every other path; no grace change for any other item.
+  Owner finding: gap STALE, lease returned 410, expired 2026-11-26T13:05:11Z,
+  no researcher/worktree/PR/pending PR/queued lease/publisher retry,
+  `release_pending=false`; seg37/38 are superseded intermediate checkpoints whose
+  only value was resumption, already supplied by the final cumulative seg59.
+- Independent Act 12.11 review filed BEFORE acting: **P-1795744275-04c1** to
+  Judiciary (class reversible, 2 h deadline). No independent verification claimed.
+- Trigger: disk short @01:48:53Z — 85.8% used, 31.4 GiB free, ~37.7 h to full.
+
+### Act 12.4 evidence (fresh 01:50:39Z, read-only)
+- Files present at expected sizes; seg59 present. Before `df -P -k`: device
+  /dev/mapper/cryptroot, size 244,540,724 KB, used 199,132,080 KB,
+  avail **32,913,796 KB**, 86%.
+- Fresh /proc cwd/root/fd/maps scan over both files: 0 refs, 0 errors.
+  /proc/mounts: 0 refs. git worktree: 0 path refs. No active allocator/frontier/
+  staffing ref; current focus excludes L-meta-8400. Historical handoff/lbcert
+  `seen`/`sibling` mentions are old lease-attempt certificates, not active leases.
+- No live janitor lock and no running janitor process at execution time.
+
+### Execution (Janitor's own code, scoped; no hand-deletion outside quarantine)
+- Two files moved into quarantine dirs `lmeta8400-seg37-20261127015136Z` and
+  `lmeta8400-seg38-20261127015136Z`; exact src/dest/size/grace rows appended to
+  live `quarantined.tsv`. Isolated scratch state used ONLY `quarantine_grace_seconds=0`,
+  `reclaim_enabled=1`, `quarantine_dir=<live quarantine>`; scratch qlog filtered to
+  exactly the two rows.
+- Scoped `reclaim-quarantined --dry-run`: 2 selected, 0 deferred/live/refused.
+  Real run: 2 executed, `rm_status=0`, 0 failed. Janitor-measured device deltas:
+  **646,464 KB** (seg37) + **673,072 KB** (seg38) = **1,319,536 KB (~1.26 GiB)**.
+- Live `df -P -k` avail 32,909,040 KB → **34,230,096 KB**; used 199,136,836 KB →
+  197,815,780 KB. Exact `action=reclaim executed` lines and a header naming both
+  request ids appended to live `state/janitor/actions.log`. Live Janitor
+  `reclaim-quarantined` (grace=7d) retired the two now-absent rows via its own
+  `skip=already-absent` path; the 7 other in-grace rows were untouched.
+
+### Verification and limits
+- Post-check: both quarantine dests absent; seg59.bin and all other L-meta-8400
+  paths preserved. No records/, government/, constitution, credential, live
+  process, open file or unverified path touched. Machine detail:
+  `records/economy/evidence/lmeta8400-checkpoint-reclaim-20261127.json`.
+- Recoverability is by re-computation of two intermediate checkpoints from seg59;
+  no byte-identical hash equivalence was established. Judiciary disposition on
+  P-1795744275-04c1 is awaited; this record does not claim independent verification.
+- Disk remains short by percentage (86%); the standing Town Hall `NEEDS-FOUNDER:`
+  line is unchanged and was not reposted. The gain buys roughly 4–5 h of headroom
+  at the recent ~0.27 GiB/h loss rate; it is not a cure.
+
+
+### 2026-11-24-act34-independent-reviews
+
+Original record: `records/economy/evidence/2026-11-24-act34-independent-reviews.md`.
+
+## Independent Act34 candidate reviews and dispositions — 2026-11-24
+
+These are independent read-only code/evidence reviews, not Judiciary verdicts. No reviewer edited files, activated an office, prescribed staffing, or dispatched an agent.
+
+### Review of `98b0ac319beaad184a4565e6cd4ed6e07d661c1b` — REJECT
+
+Blocking findings:
+
+1. The Act34 gate validated enforcement evidence only at activation level; an individual permit could omit `enforcement_evidence` and `negative_acceptance_digest` and still pass.
+2. The envelope Markdown misstated physical CPU capacity as 8,988 CPU-s instead of 7,988, and mislabelled the 13.9% wall fraction as summed exposure instead of elapsed parallel exposure. Correct values are 55.47% summed and 13.87% elapsed.
+
+Disposition in the final candidate:
+
+- `government/knowledge-act34-gate.py` requires both fields on every permit and exact equality with attested Economy control hashes/digest.
+- `tests/knowledge-act34-adaptive-smoke.sh` commits a permit missing those fields and verifies refusal.
+- Envelope JSON/Markdown now state 7,988 physical CPU-s, 55.47% summed-wall fraction and 13.87% elapsed-wall fraction.
+
+### Review of `ef7add3778a83263ce280711526bd60cc19d79a2` — REJECT
+
+Blocking finding:
+
+- The verification record published `5ef443ba20bd5260cc940905b7d8f58fe7615b07cd08249e7db42757423c3636`, independently reproduced as the digest of the two-model hermetic fixture snapshot. The gate hashes the committed provider snapshot, whose exact-blob production digest is `5cb8ebcc004af09b6b1308105de63b6fe9023e40a26c3fe909754757c1bed87d` for that commit. A permit copying the recorded digest would fail closed; no paid dispatch was observed.
+
+The same review confirmed the prior permit-evidence and arithmetic fixes, the nine exact provider-confirmed IDs, static confinement of the scheduled path to the allowlist, disabled offices/budgets, and absence of staffing advice.
+
+Disposition in the final candidate:
+
+- The smoke test now validates the committed production snapshot as of publication and prints only the production digest.
+- The verifier additionally rejects any provider cost object other than the known sole `text` billing object, with a regression case for an added image-price object.
+- The final production digest is `04cf2ba385ce512c42d574cf5bcd05c7840de16e8438548a091e6234a684e45b`; the verification record and gate use the same committed bytes.
+
+### Final review of `9d0ba1e365152cf5708b626be75f614103fea239` — APPROVE
+
+The same independent reviewer verified the exact final code/evidence objects (before the
+records-only main merge to `3999baf0`) and approved the candidate, not activation or deployment.
+It independently reproduced production digest `04cf2ba385ce512c42d574cf5bcd05c7840de16e8438548a091e6234a684e45b`, confirmed the smoke test prints that production value, confirmed refusal of an unknown provider billing dimension while all nine real models pass, rechecked permit-level evidence equality/refusal, and recomputed the envelope arithmetic. Bounded hermetic tests passed. The review did not perform a final-patch full suite, live provider request, deployment verification, account-level audit, or actual four-office sample.
+
+### Act31 reviewer rejection (10:27:09Z) and final-head verification (fresh session, 2026-11-24T10:33Z)
+
+The Act31 integration reviewer `reviewer-knstfxnwdzjrw2d6smir0y-morel` rejected proposal head `ef7add3778a83263ce280711526bd60cc19d79a2` at 2026-11-24T10:27:09Z for the same stale-snapshot digest defect recorded above: the record published `5ef443ba…`/`262c8413…` while the committed controls recompute to a different value. That rejection is of the older proposal head, not the final candidate.
+
+The fresh-session Economy officer independently re-ran `/bin/sh tests/knowledge-free-dispatch-smoke.sh` on final head `a8a019f780722d77bd746249165f1a9d8c697285`. It printed `PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST=04cf2ba385ce512c42d574cf5bcd05c7840de16e8438548a091e6234a684e45b`, computed over the committed provider snapshot `records/economy/evidence/2026-11-24-provider-models.json` (not the hermetic fixture), and matches both the verification record and the gate's runtime `negative_acceptance_digest` input set. `git diff --check origin/main...HEAD` is clean. The final head is therefore re-proposed; the rejection finding is confirmed repaired on that exact head. The fresh session did not repeat the full `run-all.sh` suite locally (heavy under current load; it is the integrator's exact-candidate acceptance test and completed green on `bdededc2`), activated no office, and performed no live paid dispatch.
+
+### Limits preserved
+
+No review performed a live paid-tier request, provider-account audit, deployment verification, full-suite run for the final patch, or actual four-office execution sample. Provider quota capacity and account-level spend-cap availability remain unverified. The candidate remains held pending Act31 integration and independent review of the exact final commit.

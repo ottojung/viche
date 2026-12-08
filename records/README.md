@@ -139,3 +139,11 @@ remain mandatory. A missing independent receipt is still unreadable, not a
 green result. For immutable evidence only, use
 `python3 government/history.py read PATH --ref COMMIT`; current authorization
 and mutable state readers must not silently fall back to historical records.
+
+Current human-readable report collections are the Founder directives,
+Clerk and Judicial chronicles and the knowledge, economy, research,
+executive and investigations chronicles. Each additional section identifies
+its exact original record path. Use `history.py read PATH` for a historical
+citation that names a former standalone record. Files read by executable
+controls, active signed permits, the standing mission mandate and frozen
+source packets were deliberately excluded from this consolidation.
