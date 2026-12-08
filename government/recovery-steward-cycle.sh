@@ -28,7 +28,7 @@ if [ ! -f "$cwd/.git" ] && [ ! -d "$cwd/.git" ]; then
   git -C "$town" worktree add --detach "$cwd" HEAD
 fi
 id=$(/bin/sh "$town/government/appointments.sh" ensure recovery-steward)
-. "$town/government/agent-state.sh"
+. "$town/government/office-continuity.sh"
 agent_state_probe "$id"
 meta=$AGENT_STATE_META
 mode=$AGENT_STATE

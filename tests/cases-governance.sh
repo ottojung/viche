@@ -203,7 +203,7 @@ echo 'act22-act24-due-resolution-smoke: passed'
 #!/bin/sh
 # Shared agent-state probe: a transient "unknown" is retried boundedly, a
 # persistent one is reported with a reason, and a failed dispatch log is
-# surfaced instead of hidden. Unit test of government/agent-state.sh.
+# surfaced instead of hidden. Unit test of government/office-continuity.sh.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 d=$(mktemp -d)
@@ -234,7 +234,7 @@ chmod +x "$d/bin/antonina"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 mkdir -p "$d/mock"
 printf 'idle\n' > "$d/mock/mode"
-. "$repo/government/agent-state.sh"
+. "$repo/government/office-continuity.sh"
 
 # 1. One transient sample, then a recognized state.
 printf '1\n' > "$d/mock/unknown_left"
@@ -1443,7 +1443,7 @@ mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
 # Four scripts grep LAWS.md for that heading to choose the office model; this
 # fixture asserts the LEGISLATIVE path, so it supplies a minimal law that does
@@ -3273,7 +3273,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
@@ -4108,7 +4108,7 @@ mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_SEATS_ROOT=$scratch/seats
 VICHE_STATE_ROOT=$scratch/state

@@ -21,7 +21,7 @@ case "$now:$interval" in *[!0-9:]*|:*|*:) exit 2;; esac
 /bin/sh "$town/government/branch.sh" bootstrap innovation-centre \
     > "$root/bootstrap.log" 2>&1 || { echo 'Innovation Centre bootstrap failed' >&2; exit 1; }
 id=$(/bin/sh "$town/government/appointments.sh" ensure innovation-centre)
-. "$town/government/agent-state.sh"
+. "$town/government/office-continuity.sh"
 agent_state_probe "$id"
 status=$AGENT_STATE_META
 mode=$AGENT_STATE

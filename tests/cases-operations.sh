@@ -2798,7 +2798,7 @@ chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats"
 export VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 # Exercise the service's actual profile/strict-mode prefix. Both errexit and
@@ -3652,7 +3652,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
