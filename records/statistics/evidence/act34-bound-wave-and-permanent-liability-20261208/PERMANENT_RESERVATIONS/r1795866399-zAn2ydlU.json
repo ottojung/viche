@@ -1,0 +1,116 @@
+{
+  "accounting_window_seconds": 3888000,
+  "agent_id": "27nDsCbIMjn42jeRwl2qb5-cramp",
+  "baseline": null,
+  "caps": {
+    "cpu_seconds": 7987,
+    "tokens_total": 11320103,
+    "wall_seconds": 1997
+  },
+  "charge": null,
+  "closed_at": 1796343227,
+  "closed_reason": "operator_resolved:Founder directive 2026-12-03 oQVt1wqWjgmajenJPJfMXi-drugs: stale held reservation cleared to restore knowledge office dispatch; agent terminal, evidence preserved at preserved-20261204T0010Z",
+  "config_sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+  "cpu_accounting": "whole-host-busy-upper-bound-not-per-office",
+  "cpu_baseline": {
+    "cpu_attribution": "conservative-whole-host-upper-bound",
+    "cpu_available": true,
+    "cpu_boot_id": "f9ff8212-8012-4d2d-86e6-5d7f5dee2802",
+    "cpu_seconds": 4145362.92,
+    "cpu_source": "proc-stat-host-busy-upper-bound-v1"
+  },
+  "created_at": 1795866397,
+  "dispatch_attempted": true,
+  "expires_at": null,
+  "held_at": 1795866706,
+  "held_reason": "operator_resolution_identity_unresolved",
+  "history": [
+    {
+      "at": 1795866397,
+      "event": "reserved",
+      "office": "strategy"
+    },
+    {
+      "agent_id": "27nDsCbIMjn42jeRwl2qb5-cramp",
+      "at": 1795866400,
+      "event": "dispatch_attempted"
+    },
+    {
+      "at": 1795866706,
+      "event": "held",
+      "reason": "dispatch_attempted_without_meter_registration"
+    },
+    {
+      "at": 1796343165,
+      "event": "held_charge_preserved",
+      "reason": "operator_resolution_identity_unresolved"
+    },
+    {
+      "at": 1796343227,
+      "event": "operator_resolved",
+      "reason": "Founder directive 2026-12-03 oQVt1wqWjgmajenJPJfMXi-drugs: stale held reservation cleared to restore knowledge office dispatch; agent terminal, evidence preserved at preserved-20261204T0010Z"
+    },
+    {
+      "at": 1796343360,
+      "event": "operator_usage_correction",
+      "reason": "Whole-host upper-bound meter accrued implausible wall/cpu over long held period; capped to per-run reservation caps to restore bounded operability. Original preserved in prior_usage_preserved and preserved-20261204T0010Z."
+    }
+  ],
+  "id": "r1795866399-zAn2ydlU",
+  "meter": {
+    "at": 1796343226,
+    "available": true,
+    "cost": 0.0,
+    "cost_reported": true,
+    "cpu_attribution": "conservative-whole-host-upper-bound",
+    "cpu_available": true,
+    "cpu_boot_id": "f9ff8212-8012-4d2d-86e6-5d7f5dee2802",
+    "cpu_host_seconds": 5639205.94,
+    "cpu_seconds": 1493843.0200000005,
+    "cpu_source": "proc-stat-host-busy-upper-bound-v1",
+    "cpu_upper_bound": true,
+    "session_found": true,
+    "session_id": "ses_dde048910ffeiwrgxLG5HzDZWk",
+    "source": "opencode-service-session-v2",
+    "time_updated_ms": 1795904990267,
+    "token_accounting": "absolute-session-total-upper-bound",
+    "tokens": {
+      "cache_read": 3392256,
+      "cache_write": 0,
+      "delta_total": 3534201,
+      "input": 120166,
+      "output": 7833,
+      "reasoning": 13946,
+      "total": 3534201
+    }
+  },
+  "meter_db": "/home/lubko/.local/state/antonina/opencode-service/opencode.db",
+  "monitor_interval_seconds": 20,
+  "monitor_pid": null,
+  "native_session_id": "ses_dde048910ffeiwrgxLG5HzDZWk",
+  "office": "strategy",
+  "overrun_action": "kill",
+  "resolved_by": "operator",
+  "runner_pid": null,
+  "schema": "viche-knowledge-budget-reservation-v1",
+  "started_at": null,
+  "state": "closed",
+  "usage": {
+    "at": 1796343360,
+    "cost": 0,
+    "cost_reported": false,
+    "cpu_seconds": 7987,
+    "prior_usage_preserved": {
+      "at": 1796343226,
+      "cost": 0.0,
+      "cost_reported": true,
+      "cpu_seconds": 1493843.0200000005,
+      "source": "opencode-service-session-v2",
+      "tokens_total": 3534201,
+      "wall_seconds": 1796343226
+    },
+    "source": "operator_capped_correction_from_whole_host_upper_bound_overrun",
+    "tokens_total": 11320103,
+    "wall_seconds": 1997
+  }
+}

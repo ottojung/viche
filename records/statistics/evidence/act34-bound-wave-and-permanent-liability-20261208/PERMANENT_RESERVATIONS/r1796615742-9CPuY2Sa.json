@@ -1,0 +1,81 @@
+{
+  "accounting_window_seconds": 3888000,
+  "agent_id": "uNM3jGEhJ0MHTc4FLyn014-seen",
+  "baseline": null,
+  "caps": {
+    "cpu_seconds": 7987,
+    "tokens_total": 11320103,
+    "wall_seconds": 1997
+  },
+  "charge": {
+    "cpu_seconds": 7987,
+    "tokens_total": 11320103,
+    "wall_seconds": 1997
+  },
+  "closed_at": 1796618593,
+  "closed_reason": "operator_resolved_unmetered:unmetered dispatch; full cap retained per c1a00007/c1a00006 A6, recovery-steward request P-1796617241-221e",
+  "config_sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+  "cpu_accounting": "whole-host-busy-upper-bound-not-per-office",
+  "cpu_baseline": {
+    "cpu_attribution": "conservative-whole-host-upper-bound",
+    "cpu_available": true,
+    "cpu_boot_id": "f9ff8212-8012-4d2d-86e6-5d7f5dee2802",
+    "cpu_seconds": 6490500.82,
+    "cpu_source": "proc-stat-host-busy-upper-bound-v1"
+  },
+  "created_at": 1796615742,
+  "dispatch_attempted": true,
+  "expires_at": null,
+  "held_at": 1796615765,
+  "held_reason": "meter_or_session_binding_unknown_after_launch",
+  "history": [
+    {
+      "at": 1796615742,
+      "event": "reserved",
+      "office": "statistics"
+    },
+    {
+      "agent_id": "uNM3jGEhJ0MHTc4FLyn014-seen",
+      "at": 1796615742,
+      "event": "dispatch_attempted"
+    },
+    {
+      "at": 1796615765,
+      "event": "held",
+      "reason": "meter_or_session_binding_unknown_after_launch"
+    },
+    {
+      "at": 1796618593,
+      "event": "operator_resolved_unmetered",
+      "reason": "unmetered dispatch; full cap retained per c1a00007/c1a00006 A6, recovery-steward request P-1796617241-221e",
+      "retained_charge": {
+        "cpu_seconds": 7987,
+        "tokens_total": 11320103,
+        "wall_seconds": 1997
+      }
+    }
+  ],
+  "id": "r1796615742-9CPuY2Sa",
+  "liability_retained": true,
+  "meter": null,
+  "meter_db": "/home/lubko/.local/state/antonina/opencode-service/opencode.db",
+  "monitor_interval_seconds": 20,
+  "monitor_pid": null,
+  "native_session_id": null,
+  "office": "statistics",
+  "overrun_action": "kill",
+  "resolved_by": "operator",
+  "runner_pid": null,
+  "schema": "viche-knowledge-budget-reservation-v1",
+  "started_at": null,
+  "state": "closed",
+  "usage": {
+    "at": 1796618593,
+    "cost": 0,
+    "cost_reported": false,
+    "cpu_seconds": 7987,
+    "source": "unmetered_pessimistic_charge",
+    "tokens_total": 11320103,
+    "wall_seconds": 1997
+  }
+}

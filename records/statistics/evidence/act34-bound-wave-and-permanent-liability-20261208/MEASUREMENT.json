@@ -1,0 +1,67 @@
+{
+  "active_wave": {
+    "all_bound": true,
+    "ceiling_caps": {
+      "foresight": 11320103,
+      "spying": 11320103,
+      "statistics": 11320103,
+      "strategy": 11320103
+    },
+    "ceiling_minus_meter": {
+      "foresight": 10400041,
+      "spying": 11051130,
+      "statistics": 10304496,
+      "strategy": 10559675
+    },
+    "meter_tokens_at_capture": {
+      "foresight": 920062,
+      "spying": 268973,
+      "statistics": 1015607,
+      "strategy": 760428
+    },
+    "native_session_ids": {
+      "foresight": "ses_dacda5f00ffeaPhDAc1t5ouVHj",
+      "spying": "ses_dacda10fbffeCA0DCGfPYJRfkK",
+      "statistics": "ses_dacda3c3cffen5gcNtSx5IEMke",
+      "strategy": "ses_dacda3b97ffeHuHxnOyVva4giH"
+    },
+    "offices": [
+      "foresight",
+      "spying",
+      "statistics",
+      "strategy"
+    ]
+  },
+  "aggregate": {
+    "active_ceiling_component": 45280412,
+    "closed_basis_by_office": {
+      "foresight": 33741242,
+      "spying": 137928611,
+      "statistics": 72316911,
+      "strategy": 100350272
+    },
+    "counted_rows": 173,
+    "reconciles_exactly": true,
+    "tokens_total": 389617448
+  },
+  "all_assertions_pass": true,
+  "assertion_count": 77,
+  "assertions_passed": 77,
+  "capture_unix": 1796691483,
+  "note": "The four active rows are charged at their full per-run ceiling in aggregate.json by design and will true down only on a normal measured close. The nine nonzero operator-settled rows are pinned at the ceiling and are not a temporary debt; five are explicitly liability_retained. The statistics active session is this Bureau's own appointment.",
+  "permanent_pessimistic_liability": {
+    "by_office": {
+      "foresight": 22640206,
+      "spying": 33960309,
+      "statistics": 22640206,
+      "strategy": 22640206
+    },
+    "dec7_wave_charge": 45280412,
+    "dec7_wave_meter_total": 5251018,
+    "dec7_wave_overstatement_lower_bound": 40029394,
+    "liability_retained_rows": 5,
+    "nonzero_rows": 9,
+    "rows": 14,
+    "total_tokens": 101880927
+  }
+}

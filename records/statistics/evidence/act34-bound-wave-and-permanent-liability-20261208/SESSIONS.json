@@ -1,0 +1,257 @@
+{
+ "0UTtVVtd18sfWo3axzzZmL-forests": [
+  {
+   "cost": 0.0,
+   "id": "ses_dc189b0e5ffeP5ivpW4aDNq54n",
+   "idle_outcome": "failed",
+   "time_created": 1796344270750,
+   "time_updated": 1796344282499,
+   "title": "antonina-0UTtVVtd18sfWo3axzzZmL-forests",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "15bm8Esub3exygbtVQDIMX-issues": [
+  {
+   "cost": 0.0,
+   "id": "ses_dee2bc2a9ffevFtsM61Ljl2TvW",
+   "idle_outcome": "interrupted",
+   "time_created": 1795595451766,
+   "time_updated": 1795595474716,
+   "title": "antonina-15bm8Esub3exygbtVQDIMX-issues",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "27nDsCbIMjn42jeRwl2qb5-cramp": [
+  {
+   "cost": 0.0,
+   "id": "ses_dde048910ffeiwrgxLG5HzDZWk",
+   "idle_outcome": "succeeded",
+   "time_created": 1795866459922,
+   "time_updated": 1795904990267,
+   "title": "antonina-27nDsCbIMjn42jeRwl2qb5-cramp",
+   "tokens_cache_read": 3392256,
+   "tokens_cache_write": 0,
+   "tokens_input": 120166,
+   "tokens_output": 7833,
+   "tokens_reasoning": 13946
+  }
+ ],
+ "6fg1ZelWf7AvKePL3BWfNw-season": [
+  {
+   "cost": 0.0,
+   "id": "ses_dc18a9350ffe7oY0WYKpjbERqx",
+   "idle_outcome": "failed",
+   "time_created": 1796344212822,
+   "time_updated": 1796344221237,
+   "title": "antonina-6fg1ZelWf7AvKePL3BWfNw-season",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "APvs95sHyBF0WZ4vLw7Da6-tried": [
+  {
+   "cost": 0.0,
+   "id": "ses_dacda10fbffeCA0DCGfPYJRfkK",
+   "idle_outcome": null,
+   "time_created": 1796691324683,
+   "time_updated": 1796691492449,
+   "title": "antonina-APvs95sHyBF0WZ4vLw7Da6-tried",
+   "tokens_cache_read": 242944,
+   "tokens_cache_write": 0,
+   "tokens_input": 24042,
+   "tokens_output": 1816,
+   "tokens_reasoning": 171
+  }
+ ],
+ "GA1b8mYnXbC9VOAn8vBPer-snatching": [
+  {
+   "cost": 0.0,
+   "id": "ses_dacda3b97ffeHuHxnOyVva4giH",
+   "idle_outcome": null,
+   "time_created": 1796691313869,
+   "time_updated": 1796691493422,
+   "title": "antonina-GA1b8mYnXbC9VOAn8vBPer-snatching",
+   "tokens_cache_read": 694016,
+   "tokens_cache_write": 0,
+   "tokens_input": 54020,
+   "tokens_output": 3927,
+   "tokens_reasoning": 8465
+  }
+ ],
+ "JxG9ab4YOtxFh81Kv7Kg4U-tailor": [
+  {
+   "cost": 0.0,
+   "id": "ses_dc18926e2ffeyNIASuPlYlF3BA",
+   "idle_outcome": "failed",
+   "time_created": 1796344306879,
+   "time_updated": 1796344319996,
+   "title": "antonina-JxG9ab4YOtxFh81Kv7Kg4U-tailor",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "Ppr5rm88ZHRNr5FttoLyBH-boys": [
+  {
+   "cost": 0.0,
+   "id": "ses_dc17ff246ffeHQSVKSlAiBCXBb",
+   "idle_outcome": "interrupted",
+   "time_created": 1796344909260,
+   "time_updated": 1796345040484,
+   "title": "antonina-Ppr5rm88ZHRNr5FttoLyBH-boys",
+   "tokens_cache_read": 830464,
+   "tokens_cache_write": 0,
+   "tokens_input": 95814,
+   "tokens_output": 3014,
+   "tokens_reasoning": 6319
+  }
+ ],
+ "Tl2LWtkNfdX3rUFKSyZW97-offset": [
+  {
+   "cost": 0.0,
+   "id": "ses_dacda5f00ffeaPhDAc1t5ouVHj",
+   "idle_outcome": null,
+   "time_created": 1796691304711,
+   "time_updated": 1796691493693,
+   "title": "antonina-Tl2LWtkNfdX3rUFKSyZW97-offset",
+   "tokens_cache_read": 867840,
+   "tokens_cache_write": 0,
+   "tokens_input": 41912,
+   "tokens_output": 4611,
+   "tokens_reasoning": 5699
+  }
+ ],
+ "UqMA0eV3kO96rJH14uKyJS-mary": [
+  {
+   "cost": 0.0,
+   "id": "ses_db15b56c2ffetCJK0geKe5hHC7",
+   "idle_outcome": "succeeded",
+   "time_created": 1796615743941,
+   "time_updated": 1796618040487,
+   "title": "antonina-UqMA0eV3kO96rJH14uKyJS-mary",
+   "tokens_cache_read": 285952,
+   "tokens_cache_write": 0,
+   "tokens_input": 917832,
+   "tokens_output": 5635,
+   "tokens_reasoning": 8063
+  }
+ ],
+ "dJrCUjxXFO39v13PJkBJBM-gouty": [
+  {
+   "cost": 0.0,
+   "id": "ses_dacda3c3cffen5gcNtSx5IEMke",
+   "idle_outcome": null,
+   "time_created": 1796691313711,
+   "time_updated": 1796691486316,
+   "title": "antonina-dJrCUjxXFO39v13PJkBJBM-gouty",
+   "tokens_cache_read": 931840,
+   "tokens_cache_write": 0,
+   "tokens_input": 71440,
+   "tokens_output": 4432,
+   "tokens_reasoning": 7895
+  }
+ ],
+ "fcR9iHIzAlB26sYpD0Gve5-sequel": [
+  {
+   "cost": 0.0,
+   "id": "ses_db1939d66ffeqcbNcLjlb2Sh02",
+   "idle_outcome": "succeeded",
+   "time_created": 1796612055744,
+   "time_updated": 1796617349226,
+   "title": "antonina-fcR9iHIzAlB26sYpD0Gve5-sequel",
+   "tokens_cache_read": 644480,
+   "tokens_cache_write": 0,
+   "tokens_input": 789856,
+   "tokens_output": 6765,
+   "tokens_reasoning": 7353
+  }
+ ],
+ "hJWbwRawJjsVoWrq2WYaYg-platt": [
+  {
+   "cost": 0.0,
+   "id": "ses_dc18ad53effeUURyVH70m0YzKr",
+   "idle_outcome": "failed",
+   "time_created": 1796344195887,
+   "time_updated": 1796344207358,
+   "title": "antonina-hJWbwRawJjsVoWrq2WYaYg-platt",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "uNM3jGEhJ0MHTc4FLyn014-seen": [
+  {
+   "cost": 0.0,
+   "id": "ses_db15b566affe4adCHqHMsFwPw0",
+   "idle_outcome": "succeeded",
+   "time_created": 1796615744023,
+   "time_updated": 1796622128680,
+   "title": "antonina-uNM3jGEhJ0MHTc4FLyn014-seen",
+   "tokens_cache_read": 1038208,
+   "tokens_cache_write": 0,
+   "tokens_input": 223898,
+   "tokens_output": 8208,
+   "tokens_reasoning": 7325
+  }
+ ],
+ "uVV8WKyzoO4E4qR9bQTvq8-friendly": [
+  {
+   "cost": 0.0,
+   "id": "ses_dde2b61d8ffePjwZTtIIg2smdx",
+   "idle_outcome": null,
+   "time_created": 1795863912580,
+   "time_updated": 1795863912622,
+   "title": "antonina-uVV8WKyzoO4E4qR9bQTvq8-friendly",
+   "tokens_cache_read": 0,
+   "tokens_cache_write": 0,
+   "tokens_input": 0,
+   "tokens_output": 0,
+   "tokens_reasoning": 0
+  }
+ ],
+ "vMWHKp5ui3p137QYhQzKFF-citrus": [
+  {
+   "cost": 0.0,
+   "id": "ses_dec3d7632ffe4MBEkReDeWfdxv",
+   "idle_outcome": "succeeded",
+   "time_created": 1795627846166,
+   "time_updated": 1795628416743,
+   "title": "antonina-vMWHKp5ui3p137QYhQzKFF-citrus",
+   "tokens_cache_read": 3307008,
+   "tokens_cache_write": 0,
+   "tokens_input": 123815,
+   "tokens_output": 15438,
+   "tokens_reasoning": 20519
+  }
+ ],
+ "xC7O5y6Mlus27AUgbZ6b8v-diameter": [
+  {
+   "cost": 0.0,
+   "id": "ses_db1936dd8ffeNZO8V9E1w6KnZB",
+   "idle_outcome": "succeeded",
+   "time_created": 1796612067964,
+   "time_updated": 1796613340135,
+   "title": "antonina-xC7O5y6Mlus27AUgbZ6b8v-diameter",
+   "tokens_cache_read": 513024,
+   "tokens_cache_write": 0,
+   "tokens_input": 783749,
+   "tokens_output": 6487,
+   "tokens_reasoning": 4183
+  }
+ ]
+}
