@@ -44,3 +44,13 @@ repository is included in this checkpoint; other private details are omitted.
 The reader merges current local requests for live reporting. Future active
 requests still require a durable publication mechanism before GitHub-only
 recovery can be considered complete.
+
+## Prediction command consolidation
+
+The enacted ledger command remains `python3 government/predict-ledger.py`
+(register, reject, resolve, verify, show). The two historical executable
+names `predict-scorer.py` and `predict-due.py` now correspond to
+`python3 government/predict-ledger.py score` and
+`python3 government/predict-ledger.py due`, respectively. The scorer still
+recomputes hashes independently of the writer, and the agenda still verifies
+the ledger before reporting. No prediction, resolution, vote or law was changed.

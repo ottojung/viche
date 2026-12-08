@@ -10,7 +10,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/clerk-liveness.sh" "$repo/government/branch-liveness.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/terminal-appointment-evidence.sh" "$repo/government/policy-sync.sh" \
-  "$repo/government/seat-liveness.sh" "$repo/government/predict-scorer.py" \
+  "$repo/government/seat-liveness.sh" "$repo/government/predict-ledger.py" \
   "$repo/government/delivery-candidates.py" "$repo/government/eligible-work.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
@@ -181,7 +181,7 @@ mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
   "$d/safe/seats/branches/executive" "$d/safe/state/appointments"
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/handoff-queue.sh" "$repo/government/terminal-appointment-evidence.sh" \
-  "$repo/government/predict-scorer.py" \
+  "$repo/government/predict-ledger.py" \
   "$repo/government/delivery-candidates.py" "$repo/government/eligible-work.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/safe/town/government/"

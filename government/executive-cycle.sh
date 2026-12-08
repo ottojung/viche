@@ -23,7 +23,7 @@ fi
 # Write the derived report to the state directory; the Git copy is landed
 # deliberately through Act 31 by its owning office when it belongs in Git.
 VICHE_PREDICT_CALIBRATION="$state/predictions/calibration.json" \
-python3 "$town/government/predict-scorer.py" || {
+python3 "$town/government/predict-ledger.py" score || {
   echo "Viche: Act 22 calibration regeneration failed" >&2
   exit 1
 }

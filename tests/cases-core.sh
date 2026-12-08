@@ -147,7 +147,7 @@ PY
 
 VICHE_PREDICT_LEDGER=$ledger \
 VICHE_PREDICT_CALIBRATION=$tmp/calibration.json \
-    python3 "$root/government/predict-scorer.py" >/dev/null
+    python3 "$root/government/predict-ledger.py" score >/dev/null
 python3 - "$tmp/calibration.json" <<'PY'
 import json, sys
 x = json.load(open(sys.argv[1]))
@@ -1788,7 +1788,7 @@ printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/branch-liveness.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/handoff-queue.sh" \
-  "$repo/government/predict-scorer.py" "$repo/government/eligible-work.py" \
+  "$repo/government/predict-ledger.py" "$repo/government/eligible-work.py" \
   "$repo/government/delivery-candidates.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"
