@@ -43,13 +43,13 @@ git -C "$town" commit -qm base
 
 # Invalid contributor identities are rejected.
 if VICHE_COMMIT_FIXTURE=1 /bin/sh -c \
-   "python3 '$repo/government/commit-identity.py' commit --repo '$town' --subject 'bad' --contributor 'No Email' --" \
+   "python3 '$repo/government/git-workflow.py' commit --repo '$town' --subject 'bad' --contributor 'No Email' --" \
    >/dev/null 2>&1; then
     echo 'Accepted a malformed contributor identity' >&2
     exit 1
 fi
 if VICHE_COMMIT_FIXTURE=1 /bin/sh -c \
-   "python3 '$repo/government/commit-identity.py' commit --repo '$town' --subject 'bad' --contributor 'Otto Jung <otto.jung@vauplace.com>' --" \
+   "python3 '$repo/government/git-workflow.py' commit --repo '$town' --subject 'bad' --contributor 'Otto Jung <otto.jung@vauplace.com>' --" \
    >/dev/null 2>&1; then
     echo 'Accepted the shared signing identity as a co-author' >&2
     exit 1
@@ -58,7 +58,7 @@ fi
 # A valid contributor is credited exactly once and survives a second run.
 printf 'change\n' >> "$town/f"
 git -C "$town" add f
-VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/commit-identity.py" commit \
+VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/git-workflow.py" commit \
     --repo "$town" --subject "valid commit" \
     --contributor "Viche Clerk <clerk@viche.local>" >/dev/null
 git -C "$town" log -1 --format=%B | grep -q '^Co-authored-by: Viche Clerk <clerk@viche.local>$'
@@ -73,7 +73,7 @@ chmod +x "$town/.git/hooks/pre-commit"
 rm -f "$tmp/hook-ran"
 printf 'change2\n' >> "$town/f"
 git -C "$town" add f
-VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/commit-identity.py" commit \
+VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/git-workflow.py" commit \
     --repo "$town" --subject "hook run" \
     --contributor "Viche Clerk <clerk@viche.local>" >/dev/null
 test -f "$tmp/hook-ran"
@@ -81,7 +81,7 @@ test -f "$tmp/hook-ran"
 rm -f "$tmp/hook-ran"
 printf 'change3\n' >> "$town/f"
 git -C "$town" add f
-VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/commit-identity.py" commit \
+VICHE_COMMIT_FIXTURE=1 python3 "$repo/government/git-workflow.py" commit \
     --repo "$town" --subject "hook skip" \
     --contributor "Viche Clerk <clerk@viche.local>" \
     --no-verify >/dev/null
@@ -126,7 +126,7 @@ mkdir -p "$records/records"
 printf 'Independently reviewed audit evidence\n' > "$records/records/report.md"
 git -C "$records" add -A
 git -C "$records" commit -qm 'audit record'
-python3 "$repo/government/delivery-candidates.py" --repo "$town" --seats "$seats" > "$scratch/candidates.json"
+python3 "$repo/government/git-workflow.py" inventory --repo "$town" --seats "$seats" > "$scratch/candidates.json"
 jq -e '.candidate_count==1 and .candidates[0].category=="records-review" and
   .candidates[0].ahead_main==1 and .candidates[0].unpublished_commits==1 and
   (.candidates[0].dirty | length)==0' "$scratch/candidates.json" >/dev/null
@@ -158,7 +158,7 @@ mkdir -p "$legislative/records/bills"
 printf 'Draft only; NOT LAW\n' > "$legislative/records/bills/draft.md"
 git -C "$legislative" add -A
 git -C "$legislative" commit -qm draft
-python3 "$repo/government/delivery-candidates.py" --repo "$town" --seats "$seats" > "$scratch/candidates.json"
+python3 "$repo/government/git-workflow.py" inventory --repo "$town" --seats "$seats" > "$scratch/candidates.json"
 jq -e '.candidates | any(.category=="legislative-review" and
   (.needs|contains("parliamentary authority")))' "$scratch/candidates.json" >/dev/null
 
@@ -251,7 +251,7 @@ MOCK_STATE="$scratch"
 VICHE_DELIVERY_WORKERS=4
 export PATH MOCK_STATE VICHE_DELIVERY_WORKERS
 
-python3 "$repo/government/delivery-candidates.py" \
+python3 "$repo/government/git-workflow.py" inventory \
   --repo "$scratch/town" --seats "$scratch/seats" > "$scratch/out4.json" 2> "$scratch/err4.txt"
 
 max=$(cat "$scratch/max")
@@ -265,7 +265,7 @@ jq -e '.candidate_count == 8 and (.candidates | length) == 8' "$scratch/out4.jso
 rm -f "$scratch/max" "$scratch/active"
 VICHE_DELIVERY_WORKERS=1
 export VICHE_DELIVERY_WORKERS
-python3 "$repo/government/delivery-candidates.py" \
+python3 "$repo/government/git-workflow.py" inventory \
   --repo "$scratch/town" --seats "$scratch/seats" > "$scratch/out1.json" 2> "$scratch/err1.txt"
 test "$(cat "$scratch/max")" -eq 1 || { echo 'FAIL: bound=1 must be serial' >&2; exit 1; }
 jq -S 'del(.generated_at)' "$scratch/out1.json" > "$scratch/n1.json"
@@ -274,7 +274,7 @@ cmp "$scratch/n1.json" "$scratch/n4.json" || { echo 'FAIL: parallel output diffe
 
 # Hostile worker values cannot create unbounded parallelism.
 VICHE_DELIVERY_WORKERS=99999
-python3 -c 'import importlib.util; spec=importlib.util.spec_from_file_location("dc","'"$repo"'/government/delivery-candidates.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.WORKERS == 16'
+python3 -c 'import importlib.util; spec=importlib.util.spec_from_file_location("dc","'"$repo"'/government/git-workflow.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.WORKERS == 16'
 
 echo 'Delivery-candidates bounded parallel inspection smoke passed'
     )

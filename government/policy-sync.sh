@@ -42,7 +42,7 @@ mv -f "$tmp" "$cwd/AGENTS.md"
 set -- commit --repo "$cwd" --subject 'Sync current Viche operating instructions'
 [ -z "$contributor" ] || set -- "$@" --contributor "$contributor"
 set -- "$@" -- --only -- AGENTS.md
-if ! python3 "$verifier_dir/commit-identity.py" "$@"; then
+if ! python3 "$verifier_dir/git-workflow.py" "$@"; then
     git -C "$cwd" restore --source=HEAD --staged --worktree -- AGENTS.md
     echo "Policy update could not be committed in $cwd" >&2
     exit 1

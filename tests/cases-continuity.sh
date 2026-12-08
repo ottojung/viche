@@ -20,7 +20,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/terminal-appointment-evidence.sh" "$repo/government/policy-sync.sh" \
   "$repo/government/seat-liveness.sh" "$repo/government/predict-ledger.py" \
-  "$repo/government/delivery-candidates.py" "$repo/government/board-query.py" \
+  "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
 git -C "$d/seats/branches/executive" init -q
@@ -191,7 +191,7 @@ mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/handoff-queue.sh" "$repo/government/terminal-appointment-evidence.sh" \
   "$repo/government/predict-ledger.py" \
-  "$repo/government/delivery-candidates.py" "$repo/government/board-query.py" \
+  "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/safe/town/government/"
 printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
@@ -1190,7 +1190,7 @@ printf '# Historic Act 14 — Legislative Centre\n' > "$d/town/government/LAWS.m
 printf 'Founder-controlled fixture Constitution\n' > "$d/charter"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$d/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
 # No legislative transfer without an actually enacted law record.
@@ -1848,7 +1848,7 @@ PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_SEATS_ROOT=$scratch/seats

@@ -52,7 +52,7 @@ Every real repository commit is authored and committed as
 `Otto Jung <otto.jung@vauplace.com>`, signed with subkey
 `08AF2726387BD4A4C87DF1821BEDDF96D7B1BA2B`, and credits the actual
 contributor in a final `Co-authored-by:` trailer. Shared repository Git
-configuration is never changed for this: use the `government/commit-identity.py`
+configuration is never changed for this: use the `government/git-workflow.py`
 tool, which supplies identity through `GIT_AUTHOR_*`/`GIT_COMMITTER_*` and
 `git -c` and signs with `git commit -S`.
 

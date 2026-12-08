@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Signed, truthfully attributed commits for Viche office/seat workflows.
+"""Git workflow: signed commits and a non-mutating delivery inventory.
 
 One invocation-safe tool: Git author, committer and signer are always Otto Jung,
 supplied through GIT_AUTHOR_*/GIT_COMMITTER_* and `git -c` rather than a shared
@@ -16,6 +16,10 @@ them.  Synthetic fixture repositories may set VICHE_COMMIT_FIXTURE=1; that is a
 test-only escape hatch and never applies to a real delivery commit.
 """
 import argparse
+import concurrent.futures
+import json
+from pathlib import Path
+from datetime import datetime, timezone
 import os
 import re
 import subprocess
@@ -161,7 +165,7 @@ def commit(repo, subject, contributors, extra, fixture=False, no_verify=False,
     return sha
 
 
-def main(argv=None):
+def identity_main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("commit", "message", "verify"):
@@ -203,5 +207,148 @@ def main(argv=None):
     return 0
 
 
+
+def _int_env(name, default, low, high):
+    """Read a bounded integer knob; bad values fall back to the safe default."""
+    raw = os.environ.get(name)
+    if raw is None or raw == "":
+        return default
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return max(low, min(value, high))
+
+
+# The Executive cycle wrapper allows 300s for all read-only scans. Bound the
+# worker pool so backend load and memory stay predictable as worktrees grow.
+WORKERS = _int_env("VICHE_DELIVERY_WORKERS", 8, 1, 16)
+
+
+def inventory_git(path, *args, required=True):
+    proc = subprocess.run(
+        ["git", "-C", str(path), *args],
+        text=True, capture_output=True, check=False,
+    )
+    if proc.returncode and required:
+        raise RuntimeError(f"git {' '.join(args)} in {path}: {proc.stderr.strip()}")
+    return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+def classify(paths):
+    files = [p for p in paths if p != "AGENTS.md"]
+    if not files:
+        return "policy-only"
+    if any(p == "government/LAWS.md" or p.startswith("records/ballots/")
+           or p.startswith("records/bills/") for p in files):
+        return "legislative-review"
+    if any(p.startswith(("government/", "tests/", "constitution/", "deploy/", ".github/"))
+           for p in files):
+        return "code-review"
+    if all(p.startswith("records/") for p in files):
+        return "records-review"
+    return "mixed-review"
+
+
+def _inspect(path):
+    """Inspect one worktree; return an entry or None. Pure and order-independent."""
+    branch = inventory_git(path, "symbolic-ref", "-q", "--short", "HEAD", required=False)
+    if branch is None:
+        return None
+    counts = inventory_git(path, "rev-list", "--left-right", "--count",
+                 "refs/remotes/origin/main...HEAD")
+    behind, ahead = [int(v) for v in counts.split()]
+    if ahead == 0:
+        return None
+    files = inventory_git(path, "diff", "--name-only", "refs/remotes/origin/main...HEAD").splitlines()
+    if not files:
+        return None
+    category = classify(files)
+    if category == "policy-only":
+        return None
+    dirty = inventory_git(path, "status", "--porcelain", "--untracked-files=normal").splitlines()
+    remote = f"refs/remotes/origin/{branch}"
+    published_sha = inventory_git(path, "rev-parse", "--verify", remote, required=False)
+    unpublished = int(inventory_git(path, "rev-list", "--count", f"{remote}..HEAD")) if published_sha else ahead
+    return {
+        "branch": branch,
+        "worktree": str(path),
+        "head": inventory_git(path, "rev-parse", "HEAD"),
+        "ahead_main": ahead,
+        "behind_main": behind,
+        "files": files,
+        "category": category,
+        "dirty": dirty,
+        "unpublished_commits": unpublished,
+        "needs": (
+            "parliamentary authority and ballot audit before enactment"
+            if category == "legislative-review" else
+            "independent review and exact-commit full suite"
+            if category in ("code-review", "mixed-review") else
+            "independent records review and exact-commit records smoke"
+        ),
+    }
+
+
+def collect(repo, seats):
+    repo = Path(repo).resolve()
+    seats = Path(seats).resolve()
+    head = inventory_git(repo, "rev-parse", "refs/remotes/origin/main")
+    paths = []
+    for item in inventory_git(repo, "worktree", "list", "--porcelain").splitlines():
+        if not item.startswith("worktree "):
+            continue
+        path = Path(item[len("worktree "):]).resolve()
+        if path == seats or seats not in path.parents:
+            continue
+        paths.append(path)
+
+    entries = []
+    if paths:
+        workers = min(WORKERS, len(paths))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(_inspect, path) for path in paths]
+            # Iterate in submission order so output and first-failure semantics
+            # stay deterministic regardless of thread completion order.
+            for future in futures:
+                entry = future.result()
+                if entry is not None:
+                    entries.append(entry)
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "canonical": head,
+        "candidate_count": len(entries),
+        "candidates": sorted(entries, key=lambda x: (bool(x["dirty"]), x["category"], -x["ahead_main"], x["branch"])),
+        "caveat": "Inventory is not proof of deliverability or legislative authority; no automatic merge permission.",
+    }
+
+
+def inventory_main(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", default=os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
+    parser.add_argument("--seats", default=os.environ.get("VICHE_SEATS_ROOT", "/var/lib/lubko/wd/viche-seats"))
+    parser.add_argument("--brief", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        result = collect(args.repo, args.seats)
+    except (OSError, RuntimeError, ValueError) as e:
+        print(f"delivery-inventory: {e}", file=sys.stderr)
+        return 1
+    if not args.brief:
+        print(json.dumps(result, indent=2))
+    else:
+        for item in result["candidates"]:
+            status = ("dirty" if item["dirty"] else "clean")
+            if item["unpublished_commits"]:
+                status += f", unpublished={item['unpublished_commits']}"
+            print(f"{item['category']} | {status} | ahead={item['ahead_main']} | {item['branch']}")
+        print("Review, exact-commit verification and legal authority remain prerequisites.")
+    return 0
+
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    if len(sys.argv) > 1 and sys.argv[1] == "inventory":
+        sys.exit(inventory_main(sys.argv[2:]))
+    sys.exit(identity_main(sys.argv[1:]))

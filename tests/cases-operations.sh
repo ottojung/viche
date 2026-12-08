@@ -55,7 +55,7 @@ cp "$repo/government/predict-ledger.py" "$d2/town/government/predict-ledger.py"
 # reads the delivery-candidate inventory. Stage both so the fixture exercises
 # the actual code path instead of failing on files it never copied.
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d2/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$d2/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$d2/town/government/git-workflow.py"
 cat > "$d2/bin/antonina" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -561,7 +561,7 @@ cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate
 cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -700,7 +700,7 @@ cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate
 cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 
 cat > "$scratch/bin/antonina" <<'MOCK'
@@ -1253,7 +1253,7 @@ MOCK
 chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$d/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats"
 export VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"

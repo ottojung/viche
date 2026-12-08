@@ -1413,7 +1413,7 @@ PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
+cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
 # Four scripts grep LAWS.md for that heading to choose the office model; this
@@ -1789,7 +1789,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/branch-liveness.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/handoff-queue.sh" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
-  "$repo/government/delivery-candidates.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
+  "$repo/government/git-workflow.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"
 cp "$repo/missions/soringp1/frontier-status.py" "$d/town/missions/soringp1/frontier-status.py"

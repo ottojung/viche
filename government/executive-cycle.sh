@@ -96,7 +96,7 @@ cwd=$seats/branches/executive
 [ -d "$cwd" ] && [ -s "$charter" ] || exit 1
   eligible=$(python3 "$town/government/board-query.py" eligible) || exit 1
   # Local Git inventory is read-only and never blocks research dispatch.
-  delivery=$(python3 "$town/government/delivery-candidates.py" --brief) || {
+  delivery=$(python3 "$town/government/git-workflow.py" inventory --brief) || {
     echo "Viche: delivery candidate inventory unavailable" >&2
     delivery="inventory unavailable; inspect Git worktrees before inferring no work"
   }
