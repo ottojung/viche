@@ -89,7 +89,8 @@ def main() -> int:
     out_p = Path(os.environ.get("VICHE_PREDICT_CALIBRATION", str(pred / "calibration.json")))
     rc_p = pred / "review-checkpoint.json"
 
-    ledger = json.loads(ledger_p.read_text()) if ledger_p.exists() else {"entries": [], "resolutions": []}
+    ledger_bytes = ledger_p.read_bytes() if ledger_p.exists() else b""
+    ledger = json.loads(ledger_bytes) if ledger_bytes else {"entries": [], "resolutions": []}
     entries = ledger.get("entries", [])
     resolutions = ledger.get("resolutions", [])
     res_by_id = {}
@@ -365,6 +366,17 @@ def main() -> int:
         "schema": SCHEMA, "act": 22, "generated_at": now,
         "generated_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
         "generated_by": "government/predict-scorer.py",
+        # Provenance (Act 22 §3.3): name the exact ledger bytes this derived
+        # report was computed from. Without it a reader cannot tell a current
+        # report from a stale regenerated artifact, and a hash cited from an
+        # older generation looks like a citation of bytes that never existed.
+        "source": {
+            "ledger": "records/predictions/ledger.json",
+            "ledger_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
+            "ledger_bytes": len(ledger_bytes),
+            "ledger_entries": len(entries),
+            "ledger_resolutions": len(resolutions),
+        },
         "counts": {
             "registered": len(registered), "rejected": len(rejected),
             "resolved_scored": n_scored, "unresolved": len(unresolved),

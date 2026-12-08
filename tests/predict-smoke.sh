@@ -103,6 +103,18 @@ assert authors['seat']['baselines']['base_rate']['skill_vs_ledger'] is None
 assert authors['seat']['log_score'] is not None
 assert 'reliability' in authors['seat'] and 'discrimination' in authors['seat']
 PY
+# The derived report must name the exact ledger bytes it read, so a reader can
+# distinguish a current report from a stale regeneration without guessing.
+python3 - "$tmp/ledger.json" "$tmp/calibration.json" <<'PY'
+import hashlib,json,sys
+ledger,cal=sys.argv[1],sys.argv[2]
+x=json.load(open(cal))
+s=x['source']
+L=json.load(open(ledger))
+assert s['ledger']=='records/predictions/ledger.json', s
+assert s['ledger_sha256']==hashlib.sha256(open(ledger,'rb').read()).hexdigest(), s
+assert s['ledger_entries']==len(L['entries']) and s['ledger_resolutions']==len(L['resolutions']), s
+PY
 # A resolution is part of the append-only evidence ledger: changing only its
 # outcome must create an integrity defect and the scorer must exclude it.
 resolution_tamper=$tmp/resolution-tamper.json

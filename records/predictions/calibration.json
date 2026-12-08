@@ -69,7 +69,7 @@
     "due_resolved": 21,
     "due_scored": 7,
     "due_unresolved": 0,
-    "registered": 29,
+    "registered": 30,
     "rejected": 2,
     "resolved_scored": 7,
     "review_checkpoint": {
@@ -83,7 +83,7 @@
     },
     "unresolved": 14
   },
-  "coverage": 0.7241,
+  "coverage": 0.7,
   "discrimination": {
     "high_conf_accuracy": null,
     "high_conf_n": 0,
@@ -92,9 +92,9 @@
   },
   "due_resolution_coverage": 1.0,
   "due_scored_coverage": 0.3333,
-  "generated_at": 1796444651,
+  "generated_at": 1796691672,
   "generated_by": "government/predict-scorer.py",
-  "generated_iso": "2026-12-05T04:24:11Z",
+  "generated_iso": "2026-12-08T01:01:12Z",
   "integrity": {
     "clean": true,
     "defects": []
@@ -260,7 +260,7 @@
       "due_unresolved": 0,
       "log_score": null,
       "observed_true_rate": null,
-      "registered": 3,
+      "registered": 4,
       "reliability": [],
       "scored": 0,
       "unresolved": 0
@@ -381,5 +381,12 @@
     "instrument": "Act 20 \u00a77",
     "note": "carried into the Act 22 ledger (Act 22 \u00a79); review checkpoints, not Brier predictions \u2014 reported separately so the instruments do not double-count"
   },
-  "schema": "act22-calibration-v1"
+  "schema": "act22-calibration-v1",
+  "source": {
+    "ledger": "records/predictions/ledger.json",
+    "ledger_bytes": 54252,
+    "ledger_entries": 37,
+    "ledger_resolutions": 26,
+    "ledger_sha256": "35107de65c9d9780ebc98829f0f3012e833fc3d28bd92125f5d1d24ea5f6572b"
+  }
 }
