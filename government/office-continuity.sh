@@ -287,6 +287,18 @@ hold_blocks() {
       echo "HOLD-FAIL-SAFE office=$oc_h_office registry-unreadable"
       return 2
     fi
+    # A clear/replace event is append-only: it keeps the original record and
+    # names it in supersedes=<id>. Collect the retired ids first so an active
+    # record and its later clear event can be resolved together.
+    oc_h_superseded=$(awk '
+      { line=$0; sub(/\r$/,"",line)
+        if (line ~ /^[[:space:]]*$/ || line ~ /^#/) next
+        i=index(line,"=")
+        if (i==0) next
+        k=substr(line,1,i-1); v=substr(line,i+1)
+        if (k=="supersedes") {
+          n=split(v,a,","); for (j=1;j<=n;j++) if (a[j]!="") print a[j] } }' \
+      "$oc_h_dir"/* 2>/dev/null | sort -u | tr '\n' ' ')
     for oc_h_f in "$oc_h_dir"/*; do
       [ -e "$oc_h_f" ] || continue
       oc_h_name=${oc_h_f##*/}
@@ -306,13 +318,15 @@ hold_blocks() {
         echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unreadable"
         continue
       fi
-      oc_h_line=$(awk -v now="$oc_h_now" -v office="$oc_h_office" '
+      oc_h_line=$(awk -v now="$oc_h_now" -v office="$oc_h_office" -v superseded="$oc_h_superseded" '
+        BEGIN { n=split(superseded,ss," "); for (j=1;j<=n;j++) if (ss[j]!="") sup[ss[j]]=1 }
         { line=$0; sub(/\r$/,"",line)
           if (line ~ /^[[:space:]]*$/ || line ~ /^#/) next
           i=index(line,"=")
           if (i==0) { bad=1; next }
           k=substr(line,1,i-1); v=substr(line,i+1)
-          if (k=="owner") o=v
+          if (k=="id") id=v
+          else if (k=="owner") o=v
           else if (k=="reason") r=v
           else if (k=="start") s=v
           else if (k=="expiry") e=v
@@ -322,6 +336,8 @@ hold_blocks() {
           else if (k=="protected_by") pb=v }
         END {
           if (bad) { print "malformed\t\t\t\t\t"; exit }
+          if (id != "" && (id in sup)) {
+            print "superseded\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
           if (st=="" || st=="active") {
             if (o=="" || r=="" || s=="" || e=="" || en=="") {
               print "void\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
@@ -356,7 +372,7 @@ hold_blocks() {
           echo "HOLD-VOID office=$oc_h_office file=$oc_h_name missing-required-field" ;;
         expired)
           echo "HOLD-EXPIRED office=$oc_h_office file=$oc_h_name expiry=$oc_h_expiry" ;;
-        inactive) : ;;
+        inactive|superseded) : ;;
         *)
           oc_h_corrupt=1
           echo "HOLD-CORRUPT office=$oc_h_office file=$oc_h_name unparseable" ;;
@@ -440,6 +456,41 @@ oc_record_hold() {
     [ -z "${9:-}" ] || printf 'protected_by=%s\n' "$9"
   } > "$oc_w_tmp" || { rm -f "$oc_w_tmp"; return 1; }
   mv -f "$oc_w_tmp" "$oc_w_file"
+}
+
+# Append a clear event for an existing hold. The original record is preserved
+# byte-for-byte; the reader retires the named id when it sees supersedes=<id>.
+# Idempotent: repeated calls do not add a second clear event for the same id.
+# $1 liveness dir, $2 office, $3 hold id, $4 cleared by, [$5 reason]
+oc_clear_hold() {
+  oc_c_dir=$1/holds/$2
+  oc_c_id=$(printf '%s' "$3" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
+  [ -n "$oc_c_id" ] || return 1
+  [ -f "$oc_c_dir/$oc_c_id.hold" ] || return 1
+  if awk -v id="$oc_c_id" '
+      { line=$0; sub(/\r$/,"",line); i=index(line,"=")
+        if (i==0) next
+        k=substr(line,1,i-1); v=substr(line,i+1)
+        if (k=="supersedes") { n=split(v,a,",")
+          for (j=1;j<=n;j++) if (a[j]==id) found=1 } }
+      END { exit(found?0:1) }' "$oc_c_dir"/*.hold 2>/dev/null; then
+    return 0
+  fi
+  oc_c_now=$(date +%s)
+  oc_c_event=$oc_c_id.$oc_c_now.cleared
+  oc_c_tmp=$(mktemp "$oc_c_dir/.tmp.XXXXXX") || return 1
+  {
+    printf 'office=%s\n' "$2"
+    printf 'id=%s\n' "$oc_c_event"
+    printf 'owner=%s\n' "$4"
+    printf 'reason=%s\n' "${5:-cleared}"
+    printf 'start=%s\n' "$oc_c_now"
+    printf 'expiry=%s\n' "$oc_c_now"
+    printf 'enforcement=%s\n' 'hold_blocks'
+    printf 'status=cleared\n'
+    printf 'supersedes=%s\n' "$oc_c_id"
+  } > "$oc_c_tmp" || { rm -f "$oc_c_tmp"; return 1; }
+  mv -f "$oc_c_tmp" "$oc_c_dir/$oc_c_event.hold"
 }
 
 # Mark an unsafe failed invocation as requiring explicit handoff review before

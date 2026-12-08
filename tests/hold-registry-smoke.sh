@@ -153,6 +153,38 @@ EOF
 check "cleared hold does not block" 1 '' economy "$L"
 [ -s "$L/holds/economy/h1.hold" ] || { fail=$((fail + 1)); echo "FAIL cleared bytes removed"; }
 
+# 9b. a clear event retires the named active hold append-only, retires no
+# other hold, and is not duplicated by a repeated clear.
+mk "$L" education-e2 h1 <<EOF
+office=education-e2
+id=h1
+owner=owner
+reason=open
+start=$now
+expiry=$future
+enforcement=dispatch-gate.sh
+EOF
+mk "$L" education-e2 h2 <<EOF
+office=education-e2
+id=h2
+owner=owner
+reason=open
+start=$now
+expiry=$future
+enforcement=dispatch-gate.sh
+EOF
+check "two active holds block" 0 HOLD-BLOCK education-e2 "$L"
+oc_clear_hold "$L" education-e2 h1 education-e2 resolved
+check "clear event retires only the named hold" 0 HOLD-BLOCK education-e2 "$L"
+oc_clear_hold "$L" education-e2 h2 education-e2 resolved
+check "clear events retire both holds" 1 '' education-e2 "$L"
+[ -s "$L/holds/education-e2/h1.hold" ] || { fail=$((fail + 1)); echo "FAIL clear deleted original bytes"; }
+cleared=$(ls "$L/holds/education-e2" | grep -c 'cleared')
+[ "$cleared" = 2 ] || { fail=$((fail + 1)); echo "FAIL expected 2 clear events, got $cleared"; }
+oc_clear_hold "$L" education-e2 h1 education-e2 repeated
+cleared=$(ls "$L/holds/education-e2" | grep -c 'cleared')
+[ "$cleared" = 2 ] || { fail=$((fail + 1)); echo "FAIL repeated clear was duplicated ($cleared)"; }
+
 # 10. absence is not a defect.
 check "no hold directory" 1 '' education "$L"
 
