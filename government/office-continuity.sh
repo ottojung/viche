@@ -288,16 +288,26 @@ hold_blocks() {
       return 2
     fi
     # A clear/replace event is append-only: it keeps the original record and
-    # names it in supersedes=<id>. Collect the retired ids first so an active
-    # record and its later clear event can be resolved together.
+    # names it in supersedes=<id>. Collect target=clearer first so an active
+    # record and its later clear event can be resolved together, and so the
+    # reader can check that a protected control was cleared by the office
+    # competent under its own law (Act 35 §6(5)), not merely by any writer.
     oc_h_superseded=$(awk '
+      function emit() {
+        if (sup == "") return
+        n=split(sup,a,",")
+        for (j=1;j<=n;j++) if (a[j]!="") print a[j] "=" own
+        sup=""; own=""
+      }
+      FNR==1 { emit() }
       { line=$0; sub(/\r$/,"",line)
         if (line ~ /^[[:space:]]*$/ || line ~ /^#/) next
         i=index(line,"=")
         if (i==0) next
         k=substr(line,1,i-1); v=substr(line,i+1)
-        if (k=="supersedes") {
-          n=split(v,a,","); for (j=1;j<=n;j++) if (a[j]!="") print a[j] } }' \
+        if (k=="owner") own=v
+        else if (k=="supersedes") sup=(sup=="" ? v : sup "," v) }
+      END { emit() }' \
       "$oc_h_dir"/* 2>/dev/null | sort -u | tr '\n' ' ')
     for oc_h_f in "$oc_h_dir"/*; do
       [ -e "$oc_h_f" ] || continue
@@ -319,7 +329,9 @@ hold_blocks() {
         continue
       fi
       oc_h_line=$(awk -v now="$oc_h_now" -v office="$oc_h_office" -v superseded="$oc_h_superseded" '
-        BEGIN { n=split(superseded,ss," "); for (j=1;j<=n;j++) if (ss[j]!="") sup[ss[j]]=1 }
+        BEGIN { n=split(superseded,ss," "); for (j=1;j<=n;j++) if (ss[j]!="") {
+                  i=index(ss[j],"="); id=substr(ss[j],1,i-1); cl=substr(ss[j],i+1)
+                  sup[id]=sup[id] " " cl " " } }
         { line=$0; sub(/\r$/,"",line)
           if (line ~ /^[[:space:]]*$/ || line ~ /^#/) next
           i=index(line,"=")
@@ -337,7 +349,13 @@ hold_blocks() {
         END {
           if (bad) { print "malformed\t\t\t\t\t"; exit }
           if (id != "" && (id in sup)) {
-            print "superseded\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
+            # Act 35 §6(5): a protected control may be cleared only by the
+            # office competent under its own law (protected_by). Any other
+            # clear event is ignored and the control remains in force.
+            if (p==1 && pb!="" && pb!=office && index(sup[id], " " pb " ") == 0) {
+              # not competent: fall through to active/expired evaluation
+            } else {
+              print "superseded\t" o "\t" e "\t" p "\t" pb "\t" en; exit } }
           if (st=="" || st=="active") {
             if (o=="" || r=="" || s=="" || e=="" || en=="") {
               print "void\t" o "\t" e "\t" p "\t" pb "\t" en; exit }
@@ -467,14 +485,28 @@ oc_clear_hold() {
   oc_c_id=$(printf '%s' "$3" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
   [ -n "$oc_c_id" ] || return 1
   [ -f "$oc_c_dir/$oc_c_id.hold" ] || return 1
-  if awk -v id="$oc_c_id" '
+  if awk -v id="$oc_c_id" -v clearer="$4" '
+      function emit() {
+        n=split(sup,a,",")
+        for (j=1;j<=n;j++) if (a[j]==id && own==clearer) found=1
+        sup=""; own=""
+      }
+      FNR==1 { emit() }
       { line=$0; sub(/\r$/,"",line); i=index(line,"=")
         if (i==0) next
         k=substr(line,1,i-1); v=substr(line,i+1)
-        if (k=="supersedes") { n=split(v,a,",")
-          for (j=1;j<=n;j++) if (a[j]==id) found=1 } }
-      END { exit(found?0:1) }' "$oc_c_dir"/*.hold 2>/dev/null; then
+        if (k=="owner") own=v
+        else if (k=="supersedes") sup=(sup=="" ? v : sup "," v) }
+      END { emit(); exit(found?0:1) }' "$oc_c_dir"/*.hold 2>/dev/null; then
     return 0
+  fi
+  # Act 35 §6(5): a protected control may be cleared only by the office
+  # competent under its own law. Do not append a clear event otherwise.
+  oc_c_prot=$(awk -F= '$1=="protected"{print $2; exit}' "$oc_c_dir/$oc_c_id.hold" 2>/dev/null | tr -d '\r')
+  oc_c_pby=$(awk -F= '$1=="protected_by"{sub(/^[^=]*=/,"");print;exit}' "$oc_c_dir/$oc_c_id.hold" 2>/dev/null | tr -d '\r')
+  if [ "$oc_c_prot" = 1 ] && [ -n "$oc_c_pby" ] && [ "$4" != "$oc_c_pby" ]; then
+    echo "oc_clear_hold: protected control $oc_c_id may be cleared only by $oc_c_pby" >&2
+    return 1
   fi
   oc_c_now=$(date +%s)
   oc_c_event=$oc_c_id.$oc_c_now.cleared

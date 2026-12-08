@@ -185,6 +185,41 @@ oc_clear_hold "$L" education-e2 h1 education-e2 repeated
 cleared=$(ls "$L/holds/education-e2" | grep -c 'cleared')
 [ "$cleared" = 2 ] || { fail=$((fail + 1)); echo "FAIL repeated clear was duplicated ($cleared)"; }
 
+# 9c. Act 35 §6(5): a protected control is cleared only by the competent
+# office named in protected_by. The enforcer and an unrelated office cannot.
+mk "$L" courts h1 <<EOF
+office=courts
+id=h1
+owner=courts
+reason=court-order
+start=$now
+expiry=$future
+enforcement=dispatch-gate.sh
+protected=1
+protected_by=judiciary
+EOF
+check "protected control blocks" 0 'protected-by=judiciary' courts "$L"
+oc_clear_hold "$L" courts h1 courts self-clear
+check "enforcer cannot clear a protected control" 0 'protected-by=judiciary' courts "$L"
+oc_clear_hold "$L" courts h1 treasury unrelated-clear
+check "unrelated office cannot clear a protected control" 0 'protected-by=judiciary' courts "$L"
+# A hand-written clear event by an incompetent office is also ignored.
+cat > "$L/holds/courts/h1.999.cleared.hold" <<EOF
+office=courts
+id=h1.999.cleared
+owner=treasury
+reason=forged
+start=$now
+expiry=$now
+enforcement=hold_blocks
+status=cleared
+supersedes=h1
+EOF
+check "reader ignores an incompetent clear event" 0 'protected-by=judiciary' courts "$L"
+[ -s "$L/holds/courts/h1.hold" ] || { fail=$((fail + 1)); echo "FAIL protected bytes removed"; }
+oc_clear_hold "$L" courts h1 judiciary competent-clear
+check "competent office clears the protected control" 1 '' courts "$L"
+
 # 10. absence is not a defect.
 check "no hold directory" 1 '' education "$L"
 
