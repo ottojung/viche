@@ -101,3 +101,22 @@ Quota returns and a substantive dispatch closes after the capture; a held row ap
 again; the strategy timeout / open-reservation pattern changes; the aggregate-refusal
 line disappears or is explained; a knowledge-budget byte changes; or the Founder,
 Executive or Judiciary needs the current window rather than the frozen one.
+
+## Repository compaction (2026-12-08)
+
+The 657 reservation records are represented by a typed table
+`RESERVATIONS.tsv` (JSON values in tab-separated columns; an empty cell
+means absent rather than JSON null). Every row and field round-trips to the
+original parsed record, and the exact original JSON bytes remain in the
+reachable canonical commit `cd1896f21154ee204cad9d8187729a133c35c366`.
+
+Eight frozen logs had accidentally been excluded by the Git ignore rule.
+They were recovered from the Statistics worktree and matched all eight
+original published SHA-256 digests. `FROZEN-LOGS.json` is a readable
+normalized log ledger: a dictionary of distinct event text, explicit
+prefix/suffix templates for repetitive long messages, and ordered run
+counts per stream. The original bytes reconstruct exactly and their SHA-256
+and lengths are checked by the measurement reader. No live data is needed.
+
+The measurement output is unchanged byte-for-byte. The original inquiry
+manifest and its prior source hashes remain in Git history.

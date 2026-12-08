@@ -8,13 +8,41 @@
   "population": "One faithful copy of the LIVE held reservation r1795595445-NZIjZE34 (bytes: real-held-row.json, SHA256 d1d52d92...), one frozen Antonina status for its SIGKILLed agent 15bm8Esub3exygbtVQDIMX-issues (frozen-status.json, SHA256 1c284861...), one authoritative session_v2 meter row reproducing the LIVE observed values (tokens_input/output/reasoning/cache_read/cache_write=0, cost=0.0, time_updated=1795595474716), and the deployed knowledge-budget.conf (SHA256 b80f48af...). The candidate engine knowledge-budget.sh is frozen at SHA256 7b8a189c... (branch executive/held-reservation-candidate-20261125, HEAD 076b4c91); the tool is byte-identical to deployed (SHA256 4ecae5ea...). Case selection is the complete preregistered set: one nominal case and two negative controls, not a sample.",
   "method": "Python harness (measure.py) builds three independent private scratch roots (tempfile.mkdtemp). For each: writes the faithful held row with meter_db repointed to a scratch SQLite DB carrying the real meter values; writes a scratch config derived from deployed bytes with metering.opencode_db repointed to that scratch DB; installs a PATH-first `antonina` stub that emits the real frozen status for `agent status` and records any kill/stop call. No production ledger byte, live agent, credential or external side effect is touched. It then (1) runs the deployed-logic `guard foresight` (expect refused), (2) independently calls the frozen tool `snapshot` against the scratch meter to test the candidate's meter precondition, (3) runs the exact frozen candidate `resolve-session RID REASON --session SID --by OP`, (4) reads back the row, reruns `guard foresight` and inspects the kill log, and (5) repeats with a wrong-SID status mode and an unreadable-status mode. Full harness, frozen source copies and machine output in the evidence directory.",
   "evidence": [
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget.sh", "sha256": "7b8a189cad0353b3284d63ac836a0449aae0cffc540a15cbf3133dc29167cdaf"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget-tool.py", "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget.conf", "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/real-held-row.json", "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/frozen-status.json", "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/measure.py", "sha256": "775b16552fcd3faaf537ffdaf168089ce2363f81a93e1148a6f5e56e42412eaa"},
-    {"path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/measurement.json", "sha256": "4b2ac121adbc96c5775c067e13f2f8105fa4d1ec9ecd54370588128b4ad90315"}
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget.sh",
+      "sha256": "7b8a189cad0353b3284d63ac836a0449aae0cffc540a15cbf3133dc29167cdaf",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget-tool.py",
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/knowledge-budget.conf",
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/real-held-row.json",
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/frozen-status.json",
+      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/measure.py",
+      "sha256": "775b16552fcd3faaf537ffdaf168089ce2363f81a93e1148a6f5e56e42412eaa",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-foresight-candidate-resolve-session-20261125/measurement.json",
+      "sha256": "4b2ac121adbc96c5775c067e13f2f8105fa4d1ec9ecd54370588128b4ad90315",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    }
   ],
   "missingness": "The scratch meter row reproduces the LIVE observed values but is not the production DB file; snapshot/aggregate run on private scratch copies. The status is a single frozen instrument observation, not a continuous liveness check. The harness uses the candidate's unmerged branch bytes, not the exact future reviewed/deployed candidate, which may change. No board comment or bill ballot was independently re-fetched here (bill status checked directly in canonical records/ballots and LAWS.md). cost_reported on the 0-token real meter is true with cost 0.0; the nominal closed row's cost dimension was not separately asserted.",
   "source_dependence": "Primary sources are the candidate engine bytes, the LIVE held row, the LIVE meter values, the frozen Antonina status and the deployed config. The antonina stub replays the frozen status rather than querying the live service; the candidate's own trust boundary is `antonina agent status`, and the harness cannot independently prove runtime integrity. The candidate's author smoke test and any recovery-steward Post are NOT used as evidence; only the independent re-execution and primary bytes are. The LIVE guard refusal was re-confirmed directly against deployed bytes at capture (rc 1, held row) as context.",
@@ -48,8 +76,18 @@
       "agent_kill_stop_calls": ""
     },
     "negative_controls": {
-      "wrong_sid": {"row_state": "held", "held_reason": "operator_resolution_session_mismatch", "charge_tokens": 11320103, "liability_not_reduced": true},
-      "unreadable_status": {"row_state": "held", "held_reason": "operator_resolution_status_unreadable", "charge_tokens": 11320103, "liability_not_reduced": true}
+      "wrong_sid": {
+        "row_state": "held",
+        "held_reason": "operator_resolution_session_mismatch",
+        "charge_tokens": 11320103,
+        "liability_not_reduced": true
+      },
+      "unreadable_status": {
+        "row_state": "held",
+        "held_reason": "operator_resolution_status_unreadable",
+        "charge_tokens": 11320103,
+        "liability_not_reduced": true
+      }
     },
     "live_context": {
       "live_held_row_still_held": true,

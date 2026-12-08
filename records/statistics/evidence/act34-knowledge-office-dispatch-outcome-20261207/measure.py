@@ -8,6 +8,7 @@ bytes; nothing is copied from a live reading at check time.
 import collections
 import datetime
 import json
+import hashlib
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
@@ -17,6 +18,20 @@ CUT = "2026-12-07T01:04:30Z"
 
 
 def text(name):
+    if name.endswith(".log"):
+        ledger = load("FROZEN-LOGS.json")
+        assert ledger["schema"] == "viche-frozen-event-log-v1"
+        stream = ledger["streams"][name]
+        def decode(event):
+            if isinstance(event, str):
+                return event
+            template = ledger["templates"][event[0]]
+            return template["prefix"] + event[1] + template["suffix"]
+        raw = "".join(decode(ledger["events"][i]) * n
+                      for i, n in stream["runs"]).encode("utf-8")
+        assert len(raw) == stream["bytes"]
+        assert hashlib.sha256(raw).hexdigest() == stream["sha256"]
+        return raw.decode("utf-8")
     return (D / name).read_text(encoding="utf-8")
 
 
@@ -40,14 +55,16 @@ unix = int(text("CAPTURE_UNIX.txt").strip())
 check("capture_time_frozen", capture == CUT and unix == 1796605470, capture)
 
 summary = load("RESERVATIONS-SUMMARY.json")
+columns, *data = text("RESERVATIONS.tsv").splitlines()
+columns = columns.split("\t")
+assert len(columns) == len(set(columns))
 rows = []
-for f in sorted((D / "RESERVATIONS").glob("*.json")):
-    try:
-        d = json.loads(f.read_text(encoding="utf-8"))
-    except Exception:
-        continue
-    if isinstance(d, dict):
-        rows.append(d)
+for line in data:
+    cells = line.split("\t")
+    assert len(cells) == len(columns)
+    rows.append({key: json.loads(value) for key, value in zip(columns, cells)
+                 if value != ""})
+assert len({r["id"] for r in rows}) == len(rows)
 by_id = {r["id"]: r for r in rows}
 states = collections.Counter(str(r.get("state")) for r in rows)
 

@@ -3,107 +3,133 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/activation.json",
-      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b"
+      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/aggregate.json",
-      "sha256": "e98bbce7d7fb7820cfd8d08cf19490bbcc4d2b44efae6d6a8e7a77788769ff95"
+      "sha256": "e98bbce7d7fb7820cfd8d08cf19490bbcc4d2b44efae6d6a8e7a77788769ff95",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795549284-UbpN96al.json",
-      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12"
+      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795549310-fUfef5Jf.json",
-      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24"
+      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795549312-5XZhL8gg.json",
-      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d"
+      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795549314-NF0T6ySo.json",
-      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c"
+      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795587665-AR7LhTnT.json",
-      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f"
+      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795587673-4BdLzlhX.json",
-      "sha256": "bda8da7e2a0c4ce5b5d5093f1c66af1e630e41297d27b0a2059fab48a8938628"
+      "sha256": "bda8da7e2a0c4ce5b5d5093f1c66af1e630e41297d27b0a2059fab48a8938628",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795587676-SJSZkBC8.json",
-      "sha256": "5c9b1db4d56eea887036d774842cd8658b4332db58ca3275141004141e91e4b2"
+      "sha256": "5c9b1db4d56eea887036d774842cd8658b4332db58ca3275141004141e91e4b2",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795588177-2jkiJ5iT.json",
-      "sha256": "e97be6d98b30b0484f6f60ca1ef958ea38622c7a94ad4bf67181d708c6e4ad5d"
+      "sha256": "e97be6d98b30b0484f6f60ca1ef958ea38622c7a94ad4bf67181d708c6e4ad5d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795591522-KXZURRSN.json",
-      "sha256": "04d5377c4798e6269fbb87a0b17a593c9d56dfaceeb88ad9f9f05cc4b30b628c"
+      "sha256": "04d5377c4798e6269fbb87a0b17a593c9d56dfaceeb88ad9f9f05cc4b30b628c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795591782-heuosi5E.json",
-      "sha256": "54fb9a982f1e571a166ae11ca021a997815a067793b3bc78d40c15e44834c90d"
+      "sha256": "54fb9a982f1e571a166ae11ca021a997815a067793b3bc78d40c15e44834c90d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795591787-oNrmHxIR.json",
-      "sha256": "46c87aa94b34e951b499448fe64b6bfcf61120ed11128a91fbbcd6e21ad295bd"
+      "sha256": "46c87aa94b34e951b499448fe64b6bfcf61120ed11128a91fbbcd6e21ad295bd",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795591797-d18DoUyx.json",
-      "sha256": "77986a01c1ac50684fe7e562c1cbc673b6425530bd37ee398101ee9d39d5c9b4"
+      "sha256": "77986a01c1ac50684fe7e562c1cbc673b6425530bd37ee398101ee9d39d5c9b4",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795595233-CXGuJISF.json",
-      "sha256": "6a4bf681020488bbfff5cc8b6688b86dd9f31a0230f1a223fd0577239b0f0c1c"
+      "sha256": "6a4bf681020488bbfff5cc8b6688b86dd9f31a0230f1a223fd0577239b0f0c1c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795595445-NZIjZE34.json",
-      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795595447-UyyfTafj.json",
-      "sha256": "62517e508a8d746ab78cb2e0765a13aa311510553338b4c2e5c8732b270ab95e"
+      "sha256": "62517e508a8d746ab78cb2e0765a13aa311510553338b4c2e5c8732b270ab95e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795595460-9V0XCjcF.json",
-      "sha256": "bd16fc973a49f7bad434863a13dfbfb8dfe225991441ec8eb4a2b97736a3d42c"
+      "sha256": "bd16fc973a49f7bad434863a13dfbfb8dfe225991441ec8eb4a2b97736a3d42c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795599016-P1J0KTe9.json",
-      "sha256": "17871f0015c1f04f3f29ee12660da3378c39be5de39938b56ac73c2a95892f53"
+      "sha256": "17871f0015c1f04f3f29ee12660da3378c39be5de39938b56ac73c2a95892f53",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795599269-kgG5rTM0.json",
-      "sha256": "f94ec26f33451a43de64317a833e03ec057e51803eb3e773ccebd0795fd4660e"
+      "sha256": "f94ec26f33451a43de64317a833e03ec057e51803eb3e773ccebd0795fd4660e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/budget-state/reservations/r1795599289-mvLLnigN.json",
-      "sha256": "ca3a5630140cbb3450ca5ff47d1f55b5676d0d4cb74e345fc26c3bf930f6feab"
+      "sha256": "ca3a5630140cbb3450ca5ff47d1f55b5676d0d4cb74e345fc26c3bf930f6feab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/foresight-held-agent-status.json",
-      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1"
+      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/knowledge-budget-tool.py",
-      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/knowledge-budget.conf",
-      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/liveness-unsafe-holds-listing.txt",
-      "sha256": "76915743cdd9e3d900b542f61809541675142162f165cec2802baace8f8d25fd"
+      "sha256": "76915743cdd9e3d900b542f61809541675142162f165cec2802baace8f8d25fd",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-held-liability-20261125/superseded-knowledge-budget.conf",
-      "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6"
+      "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     }
   ],
   "id": "act34-held-liability-20261125",

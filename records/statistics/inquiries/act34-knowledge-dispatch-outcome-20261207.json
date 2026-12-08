@@ -23,7 +23,7 @@
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/PROVENANCE.md",
-      "sha256": "969ccc3951446ee0c6b5bea8480b51f86cb0d0a5ba49bd3f400df2bbe1ab4391"
+      "sha256": "751dcbf2c6876a623707650e4d5a257137d331b7fd041b3845eca09d80cc4bee"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/AGGREGATE.json",
@@ -39,7 +39,7 @@
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/measure.py",
-      "sha256": "e8eddb567613eb1260ee9ce3582bbcbf2185bc2a49fcfcfbaba4d6d5a2b92d4f"
+      "sha256": "1d72f49f686f19276be70afcc70c8303cf38ecdaafbde60a13641583914e9a9d"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/MEASUREMENT.json",
@@ -62,48 +62,27 @@
       "sha256": "508e94b25937dce1700f334ce65395c3b84bc5338e3be3509f55a4a7960902b0"
     },
     {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-statistics.log",
-      "sha256": "842cec87d8b0bfd61f904bebce719c526daccbdbbb860b45232c2d4fa03c15ea"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-foresight.log",
-      "sha256": "726d16f7951ba2b655ed58df56e36e2bd71d9b77b19e215cb0a42d2a88d54dbc"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-strategy.log",
-      "sha256": "6c4e4aa4ce67e6df19366d51b70f052c7ba90a4454d2583b09418443703e9140"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/BOOT-INDEPENDENT-KNOWLEDGE-spying.log",
-      "sha256": "49e4a5e0530864ec8731917ed8730e0a639ad9b34c9e9884e22a4bca4cf5289e"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-statistics.log",
-      "sha256": "f8152f008b6e2624fcedff6f53b1da3feda244d65e9837fa9ff01d010f211d19"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-foresight.log",
-      "sha256": "2d78ff34496e0cf535b3ddddd6c75da2bd0f83b9252503a05e46c9b369a09c18"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-strategy.log",
-      "sha256": "fbf5d37c225384355711aac4b77bb90d4551f5b82ae7a7ac4cdda55429697dcf"
-    },
-    {
-      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/DISPATCH-KNOWLEDGE-spying.log",
-      "sha256": "f1c286cac1def569f4be6e0c67717d2b40742b55e8bb82f417c5ea3b764291ff"
-    },
-    {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796344902-2GUCOUxI.json",
-      "sha256": "5e389ed3dd04fdcf85bdc05aa905c9f23e39e18dce4419e6cfb2e05a839e2878"
+      "sha256": "5e389ed3dd04fdcf85bdc05aa905c9f23e39e18dce4419e6cfb2e05a839e2878",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796605287-9UgSKM2C.json",
-      "sha256": "ab2a01dd1ca7a677e0819b21a0856ac6c9dbc236f541255a4ca6f4a0e405385e"
+      "sha256": "ab2a01dd1ca7a677e0819b21a0856ac6c9dbc236f541255a4ca6f4a0e405385e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS/r1796562849-K0382kFq.json",
-      "sha256": "8e67f0af07a2fea3b74347af42c5a761bd7b91e506e2fdac72a43f0f60bde106"
+      "sha256": "8e67f0af07a2fea3b74347af42c5a761bd7b91e506e2fdac72a43f0f60bde106",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/RESERVATIONS.tsv",
+      "sha256": "76755f066f7b6d2bfd226f1589efa2876768e0a047cfcb94c37ecb907c553706"
+    },
+    {
+      "path": "records/statistics/evidence/act34-knowledge-office-dispatch-outcome-20261207/FROZEN-LOGS.json",
+      "sha256": "2ef9126de5571eb1cf91a3a1a034bcd52b0b42bbf76bc0483b59ccfc75ac80c7"
     }
   ],
   "result": {

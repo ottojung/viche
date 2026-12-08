@@ -15,18 +15,66 @@
   "negative_controls": "Applying the same hash comparison to the superseded 09:03Z Economy digest ee172746017fa846… yields 'inconsistent' with the live permits, showing the test detects a real mismatch when one exists. Applying the cap comparison to the 09:03Z config (400,000 tokens / 1,800 / 3,600 per office) also yields 'inconsistent' with the signed 11,320,103-token permits. The delayed-binding repair record's alternative config (per_run_caps 120000 < caps) would NOT produce the 'no second dispatch' conclusion, so that conclusion is conditional on the specific deployed per_run_caps == caps values.",
   "revisit_when": "Immediately on any new permit, activation.json or knowledge-budget.conf landing; after the first Statistics dispatch is charged in the budget ledger; at the 48-hour Judiciary disposition; or after a box restart. If a second office dispatch is actually admitted under unchanged bytes, reopen and falsify this result.",
   "evidence": [
-    {"path": "records/statistics/evidence/act34-activation-20261124/activation.json", "sha256": "677fd5483c6d4915c9621c436e9bfde8b55c914ea67cb31dbf49957fca1997cf"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/knowledge-budget.conf", "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/permit-statistics.json", "sha256": "68ee59d208a159bc6f355a1924ceaffbb9faa2a7ced55a8075de07e0dc45b342"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/permit-foresight.json", "sha256": "a3997b9f75c81d3e87491614c712e5d0d3454085c52ef20fdd7d3d985f2218a8"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/permit-strategy.json", "sha256": "9b394ce5b1ef1964d45b79da1099687cf59edce97ddf43bd21e987689789b0f1"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/permit-spying.json", "sha256": "3f5b92b9ff676dcbed44b6e4bb1df565776f13aa360ccd0ca6a823d82cd222ec"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/knowledge-zero-billed.py", "sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/knowledge-free-dispatch.sh", "sha256": "c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/knowledge-zero-billed-policy.json", "sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/economy-zero-billed-verification-1831z.md", "sha256": "ecf3e67f0e5a664882852c08843ec27e5c4f22327371cdf2e67874e8d3db6ecc"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/activation-delayed-binding-repair.md", "sha256": "a25d1b87070a5c40fa51aab25feaa7dd375b33f1e5ee8e2dae8b508fa2c481fc"},
-    {"path": "records/statistics/evidence/act34-activation-20261124/economy-envelope-0903z.md", "sha256": "2378f8374bb9a279b9dccfc36420ef4d563c6d5f3c057909516729bbb93bfad7"}
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/activation.json",
+      "sha256": "677fd5483c6d4915c9621c436e9bfde8b55c914ea67cb31dbf49957fca1997cf",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/knowledge-budget.conf",
+      "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/permit-statistics.json",
+      "sha256": "68ee59d208a159bc6f355a1924ceaffbb9faa2a7ced55a8075de07e0dc45b342",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/permit-foresight.json",
+      "sha256": "a3997b9f75c81d3e87491614c712e5d0d3454085c52ef20fdd7d3d985f2218a8",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/permit-strategy.json",
+      "sha256": "9b394ce5b1ef1964d45b79da1099687cf59edce97ddf43bd21e987689789b0f1",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/permit-spying.json",
+      "sha256": "3f5b92b9ff676dcbed44b6e4bb1df565776f13aa360ccd0ca6a823d82cd222ec",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/knowledge-zero-billed.py",
+      "sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/knowledge-free-dispatch.sh",
+      "sha256": "c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/knowledge-zero-billed-policy.json",
+      "sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/economy-zero-billed-verification-1831z.md",
+      "sha256": "ecf3e67f0e5a664882852c08843ec27e5c4f22327371cdf2e67874e8d3db6ecc",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/activation-delayed-binding-repair.md",
+      "sha256": "a25d1b87070a5c40fa51aab25feaa7dd375b33f1e5ee8e2dae8b508fa2c481fc",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-activation-20261124/economy-envelope-0903z.md",
+      "sha256": "2378f8374bb9a279b9dccfc36420ef4d563c6d5f3c057909516729bbb93bfad7",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    }
   ],
   "result": {
     "category": "consistent_verification_chain_with_single_dispatch_configuration_gap",
@@ -48,8 +96,16 @@
       "report_sha256_matches_activation": true
     },
     "cap_consistency": {
-      "per_office": {"tokens_total": 11320103, "cpu_seconds_upper_bound": 7987, "wall_seconds": 1997},
-      "aggregate": {"tokens_total": 45280412, "cpu_seconds_upper_bound": 31948, "wall_seconds": 7988},
+      "per_office": {
+        "tokens_total": 11320103,
+        "cpu_seconds_upper_bound": 7987,
+        "wall_seconds": 1997
+      },
+      "aggregate": {
+        "tokens_total": 45280412,
+        "cpu_seconds_upper_bound": 31948,
+        "wall_seconds": 7988
+      },
       "budget_conf_equals_all_four_permits": true,
       "resolves_0903z_mismatch_of_400000_tokens": true
     },

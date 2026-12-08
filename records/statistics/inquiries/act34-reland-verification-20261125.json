@@ -17,79 +17,98 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-reland-20261125/activation.json",
-      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b"
+      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/aggregate.json",
-      "sha256": "4d970be646e49fc0da253d9055590abe9cc5a5e0efe78be199cbe8155591d54d"
+      "sha256": "4d970be646e49fc0da253d9055590abe9cc5a5e0efe78be199cbe8155591d54d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795549284-UbpN96al.json",
-      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12"
+      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795549310-fUfef5Jf.json",
-      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24"
+      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795549312-5XZhL8gg.json",
-      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d"
+      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795549314-NF0T6ySo.json",
-      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c"
+      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795587665-AR7LhTnT.json",
-      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f"
+      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795587673-4BdLzlhX.json",
-      "sha256": "a2c8c20418898ef737bcf5494b9c2d087b280923e0109f34bd9e4dda315cfcb8"
+      "sha256": "a2c8c20418898ef737bcf5494b9c2d087b280923e0109f34bd9e4dda315cfcb8",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/budget-state/reservations/r1795587676-SJSZkBC8.json",
-      "sha256": "9a98e8b44113c9b9ee6bdb6158a13ec97f65804b42623ad46afcb42da5d627fe"
+      "sha256": "9a98e8b44113c9b9ee6bdb6158a13ec97f65804b42623ad46afcb42da5d627fe",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/economy-zero-billed-verification-1831z.md",
-      "sha256": "ecf3e67f0e5a664882852c08843ec27e5c4f22327371cdf2e67874e8d3db6ecc"
+      "sha256": "ecf3e67f0e5a664882852c08843ec27e5c4f22327371cdf2e67874e8d3db6ecc",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/knowledge-budget-tool.py",
-      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/knowledge-budget.conf",
-      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/knowledge-free-dispatch.sh",
-      "sha256": "c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a"
+      "sha256": "c8b287e6981ed057583f96f8c70534d76577a874948d117a16c370eb52c08c0a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/knowledge-zero-billed-policy.json",
-      "sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096"
+      "sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/knowledge-zero-billed.py",
-      "sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92"
+      "sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/permit-foresight.json",
-      "sha256": "57b9daa1495d4e6d40800f29dae05e6b72df91cd3190c3a8f7a5e00088acd7a9"
+      "sha256": "57b9daa1495d4e6d40800f29dae05e6b72df91cd3190c3a8f7a5e00088acd7a9",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/permit-spying.json",
-      "sha256": "be8fbad593d54727e83b8112187ac41e86a97a2754814b7e00d73c3bc4cbfbd0"
+      "sha256": "be8fbad593d54727e83b8112187ac41e86a97a2754814b7e00d73c3bc4cbfbd0",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/permit-statistics.json",
-      "sha256": "cb735305b408969b1e372a48ff2928dc736b594bf87dca5f3e65138587f70159"
+      "sha256": "cb735305b408969b1e372a48ff2928dc736b594bf87dca5f3e65138587f70159",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-reland-20261125/permit-strategy.json",
-      "sha256": "6121f77251694e24abf3f7da976fe5dc6fcd972fe157157552e64d1664a7f77c"
+      "sha256": "6121f77251694e24abf3f7da976fe5dc6fcd972fe157157552e64d1664a7f77c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     }
   ],
   "result": {

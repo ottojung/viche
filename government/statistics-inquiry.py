@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,9 +28,32 @@ def text(obj, field, errors, required=True):
         errors.append(f"{field}: must be text")
 
 
+def frozen_git_source(root, commit, name):
+    """Read an exact historical blob reachable from the checked-out Git tree.
+
+    No network, arbitrary refs, external archives, symlink resolution, or
+    fallback from a changed current file. Full clones retain audit evidence.
+    """
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("invalid full commit ID")
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args],
+                                       stderr=subprocess.DEVNULL)
+    if git("cat-file", "-t", commit).strip() != b"commit":
+        raise ValueError("not a commit")
+    git("merge-base", "--is-ancestor", commit, "HEAD")
+    entry = git("ls-tree", "-z", "--full-tree", commit, "--", name)
+    meta, actual = entry.rstrip(b"\0").split(b"\t", 1)
+    mode, kind, oid = meta.split()
+    if actual.decode("utf-8") != name or mode not in (b"100644", b"100755") or kind != b"blob":
+        raise ValueError("not an exact regular file")
+    return git("cat-file", "blob", oid.decode("ascii"))
+
+
 def source(root, item, errors, index):
-    if not isinstance(item, dict) or set(item) != {"path", "sha256"}:
-        errors.append(f"evidence[{index}]: use exact path and sha256")
+    if not isinstance(item, dict) or set(item) not in (
+            {"path", "sha256"}, {"path", "sha256", "commit"}):
+        errors.append(f"evidence[{index}]: use exact path and sha256, optionally a reachable historical commit")
         return
     name, digest = item["path"], item["sha256"]
     if not isinstance(name, str) or not name.startswith(("records/", "government/")):
@@ -39,19 +63,28 @@ def source(root, item, errors, index):
             or "\\" in name or ".." in Path(name).parts or Path(name).is_absolute()):
         errors.append(f"evidence[{index}]: own inquiry or unsafe path not primary evidence")
         return
-    path = (root / name).resolve()
-    if not path.is_relative_to(root.resolve()) or not path.is_file():
-        errors.append(f"evidence[{index}]: original source missing")
-        return
     if not isinstance(digest, str) or not SHA.fullmatch(digest):
         errors.append(f"evidence[{index}]: invalid digest")
-    else:
+        return
+    if "commit" in item:
         try:
-            matches = hashlib.sha256(path.read_bytes()).hexdigest() == digest
+            data = frozen_git_source(root, item["commit"], name)
+        except (subprocess.CalledProcessError, OSError, ValueError, UnicodeError):
+            errors.append(f"evidence[{index}]: historical source not reachable or missing")
+            return
+    else:
+        path = root / name
+        if (path.is_symlink() or not path.resolve().is_relative_to(root.resolve())
+                or not path.is_file()):
+            errors.append(f"evidence[{index}]: original source missing")
+            return
+        try:
+            data = path.read_bytes()
         except OSError:
-            matches = False
-        if not matches:
-            errors.append(f"evidence[{index}]: source missing or changed after measurement")
+            errors.append(f"evidence[{index}]: original source missing")
+            return
+    if hashlib.sha256(data).hexdigest() != digest:
+        errors.append(f"evidence[{index}]: source missing or changed after measurement")
 
 
 def validate(path, root):

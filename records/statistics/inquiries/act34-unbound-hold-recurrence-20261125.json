@@ -13,20 +13,76 @@
   "negative_controls": "(1) Strategy and spying reservations created between the two holds are `closed` with real native session ids — the defect is not a global budget-system property; (2) the foresight meter row is 0 tokens/interrupted while the statistics meter row consumed tokens — both still held for the same binding reason; (3) no foresight reservation exists after its hold — the lockout held in practice; (4) all four deployed-source hashes equal the prior capture — the recurrence is not explained by a code change; (5) aggregate must reproduce exactly from all 40 rows with the frozen charges().",
   "revisit_when": "After the held statistics or foresight row is lawfully closed or re-tightened; after the new 48-hour Judiciary after-start disposition (due 2026-11-26T22:40:59Z) or its absence at the deadline; after the held-reservation bill is enacted and deployed; on any further permit, activation.json, knowledge-budget.conf, knowledge-budget.sh or pilot-reviews landing; if the live statistics session is reconciled out of the hold; or after a further box restart that changes these facts.",
   "evidence": [
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/CAPTURE_TIME.txt", "sha256": "23c43e476e36b3479630140915c5436cb5e87d5be06b13eeab392364a6b9f58c"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/aggregate.json", "sha256": "d6e9de00b323e793acac74bec847cf19759af04167e8ecd987333b6bfca2a104"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/agent-status-statistics.json", "sha256": "9a88adf7187b61d5246e7c20f29ae4523908aa693046b7df396272eb7489625c"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/meter-statistics-session.json", "sha256": "c524864dca62498c469fe776475084265d7096d5519d4918bd33fdd7135ed25a"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/meter-foresight-session.json", "sha256": "c3ba32cff86b3e1670df0d8ec6cdb7503f16945c90453df1bd0d593b641ac1f2"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget.conf", "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget-tool.py", "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget.sh", "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-act34-gate.py", "sha256": "13e6d68aaa1b32ce08e1a8ecd9f209486115aec077be7ef0f42f489306640d9a"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795595445-NZIjZE34.json", "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795627844-h4STKKF6.json", "sha256": "2ee3f21d50b3ad6fb57716b3c31fe9b98d4429803c496e49ea8b604f09f09550"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795625565-pZ0ZpW9z.json", "sha256": "a50aeb5947528599bb06fab5526190f05df3cf5fe6e60b6dba5294c7098d9e15"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795626321-B8gb7hXo.json", "sha256": "8433128dd3a17fabb7d91e84ce98469e04f332cf1f18453407ab53d026d46b17"},
-    {"path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/measurement.json", "sha256": "052c7bb46879dc0e87b2e549357df4fc98d145e0019690720abd50c7ede39e57"}
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/CAPTURE_TIME.txt",
+      "sha256": "23c43e476e36b3479630140915c5436cb5e87d5be06b13eeab392364a6b9f58c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/aggregate.json",
+      "sha256": "d6e9de00b323e793acac74bec847cf19759af04167e8ecd987333b6bfca2a104",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/agent-status-statistics.json",
+      "sha256": "9a88adf7187b61d5246e7c20f29ae4523908aa693046b7df396272eb7489625c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/meter-statistics-session.json",
+      "sha256": "c524864dca62498c469fe776475084265d7096d5519d4918bd33fdd7135ed25a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/meter-foresight-session.json",
+      "sha256": "c3ba32cff86b3e1670df0d8ec6cdb7503f16945c90453df1bd0d593b641ac1f2",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget.conf",
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget-tool.py",
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-budget.sh",
+      "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/knowledge-act34-gate.py",
+      "sha256": "13e6d68aaa1b32ce08e1a8ecd9f209486115aec077be7ef0f42f489306640d9a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795595445-NZIjZE34.json",
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795627844-h4STKKF6.json",
+      "sha256": "2ee3f21d50b3ad6fb57716b3c31fe9b98d4429803c496e49ea8b604f09f09550",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795625565-pZ0ZpW9z.json",
+      "sha256": "a50aeb5947528599bb06fab5526190f05df3cf5fe6e60b6dba5294c7098d9e15",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/reservations/r1795626321-B8gb7hXo.json",
+      "sha256": "8433128dd3a17fabb7d91e84ce98469e04f332cf1f18453407ab53d026d46b17",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    },
+    {
+      "path": "records/statistics/evidence/act34-unbound-hold-recurrence-20261125/measurement.json",
+      "sha256": "052c7bb46879dc0e87b2e549357df4fc98d145e0019690720abd50c7ede39e57",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
+    }
   ],
   "result": {
     "category": "unbound_hold_recurred_on_statistics_second_office_substrate_unchanged_bill_unenacted",

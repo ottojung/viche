@@ -3,75 +3,93 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/activation.json",
-      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b"
+      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/knowledge-budget.conf",
-      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/knowledge-budget-tool.py",
-      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/knowledge-budget.sh",
-      "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56"
+      "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/superseded-knowledge-budget.conf",
-      "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6"
+      "sha256": "0964bd1e9c55b7953b3fbcb9efd4ed3ae565b0c4832b736780b8ba4a8f3d7ea6",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/CAPTURE_TIME.txt",
-      "sha256": "59bf37d6d8cd99b4788dd6e99de99508fcbdd65e12dc12abf9eff386e3fdaac2"
+      "sha256": "59bf37d6d8cd99b4788dd6e99de99508fcbdd65e12dc12abf9eff386e3fdaac2",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/foresight-held-agent-status.json",
-      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1"
+      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/liveness-unsafe-holds-listing.txt",
-      "sha256": "948500ca01c21f2423cc4912c8aff5241c229277a965fa0552b3162dbd5504e2"
+      "sha256": "948500ca01c21f2423cc4912c8aff5241c229277a965fa0552b3162dbd5504e2",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/remediation-landing-check.txt",
-      "sha256": "5bdca5d2297c8b85559be98f72e5bc876afbe7a49fc8960c606dd214f078d334"
+      "sha256": "5bdca5d2297c8b85559be98f72e5bc876afbe7a49fc8960c606dd214f078d334",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/landed-artifacts.txt",
-      "sha256": "eb5d2b461fb204736afb8a45e1dc2c7a939a5b380bbe94e898a0ce0999413405"
+      "sha256": "eb5d2b461fb204736afb8a45e1dc2c7a939a5b380bbe94e898a0ce0999413405",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/measure.py",
-      "sha256": "b01606b5412eadde1fad8fcedf838be31ec49009a51071698803a841a31abbde"
+      "sha256": "b01606b5412eadde1fad8fcedf838be31ec49009a51071698803a841a31abbde",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/measurement.json",
-      "sha256": "e2900a40dc5c504c8cd7030c03638249a86450e6e8453a70f2b1e898b9cd541a"
+      "sha256": "e2900a40dc5c504c8cd7030c03638249a86450e6e8453a70f2b1e898b9cd541a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/cmd-guard_foresight.json",
-      "sha256": "4b48c8784b1653641e2ef7c82e9b86edca4759702759162c3dc559620a9e710d"
+      "sha256": "4b48c8784b1653641e2ef7c82e9b86edca4759702759162c3dc559620a9e710d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/cmd-guard_foresight_without_held_row.json",
-      "sha256": "0fd67c95c05b64b82558f6a0e27b730b84315d90ee18c50ab7f794ca6788c2b9"
+      "sha256": "0fd67c95c05b64b82558f6a0e27b730b84315d90ee18c50ab7f794ca6788c2b9",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/cmd-guard_other_offices.json",
-      "sha256": "3cd9d647b78bf47ce58c4bbe94ad712dac6e723d52b7a456c28f89f8460e1260"
+      "sha256": "3cd9d647b78bf47ce58c4bbe94ad712dac6e723d52b7a456c28f89f8460e1260",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/cmd-resolve_held_row.json",
-      "sha256": "a75787b82a5bb6d2d1f043deb657f07eeb0394dc7761e68e3ad21c4e2534e95d"
+      "sha256": "a75787b82a5bb6d2d1f043deb657f07eeb0394dc7761e68e3ad21c4e2534e95d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/budget-state/aggregate.json",
-      "sha256": "fdf750d6c4e0b381113dcbd274856356d1f804888b9a300f4b95846441b62a49"
+      "sha256": "fdf750d6c4e0b381113dcbd274856356d1f804888b9a300f4b95846441b62a49",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-foresight-lockout-revisit-20261125/budget-state/reservations/r1795595445-NZIjZE34.json",
-      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     }
   ],
   "id": "act34-foresight-lockout-revisit-20261125",

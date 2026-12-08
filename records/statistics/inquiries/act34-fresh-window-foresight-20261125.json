@@ -15,223 +15,278 @@
   "evidence": [
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/activation.json",
-      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b"
+      "sha256": "921b99ae1288769b4460ea25641cad93da8d1ed3c98ce1adfbecbd32b261587b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/archived-reviews/spying/provenance.json",
-      "sha256": "84943ab4359fecf48786a85af1f00d966f4c22b545247e3cb86f7e2b42d0c6e6"
+      "sha256": "84943ab4359fecf48786a85af1f00d966f4c22b545247e3cb86f7e2b42d0c6e6",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/archived-reviews/spying/review-attestation.json",
-      "sha256": "8b104b054eb2bf995eee338e85c83f9809f9e54213f56bcfb07b1fdf58e42ccb"
+      "sha256": "8b104b054eb2bf995eee338e85c83f9809f9e54213f56bcfb07b1fdf58e42ccb",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/archived-reviews/spying/review.json",
-      "sha256": "733250d97c6529f865d4ccb915475a8a0129ed779a5ee4eada140915ae37c608"
+      "sha256": "733250d97c6529f865d4ccb915475a8a0129ed779a5ee4eada140915ae37c608",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/aggregate.json",
-      "sha256": "1e4725f88d74b5d58c48f2c1177575cb06164adc09cb3b90d227696f90d63eda"
+      "sha256": "1e4725f88d74b5d58c48f2c1177575cb06164adc09cb3b90d227696f90d63eda",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795549284-UbpN96al.json",
-      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12"
+      "sha256": "b657e09662c69c5e0ae7b56b58b9a8317b86ae1510f356bf3a117eb2c0836a12",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795549310-fUfef5Jf.json",
-      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24"
+      "sha256": "b6fe691304ffde10d837e0f8098cb8b6ad40924fea2b2b0facd58d59536abd24",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795549312-5XZhL8gg.json",
-      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d"
+      "sha256": "c5574067606347ca143e0fd1c84efa5b238b349d97d1e3ea2a22a6ef99715d1d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795549314-NF0T6ySo.json",
-      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c"
+      "sha256": "509d30f55928a33dc414f149e5232ff08e1445bf81ebf3081f075c5f13c69f7c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795587665-AR7LhTnT.json",
-      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f"
+      "sha256": "5ecc347138ef4f11256406d7e1d1936a0e831b4caabc16f3404fac378e4d295f",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795587673-4BdLzlhX.json",
-      "sha256": "bda8da7e2a0c4ce5b5d5093f1c66af1e630e41297d27b0a2059fab48a8938628"
+      "sha256": "bda8da7e2a0c4ce5b5d5093f1c66af1e630e41297d27b0a2059fab48a8938628",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795587676-SJSZkBC8.json",
-      "sha256": "5c9b1db4d56eea887036d774842cd8658b4332db58ca3275141004141e91e4b2"
+      "sha256": "5c9b1db4d56eea887036d774842cd8658b4332db58ca3275141004141e91e4b2",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795588177-2jkiJ5iT.json",
-      "sha256": "e97be6d98b30b0484f6f60ca1ef958ea38622c7a94ad4bf67181d708c6e4ad5d"
+      "sha256": "e97be6d98b30b0484f6f60ca1ef958ea38622c7a94ad4bf67181d708c6e4ad5d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795591522-KXZURRSN.json",
-      "sha256": "04d5377c4798e6269fbb87a0b17a593c9d56dfaceeb88ad9f9f05cc4b30b628c"
+      "sha256": "04d5377c4798e6269fbb87a0b17a593c9d56dfaceeb88ad9f9f05cc4b30b628c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795591782-heuosi5E.json",
-      "sha256": "54fb9a982f1e571a166ae11ca021a997815a067793b3bc78d40c15e44834c90d"
+      "sha256": "54fb9a982f1e571a166ae11ca021a997815a067793b3bc78d40c15e44834c90d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795591787-oNrmHxIR.json",
-      "sha256": "46c87aa94b34e951b499448fe64b6bfcf61120ed11128a91fbbcd6e21ad295bd"
+      "sha256": "46c87aa94b34e951b499448fe64b6bfcf61120ed11128a91fbbcd6e21ad295bd",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795591797-d18DoUyx.json",
-      "sha256": "77986a01c1ac50684fe7e562c1cbc673b6425530bd37ee398101ee9d39d5c9b4"
+      "sha256": "77986a01c1ac50684fe7e562c1cbc673b6425530bd37ee398101ee9d39d5c9b4",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795595233-CXGuJISF.json",
-      "sha256": "6a4bf681020488bbfff5cc8b6688b86dd9f31a0230f1a223fd0577239b0f0c1c"
+      "sha256": "6a4bf681020488bbfff5cc8b6688b86dd9f31a0230f1a223fd0577239b0f0c1c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795595445-NZIjZE34.json",
-      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31"
+      "sha256": "d1d52d92a54646e26b9208f5d769acc41f90b312092aaeddbd231112b98d0d31",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795595447-UyyfTafj.json",
-      "sha256": "62517e508a8d746ab78cb2e0765a13aa311510553338b4c2e5c8732b270ab95e"
+      "sha256": "62517e508a8d746ab78cb2e0765a13aa311510553338b4c2e5c8732b270ab95e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795595460-9V0XCjcF.json",
-      "sha256": "bd16fc973a49f7bad434863a13dfbfb8dfe225991441ec8eb4a2b97736a3d42c"
+      "sha256": "bd16fc973a49f7bad434863a13dfbfb8dfe225991441ec8eb4a2b97736a3d42c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795599016-P1J0KTe9.json",
-      "sha256": "7e32d50cd0e2caa8afafeb3a7f839a4603f639eccfe2d9955c4fa52608ea5fdb"
+      "sha256": "7e32d50cd0e2caa8afafeb3a7f839a4603f639eccfe2d9955c4fa52608ea5fdb",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795599269-kgG5rTM0.json",
-      "sha256": "f8bcf02a5c27bda9b419519ae140fb0b5e18b881c6d2f1263923f625da9dbe4e"
+      "sha256": "f8bcf02a5c27bda9b419519ae140fb0b5e18b881c6d2f1263923f625da9dbe4e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795599289-mvLLnigN.json",
-      "sha256": "300bd56398868c1756691cb0e5ff3e3781e9e1eaa60e25a3a6ddbc486b4c8053"
+      "sha256": "300bd56398868c1756691cb0e5ff3e3781e9e1eaa60e25a3a6ddbc486b4c8053",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795602803-Fv1uDzqj.json",
-      "sha256": "899e62f0f8a6122a5d3cab67a3651d1a9a6470ff0a0a46b79477f7b31e0df8f3"
+      "sha256": "899e62f0f8a6122a5d3cab67a3651d1a9a6470ff0a0a46b79477f7b31e0df8f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795603019-DhfZRgIW.json",
-      "sha256": "52028f26d08b923a95fba6088ff52d74a892d80aca0176b5deddcbc925880b5c"
+      "sha256": "52028f26d08b923a95fba6088ff52d74a892d80aca0176b5deddcbc925880b5c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795603030-0AtTAzJH.json",
-      "sha256": "0d4fb95352b6727ace30be50834676b11f34c6773ea7457d810ff4bd627f2b8b"
+      "sha256": "0d4fb95352b6727ace30be50834676b11f34c6773ea7457d810ff4bd627f2b8b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795606588-LhiP4Nec.json",
-      "sha256": "7b862cc8caafc382a222269ac1f59ef52630fcc9118649d53193ea8a407184de"
+      "sha256": "7b862cc8caafc382a222269ac1f59ef52630fcc9118649d53193ea8a407184de",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795606816-huTkAUah.json",
-      "sha256": "5ce64eecef75e7e5fe132b86784ee03ac2579edbf239497f9a5f97f51a1052bc"
+      "sha256": "5ce64eecef75e7e5fe132b86784ee03ac2579edbf239497f9a5f97f51a1052bc",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795606837-wb8SAOVB.json",
-      "sha256": "9237f3ece4d1bedf406fcd255d6b5268fac482dad0ac5cce082cc305e0941400"
+      "sha256": "9237f3ece4d1bedf406fcd255d6b5268fac482dad0ac5cce082cc305e0941400",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795610414-bXAInTXS.json",
-      "sha256": "56b68c7a9ce0d152d04b78093ad8d751d9f6bfcc587907a39ad2a6ebd5da8ce5"
+      "sha256": "56b68c7a9ce0d152d04b78093ad8d751d9f6bfcc587907a39ad2a6ebd5da8ce5",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795610415-lSebImC5.json",
-      "sha256": "89c21bf61dbf72ad0115b15235bf2213b1f80102636dbd52975cd953035e5cee"
+      "sha256": "89c21bf61dbf72ad0115b15235bf2213b1f80102636dbd52975cd953035e5cee",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795610671-Louh7Y3J.json",
-      "sha256": "1c1718adcec7f40a9edba0feefa691231bea3c4ae9656e97217fdc6b7f73384e"
+      "sha256": "1c1718adcec7f40a9edba0feefa691231bea3c4ae9656e97217fdc6b7f73384e",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795614028-gEXzsPhZ.json",
-      "sha256": "2c65b3a273f857129d1cbd0221f5d4a8a6bd73d5d7ad0e244247599a5c5c6795"
+      "sha256": "2c65b3a273f857129d1cbd0221f5d4a8a6bd73d5d7ad0e244247599a5c5c6795",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795614032-9X0HVWuZ.json",
-      "sha256": "9b10d3cb89ebd5afdb5b7c577b6591d1b026d1e730fa5a955198959ea8efeda7"
+      "sha256": "9b10d3cb89ebd5afdb5b7c577b6591d1b026d1e730fa5a955198959ea8efeda7",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795614313-wTpQtsYm.json",
-      "sha256": "26f711288f6c6c27145bad9872f69f8200ce8579a6b74a2007cce6614f6706d0"
+      "sha256": "26f711288f6c6c27145bad9872f69f8200ce8579a6b74a2007cce6614f6706d0",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795617782-XqGrBa4m.json",
-      "sha256": "c28947b96f588c49dcb9b1cf81152a2df16934ebabc20b88836abadbb874af27"
+      "sha256": "c28947b96f588c49dcb9b1cf81152a2df16934ebabc20b88836abadbb874af27",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795617785-30w9Vey8.json",
-      "sha256": "774e9f4f659d393d9ed805449ef6235286039583c043f3e2f47fafbbe82767ed"
+      "sha256": "774e9f4f659d393d9ed805449ef6235286039583c043f3e2f47fafbbe82767ed",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795618036-V9hD9ARM.json",
-      "sha256": "33ace5ec0cf1a5f8fc8798852a629be0ade9958d832df74098067db402d5a43b"
+      "sha256": "33ace5ec0cf1a5f8fc8798852a629be0ade9958d832df74098067db402d5a43b",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795621638-MPMAYlm3.json",
-      "sha256": "e652bf114f702af918e87f4d90c93892ead9ac035be09b7f1d6723721b56c48c"
+      "sha256": "e652bf114f702af918e87f4d90c93892ead9ac035be09b7f1d6723721b56c48c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795622531-SZzsHy2j.json",
-      "sha256": "c4e7929369927e51818efe4464b8023b6f597925ee2d485d6c3954dac7ce4822"
+      "sha256": "c4e7929369927e51818efe4464b8023b6f597925ee2d485d6c3954dac7ce4822",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/budget-state/reservations/r1795622741-pG8sMnEc.json",
-      "sha256": "870ae6805114d1ad95fd457736d6cb41ec3f197c66730924a97af1929fda655f"
+      "sha256": "870ae6805114d1ad95fd457736d6cb41ec3f197c66730924a97af1929fda655f",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/cmd-guard_foresight.json",
-      "sha256": "4b48c8784b1653641e2ef7c82e9b86edca4759702759162c3dc559620a9e710d"
+      "sha256": "4b48c8784b1653641e2ef7c82e9b86edca4759702759162c3dc559620a9e710d",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/cmd-guard_foresight_without_held_row.json",
-      "sha256": "0fd67c95c05b64b82558f6a0e27b730b84315d90ee18c50ab7f794ca6788c2b9"
+      "sha256": "0fd67c95c05b64b82558f6a0e27b730b84315d90ee18c50ab7f794ca6788c2b9",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/cmd-guard_other_offices.json",
-      "sha256": "1471060df6f631f108eb344e9c6ef3b62749c529ef6cef9a704719c27cadf919"
+      "sha256": "1471060df6f631f108eb344e9c6ef3b62749c529ef6cef9a704719c27cadf919",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/foresight-held-agent-status.json",
-      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1"
+      "sha256": "1c28486194d76648cbc359f9e2c77ebad28109f98537b6c874cdd8726a8128e1",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/gate-live.json",
-      "sha256": "c2906a164ffa3d8158826f6d1c8531a68263c14bbdbd2158f615dfd8b4fac49c"
+      "sha256": "c2906a164ffa3d8158826f6d1c8531a68263c14bbdbd2158f615dfd8b4fac49c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/knowledge-act34-gate.py",
-      "sha256": "13e6d68aaa1b32ce08e1a8ecd9f209486115aec077be7ef0f42f489306640d9a"
+      "sha256": "13e6d68aaa1b32ce08e1a8ecd9f209486115aec077be7ef0f42f489306640d9a",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/knowledge-budget-tool.py",
-      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3"
+      "sha256": "4ecae5ea0c1bd3edaa4cb2262cd9b8208a1ee66830ff92ff6edf6ee2a40ce9f3",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/knowledge-budget.conf",
-      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab"
+      "sha256": "b80f48aff6b94382d4a5b859bab41906fa665c3b8cf4f6eb5bd0a84152ea8aab",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/knowledge-budget.sh",
-      "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56"
+      "sha256": "4105567c3b902a23b917f2545effd51f5e6c167602aa6a9f0a2201cf76759c56",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/permits/foresight.json",
-      "sha256": "57b9daa1495d4e6d40800f29dae05e6b72df91cd3190c3a8f7a5e00088acd7a9"
+      "sha256": "57b9daa1495d4e6d40800f29dae05e6b72df91cd3190c3a8f7a5e00088acd7a9",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/permits/spying.json",
-      "sha256": "be8fbad593d54727e83b8112187ac41e86a97a2754814b7e00d73c3bc4cbfbd0"
+      "sha256": "be8fbad593d54727e83b8112187ac41e86a97a2754814b7e00d73c3bc4cbfbd0",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/permits/statistics.json",
-      "sha256": "cb735305b408969b1e372a48ff2928dc736b594bf87dca5f3e65138587f70159"
+      "sha256": "cb735305b408969b1e372a48ff2928dc736b594bf87dca5f3e65138587f70159",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     },
     {
       "path": "records/statistics/evidence/act34-fresh-window-foresight-20261125/permits/strategy.json",
-      "sha256": "6121f77251694e24abf3f7da976fe5dc6fcd972fe157157552e64d1664a7f77c"
+      "sha256": "6121f77251694e24abf3f7da976fe5dc6fcd972fe157157552e64d1664a7f77c",
+      "commit": "cd1896f21154ee204cad9d8187729a133c35c366"
     }
   ],
   "result": {
