@@ -85,7 +85,7 @@ Install the **separate** `viche-intake` S6 service alongside (not instead of) th
 
 It must **not** replace or modify the Founder-controlled read-only `constitution/boot.sh`, and must not accelerate ordinary ten-minute sittings or introduce direct OpenCode invocations. Intake consults Antonina's Town Hall pages and activity feed, and maintains crash-resilient `pending/`, `sent/`, `ack/`, and cursors under `$VICHE_STATE_ROOT/founder-inbox`. A running clerk is steered via `antonina agent run --steer --detach`; an idle or failed clerk is started normally. Sent events without durable acknowledgement are redelivered after ten minutes. Do not delete this queue during restarts or routine cleanup; the Janitor Office must protect it.
 
-Validate with `dash tests/intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
+Validate with `dash tests/cases-continuity.sh intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
 
 
 ## GitHub-only disaster recovery and repository limits
@@ -125,3 +125,22 @@ claim that future charges are already durable. Full GitHub-only recovery still
 requires a durable pre-dispatch liability protocol and reconciliation of other
 live obligations. Do not publish native sessions, provider credentials, or
 private conversation data.
+
+
+### Verify recoverability without an existing town
+
+Clone the complete canonical Git history (not a shallow checkout). In the
+fresh clone run `sh government/suite-env.sh dash tests/cases-continuity.sh cold-recovery-floor-smoke.sh`.
+The test restores the known Git-published checkpoints into an empty,
+disposable state directory, checks their identity and counts, verifies
+historical evidence, terminal legislative proceedings and prior audit
+corrections, and confirms that old corrections cannot become new active
+audit cycles. The existing boot smoke separately exercises seat bootstrap
+and reconciliation with a mocked Antonina.
+
+A successful floor check is **not** complete operational recovery. The
+Founder intake, budget and institutional case recovery markers deliberately
+require reconciliation of post-checkpoint work and liabilities. Do not
+remove those markers merely to make a recovery test green. Provision new
+credentials and external dependencies separately; never copy secret
+configuration into the repository.
