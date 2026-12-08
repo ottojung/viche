@@ -160,3 +160,14 @@ For historical inspection:
 The latter still checks live activation, budget and observing boot; it may
 correctly report HOLD. The old live preflight remains fail-closed on absent
 current evidence and does not silently fall back to an archived authorization.
+
+The consolidated Act 30 command is now `python3 government/proceed-ledger.py
+request|answer|proceed|audit|sweep|list|brief TOWN ...`. It serializes
+transitions under a state lock and rejects traversal, irreversible default
+actions, duplicate terminal transitions and conflicting local/canonical
+dispositions. Capture additional terminal identities with
+`python3 government/proceed-ledger.py checkpoint TOWN`: the output preserves
+existing published rows and never exports new private action text. Review
+and commit the resulting TSV through the ordinary records delivery lane.
+Active requests are counted but not exported; an active request cannot be
+reconstructed from this terminal-only checkpoint.

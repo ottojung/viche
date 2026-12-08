@@ -995,7 +995,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town"
 export VICHE_STATE_ROOT="$d/state"
-pbd="/bin/sh $repo/government/proceed-by-default.sh"
+pbd="python3 $repo/government/proceed-ledger.py"
 t=$d/town
 ledger=$VICHE_STATE_ROOT/proceed
 fails() { if "$@" >/dev/null 2>&1; then echo "expected failure: $*" >&2; exit 1; fi; }
@@ -1027,7 +1027,7 @@ age "$r1" 1
 $pbd sweep "$t"
 test "$($pbd list "$t" due | cut -f1)" = "$r1"
 $pbd brief "$t" executive | grep -q 'DEADLINE PASSED, NO ANSWER'
-$pbd brief "$t" executive | grep -q "proceed-by-default.sh proceed $t"
+$pbd brief "$t" executive | grep -q "proceed-ledger.py proceed $t"
 $pbd proceed "$t" "$r1" 'closed C-12 with evidence E'
 grep -q '^status: proceeded$' "$ledger/$r1.txt"
 fails $pbd proceed "$t" "$r1" 'twice'
@@ -1107,6 +1107,27 @@ mkdir -p "$VICHE_STATE_ROOT/proceed"
 printf 'id: P-recovered\nstatus: pending\nrequester: executive\naddressee: judiciary\nclass: reversible\ncreated: 2026-12-03T00:00:00Z\ndeadline: 2026-12-04T00:00:00Z\naction: stale local copy\n' > "$VICHE_STATE_ROOT/proceed/P-recovered.txt"
 fails $pbd brief "$d/recovered" executive
 fails $pbd list "$d/recovered" all
+# Competing answers must not both succeed. This lock also serializes
+# sweeps and default dispositions against a concurrent office response.
+export VICHE_STATE_ROOT="$d/race-state"
+race=$($pbd request "$t" executive judiciary 24 reversible "race fixture")
+($pbd answer "$t" "$race" approved first >"$d/race1" 2>&1; echo $? >"$d/rc1") &
+pid1=$!
+($pbd answer "$t" "$race" declined second >"$d/race2" 2>&1; echo $? >"$d/rc2") &
+pid2=$!
+wait "$pid1" || :
+wait "$pid2" || :
+# A subshell with set -e exits on rejection, so exactly one marker exists.
+[ "$(find "$d" -maxdepth 1 -name 'rc[12]' -type f | wc -l)" -eq 1 ]
+fails $pbd answer "$t" '../outside' approved invalid
+$pbd checkpoint "$t" > "$d/checkpoint.tsv"
+[ "$(wc -l < "$d/checkpoint.tsv")" -eq 2 ]
+! grep -Fq 'race fixture' "$d/checkpoint.tsv"
+mkdir -p "$d/recovered-race/records/proceed"
+cp "$d/checkpoint.tsv" "$d/recovered-race/records/proceed/terminal.tsv"
+export VICHE_STATE_ROOT="$d/recovered-race-state"
+test -z "$($pbd brief "$d/recovered-race" executive)"
+fails $pbd proceed "$d/recovered-race" "$race" replay
 echo 'proceed-by-default smoke passed'
     )
     ;;
