@@ -2646,7 +2646,7 @@ export PATH="$d/bin:$PATH" MOCK_CALLS="$d/calls" VICHE_STATE_ROOT="$d/state" \
 : > "$d/calls"
 now=$(date +%s)  # log files are written now; their mtime must be in the window
 ms=$(( (now - 60) * 1000 ))
-watch() { VICHE_MODEL_WATCH_NOW=$now python3 "$repo/government/model-outage-watch.py" 2>> "$d/log"; }
+watch() { VICHE_MODEL_WATCH_NOW=$now python3 "$repo/government/measurements.py" model-outage 2>> "$d/log"; }
 event() { printf '{"type":"%s","timestamp":%s%s}\n' "$2" "$ms" "${3:-}" >> "$d/agents/$1/output.log"; }
 
 # Idle town: no attempts, no evidence, no issue.

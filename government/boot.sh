@@ -227,8 +227,8 @@ if [ -f "$town/government/board-trail.sh" ]; then
 fi
 # Founder 2026-12-03: tell the Founder when no model works at all. It needs no
 # model, only reads Antonina logs, and never stops or starts anything.
-if [ -f "$town/government/model-outage-watch.py" ]; then
-    nonblocking_office model-watch 120 python3 "$town/government/model-outage-watch.py"
+if [ -f "$town/government/measurements.py" ]; then
+    nonblocking_office model-watch 120 python3 "$town/government/measurements.py" model-outage
 fi
 # Independent feedback never holds up legislature, executive, or judiciary.
 # Serialize collectors, bound their runtime, and timestamp their evidence.
