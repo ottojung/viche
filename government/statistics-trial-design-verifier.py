@@ -16,6 +16,7 @@ It does THREE narrow, mechanical jobs and never grants authority:
 No network, no clock except the supplied boot id. POSIX-invocable from sh.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -85,10 +86,22 @@ def boot_id(override):
 
 
 class Verifier:
-    def __init__(self, town, dict_path):
+    def __init__(self, town, dict_path, historical=False):
         self.town = Path(town).resolve()
         self.dict_path = Path(dict_path)
-        self.dict = load(self.dict_path)
+        self.historical = historical
+        self.history = None
+        if historical:
+            spec = importlib.util.spec_from_file_location(
+                "viche_history", Path(__file__).resolve().with_name("history.py"))
+            self.history = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(self.history)
+            try:
+                self.dict = json.loads(self.history.read_record(self.town, str(self.dict_path)))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Problem("historical source dict unavailable: %s" % exc)
+        else:
+            self.dict = load(self.dict_path)
         if not isinstance(self.dict, dict):
             raise Problem("source dict is not an object")
 
@@ -128,7 +141,17 @@ class Verifier:
             problems.append("baseline block missing")
             return
         root = self.town / base.get("dir", "")
-        freeze = load(root / base.get("freeze_record", "freeze.json"))
+        packet = None
+        if self.historical:
+            try:
+                packet = self.history.archived_packet(self.town, base["dir"])
+                freeze = json.loads(packet[base.get("freeze_record", "freeze.json")])
+                manifest_text = packet[base.get("manifest", "MANIFEST.sha256")].decode("utf-8")
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                raise Problem("historical baseline unavailable: %s" % exc)
+        else:
+            freeze = load(root / base.get("freeze_record", "freeze.json"))
+            manifest_text = (root / base.get("manifest", "MANIFEST.sha256")).read_text(encoding="utf-8")
         if freeze.get("schema") != "viche-first-trial-baseline-freeze-1":
             problems.append("unsupported freeze record schema")
         if freeze.get("boot_unchanged_during_freeze") is not True:
@@ -139,7 +162,7 @@ class Verifier:
         if not isinstance(freeze.get("frozen_at_epoch"), int):
             problems.append("freeze epoch missing")
         manifest = {}
-        for line in (root / base.get("manifest", "MANIFEST.sha256")).read_text(encoding="utf-8").splitlines():
+        for line in manifest_text.splitlines():
             parts = line.split("  ", 1)
             if len(parts) == 2:
                 manifest[parts[1]] = parts[0]
@@ -155,16 +178,24 @@ class Verifier:
                 continue
             names.add(name)
             path = root / name
-            if not path.is_file() or path.is_symlink():
-                problems.append("frozen file missing: %s" % name)
-                continue
-            data = path.read_bytes()
-            if sha(data) != item.get("sha256") or path.stat().st_size != item.get("size_bytes"):
+            if packet is not None:
+                if name not in packet:
+                    problems.append("frozen file missing: %s" % name)
+                    continue
+                data = packet[name]
+            else:
+                if not path.is_file() or path.is_symlink():
+                    problems.append("frozen file missing: %s" % name)
+                    continue
+                data = path.read_bytes()
+            if sha(data) != item.get("sha256") or len(data) != item.get("size_bytes"):
                 problems.append("frozen file hash/size mismatch: %s" % name)
             if manifest.get(name) != sha(data):
                 problems.append("MANIFEST mismatch: %s" % name)
         if names != set(manifest):
             problems.append("MANIFEST set differs from freeze file set")
+        if packet is not None and set(packet) != names | {base.get("freeze_record", "freeze.json"), base.get("manifest", "MANIFEST.sha256")}:
+            problems.append("archived packet differs from freeze file set")
 
     # ---- draft safety (no activation) ------------------------------------
     def check_draft_separation(self, problems):
@@ -205,9 +236,16 @@ class Verifier:
                     problems.append("budget office %s enabled while DRAFT" % name)
 
     def check_records(self, problems):
-        design = text(self.town / DESIGN)
-        order = text(self.town / ORDER)
-        nogo = text(self.town / NOGO)
+        if self.historical:
+            try:
+                design, order, nogo = [self.history.read_record(self.town, p).decode("utf-8")
+                                       for p in (DESIGN, ORDER, NOGO)]
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Problem("historical draft record unavailable: %s" % exc)
+        else:
+            design = text(self.town / DESIGN)
+            order = text(self.town / ORDER)
+            nogo = text(self.town / NOGO)
         if "DRAFT" not in design or "NOT AN ACTIVE ORDER" not in design:
             problems.append("design record is not clearly DRAFT/inactive")
         if "DRAFT" not in order or "NOT SIGNED" not in order:
@@ -295,13 +333,17 @@ class Verifier:
 
 def main(argv):
     if len(argv) < 4 or argv[3] not in ("verify-draft", "verify-landed", "no-go"):
-        print("usage: statistics-trial-design-verifier.py <town> <dict> verify-draft|verify-landed|no-go [--boot-id ID]",
+        print("usage: statistics-trial-design-verifier.py <town> <dict> verify-draft|verify-landed|no-go [--boot-id ID] [--historical]",
               file=sys.stderr)
         return 2
     town, dict_path, cmd = argv[1], argv[2], argv[3]
-    boot_override = argv[5] if len(argv) >= 6 and argv[4] == "--boot-id" else None
+    historical = "--historical" in argv[4:]
+    options = [x for x in argv[4:] if x != "--historical"]
+    if options and (len(options) != 2 or options[0] != "--boot-id"):
+        return 2
+    boot_override = options[1] if options else None
     try:
-        ver = Verifier(town, dict_path)
+        ver = Verifier(town, dict_path, historical=historical)
         if cmd == "verify-draft":
             return ver.verify_draft(boot_override)
         if cmd == "verify-landed":

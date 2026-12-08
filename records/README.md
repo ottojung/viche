@@ -147,3 +147,16 @@ its exact original record path. Use `history.py read PATH` for a historical
 citation that names a former standalone record. Files read by executable
 controls, active signed permits, the standing mission mandate and frozen
 source packets were deliberately excluded from this consolidation.
+
+The November 20 legacy Statistics preflight was explicitly `not_ready`;
+its 13 frozen sources and the November 22 draft baseline and design
+are historical diagnostic packets, not current activation evidence.
+Their exact original bytes are indexed in Git, not materialized at boot.
+For historical inspection:
+
+    python3 government/statistics-evidence.py verify-archived . records/knowledge/statistics-trial-preflight-20261120.json records/knowledge/statistics-preflight-20261120-sources
+    python3 government/statistics-trial-design-verifier.py . records/knowledge/first-trial-source-dict-20261122.json verify-draft --historical
+
+The latter still checks live activation, budget and observing boot; it may
+correctly report HOLD. The old live preflight remains fail-closed on absent
+current evidence and does not silently fall back to an archived authorization.

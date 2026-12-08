@@ -120,6 +120,28 @@ def read_record(root, path, ref="HEAD"):
         return verify(root, entries, path, ref=ref)
 
 
+
+def archived_packet(root, prefix, ref="HEAD"):
+    """Read a complete explicitly archived flat evidence packet into memory."""
+    root = pathlib.Path(root)
+    path = pathlib.PurePosixPath(prefix)
+    if (not prefix.startswith("records/") or str(path) != prefix
+            or ".." in path.parts or any(c in prefix for c in ("\x00", "\n", "\r", "\t", "\\"))):
+        raise ValueError("unsafe historical packet prefix")
+    ref = subprocess.check_output(["git", "-C", str(root), "rev-parse",
+                                   "--verify", ref + "^{commit}"], text=True).strip()
+    entries = load(root, ref)
+    selected = {p: row for p, row in entries.items() if p.startswith(prefix + "/")}
+    if not selected or any(pathlib.PurePosixPath(p).parent != path for p in selected):
+        raise ValueError("absent or non-flat historical packet")
+    # A partially retained live packet cannot silently shadow the archive.
+    if subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", ref, "--", prefix]):
+        raise ValueError("live and archived packet coexist")
+    result = {}
+    verify(root, selected, visitor=lambda p, raw: result.update({pathlib.PurePosixPath(p).name: raw}), ref=ref)
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=("list", "show", "verify", "search", "read"))
