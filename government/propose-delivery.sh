@@ -269,7 +269,7 @@ fi
 # always selects and runs its own authoritative suite after independent review.
 verification="deferred:$suite"
 if [ "$suite" = tests/records-smoke.sh ] || [ "$verify" = yes ]; then
-    if ! (cd "$cwd" && /bin/sh "$verifier_dir/suite-env.sh" /bin/sh "$suite" > /dev/null); then
+    if ! (cd "$cwd" && /bin/sh "$verifier_dir/suite-status.sh" --isolated-env /bin/sh "$suite" > /dev/null); then
         echo "Verification failed on $head: $suite" >&2; exit 1
     fi
     verification="$suite"

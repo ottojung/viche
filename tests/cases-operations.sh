@@ -406,7 +406,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records" "$town/constitution"
-for f in suite-env.sh suite-status.sh integrator.py propose-delivery.sh dispatch-gate.sh repository-limits.py; do
+for f in suite-status.sh integrator.py propose-delivery.sh dispatch-gate.sh repository-limits.py; do
   cp "$repo/government/$f" "$town/government/$f"
 done
 # Suites: red when records/BREAK and records/ARM are both present (green on
@@ -961,7 +961,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records"
-cp "$repo/government/suite-status.sh" "$repo/government/suite-env.sh" "$repo/government/repository-limits.py" "$town/government/"
+cp "$repo/government/suite-status.sh" "$repo/government/repository-limits.py" "$town/government/"
 printf '#!/bin/sh\nexit 0\n' > "$town/tests/records-smoke.sh"
 printf '#!/bin/sh\nexit 0\n' > "$town/tests/run-all.sh"
 printf 'canonical v1\n' > "$town/AGENTS.md"
@@ -1350,7 +1350,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records" "$town/tests"
-cp "$repo/government/suite-status.sh" "$repo/government/suite-env.sh" "$town/government/"
+cp "$repo/government/suite-status.sh" "$town/government/"
 git -C "$town" init -q -b main
 git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config user.name Fixture

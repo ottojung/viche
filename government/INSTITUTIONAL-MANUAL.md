@@ -472,7 +472,7 @@ conflict) and propose again. The whole queue: `integrator.py status`.
   `propose-delivery.sh --merge`, kept for that purpose).
 
 For manual source tests, run from the source worktree using the canonical
-`/bin/sh /var/lib/lubko/wd/viche/government/suite-env.sh /bin/sh tests/YOUR-TEST.sh`.
+`/bin/sh /var/lib/lubko/wd/viche/government/suite-status.sh --isolated-env /bin/sh tests/YOUR-TEST.sh`.
 This disposable runtime protects normal tests from inherited live configuration;
 it is not a security sandbox for arbitrary same-user code.
 
@@ -1184,8 +1184,8 @@ work may genuinely need context continuity.
 
 ### Test and delivery liveness
 From a source worktree, run manual tests through the canonical
-`/bin/sh /var/lib/lubko/wd/viche/government/suite-env.sh /bin/sh tests/YOUR-TEST.sh`
-(or `suite-env.sh python3 tests/YOUR-TEST.py`). Use the canonical
+`/bin/sh /var/lib/lubko/wd/viche/government/suite-status.sh --isolated-env /bin/sh tests/YOUR-TEST.sh`
+(or `suite-status.sh --isolated-env python3 tests/YOUR-TEST.py`). Use the canonical
 `/bin/sh /var/lib/lubko/wd/viche/government/propose-delivery.sh --office OFFICE SLUG`.
 The ordinary exact-candidate full suite runs at integration; targeted source
 checks are useful, but a second mandatory full source suite is not needed.

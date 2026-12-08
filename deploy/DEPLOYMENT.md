@@ -130,7 +130,7 @@ private conversation data.
 ### Verify recoverability without an existing town
 
 Clone the complete canonical Git history (not a shallow checkout). In the
-fresh clone run `sh government/suite-env.sh dash tests/cases-governance.sh cold-recovery-floor-smoke.sh`.
+fresh clone run `sh government/suite-status.sh --isolated-env dash tests/cases-governance.sh cold-recovery-floor-smoke.sh`.
 The test restores the known Git-published checkpoints into an empty,
 disposable state directory, checks their identity and counts, verifies
 historical evidence, terminal legislative proceedings and prior audit
