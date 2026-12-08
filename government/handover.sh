@@ -45,6 +45,7 @@ case "$cmd" in
       printf 'Its conversation is NOT authority and is not carried forward.\n'
       printf 'Reconstruct your assignment from durable records under %s/records,\n' "$town"
       printf 'records/handoffs/, the Town Hall cursor, the Antonina board, and %s.\n' "$state"
+      printf 'Find older evidence with python3 %s/government/history.py search TERM or show records/PATH.\n' "$town"
       printf 'Check unfinished work and current evidence; do not redo completed work.\n'
       printf 'Check durable receipts before repeating external actions.\n'
     } > "$tmp"
