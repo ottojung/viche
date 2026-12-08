@@ -11,8 +11,10 @@ else
 fi
 
 echo 'Checking shell syntax and constitutional roster'
-/bin/sh -n constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run deploy/s6/viche-intake/run
-dash -n constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run
+for script in constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run deploy/s6/viche-intake/run; do
+    /bin/sh -n "$script"
+    dash -n "$script"
+done
 ! grep -Fiq 'sole permitted AI model' constitution/CONSTITUTION.md
 # The founder removed Viche's model pin. Guard against accidental reintroduction
 # anywhere in current law, source, scripts or operational documentation.
@@ -35,8 +37,40 @@ python3 tests/test_spying_source_allowlist.py
 printf '\nRunning tests/knowledge-budget-admit-negative-20261122.sh\n'
 dash tests/knowledge-budget-admit-negative-20261122.sh
 
-for script in tests/*-smoke.sh tests/ballot-integrity.sh; do
-    printf '\nRunning %s\n' "$script"
-    dash "$script"
+# Discover standalone and grouped cases, retain the original lexical case
+# order, and fail on duplicate names rather than silently losing coverage.
+manifest_dir=$(mktemp -d "${TMPDIR:-/tmp}/viche-test-manifest.XXXXXXXX")
+trap 'rm -rf "$manifest_dir"' 0
+trap 'exit 130' 1 2 15
+manifest=$manifest_dir/cases.tsv
+tab=$(printf '\t')
+for script in tests/*-smoke.sh; do
+    [ -f "$script" ] || continue
+    printf '%s\t%s\n' "${script##*/}" "$script" >> "$manifest"
 done
+for script in tests/cases-*.sh; do
+    [ -f "$script" ] || continue
+    dash "$script" --list > "$manifest_dir/group"
+    while IFS= read -r name; do
+        case "$name" in
+            *-smoke.sh) ;;
+            *) echo "Invalid test case name: $name" >&2; exit 1 ;;
+        esac
+        printf '%s\t%s\t%s\n' "$name" "$script" "$name" >> "$manifest"
+    done < "$manifest_dir/group"
+done
+LC_ALL=C sort -t "$tab" -k1,1 "$manifest" > "$manifest_dir/sorted"
+[ -z "$(cut -f1 "$manifest_dir/sorted" | uniq -d)" ] || {
+    echo 'Duplicate test case name' >&2; exit 1;
+}
+while IFS="$tab" read -r name script arg; do
+    printf '\nRunning tests/%s\n' "$name"
+    if [ -n "$arg" ]; then
+        dash "$script" "$arg"
+    else
+        dash "$script"
+    fi
+done < "$manifest_dir/sorted"
+printf '\nRunning tests/ballot-integrity.sh\n'
+dash tests/ballot-integrity.sh
 echo 'All Viche tests passed'

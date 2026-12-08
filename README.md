@@ -38,7 +38,9 @@ the cold-start test, which must accompany compaction.
 
 Run `sh tests/run-all.sh` in an isolated suite environment
 (`sh government/suite-env.sh sh tests/run-all.sh`).
-The bootstrap and tally tests cover mocked restart and voting. CI does not
+The bootstrap and tally tests cover mocked restart and voting. Grouped test
+cases are directly executable with `sh tests/cases-DOMAIN.sh TEST-NAME`;
+`--list` lists the individual test names. CI does not
 require exactly ten seats: Parliament may alter its roster.
 
 Licensed under [AGPL-3.0-only](LICENSE).
