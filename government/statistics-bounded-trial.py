@@ -138,7 +138,7 @@ def verified_order():
         "trial_verifier": TOWN / "government/statistics-first-trial.py",
         "trial_evidence": TOWN / "government/statistics-evidence.py",
         "activation_gate": TOWN / "government/knowledge-activation-verify.sh",
-        "phase_gate": TOWN / "government/knowledge-phase-gate.sh",
+        "phase_gate": TOWN / "government/knowledge-phase-verifier.py",
         "phase_verifier": TOWN / "government/knowledge-phase-verifier.py",
         "runner": Path(__file__).resolve(),
     }

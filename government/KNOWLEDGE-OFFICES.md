@@ -351,7 +351,7 @@ python3 government/knowledge-phase-verifier.py --town <town> rollback --gate-id 
 python3 government/knowledge-phase-verifier.py --town <town> evidence-digest <evidence-array.json>
 ```
 
-`government/knowledge-phase-gate.sh` is a POSIX wrapper; it carries no authority.
+Invoke the independent verifier directly with `python3 government/knowledge-phase-verifier.py --town TOWN verify RECORD`; the former POSIX wrapper carried no authority.
 `audit` reads `records/knowledge/phases/dispatch-ledger.jsonl` (JSONL lines with
 `gate_id`, `kind`=`launch`|`in_flight_continue`, `at`, `invocation_id`) and
 reports `new_invocation_after_expiry`, `in_flight_continuations`, `rollbacks`

@@ -2623,10 +2623,10 @@ cat > "$town/government/LAWS.md" <<'EOF'
 ## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)
 ## Act 34 — Minimum Viable Knowledge Institutions Pilot Act (enacted 2026-11-23)
 EOF
-cat > "$town/government/spying-source-preflight.sh" <<'EOF'
-#!/bin/sh
-[ "$1" = "$VICHE_TOWN_ROOT" ] || exit 1
-echo '{"decision":"allow","source_validated_by":"independent_test_fixture"}'
+cat > "$town/government/spying_source_allowlist.py" <<'EOF'
+import json,os,sys
+assert sys.argv[1:]==["launch",os.environ["VICHE_TOWN_ROOT"]]
+print(json.dumps({"decision":"allow","source_validated_by":"independent_test_fixture"}))
 EOF
 cat > "$state/institutional-outcomes/latest.json" <<'EOF'
 {"agents":{"total":12},"delivery_verified_by_this_probe":false}
@@ -3098,7 +3098,7 @@ mv "$d/new" "$a"
 deny "missing gate record"
 r="$t/records/knowledge/phases/statistics-initial.json"
 printf '%s\n' '{"schema":"viche-knowledge-phase-gate-v1","act":32,"office":"statistics","decision":"hold"}' > "$r"
-printf '#!/bin/sh\nexit 0\n' > "$t/government/knowledge-phase-gate.sh"
+printf 'import sys\nsys.exit(0)\n' > "$t/government/knowledge-phase-verifier.py"
 deny "independent hold even when helper exits success"
 jq '.decision="proceed" | .office="spying"' "$r" > "$d/new"
 mv "$d/new" "$r"
@@ -3109,7 +3109,7 @@ deny "wrong-Act replay"
 jq '.act=32' "$r" > "$d/new"
 mv "$d/new" "$r"
 verify || { echo 'FAIL: structure + successful helper did not permit' >&2; exit 1; }
-printf '#!/bin/sh\nexit 1\n' > "$t/government/knowledge-phase-gate.sh"
+printf 'import sys\nsys.exit(1)\n' > "$t/government/knowledge-phase-verifier.py"
 deny "independent actual verification failure"
 jq '.offices.statistics.phase_gate_record="records/knowledge/phases/../other.json"' "$a" > "$d/new"
 mv "$d/new" "$a"
@@ -3133,7 +3133,7 @@ rec=records/knowledge/phases/statistics-initial.json
 [ -s "$ver" ]
 [ -s "$town/$rec" ]
 grep -q "Historical phase-gate schema reference" "$town/government/KNOWLEDGE-OFFICES.md"
-/bin/sh -n "$town/government/knowledge-phase-gate.sh"
+python3 -m py_compile "$town/government/knowledge-phase-verifier.py"
 
 # verify: non-zero and a hold disposition (draft, no Git-anchored review).
 set +e
@@ -3159,7 +3159,7 @@ jq -e '.offices | keys == ["foresight","spying","statistics","strategy"]' "$town
 
 # Wrapper carries no authority but locates the verifier deterministically.
 set +e
-VICHE_TOWN_ROOT=$town /bin/sh "$town/government/knowledge-phase-gate.sh" verify "$rec" >/dev/null 2>&1
+VICHE_TOWN_ROOT=$town python3 "$town/government/knowledge-phase-verifier.py" verify "$rec" >/dev/null 2>&1
 wrc=$?
 set -e
 [ "$wrc" -ne 0 ] || { echo 'wrapper failed open' >&2; exit 1; }
@@ -3308,7 +3308,6 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/knowledge" "$scratch/state"
 cp "$repo/government/spying_source_allowlist.py" "$town/government/"
-cp "$repo/government/spying-source-preflight.sh" "$town/government/"
 
 python3 - "$town" <<'PY'
 import hashlib, json, pathlib, sys
@@ -3362,7 +3361,7 @@ print("fixtures ready")
 PY
 
 MODULE=$town/government/spying_source_allowlist.py
-PREFLIGHT=$town/government/spying-source-preflight.sh
+PREFLIGHT=$town/government/spying_source_allowlist.py
 ALLOW=$town/records/knowledge/spying-source-allowlist.json
 BOARD=$town/board.json
 NOW=1795151907
@@ -3422,12 +3421,12 @@ printf 'not json' > "$scratch/bad-allow.json"
 deny 'malformed allowlist denied' python3 "$MODULE" verify --source 'antonina:sha256:fixture-vitalik' --allowlist "$scratch/bad-allow.json" --board-json "$BOARD" --now "$NOW" --evidence '{"captured_at":1795151847}'
 
 # --- launch preflight wrapper (Act 31-style gate) ---
-if /bin/sh "$PREFLIGHT" "$town" >"$scratch/pf" 2>&1; then fail 'wrapper must deny without source-scope record'; fi
+if python3 "$PREFLIGHT" launch "$town" >"$scratch/pf" 2>&1; then fail 'wrapper must deny without source-scope record'; fi
 grep -q 'DENIED' "$scratch/pf" || fail 'wrapper denial must be explicit'
 pass 'launch preflight denies (no dispatch) without validated source scope'
 
 VICHE_SPYING_BUNDLE="$town/bundle.json" VICHE_SPYING_BOARD_JSON="$BOARD" VICHE_SPYING_NOW="$NOW" \
-  /bin/sh "$PREFLIGHT" "$town" >/dev/null \
+  python3 "$PREFLIGHT" launch "$town" >/dev/null \
   || fail 'wrapper must allow a validated source scope'
 pass 'launch preflight allows validated source scope'
 test -s "$scratch/state/knowledge/offices/spying/source-preflight.jsonl" || fail 'no durable preflight audit log'
@@ -3444,7 +3443,7 @@ PY
 pass 'all offices remain disabled; gate does not activate'
 
 # --- the cycle script actually enforces the gate for spying ---
-grep -q 'spying-source-preflight.sh' "$repo/government/knowledge-office-cycle.sh" \
+grep -q 'spying_source_allowlist.py.*launch' "$repo/government/knowledge-office-cycle.sh" \
   || fail 'office cycle does not enforce the preflight'
 pass 'office cycle enforces the Spying preflight gate'
 
@@ -3717,7 +3716,7 @@ cp "$repo/government/statistics-bounded-trial.py" "$repo/government/knowledge-bu
 printf '#!/bin/sh\n[ "$1" = statistics ] && [ "$2" = first-trial ]\n' > "$town/government/statistics-preflight.sh"
 printf '# exact audited helper fixture\n' > "$town/government/statistics-first-trial.py"
 printf '# exact evidence fixture\n' > "$town/government/statistics-evidence.py"
-printf '#!/bin/sh\nexit 0\n' > "$town/government/knowledge-phase-gate.sh"
+printf 'import sys\nsys.exit(0)\n' > "$town/government/knowledge-phase-verifier.py"
 printf '# exact phase verifier fixture\n' > "$town/government/knowledge-phase-verifier.py"
 cat > "$town/government/LAWS.md" <<'EOF'
 ## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)
@@ -3747,7 +3746,7 @@ src={k:hashlib.sha256((root/"government"/f).read_bytes()).hexdigest()
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
                  ("trial_evidence","statistics-evidence.py"),
                  ("activation_gate","knowledge-activation-verify.sh"),
-                 ("phase_gate","knowledge-phase-gate.sh"),
+                 ("phase_gate","knowledge-phase-verifier.py"),
                  ("phase_verifier","knowledge-phase-verifier.py"))}
 now=int(time.time())
 (root/"records/knowledge/activation.json").write_text(json.dumps({
@@ -3811,7 +3810,7 @@ cp "$repo/government/knowledge-budget.conf" "$town/government/knowledge-budget.c
 printf '#!/bin/sh\n[ "$1" = statistics ] && [ "$2" = first-trial ]\n' > "$town/government/statistics-preflight.sh"
 printf '# exact audited helper fixture\n' > "$town/government/statistics-first-trial.py"
 printf '# exact evidence fixture\n' > "$town/government/statistics-evidence.py"
-printf '#!/bin/sh\nexit 0\n' > "$town/government/knowledge-phase-gate.sh"
+printf 'import sys\nsys.exit(0)\n' > "$town/government/knowledge-phase-verifier.py"
 printf '# exact phase verifier fixture\n' > "$town/government/knowledge-phase-verifier.py"
 python3 - "$town/government/knowledge-budget.conf" <<'BUDGET_ENABLED'
 import json,sys
@@ -3829,7 +3828,7 @@ for name,rel in (("runner","statistics-bounded-trial.py"),("report","statistics-
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
                  ("trial_evidence","statistics-evidence.py"),
                  ("activation_gate","knowledge-activation-verify.sh"),
-                 ("phase_gate","knowledge-phase-gate.sh"),
+                 ("phase_gate","knowledge-phase-verifier.py"),
                  ("phase_verifier","knowledge-phase-verifier.py")):
  a[name]=hashlib.sha256((root/"government"/rel).read_bytes()).hexdigest()
 now=int(time.time())
@@ -4594,9 +4593,10 @@ cat > "$t/records/knowledge/phases/statistics-initial.json" <<'JSON'
 {"schema":"viche-knowledge-phase-gate-v1","office":"statistics",
  "act":32,"decision":"proceed"}
 JSON
-cat > "$t/government/knowledge-phase-gate.sh" <<'STUB'
-#!/bin/sh
-[ "$1" = verify ] && [ "$2" = records/knowledge/phases/statistics-initial.json ]
+cat > "$t/government/knowledge-phase-verifier.py" <<'STUB'
+import sys
+assert sys.argv[1:3]==["--town",sys.argv[2]]
+assert sys.argv[3:]==["verify","records/knowledge/phases/statistics-initial.json"]
 STUB
 jq '.offices.statistics.phase_gate_record="records/knowledge/phases/statistics-initial.json"'   "$t/records/knowledge/activation.json" > "$d/new"
 mv "$d/new" "$t/records/knowledge/activation.json"

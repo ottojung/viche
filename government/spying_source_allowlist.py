@@ -49,6 +49,8 @@ subcommand -- a dispatch preflight alone is not a publication-time boundary.
 Standard library only. Python 3.8+.
 """
 import argparse
+import contextlib
+import io
 import datetime as _dt
 import hashlib
 import json
@@ -762,7 +764,52 @@ def _offline_from_file(path):
     return doc
 
 
+def launch(town):
+    """Preserve the launch gate's environment contract and durable audit."""
+    args = ["preflight", "--town-root", str(town)]
+    for env, opt in (("VICHE_SPYING_ALLOWLIST", "--allowlist"),
+                     ("VICHE_SPYING_BOARD_JSON", "--board-json"),
+                     ("VICHE_SPYING_BUNDLE", "--bundle"),
+                     ("VICHE_SPYING_NOW", "--now")):
+        if os.environ.get(env):
+            args += [opt, os.environ[env]]
+    stream = io.StringIO()
+    with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+        try:
+            status = main(args)
+        except (OSError, ValueError, KeyError, TypeError, SystemExit):
+            status = 1
+    verdict = stream.getvalue().rstrip("\n")
+    try:
+        obj = json.loads(verdict)
+        if not isinstance(obj, dict) or obj.get("decision") not in ("ALLOW", "DENY"):
+            raise ValueError("malformed gate output")
+        status = 0 if status == 0 and obj["decision"] == "ALLOW" else 1
+    except (ValueError, TypeError):
+        status = 1
+        verdict = json.dumps({"schema": SCHEMA, "decision": "DENY",
+                              "office": "spying", "reasons": [{"code": "invalid_gate_output"}]})
+    logdir = Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state")) / "knowledge/offices/spying"
+    try:
+        logdir.mkdir(parents=True, exist_ok=True)
+        with (logdir / "source-preflight.jsonl").open("a") as handle:
+            handle.write(verdict + "\n")
+    except OSError:
+        pass
+    if status:
+        print("Spying preflight DENIED (source scope unvalidated): " + verdict, file=sys.stderr)
+        return 1
+    print(verdict)
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "launch":
+        if len(argv) > 2:
+            return 2
+        return launch(argv[1] if len(argv) == 2 else os.environ.get(
+            "VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 

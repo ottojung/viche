@@ -45,7 +45,7 @@ fi
 # gate never activates an office; an absent/invalid source-scope record keeps
 # Spying disabled like the other offices pending lawful staged gates.
 if [ "$office" = spying ]; then
-  /bin/sh "$town/government/spying-source-preflight.sh" "$town" || {
+  python3 "$town/government/spying_source_allowlist.py" launch "$town" || {
     echo 'Viche spying: source allowlist preflight failed closed; no dispatch' >&2
     exit 1
   }
