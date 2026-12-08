@@ -4422,6 +4422,20 @@ cases=read(repo/"records/oversight/cases.json")
 report=read(scratch/"cases.json")
 assert report["recovery_review_required"] is True
 case_module=load("institutional-cases")
+# The committed appointment history is useful evidence, not a live registry.
+appointment_history=case_module.historical_appointments()
+assert not (state/"appointments").exists()
+assert appointment_history["registry"] and appointment_history["transitions"]
+print("Historical appointments: %d transitions, %d omitted rows, %d chain breaks" % (
+ len(appointment_history["transitions"]),len(appointment_history["omitted"]),
+ len(appointment_history["summary"]["gaps"])))
+bad=dict(appointment_history,summary={"gaps":[],"current_mismatches":["invalid"]})
+try:
+ case_module.validate_appointment_history(bad)
+except ValueError:
+ pass
+else:
+ raise AssertionError("false appointment summary accepted")
 rows=[r["case"] for r in cases["records"].values()]
 assert {r["id"] for r in report["open_cases"]}=={r["id"] for r in rows if r["state"]=="open"}
 assert report["unresolved_without_closure_evidence_count"]==sum(case_module.closure_unsubstantiated(r) for r in rows)
@@ -4533,7 +4547,7 @@ town=$scratch/town
 git init -q --bare "$origin"
 git clone -q "$origin" "$town"
 mkdir -p "$town/government" "$town/records/ballots"
-cp "$repo/government/ballot-completeness.sh" "$town/government/"
+cp "$repo/government/tally.sh" "$town/government/"
 git -C "$town" config user.email t@t
 git -C "$town" config user.name t
 echo seed > "$town/seed"
@@ -4555,14 +4569,14 @@ done
 # Durable record counts only c1a00001 -> c1a00002 must be reported missing.
 mkdir -p "$town/records/ballots"
 printf 'c1a00001\tyes\tdeadbeef\n' > "$town/records/ballots/b.tsv"
-if VICHE_TOWN_ROOT=$town /bin/sh "$town/government/ballot-completeness.sh" b; then
+if VICHE_TOWN_ROOT=$town /bin/sh "$town/government/tally.sh" completeness b; then
     echo "FAIL: expected a missing-ballot failure"; exit 1
 fi
 
 # Count c1a00002 too -> complete.
 mkdir -p "$town/records/ballots"
 printf 'c1a00001\tyes\tdeadbeef\nc1a00002\tyes\tdeadbeef\n' > "$town/records/ballots/b.tsv"
-VICHE_TOWN_ROOT=$town /bin/sh "$town/government/ballot-completeness.sh" b >/dev/null
+VICHE_TOWN_ROOT=$town /bin/sh "$town/government/tally.sh" completeness b >/dev/null
 
 echo "ballot-completeness smoke passed"
     )

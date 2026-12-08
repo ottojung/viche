@@ -3745,7 +3745,7 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 export SCRATCH=$scratch
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 cp "$repo/government/board-trail.sh" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
@@ -3788,7 +3788,7 @@ VICHE_BRANCH_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_RETRIES
 export VICHE_BOARD_TRAIL_BACKOFF VICHE_BRANCH_NOW
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # Genuine gap preserved.
@@ -3831,7 +3831,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$town/records/bills" "$scratch/bin"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 # Hermetic fixture mapping (NOT the live records file): the live
 # records/board-trail/originating.tsv changes as new originating issues appear,
 # so coupling this test to it makes a legitimate records update break the full
@@ -3876,7 +3876,7 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 export SCRATCH=$scratch
 PATH="$scratch/bin:$PATH"
-VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 python3 "$town/government/board-trail-index.py" >/dev/null
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 python3 "$town/government/board-query.py" trail >/dev/null
 
 idx="$town/records/board-trail/index.json"
 [ -s "$idx" ]
@@ -3911,14 +3911,14 @@ jq -e '.issues[] | select(.issue==303) | .title=="Three-branch legislation"' "$i
 mkdir -p "$scratch/state/board-trail"
 VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 \
   VICHE_BOARD_TRAIL_INDEX="$scratch/state/board-trail/index.json" \
-  python3 "$town/government/board-trail-index.py" >/dev/null
+  python3 "$town/government/board-query.py" trail >/dev/null
 [ -s "$scratch/state/board-trail/index.json" ]
 
 # Regenerating with a different clock but unchanged board content must not
 # rewrite the derived index: a timestamp-only rewrite dirties the canonical
 # checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
 cp "$idx" "$scratch/index.before"
-VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 VICHE_BOARD_TRAIL_NOW=9999999999 python3 "$town/government/board-trail-index.py" >/dev/null
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 VICHE_BOARD_TRAIL_NOW=9999999999 python3 "$town/government/board-query.py" trail >/dev/null
 if ! cmp -s "$scratch/index.before" "$idx"; then
     echo 'board-trail index was rewritten although only generated_at changed' >&2
     exit 1
@@ -3944,7 +3944,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 cp "$repo/government/board-trail.sh" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
@@ -3976,7 +3976,7 @@ VICHE_BRANCH_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_RETRIES
 export VICHE_BOARD_TRAIL_BACKOFF VICHE_BRANCH_NOW
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # The opaque id is present (not skipped), classified, and terminal.
@@ -4016,7 +4016,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$repo/government/board-trail.sh" "$town/government/"
+cp "$repo/government/board-query.py" "$repo/government/board-trail.sh" "$town/government/"
 printf 'issue\twork_id\tact\tenacted_epoch\ttype\n999\tlong-history\t18\t1000\tlaw\n' > "$town/records/board-trail/originating.tsv"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -4034,7 +4034,7 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 export SCRATCH=$scratch PATH="$scratch/bin:$PATH" VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state VICHE_BOARD_TRAIL_RETRIES=1
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 jq -e '.issues[] | select(.issue==999) | .board_readable==false and .git_only_gap==false' "$town/records/board-trail/index.json" >/dev/null
 [ "$(wc -l < "$scratch/pages")" -eq 20 ]
 
@@ -4066,7 +4066,7 @@ cp "$repo/government/board-trail.sh" "$town/government/"
 mark=$scratch/runs
 
 # Stub generator: append a line, or fail when the failure flag is present.
-cat > "$town/government/board-trail-index.py" <<'STUB'
+cat > "$town/government/board-query.py" <<'STUB'
 import os
 if os.path.exists(os.environ["SCRATCH"] + "/fail"):
     raise SystemExit(1)
@@ -4213,7 +4213,7 @@ echo 'Board-trail completeness lens smoke passed'
     (
 #!/bin/sh
 # Act 18 §5/§7 — the §5 lens (government/board-trail.sh) and the §7
-# generator (government/board-trail-index.py) MUST classify the same board the
+# generator (government/board-query.py) MUST classify the same board the
 # same way: an originating issue whose work is complete is terminal in BOTH iff
 # it carries a DECLARED terminal update. This test pins the terminal rule,
 # including the quoted-fixture false positive that made #312 terminal in §5 but
@@ -4228,7 +4228,7 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
 cp "$repo/government/board-trail.sh" "$town/government/"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
 # Fixture issues 200..211 (all enacted laws, epoch 1000) — one row per terminal
@@ -4282,7 +4282,7 @@ VICHE_BOARD_TRAIL_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_NOW
 
 sh "$town/government/board-trail.sh" check > "$scratch/s5"
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # expect <issue> <1|0>: assert §5 terminal, §7 terminality, and agreement.

@@ -559,12 +559,126 @@ def registry_main(argv=None):
 
 
 
+# Historical appointment evidence is not a replacement for a live registry.
+# Preserve the typed identity transitions and the exact source digests. A
+# malformed old row is recorded as an omission with position and hash, never
+# published as arbitrary text or silently made into an appointment.
+APPOINTMENT_HISTORY = "records/oversight/appointments.json"
+APPOINTMENT_SCHEMA = "viche-appointment-history-v1"
+
+
+def appointment_summary(registry, transitions):
+    last, prior_time, gaps = {}, {}, []
+    for number, row in enumerate(transitions, 1):
+        if not isinstance(row, list) or len(row) != 4:
+            raise ValueError("invalid appointment transition")
+        stamp, key, old, new = row
+        if not all(isinstance(v, str) and SIGNAL.fullmatch(v) for v in (key, old, new)):
+            raise ValueError("invalid appointment identity")
+        t = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            raise ValueError("appointment time missing timezone")
+        if key in prior_time and t < prior_time[key]:
+            raise ValueError("appointment times not monotone")
+        if key in last and old != last[key]:
+            gaps.append({"transition": number, "office": key})
+        last[key], prior_time[key] = new, t
+    return {"gaps": gaps, "current_mismatches": sorted(k for k,v in registry.items() if last.get(k) != v)}
+
+
+def validate_appointment_history(doc):
+    if not isinstance(doc, dict) or set(doc) != {"schema", "captured_at", "registry", "transitions", "omitted", "source_sha256", "summary"} or doc["schema"] != APPOINTMENT_SCHEMA:
+        raise ValueError("invalid appointment history checkpoint")
+    if type(doc["captured_at"]) is not int or doc["captured_at"] <= 0:
+        raise ValueError("invalid appointment capture time")
+    registry = doc["registry"]
+    if not isinstance(registry, dict) or not registry or not all(isinstance(k,str) and isinstance(v,str) and SIGNAL.fullmatch(k) and SIGNAL.fullmatch(v) for k,v in registry.items()):
+        raise ValueError("invalid appointment registry")
+    if len(set(registry.values())) != len(registry):
+        raise ValueError("duplicate current appointment identity")
+    if not isinstance(doc["transitions"], list) or not doc["transitions"]:
+        raise ValueError("missing appointment history")
+    omitted = doc["omitted"]
+    if not isinstance(omitted, list):
+        raise ValueError("invalid omissions")
+    seen = set()
+    for row in omitted:
+        if (not isinstance(row, dict) or set(row) != {"line", "sha256"}
+                or type(row["line"]) is not int or not 1 <= row["line"] <= len(doc["transitions"]) + len(omitted)
+                or row["line"] in seen or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])):
+            raise ValueError("invalid omitted appointment row")
+        seen.add(row["line"])
+    hashes = doc["source_sha256"]
+    if not isinstance(hashes, dict) or set(hashes) != {"appointments.tsv", "appointments.log"} or not all(isinstance(v,str) and re.fullmatch(r"[0-9a-f]{64}",v) for v in hashes.values()):
+        raise ValueError("invalid appointment source digests")
+    if appointment_summary(registry, doc["transitions"]) != doc["summary"]:
+        raise ValueError("appointment summary differs from transitions")
+    return doc
+
+
+def capture_appointment_history():
+    directory = ROOT / "appointments"
+    def snapshot():
+        result = {}
+        for name in ("appointments.tsv", "appointments.log"):
+            path = directory / name
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("appointment source is not regular")
+            result[name] = path.read_bytes()
+        return result
+    raw = snapshot()
+    registry = {}
+    for line in raw["appointments.tsv"].decode("utf-8").splitlines():
+        key, value = line.split("\t")
+        if key in registry:
+            raise ValueError("duplicate appointment office")
+        registry[key] = value
+    transitions, omitted = [], []
+    for number, line in enumerate(raw["appointments.log"].splitlines(keepends=True), 1):
+        try:
+            row = line.decode("utf-8").rstrip("\r\n").split("\t")
+            if len(row) != 4:
+                raise ValueError("malformed row")
+            appointment_summary({}, [row])
+            transitions.append(row)
+        except (UnicodeError, ValueError, TypeError):
+            omitted.append({"line": number, "sha256": hashlib.sha256(line).hexdigest()})
+    if raw != snapshot():
+        raise ValueError("appointment registry changed during capture")
+    return validate_appointment_history({"schema": APPOINTMENT_SCHEMA, "captured_at": int(time.time()),
+        "registry": registry, "transitions": transitions, "omitted": omitted,
+        "source_sha256": {k: hashlib.sha256(v).hexdigest() for k,v in raw.items()},
+        "summary": appointment_summary(registry, transitions)})
+
+
+def historical_appointments():
+    """Read only committed evidence; do not seed live assignment or resume."""
+    town = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
+    listing = subprocess.check_output(["git", "-C", str(town), "ls-tree", "-z", "HEAD", "--", APPOINTMENT_HISTORY])
+    meta, sep, name = listing.rstrip(b"\0").partition(b"\t")
+    fields = meta.split()
+    if not sep or name.decode("utf-8") != APPOINTMENT_HISTORY or len(fields) != 3 or fields[:2] != [b"100644", b"blob"]:
+        raise ValueError("missing regular committed appointment history")
+    raw = subprocess.check_output(["git", "-C", str(town), "cat-file", "blob", fields[2].decode("ascii")])
+    return validate_appointment_history(json.loads(raw))
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["registry"]:
         raise SystemExit(registry_main(sys.argv[2:]))
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("reconcile", "report", "checkpoint"))
+    parser.add_argument("operation", choices=("reconcile", "report", "checkpoint", "checkpoint-appointments", "appointment-history"))
     args = parser.parse_args()
+    if args.operation == "checkpoint-appointments":
+        print(json.dumps(capture_appointment_history(), sort_keys=True, separators=(",", ":")))
+        raise SystemExit(0)
+    if args.operation == "appointment-history":
+        data = historical_appointments()
+        print(json.dumps({"schema": APPOINTMENT_SCHEMA, "historical_only": True,
+            "captured_at": data["captured_at"], "registry_count": len(data["registry"]),
+            "transition_count": len(data["transitions"]), "omitted_count": len(data["omitted"]),
+            "summary": data["summary"], "authority": "not a live appointment or permission to replay"}, sort_keys=True))
+        raise SystemExit(0)
     if args.operation == "checkpoint":
         print(json.dumps(validate_checkpoint(capture_cases(STORE)), sort_keys=True, separators=(",", ":")))
         raise SystemExit(0)

@@ -518,3 +518,19 @@ therefore produced records missing a field that §2.1(3) says makes them "not a 
   "sha256": "<sha256 of this record file with the sha256 field set to the empty string>"
 }
 ```
+
+
+### Historical appointment floor
+
+The December 8 appointment capture preserves 4,828 typed transitions,
+19 last-known assignments, 14 historical predecessor-chain gaps and one
+malformed source row represented only by its hash and line number.
+The source log and registry digests identify the exact captured inputs.
+The capture contained no live-registry/last-transition mismatch. The
+checkpoint is committed at `records/oversight/appointments.json` and can
+be checked with `python3 government/institutional-cases.py appointment-history`
+(set VICHE_TOWN_ROOT to the checkout). The command never creates a live
+registry, agent, dispatch authorization, or restored session. The old
+identity and corroboration gaps require independent reconciliation; do
+not treat this evidence floor as a replacement for the board review or
+current activation and spending guards.
