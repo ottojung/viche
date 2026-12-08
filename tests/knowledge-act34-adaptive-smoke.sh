@@ -19,7 +19,9 @@ for f in knowledge-act34-gate.py knowledge-phase-verifier.py \
  cp "$repo/government/$f" "$town/government/"
 done
 mkdir -p "$town/records/economy/evidence"
-cp "$repo/records/economy/evidence/2026-11-24-provider-models.json" "$repo/records/economy/evidence/2026-11-24-go-provider-models.json" "$town/records/economy/evidence/"
+for name in 2026-11-24-provider-models.json 2026-11-24-go-provider-models.json; do
+  python3 "$repo/government/history.py" --root "$repo" read "records/economy/evidence/$name" > "$town/records/economy/evidence/$name"
+done
 # Follow the committed policy's referenced snapshots so evidence refreshes do not
 # break this fixture; keep the 2026-11-24 snapshots as the synthetic control base.
 python3 - "$repo" "$town" <<'CPEV'

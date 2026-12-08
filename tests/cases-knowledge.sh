@@ -1053,7 +1053,7 @@ EOF
 chmod +x "$d/bin/antonina"
 
 # The dispatch gate, wrapper and shared controls must not be mutated by a test.
-legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh records/economy/evidence/2026-11-24-provider-models.json records/economy/evidence/2026-11-24-go-provider-models.json'
+legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
 check_case() {
@@ -3132,7 +3132,7 @@ rec=records/knowledge/phases/statistics-initial.json
 
 [ -s "$ver" ]
 [ -s "$town/$rec" ]
-[ -s "$town/records/knowledge/PHASE-GATE-SCHEMA.md" ]
+grep -q "Historical phase-gate schema reference" "$town/government/KNOWLEDGE-OFFICES.md"
 /bin/sh -n "$town/government/knowledge-phase-gate.sh"
 
 # verify: non-zero and a hold disposition (draft, no Git-anchored review).

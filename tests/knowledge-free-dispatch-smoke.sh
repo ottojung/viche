@@ -18,7 +18,7 @@ cat > "$d/state/economy/catalogue.json" <<'CATALOGUE'
 }}
 CATALOGUE
 cp government/knowledge-practical-bounds.py government/knowledge-zero-billed.py "$d/town/government/"
-cp records/economy/evidence/2026-11-24-provider-models.json "$d/town/records/economy/evidence/"
+python3 government/history.py --root "$PWD" read records/economy/evidence/2026-11-24-provider-models.json > "$d/town/records/economy/evidence/2026-11-24-provider-models.json"
 python3 - "$d/town/government/knowledge-zero-billed-policy.json" "$d/town/records/economy/evidence/provider-snapshot.json" <<'BILLINGPY'
 import hashlib,json,sys
 policy,snapshot=sys.argv[1:]

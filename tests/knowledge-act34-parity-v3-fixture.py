@@ -91,9 +91,12 @@ def build(repo, town, state, variant="valid"):
         shutil.copy2(repo / GOV_DIR / name, town / GOV_DIR / name)
     shutil.copy2(repo / "tests/knowledge-free-dispatch-smoke.sh",
                  town / "tests/knowledge-free-dispatch-smoke.sh")
-    shutil.copy2(repo / "records/bills" / (BILL + ".md"), town / "records/bills" / (BILL + ".md"))
+    history = load_module(repo / "government/history.py", "history_fixture")
+    bill_path = "records/bills/" + BILL + ".md"
+    (town / bill_path).write_bytes(history.read_record(repo, bill_path))
     for name in ("2026-11-24-provider-models.json", "2026-11-24-go-provider-models.json"):
-        shutil.copy2(repo / "records/economy/evidence" / name, town / "records/economy/evidence" / name)
+        path = "records/economy/evidence/" + name
+        (town / path).write_bytes(history.read_record(repo, path))
     # Keep fixture aligned with the committed policy's referenced snapshots.
     policy_probe = read(town / "government/knowledge-zero-billed-policy.json")
     refs = [policy_probe.get("snapshot_ref")]

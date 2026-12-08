@@ -24,7 +24,7 @@ review counts only when it is anchored in validated reviewed Git evidence:
     an officer-authored board comment citing the gate, and a matching
     appointment + attributable agent session. A Git text file alone is NOT a
     signature on the shared UID. The residual (non-cryptographic) limit of
-    these channels is stated in records/knowledge/PHASE-GATE-SCHEMA.md.
+    these channels is stated in government/KNOWLEDGE-OFFICES.md (historical phase-gate schema reference).
 
 Every failure (missing/malformed/expired/reused/forged evidence, invalid office
 or Git state) resolves to ``hold``/``stop``/``invalid`` and a non-zero exit.
