@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 # Knowledge Budget
-SOURCE = Path(__file__).resolve().parents[1] / "government/knowledge-budget.py"
+SOURCE = Path(__file__).resolve().parents[1] / "government/knowledge-budget-tool.py"
 budget_spec = importlib.util.spec_from_file_location("budget", SOURCE)
 budget = importlib.util.module_from_spec(budget_spec)
 budget_spec.loader.exec_module(budget)

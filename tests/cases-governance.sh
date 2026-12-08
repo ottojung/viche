@@ -4396,7 +4396,7 @@ python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
 python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
-python3 "$repo/government/budget-recovery.py" restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
 python3 - "$repo" "$scratch" <<'PYRECOVERY'
 import importlib.util,json,pathlib,sys

@@ -1905,7 +1905,7 @@ trap 'rm -rf "$tmp"' EXIT
 python3 - "$tmp" <<'PY_TEST'
 import copy, importlib.util, json, sys, time
 from pathlib import Path
-spec=importlib.util.spec_from_file_location("recovery", "government/budget-recovery.py")
+spec=importlib.util.spec_from_file_location("recovery", "government/knowledge-budget-tool.py")
 r=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
 tmp=Path(sys.argv[1])
