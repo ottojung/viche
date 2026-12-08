@@ -23,9 +23,13 @@ the underlying cause was repaired. The Judiciary may still review any
 auto-closed case; it stays listed in the index for that purpose.
 """
 import argparse
+import fcntl
+import hashlib
 import json
 import os
 import pathlib
+import re
+import subprocess
 import tempfile
 import time
 
@@ -62,6 +66,136 @@ def atomic(path, item):
     finally:
         if os.path.exists(name):
             os.unlink(name)
+
+
+CHECKPOINT = "records/oversight/cases.json"
+SCHEMA = "viche-institutional-case-checkpoint-v1"
+SIGNAL = re.compile(r"[A-Za-z0-9_-]+")
+CASE_FIELDS = {"id", "signal", "state", "owner", "first_seen", "last_seen",
+               "observations", "clear_observations", "last_clear_observed_at",
+               "closed_at", "verified_at", "archived_at", "archive_reason",
+               "closure_rule", "judiciary", "legislature", "executive"}
+EVIDENCE_FIELDS = {"disposition", "recorded_by", "authority", "basis", "scope",
+                   "closure_eligible", "evidence_ref", "recorded_at",
+                   "verified_by", "verifier"}
+
+
+def project_case(name, case):
+    if not isinstance(case, dict):
+        raise ValueError("case must be an object")
+    signal, first = case.get("signal"), case.get("first_seen")
+    if (not isinstance(signal, str) or not SIGNAL.fullmatch(signal)
+            or signal.startswith("archive-") or type(first) is not int or first < 0
+            or case.get("id") != f"{signal}:{first}"
+            or name not in (signal + ".json", f"archive-{signal}-{first}.json")
+            or case.get("state") not in ("open", *CLOSED_STATES)
+            or case.get("owner") not in ("executive", "judiciary", "legislature")):
+        raise ValueError("invalid case identity or state: " + name)
+    row = {k: case[k] for k in CASE_FIELDS if k in case}
+    for k in ("first_seen", "last_seen", "observations", "clear_observations",
+              "last_clear_observed_at", "closed_at", "verified_at", "archived_at"):
+        if k in row and (type(row[k]) is not int or row[k] < 0):
+            raise ValueError("invalid case observation counter: " + name)
+    if not all(k in row for k in ("last_seen", "observations", "clear_observations")):
+        raise ValueError("missing case observation fields")
+    if row["last_seen"] < first:
+        raise ValueError("inverted case observation time")
+    if name.startswith("archive-") and row["state"] == "open":
+        raise ValueError("archived case cannot remain active")
+    if "closure_evidence" in case:
+        evidence = case["closure_evidence"]
+        if not isinstance(evidence, dict):
+            raise ValueError("invalid closure evidence")
+        row["closure_evidence"] = {k: evidence[k] for k in EVIDENCE_FIELDS if k in evidence}
+        for k, value in row["closure_evidence"].items():
+            if k == "closure_eligible":
+                if type(value) is not bool:
+                    raise ValueError("invalid closure eligibility")
+            elif not isinstance(value, str) or len(value) > 8192:
+                raise ValueError("invalid closure evidence field")
+    # Recovery preserves the exact mechanical completeness predicate. It does
+    # not manufacture a valid closure from an incomplete historical artifact.
+    if closure_unsubstantiated(row) != closure_unsubstantiated(case):
+        raise ValueError("case projection changed closure completeness")
+    return row
+
+
+def capture_cases(store):
+    def snapshot():
+        out = {}
+        for path in sorted(store.glob("*.json")):
+            if path.name == "index.json":
+                continue
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("case source is not a regular file")
+            raw = path.read_bytes()
+            row = project_case(path.name, json.loads(raw))
+            out[path.name] = {"case": row, "sha256": hashlib.sha256(raw).hexdigest()}
+        return out
+    records = snapshot()
+    if not records or records != snapshot():
+        raise ValueError("case registry absent or changed during capture")
+    return {"schema": SCHEMA, "captured_at": int(time.time()), "records": records}
+
+
+def validate_checkpoint(data):
+    if (not isinstance(data, dict) or set(data) != {"schema", "captured_at", "records"}
+            or data["schema"] != SCHEMA or type(data["captured_at"]) is not int
+            or data["captured_at"] <= 0 or not isinstance(data["records"], dict)):
+        raise ValueError("invalid institutional case checkpoint")
+    seen = set()
+    for name, item in data["records"].items():
+        if (not isinstance(item, dict) or set(item) != {"case", "sha256"}
+                or not isinstance(item["sha256"], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])):
+            raise ValueError("invalid case checkpoint record")
+        row = project_case(name, item["case"])
+        if row != item["case"] or row["id"] in seen:
+            raise ValueError("duplicate case or unexpected case field")
+        seen.add(row["id"])
+    return data
+
+
+def restore_cases():
+    town = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
+    checkpoint = town / CHECKPOINT
+    if not checkpoint.exists():
+        return
+    ROOT.mkdir(parents=True, exist_ok=True)
+    with (ROOT / "institutional-case-recovery.lock").open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if STORE.is_symlink():
+            raise ValueError("case store must not be a symlink")
+        if STORE.exists() and any(STORE.iterdir()):
+            return
+        if checkpoint.is_symlink() or not checkpoint.is_file():
+            raise ValueError("case checkpoint is not a regular file")
+        raw = checkpoint.read_bytes()
+        committed = subprocess.check_output(
+            ["git", "-C", str(town), "show", "HEAD:" + CHECKPOINT], stderr=subprocess.DEVNULL)
+        if raw != committed:
+            raise ValueError("case checkpoint differs from committed bytes")
+        data = validate_checkpoint(json.loads(raw))
+        # Write the entire recovered store before exposing it. Do not
+        # overwrite existing state, and do not restore a live observation
+        # index with a fabricated freshness timestamp.
+        with tempfile.TemporaryDirectory(prefix=".case-recovery-", dir=ROOT) as temp:
+            staged = pathlib.Path(temp) / "cases"
+            staged.mkdir()
+            for name, item in data["records"].items():
+                row = dict(item["case"])
+                if row["state"] == "open":
+                    row["clear_observations"] = 0
+                atomic(staged / name, row)
+            atomic(staged / "recovery-floor.json", {
+                "schema": SCHEMA, "captured_at": data["captured_at"],
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "record_count": len(data["records"]),
+                "reason": "known historical floor; later obligations and source evidence need reconciliation",
+            })
+            # rename is atomic on this filesystem and cannot replace a
+            # nonempty destination. The recovery lock serializes callers.
+            os.rename(staged, STORE)
 
 
 def collect():
@@ -135,6 +269,7 @@ def archive_superseded(path, case, now, reason):
 
 
 def reconcile():
+    restore_cases()
     now, signals = collect()
     STORE.mkdir(parents=True, exist_ok=True)
     # Archived cases remain indexed but are not probed as fresh signal names.
@@ -184,7 +319,9 @@ def reconcile():
             case["last_clear_observed_at"] = now
             case["closure_rule"] = CLOSURE_RULE
             threshold = autoclose_threshold()
-            if threshold and case["clear_observations"] >= threshold:
+            # A recovered floor alone is not fresh sensor evidence. Preserve
+            # any restored open obligations until independent reconciliation.
+            if threshold and not (STORE / "recovery-floor.json").exists() and case["clear_observations"] >= threshold:
                 case["state"] = "auto_closed"
                 case["closed_at"] = now
                 case["closure_evidence"] = {
@@ -264,6 +401,7 @@ def closure_unsubstantiated(case):
 
 
 def records():
+    restore_cases()
     return [x for x in (read(p) for p in sorted(STORE.glob("*.json")))
             if isinstance(x, dict) and x.get("id")]
 
@@ -286,8 +424,11 @@ def unresolved():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("reconcile", "report"))
+    parser.add_argument("operation", choices=("reconcile", "report", "checkpoint"))
     args = parser.parse_args()
+    if args.operation == "checkpoint":
+        print(json.dumps(validate_checkpoint(capture_cases(STORE)), sort_keys=True, separators=(",", ":")))
+        raise SystemExit(0)
     cases = reconcile() if args.operation == "reconcile" else report()
     unsubstantiated = unresolved()
     print(json.dumps({
