@@ -77,3 +77,5 @@ post-checkpoint history. Future settled receipts still need durable publication.
 Capture command (read-only; review output before publishing):
 `python3 government/founder-incidents.py checkpoint-intake`.
 `--floor` records unresolved receipt identities, not successful verification.
+
+The 2026-11-25 through 2026-11-27 Spying observation/verdict pairs are historical evidence indexed in `records/history.tsv`. References to their former paths in dated reports resolve via `python3 government/history.py show PATH`. The live Spying source allowlist and current authorization evidence are unchanged.
