@@ -28,7 +28,7 @@ set -eu
 
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 ledger=${VICHE_PREDICT_LEDGER:-$town/records/predictions/ledger.json}
-ledger_tool=$(dirname "$0")/predict-ledger.py
+ledger_tool=$(dirname "$0")/predict.py
 pilot=$town/records/predictions/pilot.tsv
 
 all=0

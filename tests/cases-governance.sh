@@ -420,7 +420,7 @@ set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-script="$repo/government/predict-ledger.py"
+script="$repo/government/predict.py"
 # A malicious caller cannot bypass the check by selecting an /tmp ledger
 # while retaining the real code checkout as its town root.
 if VICHE_TOWN_ROOT="$repo" VICHE_PREDICT_LEDGER="$tmp/live.json" \
@@ -461,21 +461,21 @@ repo=$(pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/records/predictions" "$tmp/government"
-cp government/predict-ledger.py government/predict-scorer.py "$tmp/government/"
+cp government/predict.py "$tmp/government/"
 export VICHE_TOWN_ROOT="$tmp" VICHE_PREDICT_LEDGER="$tmp/records/predictions/ledger.json"
 export VICHE_PREDICT_CALIBRATION="$tmp/records/predictions/calibration.json"
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
  --bill due --proposition 'An independently visible event' \
  --probability 0.6 --resolution-date 1970-01-02 --evidence audit:event \
  --author seat1 >/dev/null
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
  --bill later --proposition 'A future observation' \
  --probability 0.4 --resolution-date 1970-01-04 --evidence audit:future \
  --author seat2 >/dev/null
-VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict-ledger.py" resolve \
+VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict.py" resolve \
  --id due-registration-1 --outcome unresolved --resolver audit \
  --evidence audit:event#unavailable --reason 'Evidence genuinely unavailable' >/dev/null
-python3 "$tmp/government/predict-scorer.py" --now 90001 >/dev/null
+python3 "$tmp/government/predict.py" score --now 90001 >/dev/null
 jq -e '.counts.due==1 and .counts.due_resolved==1 and
        .counts.due_scored==0 and .coverage==0.5 and
        .due_resolution_coverage==1.0 and .due_scored_coverage==0.0 and
@@ -484,28 +484,28 @@ jq -e '.counts.due==1 and .counts.due_resolved==1 and
  "$VICHE_PREDICT_CALIBRATION" >/dev/null
 # A second due case provides a true/false score but there is still only
 # one scored event, so a calibration claim is impossible.
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
  --bill due2 --proposition 'A second independently visible event' \
  --probability 0.3 --resolution-date 1970-01-02 --evidence audit:event2 \
  --author seat2 >/dev/null
-VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict-ledger.py" resolve \
+VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict.py" resolve \
  --id due2-registration-1 --outcome false --resolver audit \
  --evidence audit:event2#verified --evidence-at 90000 >/dev/null
-python3 "$tmp/government/predict-scorer.py" --now 90001 >/dev/null
+python3 "$tmp/government/predict.py" score --now 90001 >/dev/null
 jq -e '.counts.due==2 and .counts.due_resolved==2 and
        .counts.due_scored==1 and .due_resolution_coverage==1.0 and
        .act32_calibration_minimum_gate.eligible==false' \
  "$VICHE_PREDICT_CALIBRATION" >/dev/null
 # A third scored outcome allows the statutory minimum only if due coverage
 # is >= 0.8 and the integrity ledger is clean. It remains descriptive only.
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
  --bill due3 --proposition 'A third independently visible event' \
  --probability 0.8 --resolution-date 1970-01-02 --evidence audit:event3 \
  --author seat3 >/dev/null
-VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict-ledger.py" resolve \
+VICHE_PREDICT_NOW=90000 python3 "$tmp/government/predict.py" resolve \
  --id due3-registration-1 --outcome true --resolver audit \
  --evidence audit:event3#verified --evidence-at 90000 >/dev/null
-python3 "$tmp/government/predict-scorer.py" --now 90001 >/dev/null
+python3 "$tmp/government/predict.py" score --now 90001 >/dev/null
 jq -e '.counts.due==3 and .counts.due_resolved==3 and
        .counts.due_scored==2 and .due_resolution_coverage==1.0 and
        .act32_calibration_minimum_gate.eligible==true' \
@@ -518,7 +518,7 @@ d=json.load(open(p))
 d['entries'][0]['probability']=0.1
 open(p,'w').write(json.dumps(d))
 PY
-python3 "$tmp/government/predict-scorer.py" --now 90001 >/dev/null
+python3 "$tmp/government/predict.py" score --now 90001 >/dev/null
 jq -e '.integrity.clean==false and
        .act32_calibration_minimum_gate.eligible==false' \
  "$VICHE_PREDICT_CALIBRATION" >/dev/null
@@ -536,28 +536,27 @@ repo=$(pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/government" "$tmp/records/predictions" "$tmp/records/bills"
-cp "$repo/government/predict-ledger.py" "$repo/government/predict-due.py" \
-   "$tmp/government/"
+cp "$repo/government/predict.py" "$tmp/government/"
 echo '# WITHDRAWN — sample plan' > "$tmp/records/bills/withdrawn-bill.md"
 export VICHE_TOWN_ROOT="$tmp" VICHE_PREDICT_LEDGER="$tmp/records/predictions/ledger.json"
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
   --bill withdrawn-bill --proposition 'A consequential event occurs' \
   --resolution-date 1970-01-02 --probability 0.7 \
   --evidence 'independent:event-log' --author c1a00001 >/dev/null
-VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
   --bill future-bill --proposition 'A future event occurs' \
   --resolution-date 1970-01-04 --probability 0.4 \
   --evidence 'independent:event-log' --author c1a00007 >/dev/null
-python3 "$tmp/government/predict-due.py" --now 90000 > "$tmp/agenda"
+python3 "$tmp/government/predict.py" due --now 90000 > "$tmp/agenda"
 jq -e '.integrity=="clean" and .due==1 and
        .awaiting_independent_resolution==1 and .future_registered==1 and
        .items[0].required_resolver=="c1a0000b" and
        .items[0].conditional_withdrawn_bill==true' "$tmp/agenda" >/dev/null
-VICHE_PREDICT_NOW=90001 python3 "$tmp/government/predict-ledger.py" resolve \
+VICHE_PREDICT_NOW=90001 python3 "$tmp/government/predict.py" resolve \
   --id withdrawn-bill-registration-1 --outcome unresolved \
   --resolver c1a0000b --reason 'A withdrawn plan supplies no observed result' \
   --evidence 'independent:event-log#missing' >/dev/null
-python3 "$tmp/government/predict-due.py" --now 90002 > "$tmp/agenda"
+python3 "$tmp/government/predict.py" due --now 90002 > "$tmp/agenda"
 jq -e '.integrity=="clean" and .awaiting_independent_resolution==0 and
        .unresolved==1 and .scored==0' "$tmp/agenda" >/dev/null
 python3 - "$tmp/records/predictions/ledger.json" <<'PY'
@@ -565,25 +564,25 @@ import json,sys
 p=sys.argv[1]; d=json.load(open(p)); d['entries'][0]['probability']=.01
 open(p,'w').write(json.dumps(d))
 PY
-if python3 "$tmp/government/predict-due.py" --now 90002 > "$tmp/agenda" 2>/dev/null; then
+if python3 "$tmp/government/predict.py" due --now 90002 > "$tmp/agenda" 2>/dev/null; then
   echo 'Tampered ledger accepted as a reliable resolution agenda' >&2; exit 1
 fi
 jq -e '.integrity=="failed"' "$tmp/agenda" >/dev/null
-grep -q 'government/predict-due.py' "$repo/government/sitting.sh"
+grep -q 'government/predict.py' "$repo/government/sitting.sh"
 grep -q -- '--resolver "$seat"' "$repo/government/sitting.sh"
 # Tomorrow 17 come due: 15 authored by c1a00004 are Clerk-owned,
 # two authored by Clerk require Audit. No silently dropped twelfth+ items.
 export VICHE_PREDICT_LEDGER="$tmp/cohort.json"
 for n in $(seq 1 17); do
   if [ "$n" -le 15 ]; then author=c1a00004; else author=c1a00001; fi
-  VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict-ledger.py" register \
+  VICHE_PREDICT_NOW=90 python3 "$tmp/government/predict.py" register \
     --bill "cohort-$n" --proposition "Check future cohort event $n" \
     --resolution-date 1970-01-02 --probability 0.6 \
     --evidence "independent:cohort-event-$n" --author "$author" >/dev/null
 done
-python3 "$tmp/government/predict-due.py" --now 90000 \
+python3 "$tmp/government/predict.py" due --now 90000 \
   --resolver c1a00001 > "$tmp/clerk"
-python3 "$tmp/government/predict-due.py" --now 90000 \
+python3 "$tmp/government/predict.py" due --now 90000 \
   --resolver c1a0000b > "$tmp/audit"
 jq -e '.awaiting_independent_resolution==17 and
        .awaiting_assigned_resolution==15 and
@@ -593,9 +592,9 @@ jq -e '.awaiting_independent_resolution==17 and
        .awaiting_assigned_resolution==2 and
        (.items|length)==2 and .truncated==false and
        (.items|all(.required_resolver=="c1a0000b"))' "$tmp/audit" >/dev/null
-python3 "$tmp/government/predict-due.py" --now 90000 \
+python3 "$tmp/government/predict.py" due --now 90000 \
   --resolver c1a00001 --limit 8 --offset 0 > "$tmp/page1"
-python3 "$tmp/government/predict-due.py" --now 90000 \
+python3 "$tmp/government/predict.py" due --now 90000 \
   --resolver c1a00001 --limit 8 --offset 8 > "$tmp/page2"
 jq -e '(.items|length)==8 and .truncated==true and .next_offset==8' "$tmp/page1" >/dev/null
 jq -e '(.items|length)==7 and .truncated==false and .next_offset==null' "$tmp/page2" >/dev/null
@@ -617,7 +616,7 @@ export VICHE_PREDICT_LEDGER=$tmp/ledger.json
 export VICHE_PREDICT_CALIBRATION=$tmp/calibration.json
 mkdir -p "$tmp/records/predictions"
 printf 'bill\n' > "$tmp/records/predictions/pilot.tsv"
-if VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register \
+if VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register \
     --bill no-source --proposition 'No evidence' --probability .5 \
     --resolution-date 1970-01-02 --author seat >/dev/null 2>&1; then
     echo 'registration without a named evidence source unexpectedly passed' >&2; exit 1
@@ -625,7 +624,7 @@ fi
 if /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate unexpectedly passed without registration' >&2; exit 1
 fi
-VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill --proposition 'Will event occur?' --probability .8 --resolution-date 1970-01-02 --evidence fixture --author seat
+VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register --bill bill --proposition 'Will event occur?' --probability .8 --resolution-date 1970-01-02 --evidence fixture --author seat
 # Act 22 §2 registration requires 2–5 predictions; one must not clear the gate.
 if /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate accepted only one prediction (Act 22 requires 2–5)' >&2; exit 1
@@ -637,7 +636,7 @@ fi
 if /bin/sh "$root/government/predict-gate.sh" --all --at 89 bill >/dev/null 2>&1; then
     echo 'gate accepted a prediction registered after the ballot timestamp' >&2; exit 1
 fi
-VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill --proposition 'Will the second event occur?' --probability .2 --resolution-date 1970-01-02 --evidence fixture2 --author seat2 >/dev/null
+VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register --bill bill --proposition 'Will the second event occur?' --probability .2 --resolution-date 1970-01-02 --evidence fixture2 --author seat2 >/dev/null
 if ! /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate rejected an earlier prediction for the bill' >&2; exit 1
 fi
@@ -650,7 +649,7 @@ fi
 order_ledger=$tmp/order-ledger.json
 for n in 1 2; do
     VICHE_PREDICT_LEDGER=$order_ledger VICHE_PREDICT_NOW=90 \
-        python3 "$root/government/predict-ledger.py" register --bill order-1 \
+        python3 "$root/government/predict.py" register --bill order-1 \
         --proposition "Order outcome $n" --probability .6 \
         --resolution-date 2026-12-01 --evidence fixture --author "seat$n" >/dev/null
 done
@@ -659,37 +658,37 @@ if ! VICHE_PREDICT_LEDGER=$order_ledger /bin/sh "$root/government/predict-gate.s
 fi
 future_ledger=$tmp/future-ledger.json
 VICHE_PREDICT_LEDGER=$future_ledger VICHE_PREDICT_NOW=90 \
-    python3 "$root/government/predict-ledger.py" register --bill future \
+    python3 "$root/government/predict.py" register --bill future \
     --proposition 'Will the future event occur?' --probability .7 \
     --resolution-date 2026-12-01 --evidence future-source --author seat >/dev/null
 if VICHE_PREDICT_LEDGER=$future_ledger VICHE_PREDICT_NOW=100 \
-    python3 "$root/government/predict-ledger.py" resolve --id future-registration-1 \
+    python3 "$root/government/predict.py" resolve --id future-registration-1 \
     --outcome true --resolver clerk --evidence future-source#1 --evidence-at 95 >/dev/null 2>&1; then
     echo 'prediction resolved before its resolution date' >&2; exit 1
 fi
-if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" \
+if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict.py" \
     resolve --id bill-registration-1 --outcome true --resolver clerk \
     --evidence fixture#early --evidence-at 80 >/dev/null 2>&1; then
     echo 'outcome evidence dated before registration was accepted' >&2; exit 1
 fi
-if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" \
+if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict.py" \
     resolve --id bill-registration-1 --outcome true --resolver clerk \
     --evidence fixture#same-time --evidence-at 90 >/dev/null 2>&1; then
     echo 'outcome evidence at registration time was treated as later' >&2; exit 1
 fi
-if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" \
+if VICHE_PREDICT_NOW=90000 python3 "$root/government/predict.py" \
     resolve --id bill-registration-1 --outcome unresolved --resolver clerk \
     --reason 'source unavailable' >/dev/null 2>&1; then
     echo 'unresolved result without evidence citation was accepted' >&2; exit 1
 fi
-VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" resolve --id bill-registration-1 --outcome true --resolver clerk --evidence fixture#1 --evidence-at 90000
-VICHE_PREDICT_NOW=90000 python3 "$root/government/predict-ledger.py" resolve --id bill-registration-2 --outcome false --resolver clerk --evidence fixture#2 --evidence-at 90000
-python3 "$root/government/predict-scorer.py" --now 90001 >/dev/null
+VICHE_PREDICT_NOW=90000 python3 "$root/government/predict.py" resolve --id bill-registration-1 --outcome true --resolver clerk --evidence fixture#1 --evidence-at 90000
+VICHE_PREDICT_NOW=90000 python3 "$root/government/predict.py" resolve --id bill-registration-2 --outcome false --resolver clerk --evidence fixture#2 --evidence-at 90000
+python3 "$root/government/predict.py" score --now 90001 >/dev/null
 # Regenerating with a different clock but unchanged ledger content must not
 # rewrite the derived report: a timestamp-only rewrite dirties the canonical
 # checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
 cp "$tmp/calibration.json" "$tmp/calibration.before"
-python3 "$root/government/predict-scorer.py" --now 90002 >/dev/null
+python3 "$root/government/predict.py" score --now 90002 >/dev/null
 if ! cmp -s "$tmp/calibration.before" "$tmp/calibration.json"; then
     echo 'calibration was rewritten although only the generation timestamp changed' >&2
     exit 1
@@ -733,12 +732,12 @@ import json,sys
 p=sys.argv[1]; x=json.load(open(p)); x['resolutions'][0]['outcome']='false'
 open(p,'w').write(json.dumps(x))
 PY
-if VICHE_PREDICT_LEDGER=$resolution_tamper python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$resolution_tamper python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'resolution outcome tamper escaped integrity verification' >&2; exit 1
 fi
 VICHE_PREDICT_LEDGER=$resolution_tamper \
 VICHE_PREDICT_CALIBRATION=$tmp/resolution-tampered-calibration.json \
-    python3 "$root/government/predict-scorer.py" --now 90001 >/dev/null
+    python3 "$root/government/predict.py" score --now 90001 >/dev/null
 python3 - "$tmp/resolution-tampered-calibration.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1])); assert not x['integrity']['clean']
@@ -749,10 +748,10 @@ assert any(d['defect']=='resolution_content_hash_mismatch' for d in x['integrity
 PY
 # Add a due prediction that remains unresolved: coverage must reflect the
 # unresolved registration, while the score must exclude it.
-VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill2 --proposition 'Will another event occur?' --probability .2 --resolution-date 1970-01-02 --evidence fixture2 --author seat2 >/dev/null
-VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill3 --proposition 'Will unavailable event occur?' --probability .7 --resolution-date 1970-01-02 --evidence unavailable-source --author seat3 >/dev/null
-VICHE_PREDICT_NOW=90001 python3 "$root/government/predict-ledger.py" resolve --id bill3-registration-1 --outcome unresolved --resolver clerk --evidence unavailable-source#missing --reason 'named source unavailable' >/dev/null
-python3 "$root/government/predict-scorer.py" --now 90001 >/dev/null
+VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register --bill bill2 --proposition 'Will another event occur?' --probability .2 --resolution-date 1970-01-02 --evidence fixture2 --author seat2 >/dev/null
+VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register --bill bill3 --proposition 'Will unavailable event occur?' --probability .7 --resolution-date 1970-01-02 --evidence unavailable-source --author seat3 >/dev/null
+VICHE_PREDICT_NOW=90001 python3 "$root/government/predict.py" resolve --id bill3-registration-1 --outcome unresolved --resolver clerk --evidence unavailable-source#missing --reason 'named source unavailable' >/dev/null
+python3 "$root/government/predict.py" score --now 90001 >/dev/null
 python3 - "$tmp/calibration.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1])); assert abs(x['coverage']-3/4)<1e-3, (x['coverage'],x['counts'])
@@ -765,7 +764,7 @@ PY
 checkpoint_ledger=$tmp/checkpoint-ledger.json
 for checkpoint in P1 P2 P3 P4 P5; do
     VICHE_PREDICT_LEDGER=$checkpoint_ledger VICHE_PREDICT_NOW=90 \
-        python3 "$root/government/predict-ledger.py" add-review-checkpoint \
+        python3 "$root/government/predict.py" add-review-checkpoint \
         --id "$checkpoint" --proposition "Statutory checkpoint $checkpoint" \
         --resolution-date 2026-12-01 --evidence act20-report \
         --author c1e00011 --source-ref government/LAWS.md#act-20-section-7 \
@@ -773,7 +772,7 @@ for checkpoint in P1 P2 P3 P4 P5; do
 done
 VICHE_PREDICT_LEDGER=$checkpoint_ledger \
 VICHE_PREDICT_CALIBRATION=$tmp/checkpoint-calibration.json \
-    python3 "$root/government/predict-scorer.py" --now 100 >/dev/null
+    python3 "$root/government/predict.py" score --now 100 >/dev/null
 python3 - "$tmp/checkpoint-calibration.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1])); cps=x['review_checkpoint']['checkpoints']
@@ -782,7 +781,7 @@ assert [c['id'] for c in cps]==['P1','P2','P3','P4','P5']
 assert all(c['registered'] and c['resolution']=='pending' for c in cps), cps
 assert all(c['integrity']=='clean' for c in cps), cps
 PY
-python3 "$root/government/predict-ledger.py" verify >/dev/null
+python3 "$root/government/predict.py" verify >/dev/null
 # The registration time is hash-bound; changing only it cannot make a late
 # prediction appear pre-registered to the ballot gate.
 timestamp_tamper=$tmp/timestamp-tamper.json
@@ -792,7 +791,7 @@ import json,sys
 p=sys.argv[1]; x=json.load(open(p)); x['entries'][0]['registered_at']=99
 open(p,'w').write(json.dumps(x))
 PY
-if VICHE_PREDICT_LEDGER=$timestamp_tamper python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$timestamp_tamper python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'registration timestamp tamper escaped integrity verification' >&2; exit 1
 fi
 if VICHE_PREDICT_LEDGER=$timestamp_tamper /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
@@ -809,7 +808,7 @@ open(p,'w').write(json.dumps(x))
 PY
 VICHE_PREDICT_LEDGER=$scorer_tamper \
 VICHE_PREDICT_CALIBRATION=$tmp/tampered-calibration.json \
-    python3 "$root/government/predict-scorer.py" --now 90001 >/dev/null
+    python3 "$root/government/predict.py" score --now 90001 >/dev/null
 python3 - "$tmp/tampered-calibration.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1]))
@@ -821,7 +820,7 @@ python3 - "$tmp/ledger.json" <<'PY'
 import json,sys
 p=sys.argv[1]; x=json.load(open(p)); x['entries'][0]['proposition']='tampered'; open(p,'w').write(json.dumps(x))
 PY
-if python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'tamper unexpectedly passed' >&2; exit 1
 fi
 # A bill ID cannot be rebound after registration: the ID is part of its hash,
@@ -829,7 +828,7 @@ fi
 rebound=$tmp/rebound.json
 for n in 1 2; do
     VICHE_PREDICT_LEDGER=$rebound VICHE_PREDICT_NOW=90 \
-        python3 "$root/government/predict-ledger.py" register --bill other-bill \
+        python3 "$root/government/predict.py" register --bill other-bill \
         --proposition "Other bill proposition $n" --probability .7 \
         --resolution-date 2026-12-01 --evidence fixture --author "seat$n" >/dev/null
 done
@@ -839,7 +838,7 @@ p=sys.argv[1]; x=json.load(open(p))
 for e in x['entries']: e['bill_id']='bill'
 open(p,'w').write(json.dumps(x))
 PY
-if VICHE_PREDICT_LEDGER=$rebound python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$rebound python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'ledger bill-id rebinding escaped integrity verification' >&2; exit 1
 fi
 if VICHE_PREDICT_LEDGER=$rebound /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
@@ -847,7 +846,7 @@ if VICHE_PREDICT_LEDGER=$rebound /bin/sh "$root/government/predict-gate.sh" --al
 fi
 # The legal upper bound is five as well as the lower bound two.
 for n in 1 2 3 4 5 6; do
-    VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register \
+    VICHE_PREDICT_NOW=90 python3 "$root/government/predict.py" register \
         --bill too-many --proposition "Prediction $n" --probability .6 \
         --resolution-date 2026-12-01 --evidence fixture --author "author$n" >/dev/null
 done
@@ -867,7 +866,7 @@ JSON
 python3 - "$root" "$tmp" <<'PY'
 import importlib.util, json, sys
 root, tmp = sys.argv[1], sys.argv[2]
-spec = importlib.util.spec_from_file_location("scorer", root + "/government/predict-scorer.py")
+spec = importlib.util.spec_from_file_location("predict_scorer", root + "/government/predict.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 entries = []
@@ -876,18 +875,18 @@ for cid, prop in (("PC1", "first"), ("PC2", "second")):
          "resolution_date": "1970-01-02", "evidence_source": "fixture-e",
          "author": "seat", "source_ref": "fixture",
          "source_registered_on": "1970-01-01", "recorded_at": 90}
-    e["content_hash"] = m.content_hash(e)
+    e["content_hash"] = m.scorer_content_hash(e)
     entries.append(e)
 res = {"id": "PC1", "outcome": "unresolved", "resolver": "seat",
        "evidence_citation": "fixture", "evidence_at": 90,
        "resolved_at": 92, "reason": "fixture"}
-res["content_hash"] = m.resolution_hash(res)
+res["content_hash"] = m.scorer_resolution_hash(res)
 json.dump({"entries": entries, "resolutions": [res]},
           open(tmp + "/pc-ledger.json", "w"))
 PY
 VICHE_PREDICT_LEDGER=$tmp/pc-ledger.json \
     VICHE_PREDICT_CALIBRATION=$tmp/pc-calibration.json \
-    VICHE_PREDICT_NOW=100 python3 "$root/government/predict-scorer.py" >/dev/null
+    VICHE_PREDICT_NOW=100 python3 "$root/government/predict.py" score >/dev/null
 python3 - "$tmp/pc-calibration.json" <<'PY'
 import json, sys
 x = json.load(open(sys.argv[1]))
@@ -907,22 +906,22 @@ carried_ledger=$tmp/carried-ledger.json
 python3 - "$root" "$carried_ledger" <<'PY'
 import importlib.util, json, sys
 root, path = sys.argv[1], sys.argv[2]
-spec = importlib.util.spec_from_file_location("ledger", root + "/government/predict-ledger.py")
+spec = importlib.util.spec_from_file_location("predict_ledger", root + "/government/predict.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 e = {"kind": "review_checkpoint", "id": "P1", "proposition": "carried forward",
      "resolution_date": "2026-10-31", "evidence_source": "act20-report",
      "author": "c1e00011", "source_ref": "government/LAWS.md#act-20-section-7",
      "source_registered_on": "2026-10-20", "recorded_at": 100,
      "status": "carried_forward_not_brier_scored"}
-e["content_hash"] = m.content_hash(e)
+e["content_hash"] = m.ledger_content_hash(e)
 r = {"id": "P1", "outcome": "false", "resolver": "c1a00001",
      "evidence_citation": "act20-report#1", "evidence_at": 90,
      "resolved_at": 200, "reason": "fixture false checkpoint"}
-r["content_hash"] = m.resolution_hash(r)
+r["content_hash"] = m.ledger_resolution_hash(r)
 json.dump({"entries": [e], "resolutions": [r], "schema": "act22-ledger-v1"},
           open(path, "w"))
 PY
-if ! VICHE_PREDICT_LEDGER=$carried_ledger python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if ! VICHE_PREDICT_LEDGER=$carried_ledger python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'verify rejected a legitimate carried-forward checkpoint resolution' >&2; exit 1
 fi
 carried_tamper=$tmp/carried-tamper.json
@@ -932,13 +931,13 @@ import json,sys
 p=sys.argv[1]; x=json.load(open(p)); x["resolutions"][0]["outcome"]="true"
 open(p,"w").write(json.dumps(x))
 PY
-if VICHE_PREDICT_LEDGER=$carried_tamper python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$carried_tamper python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'tampered carried-forward resolution escaped verify' >&2; exit 1
 fi
 # The committed ledger must now verify clean (carried-forward P1-P5 accepted).
 # VICHE_PREDICT_LEDGER is still exported to a tmp path above, so override it here.
 if ! VICHE_PREDICT_LEDGER="$root/records/predictions/ledger.json" \
-     python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
+     python3 "$root/government/predict.py" verify >/dev/null 2>&1; then
     echo 'committed ledger still fails integrity verification' >&2; exit 1
 fi
 echo 'predict-smoke: passed'
@@ -956,23 +955,22 @@ repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/government" "$tmp/records/predictions"
-cp "$repo"/government/predict-ledger.py "$repo"/government/predict-scorer.py "$repo"/government/predict-due.py "$tmp/government/"
+cp "$repo"/government/predict.py "$tmp/government/"
 python3 - "$tmp" <<'PY'
 import importlib.util, os, sys
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
 for key in ("VICHE_TOWN_ROOT","VICHE_PREDICT_LEDGER","VICHE_PREDICT_CALIBRATION"):
  os.environ.pop(key,None)
-for name in ("predict-ledger","predict-scorer","predict-due"):
+for name in ("predict",):
  path=root/"government"/(name+".py")
  spec=importlib.util.spec_from_file_location(name.replace("-","_"),path)
  module=importlib.util.module_from_spec(spec)
  spec.loader.exec_module(module)
  assert module.town_root()==root,(name,module.town_root())
- if name=="predict-ledger":
-  assert module.ledger_path()==root/"records/predictions/ledger.json"
+ assert module.ledger_path()==root/"records/predictions/ledger.json"
 os.environ["VICHE_TOWN_ROOT"]="/tmp/explicit-override"
-spec=importlib.util.spec_from_file_location("due_override",root/"government/predict-due.py")
+spec=importlib.util.spec_from_file_location("predict_due_override",root/"government/predict.py")
 module=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 assert module.town_root()==Path("/tmp/explicit-override")

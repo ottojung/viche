@@ -18,14 +18,14 @@ mkdir -p "$scratch/government" "$scratch/records/bills" "$scratch/records/ballot
 cp "$root/government/seats.tsv" "$scratch/government/seats.tsv"
 cp "$root/government/voting.conf" "$scratch/government/voting.conf"
 cp "$root/government/predict-gate.sh" "$scratch/government/predict-gate.sh"
-cp "$root/government/predict-ledger.py" "$scratch/government/predict-ledger.py"
+cp "$root/government/predict.py" "$scratch/government/predict.py"
 mkdir -p "$scratch/records/predictions"
 printf 'test-1\n' > "$scratch/records/predictions/pilot.tsv"
 resolution_date=$(python3 -c 'import datetime; print((datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1)).strftime("%Y-%m-%d"))')
 registration_time=$(($(date +%s)-60))
 for author in seat-a seat-b; do
     VICHE_TOWN_ROOT=$scratch VICHE_PREDICT_NOW=$registration_time \
-        python3 "$root/government/predict-ledger.py" register --bill test-1 \
+        python3 "$root/government/predict.py" register --bill test-1 \
         --proposition "Pilot outcome from $author" --probability 0.6 \
         --resolution-date "$resolution_date" --evidence "fixture:$author" \
         --author "$author" >/dev/null

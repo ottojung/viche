@@ -50,7 +50,7 @@ printf '%s\n' c1e00002 > "$d2/town/records/SUMMONED.txt"
 cp "$repo/government/eligible-work.py" "$d2/town/government/eligible-work.py"
 cp "$repo/government/executive-cycle.sh" "$d2/town/government/executive-cycle.sh"
 cp "$repo/government/handoff-queue.sh" "$d2/town/government/handoff-queue.sh"
-cp "$repo/government/predict-scorer.py" "$d2/town/government/predict-scorer.py"
+cp "$repo/government/predict.py" "$d2/town/government/predict.py"
 # The real executive-cycle.sh requires the Founder agent-reporting policy and
 # reads the delivery-candidate inventory. Stage both so the fixture exercises
 # the actual code path instead of failing on files it never copied.
@@ -559,7 +559,7 @@ cp "$repo/government/eligible-work.py" "$scratch/town/government/eligible-work.p
 mkdir -p "$scratch/town/missions/soringp1"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
 cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
-cp "$repo/government/predict-scorer.py" "$scratch/town/government/predict-scorer.py"
+cp "$repo/government/predict.py" "$scratch/town/government/predict.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
 cat > "$scratch/bin/antonina" <<'MOCK'
@@ -698,7 +698,7 @@ printf '%s\n' c1a00002 > "$scratch/town/records/SUMMONED.txt"
 cp "$repo/government/eligible-work.py" "$scratch/town/government/eligible-work.py"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
 cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
-cp "$repo/government/predict-scorer.py" "$scratch/town/government/predict-scorer.py"
+cp "$repo/government/predict.py" "$scratch/town/government/predict.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/delivery-candidates.py" "$scratch/town/government/delivery-candidates.py"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
