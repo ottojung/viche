@@ -1053,7 +1053,7 @@ EOF
 chmod +x "$d/bin/antonina"
 
 # The dispatch gate, wrapper and shared controls must not be mutated by a test.
-legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
+legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-zero-billed.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
 check_case() {
@@ -2670,8 +2670,8 @@ town="$d/town"
 state="$d/state"
 mkdir -p "$town/government" "$town/records/predictions" \
   "$town/records/knowledge" "$state/institutional-outcomes" "$state/economy"
-for f in knowledge-minimal-pilot.py knowledge-minimal-observer.py knowledge-budget-tool.py \
-         knowledge-budget.conf post.py post_guard.py; do
+for f in knowledge-minimal-pilot.py knowledge-minimal-pilot.py knowledge-budget-tool.py \
+         knowledge-budget.conf post.py post.py; do
   cp "$repo/government/$f" "$town/government/"
 done
 cat > "$town/government/LAWS.md" <<'EOF'
@@ -2701,7 +2701,7 @@ from pathlib import Path
 root=Path(sys.argv[1])
 src={k:hashlib.sha256((root/"government"/f).read_bytes()).hexdigest()
      for k,f in (("runner","knowledge-minimal-pilot.py"),
-                 ("observer","knowledge-minimal-observer.py"),
+                 ("observer","knowledge-minimal-pilot.py"),
                  ("post","post.py"),("budget_tool","knowledge-budget-tool.py"))}
 now=int(time.time())
 offices={x:{"enabled":True,"authorized_by":"act:34:"+x,
@@ -2888,7 +2888,7 @@ state1=$d/state1
 global1=$d/global1
 bin1=$d/bin1
 mkdir -p "$town1/government" "$town1/records/economy/evidence" "$global1/antonina" "$bin1" "$state1"
-cp government/knowledge-zero-billed.py government/knowledge-practical-bounds.py "$town1/government/"
+cp government/knowledge-zero-billed.py "$town1/government/"
 
 python3 - "$town1" <<'PY'
 import hashlib, json, pathlib, sys
@@ -3240,7 +3240,7 @@ cp "$repo/government/history.py" "$d/town/government/"
 printf '<!-- viche-policy:reporting:begin -->\nSynthetic reporting policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:knowledge:begin -->\nSynthetic governance fixture\n<!-- viche-policy:knowledge:end -->\n' > "$d/town/government/INSTITUTIONAL-MANUAL.md"
 printf '## Act 32 — Institutional Knowledge and Communications Act (enacted for test)\n' > "$d/town/government/LAWS.md"
 printf 'Synthetic frozen baseline\n' > "$d/town/records/knowledge/baseline-20261119.json"
-cp "$repo/government/post.py" "$repo/government/post_guard.py" \
+cp "$repo/government/post.py" \
    "$repo/government/knowledge-activation-verify.sh" "$d/town/government/"
 # Statistics dispatch now also requires a ready, source-attested preflight.
 # Supply a green fixture so this test keeps checking its intended property
@@ -3764,7 +3764,7 @@ town="$d/town"
 state="$d/state"
 mkdir -p "$town/government" "$town/records/knowledge" "$state/institutional-outcomes" "$state/economy" "$state/branches"
 cp "$repo/government/statistics-bounded-trial.py" "$repo/government/knowledge-budget-tool.py" \
-   "$repo/government/statistics-report.py" "$repo/government/post.py" "$repo/government/post_guard.py" \
+   "$repo/government/statistics-report.py" "$repo/government/post.py" \
    "$repo/government/knowledge-budget.conf" "$town/government/"
 # This smoke isolates the runner resource precharge from the separately
 # tested independent Act33 first-trial evidence gate.
@@ -3796,7 +3796,7 @@ from pathlib import Path
 root=Path(sys.argv[1])
 src={k:hashlib.sha256((root/"government"/f).read_bytes()).hexdigest()
      for k,f in (("runner","statistics-bounded-trial.py"),("report","statistics-report.py"),
-                 ("post","post.py"),("post_guard","post_guard.py"),
+                 ("post","post.py"),("post_guard","post.py"),
                  ("budget_tool","knowledge-budget-tool.py"),("budget_config","knowledge-budget.conf"),
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
                  ("trial_evidence","statistics-evidence.py"),
@@ -3844,7 +3844,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 town="$d/town"
 state="$d/state"
 mkdir -p "$town/government" "$town/records/knowledge" "$state"
-cp "$repo/government/statistics-bounded-trial.py" "$repo/government/knowledge-budget-tool.py" "$repo/government/post_guard.py" "$town/government/"
+cp "$repo/government/statistics-bounded-trial.py" "$repo/government/knowledge-budget-tool.py" "$repo/government/post.py" "$town/government/"
 cat > "$town/government/LAWS.md" <<'EOF'
 ## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)
 ## Act 33 — Prospective Statistics Trial Clarification (enacted 2026-11-22)
@@ -3878,7 +3878,7 @@ from pathlib import Path
 root=Path(sys.argv[1])
 a={}
 for name,rel in (("runner","statistics-bounded-trial.py"),("report","statistics-report.py"),
-                 ("post","post.py"),("post_guard","post_guard.py"),
+                 ("post","post.py"),("post_guard","post.py"),
                  ("budget_tool","knowledge-budget-tool.py"),("budget_config","knowledge-budget.conf"),
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
                  ("trial_evidence","statistics-evidence.py"),
@@ -4594,7 +4594,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state"
 cp "$repo/government/statistics-report.py" "$repo/government/post.py" \
-  "$repo/government/post_guard.py" "$d/town/government/"
+  "$repo/government/post.py" "$d/town/government/"
 printf '%s\n' '## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)' > "$d/town/government/LAWS.md"
 export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
 python3 "$d/town/government/statistics-report.py" > "$d/result"

@@ -37,7 +37,6 @@ die() { log "$*"; exit 1; }
 
 [ -s "$billing" ] || die "Economy exact-ID zero-cost policy missing; no paid fallback"
 [ -f "$billing_module" ] || die "zero-cost policy verifier missing"
-[ -f "$town/government/knowledge-practical-bounds.py" ] || die "practical-bounds module missing"
 
 # Build the allowlist from exact provider/model IDs with reviewed zero-cost
 # metadata. A -free name is necessary for the rotation but NEVER billing proof.

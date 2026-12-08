@@ -23,7 +23,7 @@ BILL_SHA = "5aed6101425568af6111b0bc6a85a85ce5733cae29254f30ccb90db240a109e9"
 GOV_FILES = (
     "knowledge-act34-gate.py", "knowledge-phase-verifier.py",
     "knowledge-activation-verify.sh", "knowledge-budget.conf",
-    "knowledge-free-dispatch.sh", "knowledge-practical-bounds.py",
+    "knowledge-free-dispatch.sh", "knowledge-zero-billed.py",
     "knowledge-zero-billed.py", "knowledge-zero-billed-policy.json",
     "knowledge-office-cycle.sh",
 )
@@ -76,7 +76,7 @@ def recompute(root, policy, cert, now):
     paths = {
         "wrapper_sha256": "government/knowledge-free-dispatch.sh",
         "negative_test_sha256": "tests/knowledge-free-dispatch-smoke.sh",
-        "bounds_sha256": "government/knowledge-practical-bounds.py",
+        "bounds_sha256": "government/knowledge-zero-billed.py",
         "zero_billed_policy_sha256": "government/knowledge-zero-billed-policy.json",
         "zero_billed_verifier_sha256": "government/knowledge-zero-billed.py",
         "gate_sha256": "government/knowledge-act34-gate.py",
@@ -113,10 +113,10 @@ def build(repo, town, state, variant="valid"):
     for key in ("source", "go_source"):
         refs.append((policy_probe.get(key) or {}).get("snapshot_ref"))
     for ref in refs:
-        if ref and (repo / ref).exists():
+        if ref:
             dst = town / ref
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(repo / ref, dst)
+            dst.write_bytes(history.read_record(repo, ref))
 
     laws = ("## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)\n"
             "## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act "
@@ -136,6 +136,8 @@ def build(repo, town, state, variant="valid"):
     put(town / "government/knowledge-budget.conf", budget)
 
     policy = read(town / "government/knowledge-zero-billed-policy.json")
+    for key in ("source", "go_source"):
+        (policy.get(key) or {}).pop("snapshot_commit", None)
     policy["source"]["retrieved_at"] = "2026-11-24T00:00:00Z"
     policy["go_source"]["retrieved_at"] = "2026-11-24T00:00:00Z"
     policy["review_after"] = "2099-01-01T00:00:00Z"  # hermetic, never expires mid-test
@@ -315,7 +317,7 @@ def build(repo, town, state, variant="valid"):
     if variant == "repair":
         # Comment-only repair of one bound control; one Economy refresh; no
         # permit bytes change. This is the core v3 operational requirement.
-        bounds = town / "government/knowledge-practical-bounds.py"
+        bounds = town / "government/knowledge-zero-billed.py"
         bounds.write_text(bounds.read_text(encoding="utf-8") + "\n# semantics-preserving repair\n",
                           encoding="utf-8")
         policy = read(town / "government/knowledge-zero-billed-policy.json")

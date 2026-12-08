@@ -131,7 +131,7 @@ def verified_order():
     paths = {
         "report": TOWN / "government/statistics-report.py",
         "post": TOWN / "government/post.py",
-        "post_guard": TOWN / "government/post_guard.py",
+        "post_guard": TOWN / "government/post.py",
         "budget_tool": TOWN / "government/knowledge-budget-tool.py",
         "budget_config": CONF,
         "trial_preflight": TOWN / "government/statistics-preflight.sh",

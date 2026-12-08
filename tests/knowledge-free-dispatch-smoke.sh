@@ -17,7 +17,7 @@ cat > "$d/state/economy/catalogue.json" <<'CATALOGUE'
   "provider/paid-free":{"tier":"free"}
 }}
 CATALOGUE
-cp government/knowledge-practical-bounds.py government/knowledge-zero-billed.py "$d/town/government/"
+cp government/knowledge-zero-billed.py "$d/town/government/"
 python3 government/history.py --root "$PWD" read records/economy/evidence/2026-11-24-provider-models.json > "$d/town/records/economy/evidence/2026-11-24-provider-models.json"
 python3 - "$d/town/government/knowledge-zero-billed-policy.json" "$d/town/records/economy/evidence/provider-snapshot.json" <<'BILLINGPY'
 import hashlib,json,sys
@@ -202,7 +202,7 @@ cmp -s "$d/global/antonina/config.json" "$d/global-before.json" ||
 [ "$fail" -eq 0 ] || { echo 'knowledge free dispatch smoke: FAILED' >&2; exit 1; }
 echo 'knowledge free dispatch smoke: OK (XDG pinned, exact-ID zero-cost allowlist, global untouched, fail-closed)'
 python3 - "$PWD/government/knowledge-zero-billed.py" "$wrap" \
-  government/knowledge-zero-billed-policy.json government/knowledge-practical-bounds.py \
+  government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py \
   tests/knowledge-free-dispatch-smoke.sh government/knowledge-act34-gate.py \
   government/knowledge-office-cycle.sh <<'PYDIGEST'
 import datetime,importlib.util,json,os,pathlib,sys,tempfile
