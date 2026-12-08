@@ -4,6 +4,14 @@
 # MODEL-COMPLIANCE-REVIEW.md / RESOURCE-2026-10-14.md defect (2026-10-14).
 set -eu
 root=$(git rev-parse --show-toplevel)
+# All delivery lanes, including records-only changes, enforce the Founder limits.
+# The candidate's first parent is the previous main for Act 31 delivery.
+cd "$root"
+if base=$(git rev-parse --verify HEAD^ 2>/dev/null); then
+    python3 government/repository-limits.py --transition-base "$base"
+else
+    python3 government/repository-limits.py
+fi
 failed=0
 for f in $(find "$root/records" "$root/government" "$root/constitution" -type f \( -name '*.md' -o -name '*.tsv' -o -name '*.sh' -o -name '*.conf' -o -name '*.txt' \) 2>/dev/null); do
     if grep -n '^<<<<<<<\|^=======$\|^>>>>>>>' "$f" >/dev/null 2>&1; then

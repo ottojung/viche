@@ -16,7 +16,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records" "$town/constitution"
-for f in suite-env.sh suite-status.sh integrator.py propose-delivery.sh review-delivery.sh dispatch-gate.sh; do
+for f in suite-env.sh suite-status.sh integrator.py propose-delivery.sh review-delivery.sh dispatch-gate.sh repository-limits.py; do
   cp "$repo/government/$f" "$town/government/$f"
 done
 # Suites: red when records/BREAK and records/ARM are both present (green on
@@ -338,6 +338,19 @@ printf '2026-11-10T00:00:00Z\twork-x\trefs/heads/delivery/legacy\t%s\ttree\ttest
   >> "$state/delivery/proposals.tsv"
 integrate
 test "$(jq '[.entries[] | select(.branch == "delivery/legacy")] | length' "$state/delivery/queue.json")" -eq 0
+
+# 14. An additive record cannot bypass the canonical size gate, even when the
+# candidate's own test script is a successful stub.
+seat too_large
+python3 -c 'import sys; open(sys.argv[1], "wb").write(b"x" * 1000000)' "$tmp/too_large/records/oversize.md"
+git -C "$tmp/too_large" add -A; git -C "$tmp/too_large" commit -qm 'oversize record'
+propose too_large judiciary too-large
+before=$(git -C "$remote" rev-parse main)
+integrate
+test "$(git -C "$remote" rev-parse main)" = "$before"
+test "$(st too-large)" = approved
+jq -e '[.entries[] | select(.branch == "delivery/too-large")] | last | .reason | contains("repository limits")' "$state/delivery/queue.json" >/dev/null
+! on_main records/oversize.md
 
 VICHE_INTEGRATOR=off python3 "$town/government/integrator.py" run
 echo 'integrator smoke passed'

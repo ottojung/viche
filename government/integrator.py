@@ -467,6 +467,9 @@ def reconcile_canonical(base):
         # (origin has commits canonical lacks) is escalated, never force-pushed.
         if git("merge-base", "--is-ancestor", base, canonical, check=False).returncode != 0:
             return base, "diverged"
+        # A local operator fast-forward is also a publication path.
+        if repository_limit_preflight(base, canonical):
+            return base, "repository_limits"
         if git("push", "-q", "origin", "refs/heads/main:refs/heads/main", check=False).returncode != 0:
             return base, "push_failed"
         git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", check=False)
@@ -478,6 +481,20 @@ def reconcile_canonical(base):
         return base, None
 
 
+def repository_limit_preflight(base, candidate):
+    """Check canonical publication limits using the previously landed checker."""
+    limits = TOWN / "government" / "repository-limits.py"
+    if not limits.is_file():
+        # Older hermetic fixtures and pre-migration revisions have no checker.
+        return None
+    check_limits = subprocess.run(
+        [sys.executable, str(limits), "--revision", candidate,
+         "--transition-base", base], cwd=str(TOWN), capture_output=True, text=True)
+    if check_limits.returncode:
+        return "repository limits: " + (check_limits.stderr + check_limits.stdout).strip()[-1500:]
+    return None
+
+
 def canonical_preflight(base, candidate):
     """The canonical checkout must be at base and hold no untracked or edited
     file the landing would overwrite (same rule as reviewed-merge.sh)."""
@@ -487,6 +504,9 @@ def canonical_preflight(base, candidate):
         git("merge", "--ff-only", base, check=False)
         if git("rev-parse", "HEAD") != base:
             return "canonical checkout is at %s, not main %s" % (head[:12], base[:12])
+    blocked = repository_limit_preflight(base, candidate)
+    if blocked:
+        return blocked
     for path in git("diff", "--name-only", base, candidate).splitlines():
         if not path:
             continue

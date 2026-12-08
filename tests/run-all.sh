@@ -3,6 +3,13 @@
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
 
+python3 government/repository-limits.py --self-test
+if base=$(git rev-parse --verify HEAD^ 2>/dev/null); then
+    python3 government/repository-limits.py --transition-base "$base"
+else
+    python3 government/repository-limits.py
+fi
+
 echo 'Checking shell syntax and constitutional roster'
 /bin/sh -n constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run deploy/s6/viche-intake/run
 dash -n constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run

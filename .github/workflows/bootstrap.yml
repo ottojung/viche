@@ -13,5 +13,15 @@ jobs:
         with:
           # Historical ballots require the original seat roster history.
           fetch-depth: 0
+      - name: Check canonical repository limits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_SHA"
+          if ! git rev-parse --verify "$base^{commit}" >/dev/null 2>&1; then
+            base=$(git rev-parse --verify origin/main)
+          fi
+          python3 government/repository-limits.py --transition-base "$base"
+          python3 government/repository-limits.py --self-test
       - name: Run all tests
         run: sh tests/run-all.sh

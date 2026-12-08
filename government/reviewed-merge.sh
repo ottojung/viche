@@ -85,6 +85,12 @@ git -C "$cwd" diff --cached --check ||
 git -C "$cwd" commit -m "Integrate reviewed delivery $branch" > "$scratch/commit.log"
 candidate=$(git -C "$cwd" rev-parse HEAD)
 tree=$(git -C "$cwd" rev-parse HEAD^{tree})
+# Check using the previous canonical revision's checker, not the proposal's.
+if [ -f "$repo/government/repository-limits.py" ]; then
+    (cd "$repo" && python3 government/repository-limits.py \
+        --revision "$candidate" --transition-base "$base") ||
+        { echo 'Repository limits reject the reviewed merge' >&2; exit 1; }
+fi
 VICHE_TOWN_ROOT="$cwd" /bin/sh "$cwd/government/suite-status.sh" \
     --commit "$candidate" --suite "$suite" > "$scratch/suite.log" 2>&1 ||
     { echo "Exact merge candidate $candidate failed $suite" >&2; tail -n 15 "$scratch/suite.log" >&2; exit 1; }

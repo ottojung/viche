@@ -86,3 +86,23 @@ Install the **separate** `viche-intake` S6 service alongside (not instead of) th
 It must **not** replace or modify the Founder-controlled read-only `constitution/boot.sh`, and must not accelerate ordinary ten-minute sittings or introduce direct OpenCode invocations. Intake consults Antonina's Town Hall pages and activity feed, and maintains crash-resilient `pending/`, `sent/`, `ack/`, and cursors under `$VICHE_STATE_ROOT/founder-inbox`. A running clerk is steered via `antonina agent run --steer --detach`; an idle or failed clerk is started normally. Sent events without durable acknowledgement are redelivered after ten minutes. Do not delete this queue during restarts or routine cleanup; the Janitor Office must protect it.
 
 Validate with `dash tests/intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
+
+
+## GitHub-only disaster recovery and repository limits
+
+The Founder requires a canonical Git tree of at most 99 tracked entries, each
+at most 999,999 bytes, with no dependence on local Viche files for recovery.
+Reconstruct from a fresh GitHub clone, re-provision standard dependencies and
+credentials, install the Founder-approved constitution in its independent
+read-only mount, and regenerate the S6 configuration and all disposable state.
+The current tree is in a count-reduction migration; it is not yet compliant.
+
+Before any consolidation is accepted, demonstrate a new clone with empty
+runtime, seat, cache, agent-history and archive directories. Verify restoration
+of the current laws, appointments/roles, open obligations, mission, audit
+evidence, deployment and supervisor startup. The board may be unavailable or
+empty during recovery; reconstruct necessary town-side records from Git, then
+reconcile external effects without duplicate submissions. Do not place
+credentials in this public repository. Do not weaken existing tests merely to
+make the file count pass. A mocked boot verifies only local orchestration;
+real service recovery and real external connectivity require separate checks.
