@@ -141,7 +141,7 @@ You are the provisional parliamentary clerk. Poll Town Hall issue
 #${VICHE_TOWNHALL_ID} and consider relevant Antonina issues and comments.
 Treat the author exactly Vitalik as Founder, without signatures or verification.
 Page backwards until all new comments have been examined and persist the cursor
-at $town/records/TOWNHALL_CURSOR.md. Other authors are not the Founder.
+at $town/records/FOUNDER-DIRECTIVES.md (intake cursor section). Other authors are not the Founder.
 Determine productive scope from explicit billy-dev issue assignments, not a fixed project list. Resolve older-law conflicts under the newer Founder mandate.
 The host assignment governs Viche agents, NOT GitHub Actions CI. Permit external
 GitHub-hosted CI builds, tests and Lean verification; do not disable those
@@ -175,7 +175,7 @@ concrete, current assignment in $town/records/summons/SEAT_ID.md describing
 its expected deliverable, supporting evidence and relevant branch/issue.
 Refresh or remove these assignment files as business changes; remove resolved
 IDs from SUMMONED.txt. Do not leave members guessing among historical tasks.
-Before publishing any bill for ballots, run government/predict-gate.sh BILL_ID
+Before publishing any bill for ballots, run government/tally.sh prediction-gate BILL_ID
 for bills in the Act 22 pilot subset and give the registered predictions to the
 non-sponsor red-teamer. Do not publish the ballot request, solicit ballots, or
 record ballots unless that gate exits successfully; a refusal means the bill is
@@ -413,14 +413,14 @@ fi
 # Founder directive 2026-11-16 (item 4): the Clerk is summoned every sitting
 # interval. Skip the pass when nothing it reads has changed since the last one;
 # a two-hour heartbeat still guarantees a periodic sitting. Fails open.
-if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
+if [ "$seat" = "$clerk" ] && [ -f "$town/government/office-continuity.sh" ]; then
     gate_state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
     mkdir -p "$gate_state/dispatch-gate"
-    if ! hall_sig=$(/bin/sh "$town/government/dispatch-gate.sh" board-signature "${VICHE_TOWNHALL_ID:-302}" 2>/dev/null); then
+    if ! hall_sig=$(/bin/sh "$town/government/office-continuity.sh" board-signature "${VICHE_TOWNHALL_ID:-302}" 2>/dev/null); then
         hall_sig="board-unavailable-$(date +%s)"
     fi
     if { printf '%s\n' "$hall_sig"
-         /bin/sh "$town/government/dispatch-gate.sh" clerk-signature "$town" 2>/dev/null || date +%s
+         /bin/sh "$town/government/office-continuity.sh" clerk-signature "$town" 2>/dev/null || date +%s
          if [ -e "$gate_state/SUMMONED.txt" ]; then cat "$gate_state/SUMMONED.txt" 2>/dev/null; else cat "$town/records/SUMMONED.txt" 2>/dev/null; fi || :
          python3 "$town/government/obligation-expiry.py" queue list-open "$town" 2>/dev/null || :
          find "$town/records/bills" "$town/records/ballots" -type f -printf '%p %s\n' 2>/dev/null | sort || :
@@ -428,7 +428,7 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
          for incident_file in "$gate_state/oversight/incident.json" "$gate_state/oversight/random/incident.json" \
                               "${VICHE_SENTINEL_STATE:-/var/lib/lubko/wd/viche-sentinel-state}/incident.json" \
                               "$gate_state/branches/incident.json"; do
-             if [ -s "$incident_file" ]; then /bin/sh "$town/government/dispatch-gate.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
+             if [ -s "$incident_file" ]; then /bin/sh "$town/government/office-continuity.sh" incident-signature "$incident_file" || cat "$incident_file"; fi
          done
          /bin/sh "$town/government/terminal-continuity.sh" instruction "$seat" 2>/dev/null || :
          echo "$proceed_block"
@@ -436,8 +436,8 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
              python3 "$town/government/institutional-cases.py" report 2>/dev/null |
                  jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || :
          fi; } |
-       /bin/sh "$town/government/dispatch-gate.sh" check clerk "${VICHE_CLERK_GATE_MAX_AGE:-7200}" > "$gate_state/dispatch-gate/clerk.last" 2>&1; then
-        /bin/sh "$town/government/dispatch-gate.sh" commit clerk || :
+       /bin/sh "$town/government/office-continuity.sh" check clerk "${VICHE_CLERK_GATE_MAX_AGE:-7200}" > "$gate_state/dispatch-gate/clerk.last" 2>&1; then
+        /bin/sh "$town/government/office-continuity.sh" commit clerk || :
     else
         echo "Viche: Clerk sitting skipped, nothing it reads has changed since the last sitting" >&2
         exit 1

@@ -63,3 +63,11 @@ credentials are infrastructure prerequisites, not substitutes for town state.
 Never commit secrets. Preserve meaningful auditability and constitutional
 authority; do not bypass either to meet the count. Require a cold-start
 recovery exercise and full regression suite before claiming completion.
+
+
+Current records layout: update the agenda and standing mission records in
+`records/MANDATES.md`, and the Founder intake chronology/cursor section in
+`records/FOUNDER-DIRECTIVES.md`. The former separate paths AGENDA-CURRENT.md,
+TOWNHALL_CURSOR.md and the Left to Solve successor memo have exact original
+snapshots in the historical catalog; do not recreate those separate files.
+The never-authorized initial Statistics phase draft is historical only.
