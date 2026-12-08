@@ -2,7 +2,7 @@
 # Continuity, intake and oversight tests; one isolated subshell per named case.
 case "${1:-}" in
   --list)
-    printf "%s\n" 'appointment-recovery-integration-smoke.sh' 'appointments-smoke.sh' 'audit-correction-smoke.sh' 'audit-cycle-identity-smoke.sh' 'continuity-incidents-smoke.sh' 'institutional-recovery-smoke.sh' 'intake-smoke.sh' 'office-failure-recorder-integration-smoke.sh' 'oversight-smoke.sh' 'terminal-continuity-o1-smoke.sh'
+    printf "%s\n" 'appointment-recovery-integration-smoke.sh' 'appointments-smoke.sh' 'audit-correction-smoke.sh' 'audit-cycle-identity-smoke.sh' 'continuity-incidents-smoke.sh' 'institutional-recovery-smoke.sh' 'intake-smoke.sh' 'office-failure-recorder-integration-smoke.sh' 'oversight-smoke.sh' 'terminal-continuity-o1-smoke.sh' 'cold-recovery-floor-smoke.sh'
     ;;
   appointment-recovery-integration-smoke.sh)
     shift
@@ -2112,6 +2112,64 @@ if VICHE_TOWN_ROOT="$d/town2" /bin/sh "$repo/government/clerk-liveness.sh" --gat
 fi
 grep -Fq 'reconciliation required' "$d/gate2-err"
 echo 'Terminal-continuity O1 hold-not-renew smoke passed'
+    )
+    ;;
+  cold-recovery-floor-smoke.sh)
+    shift
+    (
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' 0
+VICHE_TOWN_ROOT=$repo
+VICHE_STATE_ROOT=$scratch/state
+export VICHE_TOWN_ROOT VICHE_STATE_ROOT
+mkdir -p "$VICHE_STATE_ROOT"
+# All input is committed source, ledgers or reachable Git history.
+python3 "$repo/government/history.py" verify
+python3 "$repo/government/bills.py" verify-archive
+python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
+python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
+python3 "$repo/government/budget-recovery.py" restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
+python3 - "$repo" "$scratch" <<'PYRECOVERY'
+import importlib.util,json,pathlib,sys
+repo,scratch=map(pathlib.Path,sys.argv[1:])
+state=scratch/"state"
+def read(path): return json.loads(path.read_text())
+def load(name):
+ spec=importlib.util.spec_from_file_location(name,repo/"government"/(name+".py"))
+ m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+intake=read(repo/"records/founder-intake/checkpoint.json")
+inbox=state/"founder-inbox"
+assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
+assert not list((inbox/"pending").iterdir())
+assert not list((inbox/"sent").iterdir())
+assert (inbox/"recovery-review-required").is_file()
+if intake["unverified"]:
+ assert read(inbox/"recovery-unverified.json")==intake["unverified"]
+budget=read(repo/"records/knowledge/budget-recovery.json")
+restored=state/"knowledge/budget"
+assert (restored/"recovery-unverified.json").is_file()
+assert {p.stem for p in (restored/"reservations").glob("*.json")}=={r["id"] for r in budget["rows"]}
+for row in budget["rows"]:
+ assert read(restored/"reservations"/(row["id"]+".json"))==row
+cases=read(repo/"records/oversight/cases.json")
+report=read(scratch/"cases.json")
+assert report["recovery_review_required"] is True
+case_module=load("institutional-cases")
+rows=[r["case"] for r in cases["records"].values()]
+assert {r["id"] for r in report["open_cases"]}=={r["id"] for r in rows if r["state"]=="open"}
+assert report["unresolved_without_closure_evidence_count"]==sum(case_module.closure_unsubstantiated(r) for r in rows)
+audit=load("audit-accountability")
+ledger=repo/"records/oversight/corrections/ledger.jsonl"
+ids={json.loads(l)["case_id"] for l in ledger.read_text().splitlines() if l}
+confirmed=sum(audit.committed_confirmed_correction(case_id) is not None for case_id in sorted(ids))
+assert confirmed>0
+assert not audit.current_cycle_token()
+print("Cold recovery floor: %d audit cases, %d confirmed corrections, %d institutional cases, %d known liabilities, %d acknowledged receipts" % (len(ids),confirmed,len(rows),len(budget["rows"]),len(intake["acknowledged"])))
+print("Recovery reconciliation remains required; no claim of full operational recovery")
+PYRECOVERY
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;
