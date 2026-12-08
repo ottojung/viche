@@ -11,7 +11,7 @@ Historical original purpose was a narrow FIRST-trial fallback if OpenCode cannot
 a strict in-flight model token cap. It does not authorize activation: the
 independent phase gate, enacted law, Executive order, budgets and source hashes
 must ALL have already been approved. The only subprocess doing institutional
-work is the exact hashed, deterministic statistics-report.py (and its pinned
+work is the exact hashed, deterministic statistics-inquiry.py (and its pinned
 Post helper); NO Antonina or model launch exists on this path.
 
 Before launch, durably precharge a 256 host-CPU-second / 64 wall-second safety
@@ -129,7 +129,7 @@ def verified_order():
         raise Denied("missing, expired or non-deterministic bounded Statistics order")
     hashes = office.get("deterministic_sources")
     paths = {
-        "report": TOWN / "government/statistics-report.py",
+        "report": TOWN / "government/statistics-inquiry.py",
         "post": TOWN / "government/post.py",
         "post_guard": TOWN / "government/post.py",
         "budget_tool": TOWN / "government/knowledge-budget-tool.py",
@@ -307,7 +307,7 @@ def run():
     # Only this hashed deterministic source runs. It invokes Post locally,
     # never Antonina, OpenCode or a provider endpoint. Children share its
     # process group and memory/CPU limits. No agent is ever dispatched.
-    reporter = TOWN / "government/statistics-report.py"
+    reporter = TOWN / "government/statistics-inquiry.py"
     began = time.monotonic()
     # Reserve-time meter covers all preparation after prepaid liability begins.
     before = read(path)["cpu_baseline"]
@@ -336,7 +336,7 @@ def run():
         # 4*64=256 whole-host busy CPU seconds in that envelope. The full
         # worst-case bound was precharged BEFORE invoking this child.
         process = subprocess.Popen(["timeout", "-k", "2", str(REPORT_WALL),
-                                    sys.executable, str(reporter), "--day", day],
+                                    sys.executable, str(reporter), "report", "--day", day],
                                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    start_new_session=True, preexec_fn=limits)
         try:

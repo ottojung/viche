@@ -3599,7 +3599,7 @@ grep -q 'Which dormant services incur hidden recovery debt?' "$DISPATCH_CAPTURE"
 grep -q 'YOU must choose what matters to measure NOW' "$DISPATCH_CAPTURE"
 grep -q 'Unmerged worktree:' "$DISPATCH_CAPTURE"
 grep -q 'The institution must use evidence' "$DISPATCH_CAPTURE"
-! grep -q 'run statistics-report.py daily' "$DISPATCH_CAPTURE"
+! grep -q 'run statistics-inquiry.py daily' "$DISPATCH_CAPTURE"
 test ! -e "$s/knowledge/statistics/snapshot-$(date -u +%Y-%m-%d).json"
 # Denied activation must block dispatch despite successful stubs elsewhere.
 rm -f "$DISPATCH_CAPTURE" "$s/knowledge/offices/statistics/last-dispatch"
@@ -3727,7 +3727,7 @@ if python3 "$tool" check "$t/records/statistics/inquiries/forgotten-liveness-rec
 fi
 # Preserve the anti-substitution boundary: preselected telemetry is never
 # automatically equivalent to independently selected Bureau work.
-if grep -q 'python3 "$town/government/statistics-report.py"' "$repo/government/boot.sh"; then
+if grep -q 'python3 "$town/government/statistics-inquiry.py"' "$repo/government/boot.sh"; then
   echo 'FAIL: fixed Stats report still scheduled as Bureau' >&2; exit 1
 fi
 if grep -q 'statistics-bounded-trial.py' "$repo/government/boot.sh"; then
@@ -3766,7 +3766,7 @@ town="$d/town"
 state="$d/state"
 mkdir -p "$town/government" "$town/records/knowledge" "$state/institutional-outcomes" "$state/economy" "$state/branches"
 cp "$repo/government/statistics-bounded-trial.py" "$repo/government/knowledge-budget-tool.py" \
-   "$repo/government/statistics-report.py" "$repo/government/post.py" \
+   "$repo/government/statistics-inquiry.py" "$repo/government/post.py" \
    "$repo/government/knowledge-budget.conf" "$town/government/"
 # This smoke isolates the runner resource precharge from the separately
 # tested independent Act33 first-trial evidence gate.
@@ -3797,7 +3797,7 @@ import json,sys,time,hashlib
 from pathlib import Path
 root=Path(sys.argv[1])
 src={k:hashlib.sha256((root/"government"/f).read_bytes()).hexdigest()
-     for k,f in (("runner","statistics-bounded-trial.py"),("report","statistics-report.py"),
+     for k,f in (("runner","statistics-bounded-trial.py"),("report","statistics-inquiry.py"),
                  ("post","post.py"),("post_guard","post.py"),
                  ("budget_tool","knowledge-budget-tool.py"),("budget_config","knowledge-budget.conf"),
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
@@ -3854,7 +3854,7 @@ EOF
 # A fixture gate lets us test budgeting separately from the real independent
 # phase verifier's existing comprehensive authorization test suite.
 printf '#!/bin/sh\n[ "$1" = statistics ]\n' > "$town/government/knowledge-activation-verify.sh"
-cat > "$town/government/statistics-report.py" <<'PY'
+cat > "$town/government/statistics-inquiry.py" <<'PY'
 import os, pathlib, sys
 p=pathlib.Path(os.environ["VICHE_STATE_ROOT"])/"called.txt"
 with p.open("a") as out: out.write("ONE\n")
@@ -3879,7 +3879,7 @@ import json,sys,time,hashlib
 from pathlib import Path
 root=Path(sys.argv[1])
 a={}
-for name,rel in (("runner","statistics-bounded-trial.py"),("report","statistics-report.py"),
+for name,rel in (("runner","statistics-bounded-trial.py"),("report","statistics-inquiry.py"),
                  ("post","post.py"),("post_guard","post.py"),
                  ("budget_tool","knowledge-budget-tool.py"),("budget_config","knowledge-budget.conf"),
                  ("trial_preflight","statistics-preflight.sh"),("trial_verifier","statistics-first-trial.py"),
@@ -4595,11 +4595,11 @@ repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state"
-cp "$repo/government/statistics-report.py" "$repo/government/post.py" \
+cp "$repo/government/statistics-inquiry.py" "$repo/government/post.py" \
   "$repo/government/post.py" "$d/town/government/"
 printf '%s\n' '## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)' > "$d/town/government/LAWS.md"
 export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
-python3 "$d/town/government/statistics-report.py" > "$d/result"
+python3 "$d/town/government/statistics-inquiry.py" report > "$d/result"
 python3 "$d/town/government/post.py" health | jq -e '.messages==2 and .publications==2 and .healthy==true' >/dev/null
 python3 - "$d/state" <<'PY'
 import sys,sqlite3
@@ -4614,7 +4614,7 @@ for topic,body,sources in data:
  assert "derived missingness evidence only" in body
  assert "snapshot-" in sources
 PY
-python3 "$d/town/government/statistics-report.py" > "$d/result2"
+python3 "$d/town/government/statistics-inquiry.py" report > "$d/result2"
 python3 "$d/town/government/post.py" health | jq -e '.messages==2' >/dev/null
 echo 'Stats missing collectors: publish immutable UNAVAILABLE evidence, no zero imputation'
     )
@@ -4676,7 +4676,7 @@ if /bin/sh "$t/government/knowledge-activation-verify.sh" statistics >/dev/null 
  exit 1
 fi
 ! grep -q 'statistics-bounded-trial.py' "$repo/government/boot.sh"
-! grep -q 'statistics-report.py' "$repo/government/boot.sh"
+! grep -q 'statistics-inquiry.py' "$repo/government/boot.sh"
 grep -q 'knowledge-free-dispatch.sh.*run' "$repo/government/knowledge-office-cycle.sh"
 echo 'Statistics Bureau requires an independent adaptive agent; no telemetry-only activation'
     )
@@ -4691,7 +4691,7 @@ echo 'Statistics Bureau requires an independent adaptive agent; no telemetry-onl
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
 repo=$(pwd -P)
-ver=$repo/government/statistics-trial-design-verifier.py
+ver=$repo/government/statistics-first-trial.py
 [ -s "$ver" ]
 
 d=$(mktemp -d)
@@ -4752,7 +4752,7 @@ git -C "$town" commit -q -m 'fixture: reviewed bytes on main'
 dict=records/knowledge/first-trial-source-dict-20261122.json
 boot=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["baseline"]["boot_id"])' "$town/$dict")
 
-run() { python3 "$ver" "$town" "$town/$dict" "$@"; }
+run() { python3 "$ver" design "$town" "$town/$dict" "$@"; }
 expect_pass() { label=$1; shift; if ! "$@" >/dev/null 2>&1; then echo "FAIL: $label denied" >&2; fail=1; fi; }
 expect_deny() { label=$1; shift; if "$@" >/dev/null 2>&1; then echo "FAIL: $label passed" >&2; fail=1; fi; }
 fail=0
@@ -4825,7 +4825,7 @@ expect_deny 'order no longer DRAFT' run verify-draft --boot-id "$boot"
 # Historic diagnostic on real committed source bytes, without reconstructing
 # the packet. An old draft cannot authorize work on a currently active host.
 python3 "$repo/government/statistics-evidence.py" verify-archived "$repo" records/knowledge/statistics-trial-preflight-20261120.json records/knowledge/statistics-preflight-20261120-sources | jq -e '.verified and .historical_only and .source_count == 13' >/dev/null
-if python3 "$ver" "$repo" "$dict" verify-draft --historical --boot-id "$boot" > "$d/historical-result"; then
+if python3 "$ver" design "$repo" "$dict" verify-draft --historical --boot-id "$boot" > "$d/historical-result"; then
     echo 'FAIL: old draft accepted against current activated offices' >&2; fail=1
 fi
 jq -e '.decision == "hold" and ([.reasons[] | contains("historical baseline unavailable")] | any | not)' "$d/historical-result" >/dev/null
@@ -4856,9 +4856,9 @@ p=sys.argv[1];d=json.load(open(p))
 for row in d["offices"].values():row["enabled"]=False
 json.dump(d,open(p,"w"))
 PYRESET
-expect_pass 'historical draft from exact indexed packet' python3 "$ver" "$town" "$dict" verify-draft --historical --boot-id "$boot"
-expect_deny 'historical boot mismatch' python3 "$ver" "$town" "$dict" verify-draft --historical --boot-id other
-expect_deny 'historical mode cannot forgive live code drift' python3 "$ver" "$town" "$dict" verify-landed --historical
+expect_pass 'historical draft from exact indexed packet' python3 "$ver" design "$town" "$dict" verify-draft --historical --boot-id "$boot"
+expect_deny 'historical boot mismatch' python3 "$ver" design "$town" "$dict" verify-draft --historical --boot-id other
+expect_deny 'historical mode cannot forgive live code drift' python3 "$ver" design "$town" "$dict" verify-landed --historical
 if [ "$fail" -ne 0 ]; then echo 'statistics trial design smoke: FAILED' >&2; exit 1; fi
 echo 'statistics trial design smoke: OK (draft coherent, byte pinning, no-go, no self-verification)'
     )
