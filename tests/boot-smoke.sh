@@ -4,7 +4,49 @@ set -eu
 root=$(git rev-parse --show-toplevel)
 scratch=$(mktemp -d)
 town=$scratch/town
+# Every fixture boot runs in its own Linux session. GNU timeout may create
+# additional process groups inside that session, so killing one group is not
+# sufficient. Reap only these fixture descendants before deleting the scratch
+# tree; never match production processes by command line or script name.
+run_boot() {
+    python3 - "$scratch/boot-sessions" "$town/constitution/boot.sh" <<'PYBOOT'
+import pathlib, subprocess, sys
+proc = subprocess.Popen(["/bin/sh", sys.argv[2], "--once"], start_new_session=True)
+with pathlib.Path(sys.argv[1]).open("a") as f:
+    f.write(str(proc.pid) + "\n")
+sys.exit(proc.wait())
+PYBOOT
+}
 cleanup() {
+    if [ -f "$scratch/boot-sessions" ]; then
+        python3 - "$scratch/boot-sessions" <<'PYREAP'
+import os, pathlib, signal, subprocess, sys, time
+sessions = {int(line) for line in pathlib.Path(sys.argv[1]).read_text().splitlines()}
+def members():
+    rows = subprocess.check_output(["ps", "-e", "-o", "pid=,sid=,stat="], text=True)
+    for row in rows.splitlines():
+        pid, sid, status = row.split(maxsplit=2)
+        if int(sid) in sessions and not status.startswith("Z"):
+            yield int(pid)
+for sig in (None, signal.SIGTERM, signal.SIGKILL):
+    deadline = time.monotonic() + 3
+    while True:
+        pids = list(members())
+        if not pids:
+            sys.exit(0)
+        if sig is not None:
+            for pid in pids:
+                try:
+                    if os.getsid(pid) in sessions:
+                        os.kill(pid, sig)
+                except ProcessLookupError:
+                    pass
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.05)
+raise SystemExit("bootstrap fixture descendants did not terminate")
+PYREAP
+    fi
     if [ -d "$scratch/seats" ]; then
         for dir in "$scratch"/seats/*; do
             if [ -f "$dir/.git" ] || [ -d "$dir/.git" ]; then
@@ -151,7 +193,7 @@ printf '{"observed_at":%s,"count":0}\n' "$now" > "$scratch/state/institutional-c
 printf '{"observed_at":%s}\n' "$now" > "$scratch/state/branches/judiciary-measurements.json"
 seat_count=$(wc -l < "$town/government/seats.tsv")
 [ "$seat_count" -ge 1 ]
-/bin/sh "$town/constitution/boot.sh" --once
+run_boot
 [ "$(wc -l < "$scratch/mock/created")" -ge $((seat_count+2)) ]
 # Act 24 is enacted, so boot also runs the Executive Innovation Office cycle,
 # which legitimately dispatches once in addition to the seats.
@@ -184,7 +226,7 @@ else:
     assert len(detail_data['per_change'])==block['per_change_count']
     assert len(detail_data['changes_reaching_main_red'])==block['red_change_count']
 PY
-/bin/sh "$town/constitution/boot.sh" --once
+run_boot
 [ "$(wc -l < "$scratch/mock/created")" -ge $((seat_count+2)) ]
 centre=$(awk -F '\t' '$1=="innovation-centre" {print $2}' "$scratch/state/appointments/appointments.tsv")
 [ -n "$centre" ] && [ -f "$scratch/mock/$centre" ]
@@ -194,7 +236,7 @@ wait_executive_ran 1
 # A summons wakes legislative seats and must NOT suppress the independent Executive.
 summoned=$(sed -n '2p' "$town/government/seats.tsv" | cut -f1)
 printf '%s\n' "$summoned" > "$town/records/SUMMONED.txt"
-/bin/sh "$town/constitution/boot.sh" --once
+run_boot
 [ "$(wc -l < "$scratch/mock/created")" -ge $((seat_count+2)) ]
 [ "$(wc -l < "$scratch/mock/ran")" -ge $((seat_count+3)) ]
 wait_executive_ran 2
@@ -208,7 +250,7 @@ git -C "$town" -c user.name='Bootstrap Smoke' -c user.email='bootstrap@example.i
 ballot_head=$(git -C "$town" rev-parse HEAD)
 origin_url=$(git -C "$town" remote get-url origin)
 git -C "$town" remote set-url origin "$scratch/unavailable-origin"
-VICHE_TEST_NO_SYNC=0 /bin/sh "$town/constitution/boot.sh" --once
+VICHE_TEST_NO_SYNC=0 run_boot
 [ "$(git -C "$town" branch --show-current)" = main ]
 [ "$(git -C "$town" rev-parse refs/heads/ballot/bootstrap-smoke-drift)" = "$ballot_head" ]
 [ ! -e "$town/ballot-drift-sentinel" ]
