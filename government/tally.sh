@@ -8,6 +8,19 @@ roster=$town/government/seats.tsv
 ballots=$town/records/ballots/$1.tsv
 proposal=$town/records/bills/$1.md
 rules=$town/government/voting.conf
+# Enacted bills retain exact text and normalized votes in the durable ledger.
+# Only a requested tally materializes its two input streams in a temp dir.
+if [ -e "$town/records/bills/enacted.jsonl" ] || [ -L "$town/records/bills/enacted.jsonl" ]; then
+    historical=$(VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" ballot-time "$1")
+    if [ "$historical" != none ]; then
+        scratch=$(mktemp -d)
+        trap 'rm -rf "$scratch"' EXIT HUP INT TERM
+        VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" read-text "$1" > "$scratch/bill"
+        VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" read-ballots "$1" > "$scratch/votes"
+        proposal=$scratch/bill
+        ballots=$scratch/votes
+    fi
+fi
 [ -s "$roster" ] && [ -s "$ballots" ] && [ -s "$proposal" ] && [ -f "$rules" ] || {
     echo "Missing roster, ballots, proposed text, or voting rules" >&2; exit 2;
 }

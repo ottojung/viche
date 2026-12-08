@@ -221,6 +221,19 @@ def parse_originating():
     return rows
 
 
+def bill_evidence(bid, command):
+    """Resolve archived bills through the canonical legislative reader."""
+    if (TOWN / "records/bills/enacted.jsonl").is_file():
+        result = subprocess.run([sys.executable, str(TOWN / "government/bills.py"),
+                                 command, bid], capture_output=True, text=True,
+                                env={**os.environ, "VICHE_TOWN_ROOT": str(TOWN)}, timeout=20)
+        if result.returncode == 0:
+            return result.stdout.strip() if command == "evidence-link" else result.stdout
+        if result.returncode != 1:
+            raise ValueError("legislative archive unreadable")
+    return f"records/bills/{bid}.md" if command == "evidence-link" else read(TOWN / "records" / "bills" / f"{bid}.md")
+
+
 def work_title(row):
     """Human-readable work description: the bill's title if available, else id."""
     bid = row["work_id"]
@@ -232,7 +245,7 @@ def work_title(row):
             title = law.group(1).strip()
             title = re.sub(r"\s*\(enacted.*$", "", title)
             return f"Act {row['act']} — {title}"
-    hm = re.search(r"(?m)^# (.+)$", read(TOWN / "records" / "bills" / f"{bid}.md"))
+    hm = re.search(r"(?m)^# (.+)$", bill_evidence(bid, "read-text"))
     if hm:
         return hm.group(1).strip()
     return bid
@@ -289,7 +302,7 @@ def build_index():
                 {"transition": "enacted" if (w["type"] == "law" and w["enacted_epoch"] > 0) else "proposed",
                  "stage": "enactment" if (w["type"] == "law" and w["enacted_epoch"] > 0) else "proposal",
                  "timestamp": w["enacted_epoch"],
-                 "evidence_link": f"records/bills/{w['work_id']}.md"}
+                 "evidence_link": bill_evidence(w["work_id"], "evidence-link")}
                 for w in work_list
             ],
         })

@@ -52,4 +52,7 @@ if [ "$failed" -ne 0 ]; then
     echo "Ballot integrity check FAILED" >&2
     exit 1
 fi
+if [ -f "$root/records/bills/enacted.jsonl" ]; then
+    VICHE_TOWN_ROOT="$root" python3 "$root/government/bills.py" verify-archive
+fi
 echo "Viche: durable ballot files bind to their bills and use only roster seats"

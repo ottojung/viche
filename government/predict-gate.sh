@@ -71,6 +71,15 @@ elif [ -f "$town/records/ballots/$id.tsv" ]; then
             exit 1
             ;;
     esac
+elif [ -f "$town/records/bills/enacted.jsonl" ]; then
+    ballot_ts=$(VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" ballot-time "$id") || {
+        echo "predict-gate: REFUSE $id — historical ballot ledger unreadable" >&2
+        exit 1
+    }
+    case "$ballot_ts" in
+        none) ballot_ts=$(date +%s);;
+        ''|*[!0-9]*) echo "predict-gate: REFUSE $id — invalid historical ballot timestamp" >&2; exit 1;;
+    esac
 else
     ballot_ts=$(date +%s)
 fi

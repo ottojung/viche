@@ -16,6 +16,15 @@ bill=$1
 case "$bill" in ''|*[!a-zA-Z0-9_-]*) echo "Invalid bill ID" >&2; exit 2;; esac
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 rec=$town/records/ballots/$bill.tsv
+if [ ! -e "$rec" ] && [ -f "$town/records/bills/enacted.jsonl" ]; then
+    historical=$(VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" ballot-time "$bill")
+    if [ "$historical" != none ]; then
+        tmp=$(mktemp)
+        trap 'rm -f "$tmp"' EXIT HUP INT TERM
+        VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" read-ballots "$bill" > "$tmp"
+        rec=$tmp
+    fi
+fi
 # Re-fetch so the audit sees every pushed ballot branch (the root cause).
 git -C "$town" fetch -q origin 2>/dev/null || true
 tab=$(printf '\t')

@@ -34,6 +34,7 @@ whose digest equals the bill file's current sha256 (the rule tally.sh enforces).
   bills.py open [--json]     open bills, with the seats that have not yet voted
   bills.py status ID         one bill as JSON
 """
+import functools
 import hashlib
 import json
 import os
@@ -46,12 +47,142 @@ import time
 TOWN = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
 LAPSE_DAYS = 14
 
+ARCHIVE = "records/bills/enacted.jsonl"
+BILL_ID = re.compile(r"[A-Za-z0-9_-]+")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+SHA1 = re.compile(r"[0-9a-f]{40}")
+
+
+def digest_bytes(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def regular(path):
+    return path.is_file() and not path.is_symlink()
+
+
+def archive_ballots(row):
+    # Store the digest once per bill; expand the three-column voting format
+    # only for a single requested tally. No regenerated tracked file tree.
+    digest = row["sha256"]
+    return "".join(f"{seat}\t{vote}\t{digest}\n"
+                   for seat, vote in row["votes"]).encode("ascii")
+
+
+@functools.lru_cache(maxsize=1)
+def archived():
+    path = TOWN / ARCHIVE
+    if not path.exists() and not path.is_symlink():
+        return {}
+    if not regular(path):
+        raise ValueError("legislative archive is not a regular file")
+    result = {}
+    keys = {"id", "text", "sha256", "votes", "ballots_sha256",
+            "source_commit", "last_activity", "first_ballot_at", "solicited"}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if not isinstance(row, dict) or set(row) != keys:
+            raise ValueError("invalid enacted-ledger record shape")
+        bill = row["id"]
+        if not isinstance(bill, str) or not BILL_ID.fullmatch(bill) or bill in result:
+            raise ValueError("duplicate or invalid enacted-ledger bill")
+        if (not isinstance(row["text"], str) or not row["text"]
+                or not isinstance(row["sha256"], str)
+                or not SHA256.fullmatch(row["sha256"])
+                or digest_bytes(row["text"].encode("utf-8")) != row["sha256"]):
+            raise ValueError("bill text digest mismatch: " + bill)
+        if (not isinstance(row["source_commit"], str)
+                or not SHA1.fullmatch(row["source_commit"])
+                or type(row["last_activity"]) is not int or row["last_activity"] <= 0
+                or type(row["first_ballot_at"]) is not int or row["first_ballot_at"] <= 0
+                or row["first_ballot_at"] > row["last_activity"]
+                or type(row["solicited"]) is not bool):
+            raise ValueError("invalid enacted-ledger provenance: " + bill)
+        seen = set()
+        if not isinstance(row["votes"], list) or not row["votes"]:
+            raise ValueError("missing enacted-ledger votes: " + bill)
+        for pair in row["votes"]:
+            if not isinstance(pair, list) or len(pair) != 2:
+                raise ValueError("invalid enacted-ledger vote row: " + bill)
+            seat, vote = pair
+            if (not isinstance(seat, str) or not re.fullmatch(r"[0-9a-f]+", seat)
+                    or seat in seen or vote not in ("yes", "no", "abstain")):
+                raise ValueError("invalid or duplicate enacted-ledger vote: " + bill)
+            seen.add(seat)
+        if digest_bytes(archive_ballots(row)) != row["ballots_sha256"]:
+            raise ValueError("enacted-ledger vote digest mismatch: " + bill)
+        for rel in (f"records/bills/{bill}.md", f"records/ballots/{bill}.tsv"):
+            target = TOWN / rel
+            if target.exists() or target.is_symlink():
+                raise ValueError("enacted-ledger source shadowed by live file: " + rel)
+        result[bill] = row
+    return result
+
+
+def bill_ids():
+    folder = TOWN / "records/bills"
+    return sorted(set(archived()) | {p.stem for p in folder.glob("*.md") if regular(p)})
+
+
+def bill_text(bill):
+    row = archived().get(bill)
+    if row:
+        return row["text"].encode("utf-8")
+    path = TOWN / "records/bills" / (bill + ".md")
+    return path.read_bytes() if regular(path) else None
+
+
+def ballot_text(bill):
+    row = archived().get(bill)
+    if row:
+        return archive_ballots(row)
+    path = TOWN / "records/ballots" / (bill + ".tsv")
+    return path.read_bytes() if regular(path) else None
+
+
+def verify_archive():
+    """Audit historical source equality, not just self-reported hashes."""
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(TOWN), *args],
+                                       stderr=subprocess.DEVNULL)
+    history = set()
+    for commit in git("log", "HEAD", "--format=%H", "--", "government/seats.tsv").splitlines():
+        history.update(line.split(b"\t", 1)[0].decode("ascii")
+                       for line in git("show", commit.decode() + ":government/seats.tsv").splitlines())
+    for bill, row in archived().items():
+        commit = row["source_commit"]
+        git("merge-base", "--is-ancestor", commit, "HEAD")
+        if git("cat-file", "-t", commit).strip() != b"commit":
+            raise ValueError("not a historical commit")
+        if git("show", f"{commit}:records/bills/{bill}.md") != bill_text(bill):
+            raise ValueError("archived bill differs from source: " + bill)
+        if git("show", f"{commit}:records/ballots/{bill}.tsv") != ballot_text(bill):
+            raise ValueError("archived votes differ from source: " + bill)
+        if any(seat not in history for seat, _ in row["votes"]):
+            raise ValueError("unknown historical seat: " + bill)
+        paths = [f"records/bills/{bill}.md", f"records/ballots/{bill}.tsv",
+                 f"records/ballots/{bill}-vote-instructions.md",
+                 f"records/ballots/{bill.upper()}-VOTE.md"]
+        last = int(git("log", "-1", "--format=%ct", commit, "--", *paths))
+        first = int(git("log", "--diff-filter=A", "--format=%ct", commit,
+                        "--", paths[1]).splitlines()[0])
+        if (last, first) != (row["last_activity"], row["first_ballot_at"]):
+            raise ValueError("archived ballot timestamp differs from source: " + bill)
+        listed = git("ls-tree", "-r", "--name-only", commit, "--", *paths[2:]).splitlines()
+        if bool(listed) != row["solicited"]:
+            raise ValueError("archived solicitation differs from source: " + bill)
+    print(f"Enacted ledger: {len(archived())} exact bill texts and ballot tables verified")
+    return 0
+
 
 def now():
     return int(os.environ.get("VICHE_BILLS_NOW", time.time()))
 
 
 def last_activity(bill):
+    row = archived().get(bill)
+    if row:
+        return row["last_activity"]
     rel = ["records/bills/%s.md" % bill, "records/ballots/%s.tsv" % bill,
            "records/ballots/%s-vote-instructions.md" % bill,
            "records/ballots/%s-VOTE.md" % bill.upper()]
@@ -86,25 +217,23 @@ def enacted(bill, laws):
     return any(re.search(p, laws) for p in patterns)
 
 
-def withdrawn(path):
-    try:
-        with open(path) as handle:
-            for line in handle:
-                if line.strip():
-                    return bool(re.match(r"#\s*WITHDRAWN\b", line.strip(), re.IGNORECASE))
-    except OSError:
-        pass
+def withdrawn(bill):
+    raw = bill_text(bill)
+    if raw is None:
+        return False
+    for line in raw.decode("utf-8").splitlines():
+        if line.strip():
+            return bool(re.match(r"#\s*WITHDRAWN\b", line.strip(), re.IGNORECASE))
     return False
 
 
 def solicited(bill):
+    row = archived().get(bill)
+    if row:
+        return row["solicited"]
     ballots = TOWN / "records" / "ballots"
     return ((ballots / (bill + "-vote-instructions.md")).is_file()
             or (ballots / (bill.upper() + "-VOTE.md")).is_file())
-
-
-def digest(path):
-    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
 def seats():
@@ -116,15 +245,13 @@ def seats():
 
 
 def votes(bill, current_digest):
-    path = TOWN / "records" / "ballots" / (bill + ".tsv")
+    raw = ballot_text(bill)
     voted = []
-    try:
-        for line in path.read_text().splitlines():
+    if raw is not None:
+        for line in raw.decode("utf-8").splitlines():
             fields = line.split("\t")
             if len(fields) == 3 and fields[2] == current_digest:
                 voted.append(fields[0])
-    except OSError:
-        pass
     return sorted(set(voted))
 
 
@@ -136,34 +263,33 @@ def version(bill):
 
 def later_versions(bill):
     stem, n = version(bill)
-    folder = TOWN / "records" / "bills"
-    found = []
-    for path in folder.glob(stem + "*.md"):
-        s, m = version(path.stem)
-        if s == stem and m > n:
-            found.append(path.stem)
-    return found
+    return [ident for ident in bill_ids()
+            if version(ident)[0] == stem and version(ident)[1] > n]
 
 
 def status(bill, laws=None):
     laws = _laws() if laws is None else laws
-    path = TOWN / "records" / "bills" / (bill + ".md")
-    if not path.is_file():
+    raw = bill_text(bill)
+    if raw is None:
         return None
     if enacted(bill, laws):
         state = "enacted"
-    elif withdrawn(path):
+    elif withdrawn(bill):
         state = "withdrawn"
-    elif any(enacted(later, laws) or withdrawn(TOWN / "records" / "bills" / (later + ".md"))
-             or solicited(later) for later in later_versions(bill)):
+    elif any(enacted(later, laws) or withdrawn(later) or solicited(later)
+             for later in later_versions(bill)):
         state = "superseded"
     elif solicited(bill):
         state = "open" if now() - last_activity(bill) < LAPSE_DAYS * 86400 else "lapsed"
     else:
         state = "draft"
-    out = {"id": bill, "state": state, "file": "records/bills/%s.md" % bill}
+    row = archived().get(bill)
+    out = {"id": bill, "state": state,
+           "file": ARCHIVE if row else "records/bills/%s.md" % bill}
+    if row:
+        out["archive_id"] = bill
     if state == "open":
-        current = digest(path)
+        current = digest_bytes(raw)
         voted = votes(bill, current)
         out.update({"digest": current, "voted": voted,
                     "not_voted": [s for s in seats() if s not in voted]})
@@ -172,19 +298,32 @@ def status(bill, laws=None):
 
 def all_bills():
     laws = _laws()
-    folder = TOWN / "records" / "bills"
-    found = []
-    if folder.is_dir():
-        for path in sorted(folder.glob("*.md")):
-            entry = status(path.stem, laws)
-            if entry is not None:
-                found.append(entry)
-    return found
+    return [entry for bill in bill_ids() if (entry := status(bill, laws)) is not None]
 
 
 def main(argv):
     command = argv[0] if argv else "list"
     as_json = "--json" in argv
+    if command == "verify-archive":
+        return verify_archive()
+    if command in ("read-text", "read-ballots", "ballot-time", "evidence-link"):
+        if len(argv) != 2 or not BILL_ID.fullmatch(argv[1]):
+            print("invalid bill id", file=sys.stderr)
+            return 2
+        bill = argv[1]
+        if command == "ballot-time":
+            row = archived().get(bill)
+            print(row["first_ballot_at"] if row else "none")
+            return 0
+        if command == "evidence-link":
+            row = archived().get(bill)
+            print(ARCHIVE + "#" + bill if row else f"records/bills/{bill}.md")
+            return 0
+        raw = bill_text(bill) if command == "read-text" else ballot_text(bill)
+        if raw is None:
+            return 1
+        sys.stdout.buffer.write(raw)
+        return 0
     if command == "status" and len(argv) >= 2:
         entry = status(argv[1])
         if entry is None:
@@ -210,4 +349,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
+        print(f"bills: {exc}", file=sys.stderr)
+        sys.exit(2)

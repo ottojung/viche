@@ -187,3 +187,25 @@ contain all state necessary to operate.
 | `records/research/2026-11-23-executive-soringp1-three-more-referees-and-n8-dispatch.md` | suspended mission research | `608029be751a96b33834c6a0947de89316778047499bdb036ec3fd797a8a99ee` | 5110 |
 | `records/research/2026-11-23-executive-soringp1-three-referees-and-fronts.md` | suspended mission research | `73136b97bf2d691181fe329edf2dffe244a2a62b284e600e7ece12fdffe5d73c` | 6309 |
 | `records/research/2026-11-23-executive-two-referees-n9-refutation-and-excess-sequence.md` | suspended mission research | `c59f3dbead8426b1960e876e16300c8173497dbfb25951963a9dea0d4a877ca6` | 6911 |
+| `records/ballots/AGENTIC-OPERATIONS-ACT-VOTE.md` | enacted ballot hearing or tally | `aadbe767ca604b7d235676de1f99cab9c3284803534405dd1ea63e327235107c` | 1225 |
+| `records/ballots/AUDIT-VERDICT-CORRECTION-ACT-VOTE.md` | enacted ballot hearing or tally | `8a64b4f5b43c69848eb4aa47da022296b540f180068b17458bc1a9a39a79649c` | 2176 |
+| `records/ballots/CHANGE-QUALITY-GATE-ACT-VOTE.md` | enacted ballot hearing or tally | `b7ebd55eb7e4d2b75c4493d0efce3acc19176004ece2c1fd27fa181cca81ffac` | 2575 |
+| `records/ballots/DETECTOR-CALIBRATION-ACT-VOTE.md` | enacted ballot hearing or tally | `79da924ff22dfc4c7bf9a6eee91094b6612fe7f72ee38a24fd2dedb02a70619a` | 2495 |
+| `records/ballots/EPISTEMIC-ADVERSARIALISM-ACT-VOTE.md` | enacted ballot hearing or tally | `ebfae10c8347488f35b3360fb0b47e12b7050eae9dd3b0465b6a83656b5a809f` | 1488 |
+| `records/ballots/PREDICTION-CALIBRATION-ACT-VOTE.md` | enacted ballot hearing or tally | `609de45450b70c5d8cfecbafe7c5f5910d650a43f6b512356435eb7c9ce074a5` | 2919 |
+| `records/ballots/RESOURCE-SAFETY-ACT-VOTE.md` | enacted ballot hearing or tally | `d79ec94f532b1a6a967ce2061227e97363e22282911cc593d9d2dc7569dccca6` | 2268 |
+| `records/ballots/SCOPE-BY-ASSIGNMENT-ACT-VOTE.md` | enacted ballot hearing or tally | `c68781e39b2ffcd6043665471695112a5e09098449008ea137d1976cc87b6b83` | 2109 |
+| `records/ballots/act21-exact-tree-attestation-amendment-tally.md` | enacted ballot hearing or tally | `49bbe0496675efd79ac5f768651e7b6a2344dcdaf252f16a540445c15319b12a` | 1816 |
+| `records/ballots/act21-exact-tree-attestation-amendment-vote-instructions.md` | enacted ballot hearing or tally | `d2d13d19609711a6a949a1540c417cf4db1331a3cd510c9ca298eb1b2039ca0e` | 2901 |
+| `records/ballots/act32-prospective-statistics-trial-amendment-vote-instructions.md` | enacted ballot hearing or tally | `652b2a901281f989440963d56760b498ebb4af9cd0f2d3ec9cbef03a1f58a9bc` | 7631 |
+| `records/ballots/act34-rapid-full-institutional-activation-vote-instructions.md` | enacted ballot hearing or tally | `8e4fa9ad08a9a6a3b700a2ea66e28cba9ddddaf43d329ce2c6a38e93e5761118` | 4009 |
+| `records/ballots/audit-cycle-anchor-act-tally.md` | enacted ballot hearing or tally | `7e4f377c064141a6973207b6e2438b36751754a49137902469d89740bf860759` | 1951 |
+| `records/ballots/audit-cycle-anchor-act-vote-instructions.md` | enacted ballot hearing or tally | `460a99664c6c7390ddd73d275783befdaa6211cf15fa4b16e8f1eb9bbc6239d5` | 3398 |
+| `records/ballots/executive-innovation-office-reenactment-act-v3-vote-instructions.md` | enacted ballot hearing or tally | `ff0e6d0c5060ce6a2c4a477064fcfa2708d1ec18f1a2b6effb3d04a116b03027` | 3228 |
+| `records/ballots/institutional-knowledge-and-communications-act-v4-vote-instructions.md` | enacted ballot hearing or tally | `29f2ba4d9e961f364d9b027e7f5bca0871dbf998555425562d5f41f02be0197e` | 6926 |
+| `records/ballots/knowledge-offices-ordinary-rules-act-tally.md` | enacted ballot hearing or tally | `e050df6a0696c1c4f9667fe2d3296dc41ed1ad52ed6554a35dc7a1c2b1cc912a` | 1772 |
+| `records/ballots/knowledge-offices-ordinary-rules-act-vote-instructions.md` | enacted ballot hearing or tally | `3e7bfc808521caf09e9c89564479668565f9a917808d7514fc13a7d0b2daff18` | 3301 |
+| `records/ballots/prelanding-record-ordering-act-tally.md` | enacted ballot hearing or tally | `acba1e5ccac19c2597aae3ddfb75d5c2a33a6013ca3ce82eb276128c718cb090` | 1916 |
+| `records/ballots/prelanding-record-ordering-act-vote-instructions.md` | enacted ballot hearing or tally | `73267c9fc24d508c320439180f934ad687e5baf43c11fe52892257ee8d820c55` | 3768 |
+| `records/ballots/self-repair-and-institutional-liveness-act-tally.md` | enacted ballot hearing or tally | `9776d749dce13916c3dc89925c44220774a0049712cdbb24696289a565fef0b6` | 1708 |
+| `records/ballots/self-repair-and-institutional-liveness-act-vote-instructions.md` | enacted ballot hearing or tally | `fa1184c39812aefebc9c4355556d42641283c77d5974d7ae0a4c68ced621f9f4` | 3606 |
