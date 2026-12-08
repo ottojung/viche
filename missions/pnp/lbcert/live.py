@@ -93,6 +93,7 @@ def status_doc(max_age=15, timeout=45, with_time=False):
                     # Retired v1 interface: state it plainly instead of a bare
                     # HTTPError, so allocators and monitors do not mistake it
                     # for a transient network fault.
+                    desk.record_retired()
                     raise OSError(
                         "desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
                         "install og and reload the instructions (og attach pnp)")

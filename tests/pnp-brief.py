@@ -17,6 +17,10 @@ CUT={"parent":"L-meta-6","state":"open",
 REC={"gap_id":ROW["id"],"statement":ROW["statement"],"module":ROW["module"],
      "path":ROW["file"],"imports":ROW["imports"],"dead":["failed route"]}
 class Test(unittest.TestCase):
+    def setUp(self):
+        # Desk retry/backoff state must be per-test, never shared suite state.
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
+        p=patch.object(config,"STATE_ROOT",tmp.name);p.start();self.addCleanup(p.stop)
     def test_cut_and_siblings(self):
         notes=brief.read(REC,{"gaps":[ROW],"reductions":[CUT]})
         self.assertEqual(notes["parents"],["L-meta-6"])

@@ -67,6 +67,25 @@ class Tests(unittest.TestCase):
         d.shared_pace=True
         self.pace.side_effect=lambda *a:desk.record_retry({"retry_after_s":100})
         with self.assertRaises(desk.DeskError):d._call("GET","/next",{})
+    def test_410_next_backs_off_without_rate_limit_mark(self):
+        d=desk.Desk(request=lambda *a:(410,'gone'),min_interval=0)
+        with self.assertRaisesRegex(desk.DeskError,"retired"):
+            d._next_gap()
+        self.assertGreater(desk.retry_until(),time.time()+200)
+        self.assertGreater(desk.status_retry_until(),time.time()+200)
+        self.assertFalse((self.root/"ledger.jsonl").exists())
+    def test_410_beat_is_a_settled_lease_not_a_retirement(self):
+        d=desk.Desk(request=lambda *a:(410,'{"lease":{}}'),min_interval=0)
+        self.assertEqual(d.beat("lease-1"),410)
+        self.assertEqual(desk.retry_until(),0)
+        self.assertEqual(desk.status_retry_until(),0)
+    def test_retired_status_backs_off_and_is_not_retried(self):
+        self.net.side_effect=urllib.error.HTTPError(live.URL,410,"gone",{},io.BytesIO(b''))
+        with self.assertRaisesRegex(OSError,"retired"):live.status_doc()
+        with self.assertRaises(OSError):live.status_doc()
+        self.assertEqual(self.net.call_count,1)
+        self.assertGreater(desk.status_retry_until(),time.time()+200)
+        self.assertGreater(desk.retry_until(),time.time()+200)
     def test_retry_parser(self):
         self.assertEqual(desk.retry_response('{"retry_after_s":-2}')["retry_after_s"],60)
         self.assertEqual(desk.retry_response('{"retry_after_s":500}',{"Retry-After":"30"})["retry_after_s"],500)

@@ -27,6 +27,34 @@ class DeskError(Exception):
 V1_RETIRED = ("desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
               "install og and reload the instructions (og attach pnp)")
 
+# A retirement is not a transient fault or a rate limit.  Back every v1 read
+# off for a while instead of retrying a gone endpoint every loop tick.  The v2
+# migration replaces this client, so the exact delay only bounds wasted calls.
+RETIRED_BACKOFF_SECONDS = 300
+
+
+def record_retired(seconds=RETIRED_BACKOFF_SECONDS):
+    """Back off acquisition and status reads after HTTP 410, without a false rate-limit mark."""
+    from . import state
+    os.makedirs(config.STATE_ROOT, exist_ok=True)
+    until = time.time() + seconds
+    for name, keep_targets in (("desk-retry", True), ("desk-status-retry", False)):
+        path = os.path.join(config.STATE_ROOT, name + ".json")
+        with open(os.path.join(config.STATE_ROOT, name + ".lock"), "a") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            try:
+                with open(path) as f:
+                    obj = json.load(f)
+            except (OSError, ValueError, TypeError):
+                obj = {}
+            if not isinstance(obj, dict):
+                obj = {}
+            old = obj.get("until")
+            obj["until"] = max(old if type(old) in (int, float) else 0, until)
+            if keep_targets and not isinstance(obj.get("targets"), dict):
+                obj["targets"] = {}
+            state.atomic_write(path, json.dumps(obj))
+
 
 def retry_path():
     return os.path.join(config.STATE_ROOT, "desk-retry.json")
@@ -226,6 +254,10 @@ class Desk:
                 delay *= 2
                 continue
             if status == 410:
+                # 410 means "retired" only on reads of the v1 desk (status,
+                # next).  On POST /beat it means this lease's gap was settled
+                # or withdrawn, so the caller must not impose a global
+                # acquisition cooldown for an ordinary settled lease.
                 return 410, ("gone" if expect_json else text)
             if status != 200:
                 raise DeskError("desk HTTP %d: %s" % (status, text[:300]))
@@ -263,7 +295,9 @@ class Desk:
         code, data = self._call("GET", "/status", {"handle": config.DESK_HANDLE})
         if code == 410:
             # The v1 desk interface is retired, not empty.  Say so plainly
-            # instead of reporting a shape error.
+            # instead of reporting a shape error, and back off this gone
+            # endpoint rather than retrying it every allocator tick.
+            record_retired()
             raise DeskError(V1_RETIRED)
         if not isinstance(data, dict) or "open_gaps" not in data:
             raise DeskError("unexpected desk status shape")
@@ -309,7 +343,8 @@ class Desk:
         if code == 410:
             # Do not let a retired interface masquerade as a malformed payload:
             # the allocator logged "unexpected desk next shape" for a day while
-            # the real cause was the v1 retirement.
+            # the real cause was the v1 retirement.  Back off the gone read.
+            record_retired()
             raise DeskError(V1_RETIRED)
         if not isinstance(data, dict):
             raise DeskError("unexpected desk next shape")
