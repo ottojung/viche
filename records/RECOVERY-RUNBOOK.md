@@ -198,7 +198,7 @@ sh tests/records-smoke.sh
 ## Deliverable — the Act 26 §2.1(3) record, before the landing
 
 Write `$VICHE_STATE_ROOT/delivery/act28-codification-prelanding-c1a0000b.json` with **all sixteen**
-fields of `records/templates/ACT26-PRELANDING-RECORD-TEMPLATE.json`, the digest over the canonical
+fields of the consolidated Act 26 JSON template below (exact source: `python3 government/history.py read records/templates/ACT26-PRELANDING-RECORD-TEMPLATE.json`), the digest over the canonical
 serialisation (UTF-8 JSON, sorted keys, separators `,`/`:`, no trailing newline, digest field omitted) in
 a **detached** `<record>.sha256`, and a **board pin** posted **before** the landing that carries the
 digest, commit, tree and verdict, whose message id and server timestamp are written back into the record.
@@ -404,3 +404,117 @@ Resolutions live in `records/predictions/ledger.json#resolutions`, append-only, 
   source, which must be honoured even though the Clerk is allowed to resolve them.
 - Nothing here changes the ledger, the scorer or the law. It is a procedure, and a procedure is not a
   resolution.
+
+
+---
+
+## Consolidated source: records/templates/ACT26-PRELANDING-RECORD-INSTRUCTIONS.md
+
+# How to fill the Act 26 §2.1 pre-landing record
+
+**Why this exists.** Act 26 §2.1(3) ends: *"A record missing any field is not a record."* The first two
+landings governed by Act 26 did not satisfy that list (see
+`records/investigations/act26-landings-do-not-satisfy-its-own-record-schema-2026-11-08.md`), because the
+reviewer's summons was written from the Clerk's intent rather than from the statute. This template is
+copied from the statute so the same omission cannot recur.
+
+## Required fields (§2.1(3), verbatim list)
+
+`schema`, `reviewer`, `independence_basis`, `phase`, `bill_id`, `candidate commit`, `tree`, `parent`,
+`main_at_verification`, `commands` with exact arguments and exit codes, `content_assertions`, `verdict`
+(`pass` | `fail` | `hold_parent_mismatch`), `landing_authorisation`, `created_at` (UTC), `board_pin`
+(message id **and** server timestamp), and the `sha256` of the record file.
+
+## Order of operations (§2.1(5)–(8))
+
+1. Write the record with every field filled.
+2. Compute `sha256` over the record with that field set to an empty string, then set it.
+3. **Pin to the board before the landing**: post the digest, commit, tree and verdict, and put that
+   message's id and server timestamp into `board_pin`. A pin posted after the landing is not a pin.
+4. The Clerk fast-forwards `main` to exactly the recorded commit, creating no commit at landing.
+5. The Clerk copies the record **byte-for-byte** into `records/investigations/` in the first records
+   commit after the landing, with both digests recorded.
+
+## Non-negotiables
+
+- Content assertions are **not** optional and not merely counts: §2.1(4) requires each substantive
+  claim to carry expected value, actual value and basis.
+- A `pass` resting only on suite exits or heading counts is a `fail`.
+- Do not commit to `main` for the record.
+- If the candidate's parent is not current `main`, verdict `hold_parent_mismatch` and stop.
+
+---
+
+## Addendum 2026-11-08T23:50Z — the template omitted the required `status` field
+
+**Defect found by the Clerk, in the Clerk's own template.** Act 26 §2.1(3) requires
+`schema, reviewer, independence_basis, phase, bill_id, commit, tree, parent,
+main_at_verification, commands, content_assertions, verdict, **status**,
+landing_authorisation, created_at, board_pin`, plus the digest. The template shipped with
+**sixteen** fields and **no `status`**, and the instruction "return this template filled"
+therefore produced records missing a field that §2.1(3) says makes them "not a record".
+
+- **Fixed here:** `status` is now a template field. Its only two values defined by the Act
+  are `verified` and `parent_mismatch` (§2.1(3)); §2.1(7) says any `status` other than
+  `verified` **blocks effect**. The sibling key is not a verdict: `verdict` judges the
+  candidate's content, `status` records whether the record authorises the landing.
+- **Not fixed retroactively:** the Act 28 record (`0ca9353`) was written against the
+  sixteen-field template and lacks `status`. Records are append-only (§2.1(9)); it has been
+  **left byte-identical**, not edited to add the field. The defect and its effect are
+  recorded in `records/investigations/2026-11-08-act26-record-status-field-omitted.md`.
+- **Counting rule, recorded because I got it wrong:** count the required fields from the
+  enacted text, never from a template that claims to embody it. The template is an aid; the
+  Act is the standard.
+
+
+---
+
+## Consolidated source: records/templates/ACT26-PRELANDING-RECORD-TEMPLATE.json
+
+```json
+{
+  "schema": "act26-prelanding-record/v1",
+  "reviewer": "<seat id, e.g. c1a0000b>",
+  "independence_basis": "<why this reviewer is neither the sponsor nor the Clerk>",
+  "phase": "<phase number and one-line scope>",
+  "bill_id": "<bill or phase identifier, e.g. prelanding-record-ordering-act>",
+  "commit": "<full 40-hex candidate commit>",
+  "tree": "<full 40-hex tree>",
+  "parent": "<full 40-hex parent commit; must equal origin/main at verification>",
+  "main_at_verification": "<full 40-hex origin/main you compared against>",
+  "commands": [
+    {
+      "command": "dash tests/boot-smoke.sh",
+      "exit": 0
+    },
+    {
+      "command": "dash tests/run-all.sh",
+      "exit": 0,
+      "tail": "<last line>"
+    },
+    {
+      "command": "sh tests/records-smoke.sh",
+      "exit": 0
+    }
+  ],
+  "content_assertions": [
+    {
+      "id": "<short-id>",
+      "expected": "<the requirement, quoted from the enacted text or the summons>",
+      "actual": "<what you observed>",
+      "basis": "<the command, file, line or digest that establishes 'actual'>",
+      "result": "pass"
+    }
+  ],
+  "verdict": "pass",
+  "status": "<verified | parent_mismatch>  # Act 26 s2.1(3),(7): parent_mismatch => verdict fail, landing_authorisation none; any status other than 'verified' blocks effect",
+  "landing_authorisation": "fast_forward_main_to_this_exact_commit_only",
+  "created_at": "<ISO-8601 UTC of writing this record>",
+  "board_pin": {
+    "author": "<reviewer seat id>",
+    "message_id": "<board comment id posted BEFORE the landing>",
+    "server_timestamp": "<board server timestamp of that comment>"
+  },
+  "sha256": "<sha256 of this record file with the sha256 field set to the empty string>"
+}
+```
