@@ -3188,7 +3188,17 @@ ver=$town/government/knowledge-phase-verifier.py
 rec=records/knowledge/phases/statistics-initial.json
 
 [ -s "$ver" ]
-[ -s "$town/$rec" ]
+test ! -e "$town/$rec"
+if python3 "$ver" --town "$town" verify "$rec" >/dev/null 2>&1; then
+  echo 'Missing historical draft authorized dispatch' >&2; exit 1
+fi
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT HUP INT TERM
+git clone -q --shared "$repo" "$scratch/town"
+town=$scratch/town
+ver=$town/government/knowledge-phase-verifier.py
+mkdir -p "$town/records/knowledge/phases"
+python3 "$repo/government/history.py" --root "$repo" read "$rec" > "$town/$rec"
 grep -q "Historical phase-gate schema reference" "$town/government/INSTITUTIONAL-MANUAL.md"
 python3 -m py_compile "$town/government/knowledge-phase-verifier.py"
 
