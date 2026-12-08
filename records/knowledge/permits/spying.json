@@ -30,12 +30,18 @@
  "inflight_overrun_risk_disclosed": true,
  "mission_source": "government/KNOWLEDGE-OFFICES.md -> spying",
  "negative_acceptance_digest": "ba5797606f6f1cbbf8037d8832c3bf35f4cc0c1adfee8d49b789eb74327d71d7",
- "not_before": 1796534728,
+ "not_before": 1796711640,
  "office": "spying",
  "per_run_caps": {
   "cpu_seconds": 7987,
   "tokens_total": 11320103,
   "wall_seconds": 1997
+ },
+ "permit_attestation": {
+  "expected_reviewer": "c1e00002",
+  "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+  "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats.",
+  "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats"
  },
  "permit_attestation_reference": {
   "expected_reviewer": "c1e00002",
@@ -43,11 +49,11 @@
   "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated appointment AzxA0sNgDJJdq36NLOLPsK-miner.",
   "officer_agent_id": "AzxA0sNgDJJdq36NLOLPsK-miner"
  },
- "permit_id": "act34-executive-spying-recurring-20261206",
+ "permit_id": "act34-executive-spying-renewal-20261208",
  "predecessor": {
-  "archive_ref": "records/knowledge/permit-history/spying/c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
-  "permit_sha256": "c8fc193f52a8b30ec496edad72c91278d79f96410355229c400d8aa0b4fcddf8",
-  "remediation": "New cycle after the prior 48h after-start Judiciary window closed; same certification, budget, zero-billed controls and source scope. No paid or new source authority.",
+  "archive_ref": "records/knowledge/permit-history/spying/2a533812303c3544b9ed7ab1b218f343fd178f8e154e9d818946c916d50dd75b",
+  "permit_sha256": "2a533812303c3544b9ed7ab1b218f343fd178f8e154e9d818946c916d50dd75b",
+  "remediation": "Fresh 48-hour after-start Judiciary window under Act 36 section 2(4); same zero-billed controls, budget b80f48 and source scope. No paid route or new authority.",
   "review_decision": "proceed"
  },
  "provider_budget_mode": "zero-billed-runtime-allowlist",
@@ -56,5 +62,5 @@
  "schema": "viche-act34-operating-permit-v1",
  "signature_status": "signed",
  "signer": "c1e00002",
- "status_note": "SIGNED new-cycle permit 2026-12-06. Executive c1e00002 examined exact bytes, current Economy certification, unchanged budget b80f48... and zero-billed controls. not_before=1796534728, expires_at=1800325440. After-start Judiciary review required within 48h of not_before. No paid or new source authority."
+ "status_note": "Renewed permit 2026-12-08. Act 36 (Knowledge Offices Ordinary Rules Act) repealed the shared-certification and raw-byte control repetition; the free-only allowlist, zero-billed exact-route check, budget caps/cumulative ledger, Spying source scope and the after-start independent Judiciary review remain. not_before=1796711640, expires_at=1800325440. No paid route, source scope or spending authority added."
 }
