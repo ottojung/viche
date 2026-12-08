@@ -19,6 +19,22 @@ Once the executive merges approved government code into GitHub `main`, the const
 
 **Initial exclusive mandate:** Viche may improve its own institutions and operate on Kawun, **and nothing else**. The wider Antonina board is a source of issues, not a blanket work authorization; only the Founder may change this scope. See [Founding Act 9](government/LAWS.md).
 
+## Repository limits and recovery
+
+The Founder requires **at most 99 tracked files**, each **at most 999,999
+bytes**, in the canonical GitHub tree. The legacy tree is still being reduced;
+the delivery gate rejects oversized blobs and any increase in its file count.
+The transition is not compliance: `python3 government/repository-limits.py`
+is the strict acceptance check.
+
+All Viche-specific state necessary to reconstruct the town must survive in
+GitHub. The recovery procedure may reinstall ordinary external dependencies
+and provision credentials, but may not rely on a local archive, existing agent
+session, live runtime database or an external repository for Viche's essential
+institutional state. See the [deployment guide](deploy/DEPLOYMENT.md).
+The compact design must retain meaningful auditability and the constitutional
+boundary; consolidation is not permission to discard active obligations.
+
 ## Starting
 
 Follow [the S6 deployment guide](deploy/DEPLOYMENT.md). Install the constitutional files from a Founder-approved snapshot, create the dedicated Antonina Town Hall issue, configure existing Antonina/OpenCode and Git credentials, and register the Viche S6 service. Merely merging code does not deploy it.
