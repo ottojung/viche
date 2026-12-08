@@ -29,14 +29,20 @@
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
         "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
-        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
-        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
       },
-      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
+      "permit_origin_commit": "ace1e51e623f644dff10854ee9fbfa0eeabc6f91",
       "permit_ref": "records/knowledge/permits/foresight.json",
-      "permit_sha256": "91adc8c4a388f2705ca4ff653a997d02e2329d61c8b0e6b0b685d4de64689d6f",
+      "permit_sha256": "48ab2fb2bae96767e42428034b66d69c9339f9eafe0ae9275b30640e7be3d6d2",
       "signer": "c1e00002",
-      "trial_mode": "adaptive-v1"
+      "trial_mode": "adaptive-v1",
+      "permit_attestation_reference": {
+        "expected_reviewer": "c1e00002",
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
+      }
     },
     "spying": {
       "authorized_by": "act:34:spying",
@@ -46,14 +52,20 @@
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
         "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
-        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
-        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
       },
-      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
+      "permit_origin_commit": "ace1e51e623f644dff10854ee9fbfa0eeabc6f91",
       "permit_ref": "records/knowledge/permits/spying.json",
-      "permit_sha256": "99084ffc450b13a3295df0e0492219110b033204e457a71fb3d5a5815446d064",
+      "permit_sha256": "6999e39276e07ac06e156694b159e119c11baf25e54d2a5389aecf6de59f1896",
       "signer": "c1e00002",
-      "trial_mode": "adaptive-v1"
+      "trial_mode": "adaptive-v1",
+      "permit_attestation_reference": {
+        "expected_reviewer": "c1e00002",
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
+      }
     },
     "statistics": {
       "authorized_by": "act:34:statistics",
@@ -63,14 +75,20 @@
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
         "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
-        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
-        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
       },
-      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
+      "permit_origin_commit": "ace1e51e623f644dff10854ee9fbfa0eeabc6f91",
       "permit_ref": "records/knowledge/permits/statistics.json",
-      "permit_sha256": "8abc9bc695e219ecb33d8a9fad2787d797de2b1da03f531e28a975eb1319f40d",
+      "permit_sha256": "62a31ae7b8e93e4904ae7747b6c6868d7845c42b73c05b55125b9da1e91a143a",
       "signer": "c1e00002",
-      "trial_mode": "adaptive-v1"
+      "trial_mode": "adaptive-v1",
+      "permit_attestation_reference": {
+        "expected_reviewer": "c1e00002",
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
+      }
     },
     "strategy": {
       "authorized_by": "act:34:strategy",
@@ -80,14 +98,20 @@
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
         "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
-        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
-        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
       },
-      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
+      "permit_origin_commit": "ace1e51e623f644dff10854ee9fbfa0eeabc6f91",
       "permit_ref": "records/knowledge/permits/strategy.json",
-      "permit_sha256": "d8d44fb1af264b9d860df5763e9a578be8d90b1a0d0bb2e00cf61ee223e479c4",
+      "permit_sha256": "dde98f0b28c6c5d13e111c0dd07a542609e9c111eac7915dd5db897c3c9614d2",
       "signer": "c1e00002",
-      "trial_mode": "adaptive-v1"
+      "trial_mode": "adaptive-v1",
+      "permit_attestation_reference": {
+        "expected_reviewer": "c1e00002",
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment 5EPermDZtMhrhASOkkAZRa-nitric.",
+        "officer_agent_id": "5EPermDZtMhrhASOkkAZRa-nitric"
+      }
     }
   },
   "schema": "viche-knowledge-activation-v1",
