@@ -162,8 +162,10 @@ def validate_checkpoint(data):
 
 def restore_cases():
     town = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
-    checkpoint = town / CHECKPOINT
-    if not checkpoint.exists():
+    bundle = town / "records/recovery.json"
+    typed = bundle.exists() or bundle.is_symlink()
+    checkpoint = bundle if typed else town / CHECKPOINT
+    if not checkpoint.exists() and not checkpoint.is_symlink():
         return
     ROOT.mkdir(parents=True, exist_ok=True)
     with (ROOT / "institutional-case-recovery.lock").open("a+") as lock:
@@ -172,13 +174,17 @@ def restore_cases():
             raise ValueError("case store must not be a symlink")
         if STORE.exists() and any(STORE.iterdir()):
             return
-        if checkpoint.is_symlink() or not checkpoint.is_file():
-            raise ValueError("case checkpoint is not a regular file")
-        raw = checkpoint.read_bytes()
-        committed = subprocess.check_output(
-            ["git", "-C", str(town), "show", "HEAD:" + CHECKPOINT], stderr=subprocess.DEVNULL)
-        if raw != committed:
-            raise ValueError("case checkpoint differs from committed bytes")
+        if typed:
+            raw = subprocess.check_output([sys.executable, str(pathlib.Path(__file__).with_name("history.py")),
+                "recovery", "cases", "--root", str(town)])
+        else:
+            if checkpoint.is_symlink() or not checkpoint.is_file():
+                raise ValueError("case checkpoint is not a regular file")
+            raw = checkpoint.read_bytes()
+            committed = subprocess.check_output(
+                ["git", "-C", str(town), "show", "HEAD:" + CHECKPOINT], stderr=subprocess.DEVNULL)
+            if raw != committed:
+                raise ValueError("case checkpoint differs from committed bytes")
         data = validate_checkpoint(json.loads(raw))
         # Write the entire recovered store before exposing it. Do not
         # overwrite existing state, and do not restore a live observation
@@ -654,6 +660,11 @@ def capture_appointment_history():
 def historical_appointments():
     """Read only committed evidence; do not seed live assignment or resume."""
     town = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
+    bundle = town / "records/recovery.json"
+    if bundle.exists() or bundle.is_symlink():
+        raw = subprocess.check_output([sys.executable, str(pathlib.Path(__file__).with_name("history.py")),
+            "recovery", "appointments", "--root", str(town)])
+        return validate_appointment_history(json.loads(raw))
     listing = subprocess.check_output(["git", "-C", str(town), "ls-tree", "-z", "HEAD", "--", APPOINTMENT_HISTORY])
     meta, sep, name = listing.rstrip(b"\0").partition(b"\t")
     fields = meta.split()

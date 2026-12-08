@@ -139,14 +139,14 @@ fi
 
 # The innovation office is an Executive unit ONLY after parliamentary enactment.
 if grep -Eq '^## Act [0-9]+ — Executive Innovation Office Act \((re-)?enacted ' "$town/government/LAWS.md"; then
-    nonblocking_office executive-innovation 300 /bin/sh "$town/government/executive-innovation-cycle.sh"
+    nonblocking_office executive-innovation 300 /bin/sh "$town/government/innovation-centre-cycle.sh" executive
 fi
 
 # The Ministry of Economy is an Executive unit ONLY after enactment of Act 29. Its
 # funding refresh is deterministic and backgrounded; its agent is gated.
 if grep -Eq '^## Act [0-9]+ — Ministry of Economy Act ' "$town/government/LAWS.md"; then
-    if [ -f "$town/government/executive-economy-cycle.sh" ]; then
-        nonblocking_office economy 300 /bin/sh "$town/government/executive-economy-cycle.sh"
+    if [ -f "$town/government/executive-cycle.sh" ]; then
+        nonblocking_office economy 300 /bin/sh "$town/government/executive-cycle.sh" economy
     fi
 fi
 
@@ -222,8 +222,8 @@ fi
 
 # Deterministic oversight continues even when every AI session is unavailable.
 # Failure of telemetry/auditing must not prevent unrelated reconciliation.
-if [ -f "$town/government/oversight-watch.sh" ]; then
-    nonblocking_office oversight 180 /bin/sh "$town/government/oversight-watch.sh"
+if [ -f "$town/government/board-trail.sh" ]; then
+    nonblocking_office oversight 180 /bin/sh "$town/government/board-trail.sh" watch
 fi
 # Founder 2026-12-03: tell the Founder when no model works at all. It needs no
 # model, only reads Antonina logs, and never stops or starts anything.

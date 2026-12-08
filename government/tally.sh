@@ -21,7 +21,7 @@ bill=$1
 case "$bill" in ''|*[!a-zA-Z0-9_-]*) echo "Invalid bill ID" >&2; exit 2;; esac
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 rec=$town/records/ballots/$bill.tsv
-if [ ! -e "$rec" ] && [ -f "$town/records/bills/enacted.jsonl" ]; then
+if [ ! -e "$rec" ] && { [ -e "$town/records/bills/ledger.jsonl" ] || [ -L "$town/records/bills/ledger.jsonl" ] || [ -f "$town/records/bills/enacted.jsonl" ]; }; then
     historical=$(VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" ballot-time "$bill")
     if [ "$historical" != none ]; then
         tmp=$(mktemp)
@@ -63,7 +63,7 @@ proposal=$town/records/bills/$1.md
 rules=$town/government/voting.conf
 # Enacted bills retain exact text and normalized votes in the durable ledger.
 # Only a requested tally materializes its two input streams in a temp dir.
-if [ -e "$town/records/bills/enacted.jsonl" ] || [ -L "$town/records/bills/enacted.jsonl" ]; then
+if [ -e "$town/records/bills/ledger.jsonl" ] || [ -L "$town/records/bills/ledger.jsonl" ] || [ -e "$town/records/bills/enacted.jsonl" ] || [ -L "$town/records/bills/enacted.jsonl" ]; then
     historical=$(VICHE_TOWN_ROOT="$town" python3 "$town/government/bills.py" ballot-time "$1")
     if [ "$historical" != none ]; then
         scratch=$(mktemp -d)

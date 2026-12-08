@@ -400,7 +400,7 @@ with tempfile.TemporaryDirectory() as td:
         "#!/bin/sh\n"
         "if [ \"$1\" != liveness ] || [ \"$2\" = legislature ]; then exit 0; fi\n"
         "sleep 8\nexit 7\n")
-    (government/"oversight-watch.sh").write_text("#!/bin/sh\nsleep 8\nexit 9\n")
+    (government/"board-trail.sh").write_text("#!/bin/sh\nsleep 8\nexit 9\n")
     # Both budget and activation/dispatch can hang; none may delay the
     # constitutional seat dispatcher or another office.
     (government/"knowledge-budget.sh").write_text("#!/bin/sh\nsleep 8\nexit 7\n")
@@ -523,17 +523,7 @@ echo 'Canonical reconcile smoke passed'
 # Hermetic: no board, agent, model or state files are read.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-target=$here/digest-needs-supersession.py
-# The regression test lands with the daily-digest fix in the separate delivery
-# digest-needs-supersession-20261128. Until that delivery is on main, the pure
-# helpers the test asserts do not exist there and running it would fail against
-# the unfixed renderer, turning the canonical suite red (Act 21 section 1).
-# Skip cleanly in that ordering; once the fix lands, the test runs on every pass.
-if [ ! -f "$target" ]; then
-    printf 'SKIP: %s not present (digest fix not yet landed)\n' "$target"
-    exit 0
-fi
-exec python3 "$target"
+exec python3 "$here/test_governance.py" digest-needs-supersession
     )
     ;;
 
@@ -1400,7 +1390,7 @@ python3 "$repo/government/history.py" --root "$repo" read records/FOUNDER-CI-HOS
 python3 - "$repo" <<'PYPOLICY'
 import importlib.util,pathlib,tempfile,sys
 repo=pathlib.Path(sys.argv[1])
-spec=importlib.util.spec_from_file_location("policy",repo/"government/policy.py")
+spec=importlib.util.spec_from_file_location("policy",repo/"government/history.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 assert b"mailbox remains the operational path" in m.read_section(repo,"reporting")
 assert b"GT2QzYsFG4t92DvJkE4Wuk-lodge" in m.read_section(repo,"dialogue")
@@ -1467,7 +1457,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
@@ -1492,7 +1482,7 @@ MODE=idle MODEL=test-provider/example VARIANT=low ACTIVITY=1000
 DISPATCHES=$scratch/runs
 export PATH VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION
 export VICHE_INNOVATION_NOW MODE MODEL VARIANT ACTIVITY DISPATCHES
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 # A pre-transfer fixture has no Executive Innovation Office Act enacted.
 printf '# Historic Act 14 pilot; no Act 25\n' > "$scratch/town/government/LAWS.md"
 mkdir -p "$scratch/state/institutional-outcomes" "$scratch/state/institutional-cases"
@@ -1843,7 +1833,7 @@ printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
-  "$repo/government/git-workflow.py" "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/git-workflow.py" "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"
 cp "$repo/missions/soringp1/frontier-status.py" "$d/town/missions/soringp1/frontier-status.py"
@@ -2123,6 +2113,34 @@ printf '{"observed_at":%s}\n' "$now" > "$scratch/state/branches/judiciary-measur
 seat_count=$(wc -l < "$town/government/seats.tsv")
 [ "$seat_count" -ge 1 ]
 run_boot
+# The first boot schedules offices and measurements independently. The shell
+# can return before those children publish their observations, particularly
+# on a shared CI runner. Wait for the actual evidence, not a fixed sleep.
+# Keep the exact launch-count and schema assertions below.
+python3 - "$scratch" "$((seat_count+2))" <<'PYWAITBOOT'
+import json, pathlib, sys, time
+root = pathlib.Path(sys.argv[1])
+expected = int(sys.argv[2])
+deadline = time.monotonic() + 30
+def lines(path):
+    try: return len(path.read_text().splitlines())
+    except FileNotFoundError: return 0
+def data(path):
+    try: return json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError): return {}
+while True:
+    created = lines(root / "mock/created")
+    ran = lines(root / "mock/ran")
+    health = data(root / "state/executive/economy/health.json")
+    measurement = data(root / "state/branches/judiciary-measurements.json")
+    if (created >= expected and ran >= expected
+            and health.get("office") == "economy"
+            and "suite_compliance" in measurement):
+        break
+    if time.monotonic() >= deadline:
+        raise SystemExit(f"boot observation deadline: created={created}, ran={ran}, expected={expected}, economy={health.get('office')}, suite_compliance={'suite_compliance' in measurement}")
+    time.sleep(.1)
+PYWAITBOOT
 [ "$(wc -l < "$scratch/mock/created")" -ge $((seat_count+2)) ]
 # Act 24 is enacted, so boot also runs the Executive Innovation Office cycle,
 # which legitimately dispatches once in addition to the seats.
@@ -2210,7 +2228,7 @@ cp "$root/government/sitting.sh" "$town/government/sitting.sh"
 cp "$root/government/seats.tsv" "$town/government/seats.tsv"
 # sitting.sh requires the Founder reporting policy; stage it or the integration
 # step fails with "mandatory Founder agent policy missing".
-cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/policy.py" "$town/government/"
+cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/history.py" "$town/government/"
 
 export VICHE_TOWN_ROOT=$town
 export VICHE_STATE_ROOT=$state
@@ -2307,7 +2325,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/town/government/"
 git -C "$d/seats/branches/executive" init -q
 git -C "$d/seats/branches/executive" -c user.name=test -c user.email=test@example.test commit --allow-empty -qm baseline
@@ -2478,7 +2496,7 @@ cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/safe/town/government/"
 printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
 printf 'executive\tsafe-id\n' > "$d/safe/state/appointments/appointments.tsv"
@@ -3300,7 +3318,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
 cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
 printf 'incident\n' > "$d/state/oversight/incident.json"
@@ -3469,16 +3487,16 @@ case "$1 $2" in
 esac
 MOCK
 chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 printf '# Historic Act 14 — Legislative Centre\n' > "$d/town/government/LAWS.md"
 printf 'Founder-controlled fixture Constitution\n' > "$d/charter"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
 # No legislative transfer without an actually enacted law record.
-if /bin/sh "$repo/government/executive-innovation-cycle.sh" 2>/dev/null; then
+if /bin/sh "$repo/government/innovation-centre-cycle.sh" executive 2>/dev/null; then
   echo 'Executive migration accepted without legal enactment' >&2; exit 1
 fi
 test ! -e "$MOCK_ROOT/runs"
@@ -3652,7 +3670,7 @@ printf '#!/bin/sh\nexit 0\n' > "$d/town/government/branch.sh"
 chmod +x "$d/town/government/branch.sh"
 cp "$repo/government/institutional-cases.py" "$d/town/government/institutional-cases.py"
 cp "$repo/government/terminal-continuity.sh" "$d/town/government/terminal-continuity.sh"
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 jq -e '.executive_office==true and .legislative_branch==false and .controlled_by=="executive" and .voting_seat==false' "$d/state/executive/innovation-office/health.json" >/dev/null
 grep -Fq 'EXECUTIVE INNOVATION OFFICE' "$MOCK_ROOT/runs"
 grep -Fq 'Do not stop with a status memo' "$MOCK_ROOT/runs"
@@ -3724,7 +3742,7 @@ trap 'rm -rf "$d"' 0
 mkdir -p "$d/bin" "$d/town/government" "$d/state" "$d/seats/c1a00001" "$d/charter" "$d/mock"
 printf 'c1a00001\tClerk\tFounder intake\n' > "$d/town/government/seats.tsv"
 printf 'Protected constitution fixture\n' > "$d/charter/CONSTITUTION.md"
-cp "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/history.py" "$d/town/government/"
 printf '<!-- viche-policy:reporting:begin -->\nReport material blockers to the Judiciary mailbox.\n<!-- viche-policy:reporting:end -->\n' > "$d/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$d/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -3939,7 +3957,7 @@ mkdir -p "$d/bin" \
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 for f in appointments.sh branch.sh office-continuity.sh \
          terminal-continuity.sh sitting.sh \
-         INSTITUTIONAL-MANUAL.md policy.py; do
+         INSTITUTIONAL-MANUAL.md history.py; do
     cp "$repo/government/$f" "$d/town/government/$f"
 done
 for branch in executive judiciary economy innovation-centre; do
@@ -4132,7 +4150,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 VICHE_TOWN_ROOT=$scratch/town
@@ -4158,7 +4176,7 @@ export VICHE_OVERSIGHT_REPO VICHE_OVERSIGHT_ISSUE_PATTERN VICHE_OVERSIGHT_NOW MO
 VICHE_AUDIT_SELECTION=0
 VICHE_AUDIT_CHECKS=0
 export AUDIT_STATE MODEL VARIANT DISPATCHES NOTICES VICHE_TOWNHALL_ID VICHE_AUDIT_SELECTION VICHE_AUDIT_CHECKS
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 incident=$scratch/state/oversight/incident.json
 jq -e '.first_seen == 20000 and (.signals | index("executive_failed")) and .open_assigned_issues_first_page == 1' "$incident" >/dev/null
 /bin/sh "$repo/government/audit-cycle.sh"
@@ -4168,14 +4186,14 @@ jq -e '.first_seen == 20000 and (.signals | index("executive_failed")) and .open
 
 VICHE_OVERSIGHT_NOW=28001
 export VICHE_OVERSIGHT_NOW
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 jq -e '.parliamentary_response_overdue == true and .parliamentary_hearing_recorded == false and .first_seen == 20000' "$incident" >/dev/null
 [ "$(wc -l < "$NOTICES")" -eq 1 ]
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 [ "$(wc -l < "$NOTICES")" -eq 1 ]
 
 printf '%s\n' '{"incident_id":20000,"evidence_ref":"https://example.com/hearing"}' > "$scratch/state/oversight/hearings/20000.json"
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 jq -e '.parliamentary_response_overdue == false and .parliamentary_hearing_recorded == true' "$incident" >/dev/null
 printf '%s\n' c1a00008 > "$scratch/town/records/SUMMONED.txt"
 /bin/sh "$repo/government/audit-cycle.sh"
@@ -4190,7 +4208,7 @@ MODEL=test-provider/example
 EXEC_STATE=idle
 MOCK_BOARD='[]'
 export MODEL EXEC_STATE MOCK_BOARD
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 [ ! -e "$incident" ]
 [ -s "$scratch/state/oversight/history.jsonl" ]
 echo 'Independent oversight smoke checks passed'
@@ -4419,8 +4437,8 @@ git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
-python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
-python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/recovery.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
+python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
 python3 - "$repo" "$scratch" <<'PYRECOVERY'
 import importlib.util,json,pathlib,sys
@@ -4430,7 +4448,28 @@ def read(path): return json.loads(path.read_text())
 def load(name):
  spec=importlib.util.spec_from_file_location(name,repo/"government"/(name+".py"))
  m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
-intake=read(repo/"records/founder-intake/checkpoint.json")
+bundle=read(repo/"records/recovery.json")["sections"]
+history=load("history")
+for section in history.RECOVERY_PATHS:
+ assert json.loads(history.recovery_section(repo,section))==bundle[section]
+# Isolated clone: reject modified, missing, and mixed recovery data.
+import subprocess
+fixture=scratch/"recovery-tamper"
+subprocess.run(["git","clone","-q","--shared",str(repo),str(fixture)],check=True)
+path=fixture/"records/recovery.json"
+original=path.read_bytes()
+for raw in (original+b" ", b"{}"):
+ path.write_bytes(raw)
+ try:history.recovery_section(fixture,"cases")
+ except (ValueError,subprocess.CalledProcessError):pass
+ else:raise AssertionError("uncommitted recovery data accepted")
+path.write_bytes(original)
+shadow=fixture/history.RECOVERY_PATHS["cases"]
+shadow.parent.mkdir(parents=True,exist_ok=True); shadow.write_text("{}")
+try:history.recovery_section(fixture,"cases")
+except ValueError:pass
+else:raise AssertionError("mixed recovery formats accepted")
+intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
 assert not list((inbox/"pending").iterdir())
@@ -4438,13 +4477,13 @@ assert not list((inbox/"sent").iterdir())
 assert (inbox/"recovery-review-required").is_file()
 if intake["unverified"]:
  assert read(inbox/"recovery-unverified.json")==intake["unverified"]
-budget=read(repo/"records/knowledge/budget-recovery.json")
+budget=bundle["budget"]
 restored=state/"knowledge/budget"
 assert (restored/"recovery-unverified.json").is_file()
 assert {p.stem for p in (restored/"reservations").glob("*.json")}=={r["id"] for r in budget["rows"]}
 for row in budget["rows"]:
  assert read(restored/"reservations"/(row["id"]+".json"))==row
-cases=read(repo/"records/oversight/cases.json")
+cases=bundle["cases"]
 report=read(scratch/"cases.json")
 assert report["recovery_review_required"] is True
 case_module=load("institutional-cases")
@@ -4690,6 +4729,30 @@ if b list >/dev/null 2>&1; then echo 'shadowed draft accepted' >&2; exit 1; fi
 # The same exact draft can be promoted in a normal reviewed change.
 rm "$t/records/bills/drafts.jsonl"
 test "$(state idea)" = draft
+# The combined format uses the same exact validation rules.
+python3 - "$t" <<'PYTYPED'
+import pathlib,json,hashlib,sys
+root=pathlib.Path(sys.argv[1])/"records/bills"
+p=root/"idea.md"
+raw=p.read_bytes()
+row={"kind":"draft","record":{"id":"idea","text":raw.decode(),"sha256":hashlib.sha256(raw).hexdigest()}}
+(root/"ledger.jsonl").write_text(json.dumps(row)+"\n")
+p.unlink()
+PYTYPED
+test "$(state idea)" = draft
+test "$(b evidence-link idea)" = 'records/bills/ledger.jsonl#idea'
+touch "$t/records/bills/drafts.jsonl"
+if b list >/dev/null 2>&1; then echo 'mixed legislative formats accepted' >&2; exit 1; fi
+rm "$t/records/bills/drafts.jsonl"
+cp "$t/records/bills/ledger.jsonl" "$d/typed.jsonl"
+cat "$d/typed.jsonl" >> "$t/records/bills/ledger.jsonl"
+if b list >/dev/null 2>&1; then echo 'duplicate legislative identity accepted' >&2; exit 1; fi
+cp "$d/typed.jsonl" "$t/records/bills/ledger.jsonl"
+b read-text idea > "$d/idea-typed.md"
+cmp "$d/idea.md" "$d/idea-typed.md"
+rm "$t/records/bills/ledger.jsonl"
+cp "$d/idea-typed.md" "$t/records/bills/idea.md"
+test "$(state idea)" = draft
 printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
 test "$(state idea)" = open
 echo 'bills smoke passed'
@@ -4724,7 +4787,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/bin"
 printf 'c1a00001\tClerk\tintake\nc1a00002\tExecutive\tdelivery\n' > "$d/town/government/seats.tsv"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'fixture-seat\n'
@@ -4900,8 +4963,8 @@ printf 'c1a00001\tClerk\tlegislature\nc1a00002\tExecutive\tlegislature\n' \
 cat > "$scratch/town/government/LAWS.md" <<'LAWS'
 ## Act 25 — Executive Innovation Office Act (re-enacted in fixture)
 LAWS
-cp "$repo/government/policy.py" "$scratch/town/government/"
-{ printf '<!-- viche-policy:reporting:begin -->\nFounder reports policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:dialogue:begin -->\n'; python3 "$repo/government/policy.py" dialogue --town "$repo"; printf '<!-- viche-policy:dialogue:end -->\n'; } > "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
+cp "$repo/government/history.py" "$scratch/town/government/"
+{ printf '<!-- viche-policy:reporting:begin -->\nFounder reports policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:dialogue:begin -->\n'; python3 "$repo/government/history.py" policy dialogue --root "$repo"; printf '<!-- viche-policy:dialogue:end -->\n'; } > "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$scratch/town/government/branch.sh" <<'SH'
 #!/bin/sh
 exit 0
@@ -4934,7 +4997,7 @@ VICHE_CONSTITUTION=$scratch/charter
 VICHE_TOWNHALL_ID=302
 PROMPT_LOG=$scratch/invocation.txt
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_SEATS_ROOT VICHE_CONSTITUTION VICHE_TOWNHALL_ID PROMPT_LOG
-/bin/sh "$repo/government/executive-innovation-cycle.sh"
+/bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 grep -Fq 'parallel, orthogonal' "$PROMPT_LOG"
 grep -Fq 'do NOT originate or sponsor' "$PROMPT_LOG"
@@ -4954,7 +5017,7 @@ grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/member.txt"
 printf '%s\n' '## Act 32 — Institutional Knowledge and Communications Act (enacted fixture)' \
     >> "$scratch/town/government/LAWS.md"
 rm -f "$scratch/state/executive/innovation-office/last-dispatch"
- /bin/sh "$repo/government/executive-innovation-cycle.sh"
+ /bin/sh "$repo/government/innovation-centre-cycle.sh" executive
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 /bin/sh "$repo/government/sitting.sh" c1a00001 > "$scratch/enacted-clerk.txt"
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/enacted-clerk.txt"
@@ -5733,7 +5796,7 @@ cat > "$scratch/bin/antonina" <<'ANTONINA'
 [ "$1" = agent ] && [ "$2" = status ] || exit 1
 printf '{"state":"idle"}\n'
 ANTONINA
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/government/"
 chmod +x "$scratch/government/appointments.sh" "$scratch/bin/antonina"
 PATH="$scratch/bin:$PATH"; export PATH
 export VICHE_TOWN_ROOT VICHE_TOWNHALL_ID VICHE_STATE_ROOT

@@ -245,7 +245,7 @@ fi
 # automatic bill, summons, or new source of authority.
 # A new communications law is NOT proof that the Post pilot has been
 # independently received and accepted. Preserve working legacy dialogue.
-if dialogue=$(python3 "$town/government/policy.py" dialogue --town "$town" 2>/dev/null); then
+if dialogue=$(python3 "$town/government/history.py" policy dialogue --root "$town" 2>/dev/null); then
     cat <<EOF
 === INNOVATION–LEGISLATURE RESEARCH DIALOGUE ===
 $dialogue
@@ -490,4 +490,4 @@ fi
 
 # The Founder policy is appended to each seat's generated launch prompt.
 printf '\n'
-python3 "$town/government/policy.py" reporting --town "$town" || exit 1
+python3 "$town/government/history.py" policy reporting --root "$town" || exit 1

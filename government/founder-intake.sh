@@ -4,8 +4,11 @@ set -eu
 : "${VICHE_TOWNHALL_ID:?Town Hall ID required}"
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 q=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/founder-inbox
-checkpoint=$town/records/founder-intake/checkpoint.json
-if [ -f "$checkpoint" ]; then
+checkpoint=$town/records/recovery.json
+if [ ! -e "$checkpoint" ] && [ ! -L "$checkpoint" ]; then
+  checkpoint=$town/records/founder-intake/checkpoint.json
+fi
+if [ -e "$checkpoint" ] || [ -L "$checkpoint" ]; then
   if [ ! -e "$q" ]; then
     python3 "$town/government/founder-incidents.py" restore-intake "$checkpoint" --inbox "$q"
   fi
@@ -176,7 +179,7 @@ $charter_text
 === END AUTHORITATIVE CONSTITUTION ===
 EOF
 )
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
 if [ "$mode" = running ]; then
   accepted=0

@@ -147,7 +147,7 @@ case "$backoff" in ''|*[!0-9]*) backoff=0;; esac
 [ "$now" -ge "$backoff" ] || exit 0
 recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction "$office") || exit 1
 if [ -s "$town/government/dispatch-gate.sh" ]; then
-  if ! { printf '%s\n' "$recovery"; python3 "$town/government/policy.py" knowledge --town "$town"; } |
+  if ! { printf '%s\n' "$recovery"; python3 "$town/government/history.py" policy knowledge --root "$town"; } |
         /bin/sh "$town/government/dispatch-gate.sh" check "$office" "$interval" > "$root/gate.log"; then
     exit 0
   fi
@@ -188,7 +188,7 @@ and independently verifiable methods; no result is verified by saying it is.
 If nothing useful changed, finish quickly without publishing filler.
 EOF
 )
-if reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town" 2>/dev/null); then
+if reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town" 2>/dev/null); then
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
 fi
 # Reserve the hard cap BEFORE the session exists. A refused reservation means

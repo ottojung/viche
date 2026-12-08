@@ -37,7 +37,7 @@ the cold-start test, which must accompany compaction.
 ## Validation
 
 Run `sh tests/run-all.sh` in an isolated suite environment
-(`sh government/suite-env.sh sh tests/run-all.sh`).
+(`sh government/suite-status.sh --isolated-env sh tests/run-all.sh`).
 The bootstrap and tally tests cover mocked restart and voting. Grouped test
 cases are directly executable with `sh tests/cases-DOMAIN.sh TEST-NAME`;
 `--list` lists the individual test names. CI does not

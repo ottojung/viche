@@ -265,7 +265,7 @@ fi
 printf '%s\n' "$cycle_id" > "$root/current-audit-cycle.tmp"
 mv "$root/current-audit-cycle.tmp" "$root/current-audit-cycle"
 printf '%s\n' "$now" > "$root/last-audit-dispatch"
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show judiciary "$id" || :)")
 fi
