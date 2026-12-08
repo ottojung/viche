@@ -313,7 +313,7 @@ them alongside the combined ledger are rejected rather than silently read.
 
 ## Independent institutional outcome feedback
 
-`government/measurements.py` is a read-only evidence collector executed
+`python3 government/measurements.py outcomes` is a read-only evidence collector executed
 non-blockingly by `government/boot.sh`, separate from executive dispatch and
 legislative voting. It persists `institutional-outcomes/latest.json` and a
 timestamped JSONL history below `VICHE_STATE_ROOT`.
@@ -373,7 +373,7 @@ The Judiciary has its own non-voting agent c1e00008. The historical parliamentar
 
 `government/boot.sh` reconciles legislature, executive, judiciary **separately**. Each gets a durable record at `${VICHE_STATE_ROOT}/branches/{legislature,executive,judiciary}.json`, with a permitted model, readable agent state and whether its branch cycle ran. Failed/unknown sessions yield `unhealthy`, never silent success. `branch-health.sh` flags missing, stale and unhealthy records in a durable incident that the Clerk must address. Failure of one branch never prevents another from being checked. The Judiciary's bounded deep audit can sleep when no cases are due; readiness is NOT proof of productive work.
 
-The independent `measurements.py` writes observational facts to `branches/judiciary-measurements.json`, injected into the Clerk's agenda. Its unknown false-positive and false-negative rates are NULL, never invented. Only Legislature may propose and ratify measurement changes; only the duly authorized Executive may implement them. The Judiciary may investigate and report weaknesses, but cannot modify its own measuring apparatus.
+The independent `python3 government/measurements.py judiciary` writes observational facts to `branches/judiciary-measurements.json`, injected into the Clerk's agenda. Its unknown false-positive and false-negative rates are NULL, never invented. Only Legislature may propose and ratify measurement changes; only the duly authorized Executive may implement them. The Judiciary may investigate and report weaknesses, but cannot modify its own measuring apparatus.
 
 ## Independent agent identity and activity
 
