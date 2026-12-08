@@ -95,7 +95,11 @@ if [ "$action" != resolve ]; then
     [ "$tries" -lt 20 ] || { echo 'appointment lock busy' >&2; exit 1; }
     sleep 1
   done
-  trap 'rmdir "$root/lock"' EXIT HUP INT TERM
+  # A signal must terminate the holder; releasing in a signal handler and
+  # then continuing lets a successor acquire the lock before our EXIT trap
+  # removes it again. Keep the legacy mkdir protocol across worktrees.
+  trap 'rc=$?; trap - 0; rmdir "$root/lock" || exit 1; exit "$rc"' 0
+  trap 'exit 130' HUP INT TERM
 fi
 old=
 if [ -f "$registry" ]; then

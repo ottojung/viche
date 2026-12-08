@@ -7,9 +7,21 @@
 set -eu
 repo=${1:-${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}}
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
-python3 - "$repo" "$state" <<'PY'
-import datetime, glob, hashlib, json, os, re, subprocess, sys
-repo,state=sys.argv[1:]
+verifier_dir=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+python3 - "$repo" "$state" "$verifier_dir/history.py" <<'PY'
+import datetime, glob, hashlib, importlib.util, json, os, re, subprocess, sys
+repo,state,history_module=sys.argv[1:]
+def historical_copy(path):
+    # Historical Act 26 copies may have been indexed rather than retained as
+    # separate files. The state receipt and detached digest are still mandatory.
+    # Never accept a fallback from a mutable worktree or unpublished ref.
+    if os.path.isfile(history_module):
+        spec=importlib.util.spec_from_file_location("history",history_module)
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.read_record(repo,path,ref=main)
+    return subprocess.check_output(['git','-C',repo,'show',main+':'+path],
+                                   stderr=subprocess.DEVNULL)
 def git(*args):
     return subprocess.check_output(['git','-C',repo,*args], text=True).strip()
 def recorded_result(data, expected_suite):
@@ -119,13 +131,11 @@ def valid_act26_record(path, data):
         basename=os.path.basename(path)
         # Git-anchored postlanding copy (Act 26) must match the current state
         # receipt exactly, including the separately stored detached digest.
-        repo_copy=subprocess.check_output(['git','-C',repo,'show',
-              'main:records/investigations/'+basename],stderr=subprocess.DEVNULL)
-        digest_copy=subprocess.check_output(['git','-C',repo,'show',
-              'main:records/investigations/'+basename+'.sha256'],stderr=subprocess.DEVNULL)
+        repo_copy=historical_copy("records/investigations/"+basename)
+        digest_copy=historical_copy("records/investigations/"+basename+".sha256")
         if raw != repo_copy or detached_raw != digest_copy:
             return None
-    except (OSError,subprocess.CalledProcessError):
+    except (OSError,ValueError,subprocess.CalledProcessError):
         return None
     return pinned
 def git_batch_show(specs):

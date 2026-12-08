@@ -1263,6 +1263,41 @@ assert x["main_red_episodes"] == 0, x
 assert x["compliant"] == 2, x
 '
 
+# Retire immutable Git copies into an exact history index. The independent
+# prelanding state receipt must still match, and missing state is not a pass.
+python3 - "$tmp" <<'PYARCHIVE'
+from pathlib import Path
+import hashlib,subprocess,sys
+town=Path(sys.argv[1])
+anchor=subprocess.check_output(["git","-C",str(town),"rev-parse","HEAD"],text=True).strip()
+rows=["path\tcommit\tsha256\tbytes\tcategory\ttitle"]
+for p in sorted((town/"records/investigations").glob("act26-*")):
+ raw=p.read_bytes()
+ rows.append("\t".join([str(p.relative_to(town)),anchor,hashlib.sha256(raw).hexdigest(),str(len(raw)),"fixture historical receipt",p.name]))
+ p.unlink()
+(town/"records/history.tsv").write_text("\n".join(rows)+"\n")
+PYARCHIVE
+git -C "$tmp" add records
+commit_at 1700001000 'retire exact immutable receipt copies'
+out=$(/bin/sh "$root/government/suite-compliance-check.sh" "$tmp")
+printf '%s' "$out" | python3 -c '
+import json,sys
+x=json.load(sys.stdin)
+assert x["compliant"]==2,x
+assert next(r for r in x["per_change"] if r["commit"]==sys.argv[1])["source"]=="act26-valid.json"
+' "$c1"
+# Uncommitted catalog edits cannot invalidate or authorize historical records.
+printf '\n' >> "$tmp/records/history.tsv"
+out=$(/bin/sh "$root/government/suite-compliance-check.sh" "$tmp")
+printf '%s' "$out" | python3 -c 'import json,sys;assert json.load(sys.stdin)["compliant"]==2'
+# An exact Git copy alone is insufficient evidence of an independent receipt.
+rm "$VICHE_STATE_ROOT/delivery/act26-valid.json"
+out=$(/bin/sh "$root/government/suite-compliance-check.sh" "$tmp")
+printf '%s' "$out" | python3 -c '
+import json,sys
+x=json.load(sys.stdin)
+assert next(r for r in x["per_change"] if r["commit"]==sys.argv[1])["status"]=="unreadable",x
+' "$c1"
 echo 'suite-compliance-act26-record-smoke: passed (valid Act 26 record compliant with source; tree mismatch, late/backdated record, missing required fields, missing pin/commands/basis and wrong parent unreadable; receipt control green)'
     )
     ;;

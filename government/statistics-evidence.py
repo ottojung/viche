@@ -6,6 +6,8 @@ output. Used to freeze source snapshots, detect tampering and record missing
 observations honestly (unavailable is not zero). POSIX-invocable from sh.
 """
 import hashlib
+import importlib.util
+import subprocess
 import json
 import os
 import sys
@@ -132,6 +134,51 @@ def verify(attestation_path, source_dir):
     return 0 if not problems else 1
 
 
+
+def verify_archived(town, attestation_rel, packet_rel):
+    """Verify an old immutable preflight packet, never authorize live work."""
+    spec = importlib.util.spec_from_file_location(
+        "viche_history", Path(__file__).resolve().with_name("history.py"))
+    history = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(history)
+    problems = []
+    count = 0
+    try:
+        att = json.loads(history.read_record(town, attestation_rel))
+        packet = history.archived_packet(town, packet_rel)
+        manifest_raw = packet.pop("MANIFEST.sha256")
+        declared = {}
+        for line in manifest_raw.decode("utf-8").splitlines():
+            digest, name = line.split("  ", 1)
+            if name in declared or name not in packet:
+                raise ValueError("duplicate or unknown manifest source")
+            declared[name] = digest
+        sources = att["sources"]
+        if not isinstance(sources, list) or not sources:
+            raise ValueError("no pinned sources")
+        count = len(sources)
+        seen = set()
+        for entry in sources:
+            name = entry["snapshot"]
+            if name in seen or name not in packet:
+                problems.append("duplicate or missing source: " + str(name))
+                continue
+            seen.add(name)
+            data = packet[name]
+            digest = hashlib.sha256(data).hexdigest()
+            if digest != entry.get("sha256") or len(data) != entry.get("size_bytes"):
+                problems.append("hash/size mismatch: " + name)
+            if declared.get(name) != digest:
+                problems.append("manifest mismatch: " + name)
+        if seen != set(packet) or seen != set(declared):
+            problems.append("attestation, packet and manifest source sets differ")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        problems.append(str(exc))
+    print(json.dumps({"verified": not problems, "source_count": count,
+                      "historical_only": True, "problems": problems}, sort_keys=True))
+    return 0 if not problems else 1
+
+
 def missingness(attestation_path):
     """Assert the design is present and measurements are not fabricated.
 
@@ -180,6 +227,8 @@ def main(argv):
         return 0
     if cmd == "verify" and len(argv) == 4:
         return verify(argv[2], argv[3])
+    if cmd == "verify-archived" and len(argv) == 5:
+        return verify_archived(Path(argv[2]), argv[3], argv[4])
     if cmd == "missingness" and len(argv) == 3:
         return missingness(argv[2])
     raise SystemExit("evidence: unknown command or argument count")

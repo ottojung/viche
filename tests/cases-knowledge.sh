@@ -4633,17 +4633,19 @@ set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
 repo=$(pwd -P)
 ver=$repo/government/statistics-trial-design-verifier.py
-dict_src=$repo/records/knowledge/first-trial-source-dict-20261122.json
-[ -s "$ver" ] && [ -s "$dict_src" ]
+[ -s "$ver" ]
 
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 town=$d/town
 mkdir -p "$town/government" "$town/records/knowledge"
 python3 - "$repo" "$town" <<'PY'
-import hashlib,json,os,shutil,sys
+import hashlib,importlib.util,json,os,shutil,sys
+from pathlib import Path
 repo,town=sys.argv[1:3]
-d=json.load(open(os.path.join(repo,"records/knowledge/first-trial-source-dict-20261122.json")))
+spec=importlib.util.spec_from_file_location("history",Path(repo)/"government/history.py")
+history=importlib.util.module_from_spec(spec);spec.loader.exec_module(history)
+d=json.loads(history.read_record(repo,"records/knowledge/first-trial-source-dict-20261122.json"))
 # Materialise every pinned code path first (real bytes where they exist).
 for i,(key,entry) in enumerate(sorted(d["code_sources"].items())):
     p=entry["path"]; full=os.path.join(town,p); os.makedirs(os.path.dirname(full),exist_ok=True)
@@ -4665,9 +4667,12 @@ os.makedirs(os.path.join(town,"records/knowledge"),exist_ok=True)
 json.dump(d,open(os.path.join(town,"records/knowledge/first-trial-source-dict-20261122.json"),"w"),sort_keys=True,indent=2)
 for name in ("TRIAL-DESIGN-ACT33-20261122.md","EXEC-ORDER-DRAFT-ACT33-20261122.md",
              "FIRST-TRIAL-NO-GO-LIST-20261122.md"):
-    shutil.copy(os.path.join(repo,"records/knowledge",name),os.path.join(town,"records/knowledge",name))
-shutil.copytree(os.path.join(repo,"records/knowledge/first-trial-baseline-20261122"),
-                os.path.join(town,"records/knowledge/first-trial-baseline-20261122"))
+    (Path(town)/"records/knowledge"/name).write_bytes(history.read_record(repo,"records/knowledge/"+name))
+prefix="records/knowledge/first-trial-baseline-20261122"
+folder=Path(town)/prefix
+folder.mkdir()
+for name,raw in history.archived_packet(repo,prefix).items():
+    (folder/name).write_bytes(raw)
 a={"offices":{name:{"enabled":False} for name in
                 ("statistics","foresight","strategy","spying")}}
 a["offices"]["statistics"]["deterministic_sources"]={
@@ -4758,6 +4763,43 @@ open(p,"w").write(s)
 PY
 expect_deny 'order no longer DRAFT' run verify-draft --boot-id "$boot"
 
+# Historic diagnostic on real committed source bytes, without reconstructing
+# the packet. An old draft cannot authorize work on a currently active host.
+python3 "$repo/government/statistics-evidence.py" verify-archived "$repo" records/knowledge/statistics-trial-preflight-20261120.json records/knowledge/statistics-preflight-20261120-sources | jq -e '.verified and .historical_only and .source_count == 13' >/dev/null
+if python3 "$ver" "$repo" "$dict" verify-draft --historical --boot-id "$boot" > "$d/historical-result"; then
+    echo 'FAIL: old draft accepted against current activated offices' >&2; fail=1
+fi
+jq -e '.decision == "hold" and ([.reasons[] | contains("historical baseline unavailable")] | any | not)' "$d/historical-result" >/dev/null
+# Archive the positive fixture itself (before restoring its intentionally
+# tampered mutable inputs) and verify the original frozen bytes independently.
+python3 - "$town" <<'PYHIST'
+from pathlib import Path
+import subprocess,hashlib,sys
+town=Path(sys.argv[1])
+anchor=subprocess.check_output(["git","-C",str(town),"rev-parse","HEAD"],text=True).strip()
+rows=["path\tcommit\tsha256\tbytes\tcategory\ttitle"]
+prefix=town/"records/knowledge"
+files=list((prefix/"first-trial-baseline-20261122").iterdir())+[prefix/name for name in ("TRIAL-DESIGN-ACT33-20261122.md","EXEC-ORDER-DRAFT-ACT33-20261122.md","FIRST-TRIAL-NO-GO-LIST-20261122.md","first-trial-source-dict-20261122.json")]
+for p in files:
+ rel=str(p.relative_to(town))
+ raw=subprocess.check_output(["git","-C",str(town),"show",anchor+":"+rel])
+ rows.append("\t".join([rel,anchor,hashlib.sha256(raw).hexdigest(),str(len(raw)),"fixture frozen evidence",p.name]))
+ p.unlink()
+(town/"records/history.tsv").write_text("\n".join(rows)+"\n")
+PYHIST
+git -C "$town" add records/history.tsv records/knowledge
+git -C "$town" commit -qm 'archive draft packet in fixture history'
+# Reset mutable activation and budget flags only in the isolated fixture.
+cp "$d/activation.good" "$town/records/knowledge/activation.json"
+python3 - "$town/government/knowledge-budget.conf" <<'PYRESET'
+import json,sys
+p=sys.argv[1];d=json.load(open(p))
+for row in d["offices"].values():row["enabled"]=False
+json.dump(d,open(p,"w"))
+PYRESET
+expect_pass 'historical draft from exact indexed packet' python3 "$ver" "$town" "$dict" verify-draft --historical --boot-id "$boot"
+expect_deny 'historical boot mismatch' python3 "$ver" "$town" "$dict" verify-draft --historical --boot-id other
+expect_deny 'historical mode cannot forgive live code drift' python3 "$ver" "$town" "$dict" verify-landed --historical
 if [ "$fail" -ne 0 ]; then echo 'statistics trial design smoke: FAILED' >&2; exit 1; fi
 echo 'statistics trial design smoke: OK (draft coherent, byte pinning, no-go, no self-verification)'
     )

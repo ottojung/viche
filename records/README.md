@@ -130,3 +130,33 @@ Operational guidance for seat identity, statute drafting, commit identity, appoi
 ## Domain chronicles
 
 The dated records consolidated into `*-CHRONICLE.md`, `FOUNDER-DIRECTIVES.md` and office-level `CHRONICLE.md` retain the substantive text, including open questions, contrary evidence and unfinished obligations. Each section identifies the former path. The exact original files are pinned in `records/history.tsv` and retrievable using `government/history.py show PATH`. Current law, operative mandates, live machine inputs and files explicitly cited by those inputs remain separate. Append new reports to an appropriate existing domain chronicle where practical; do not overwrite earlier sections or infer settlement from their location.
+
+Historical Act 26 prelanding copies are indexed in the exact Git catalog.
+The suite-compliance checker reads the current committed copy or the
+explicitly indexed original bytes at canonical main. The separate original
+state receipt, detached digest, exact candidate/tree and chronology checks
+remain mandatory. A missing independent receipt is still unreadable, not a
+green result. For immutable evidence only, use
+`python3 government/history.py read PATH --ref COMMIT`; current authorization
+and mutable state readers must not silently fall back to historical records.
+
+Current human-readable report collections are the Founder directives,
+Clerk and Judicial chronicles and the knowledge, economy, research,
+executive and investigations chronicles. Each additional section identifies
+its exact original record path. Use `history.py read PATH` for a historical
+citation that names a former standalone record. Files read by executable
+controls, active signed permits, the standing mission mandate and frozen
+source packets were deliberately excluded from this consolidation.
+
+The November 20 legacy Statistics preflight was explicitly `not_ready`;
+its 13 frozen sources and the November 22 draft baseline and design
+are historical diagnostic packets, not current activation evidence.
+Their exact original bytes are indexed in Git, not materialized at boot.
+For historical inspection:
+
+    python3 government/statistics-evidence.py verify-archived . records/knowledge/statistics-trial-preflight-20261120.json records/knowledge/statistics-preflight-20261120-sources
+    python3 government/statistics-trial-design-verifier.py . records/knowledge/first-trial-source-dict-20261122.json verify-draft --historical
+
+The latter still checks live activation, budget and observing boot; it may
+correctly report HOLD. The old live preflight remains fail-closed on absent
+current evidence and does not silently fall back to an archived authorization.

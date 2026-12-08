@@ -17,11 +17,31 @@ SHA1 = re.compile(r"[0-9a-f]{40}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
-def load(root):
-    file = root / CATALOG
-    if not file.is_file() or file.is_symlink():
-        raise ValueError("missing regular historical catalog")
-    lines = file.read_text(encoding="utf-8").splitlines()
+def committed_blob(root, ref, path):
+    """Return exact regular-file bytes from a named commit, never a worktree."""
+    listing = subprocess.check_output(
+        ["git", "-C", str(root), "ls-tree", "-z", ref, "--", path])
+    if not listing:
+        raise FileNotFoundError(path)
+    meta, sep, name = listing.rstrip(b"\0").partition(b"\t")
+    fields = meta.split()
+    if (not sep or name != path.encode("utf-8") or len(fields) != 3
+            or fields[0] not in (b"100644", b"100755") or fields[1] != b"blob"):
+        raise ValueError("not a regular committed record: " + path)
+    return subprocess.check_output(["git", "-C", str(root), "cat-file", "blob",
+                                    fields[2].decode("ascii")])
+
+
+def load(root, ref=None):
+    root = pathlib.Path(root)
+    if ref is None:
+        file = root / CATALOG
+        if not file.is_file() or file.is_symlink():
+            raise ValueError("missing regular historical catalog")
+        raw = file.read_bytes()
+    else:
+        raw = committed_blob(root, ref, CATALOG)
+    lines = raw.decode("utf-8").splitlines()
     if not lines or lines[0] != HEADER:
         raise ValueError("invalid historical catalog header")
     result = {}
@@ -39,11 +59,11 @@ def load(root):
     return result
 
 
-def verify(root, entries, selected=None, visitor=None):
+def verify(root, entries, selected=None, visitor=None, ref="HEAD"):
     paths = list(entries) if selected is None else [selected]
     commits = {entries[p][0] for p in paths}
     for commit in commits:
-        subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"],
+        subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, ref],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # The batch protocol is read-only; explicit commit IDs and normalized
     # paths avoid resolution against a mutable branch or working tree.
@@ -74,15 +94,69 @@ def verify(root, entries, selected=None, visitor=None):
             raise ValueError("historical Git reader failed")
 
 
+
+def read_record(root, path, ref="HEAD"):
+    """Resolve an explicitly indexed immutable record at a committed revision.
+
+    A current regular blob takes precedence. A missing current path may
+    resolve only through the catalog committed at that revision, never
+    through mutable worktree bytes, an arbitrary branch, or a local cache.
+    Callers must use this only for immutable historical evidence, not as a
+    fallback for a current authorization or mutable observation.
+    """
+    root = pathlib.Path(root)
+    pure = pathlib.PurePosixPath(path)
+    if (not path.startswith("records/") or str(pure) != path
+            or ".." in pure.parts or any(c in path for c in ("\x00", "\n", "\r", "\t", "\\"))):
+        raise ValueError("unsafe historical record path")
+    ref = subprocess.check_output(["git", "-C", str(root), "rev-parse",
+                                   "--verify", ref + "^{commit}"], text=True).strip()
+    try:
+        return committed_blob(root, ref, path)
+    except FileNotFoundError:
+        entries = load(root, ref)
+        if path not in entries:
+            raise FileNotFoundError(path)
+        return verify(root, entries, path, ref=ref)
+
+
+
+def archived_packet(root, prefix, ref="HEAD"):
+    """Read a complete explicitly archived flat evidence packet into memory."""
+    root = pathlib.Path(root)
+    path = pathlib.PurePosixPath(prefix)
+    if (not prefix.startswith("records/") or str(path) != prefix
+            or ".." in path.parts or any(c in prefix for c in ("\x00", "\n", "\r", "\t", "\\"))):
+        raise ValueError("unsafe historical packet prefix")
+    ref = subprocess.check_output(["git", "-C", str(root), "rev-parse",
+                                   "--verify", ref + "^{commit}"], text=True).strip()
+    entries = load(root, ref)
+    selected = {p: row for p, row in entries.items() if p.startswith(prefix + "/")}
+    if not selected or any(pathlib.PurePosixPath(p).parent != path for p in selected):
+        raise ValueError("absent or non-flat historical packet")
+    # A partially retained live packet cannot silently shadow the archive.
+    if subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", ref, "--", prefix]):
+        raise ValueError("live and archived packet coexist")
+    result = {}
+    verify(root, selected, visitor=lambda p, raw: result.update({pathlib.PurePosixPath(p).name: raw}), ref=ref)
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("list", "show", "verify", "search"))
+    ap.add_argument("command", choices=("list", "show", "verify", "search", "read"))
     ap.add_argument("query", nargs="?")
+    ap.add_argument("--ref", default="HEAD", help="commit for the read command")
     ap.add_argument("--limit", type=int, default=100, help="maximum matching lines displayed by search")
     ap.add_argument("--category", help="restrict list/search to category substring")
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
     args = ap.parse_args()
     try:
+        if args.command == "read":
+            if not args.query:
+                raise ValueError("read requires an exact historical path")
+            sys.stdout.buffer.write(read_record(args.root, args.query, args.ref))
+            return 0
         entries = load(args.root)
         if args.command == "show":
             if not args.query or args.query not in entries:
