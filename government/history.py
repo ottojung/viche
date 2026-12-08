@@ -65,6 +65,21 @@ def verify(root, entries, selected=None, visitor=None, ref="HEAD"):
     for commit in commits:
         subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, ref],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Check tree modes as well as blob content. A symlink target string
+        # is a Git blob too, but is not a regular historical evidence file.
+        listing = subprocess.check_output(
+            ["git", "-C", str(root), "ls-tree", "-r", "-z", commit, "--", "records"])
+        regular = set()
+        for item in listing.split(b"\0"):
+            if not item:
+                continue
+            meta, sep, name = item.partition(b"\t")
+            mode, kind, oid = meta.split()
+            if sep and mode in (b"100644", b"100755") and kind == b"blob":
+                regular.add(name)
+        for path in paths:
+            if entries[path][0] == commit and path.encode("utf-8") not in regular:
+                raise ValueError("historical source is not a regular file: " + path)
     # The batch protocol is read-only; explicit commit IDs and normalized
     # paths avoid resolution against a mutable branch or working tree.
     proc = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"],

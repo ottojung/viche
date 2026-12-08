@@ -277,3 +277,10 @@ Single substrate (same model); no causal identification; small samples;
 self-fulfilling/self-defeating predictions limited but not eliminated; resolver
 independence is procedural, not substantive; descriptive of past accuracy, not a
 guarantee of future accuracy.
+
+The 2026-11-20 board-fetch manifest is retrievable in its exact original form.
+The December 8 migration note formerly in the live manifest reads:
+
+    oversight-board-error.log.current REMOVED 2026-12-08: exact duplicate of empty blob e69de29b (records/SUMMONED.txt); removed for repository-limits migration, bytes preserved in Git history
+
+This note does not modify the original evidence packet.
