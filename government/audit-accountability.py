@@ -37,12 +37,45 @@ def records_dir():
     return Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche")) / "records" / "oversight" / "corrections"
 
 
+def combined_path():
+    return records_dir() / "ledger.jsonl"
+
+
+def select_case(raw, case_id):
+    # Preserve original physical row bytes, including trailing LF. The Act 27
+    # legacy-marker hashes bind those bytes and their positions within a case.
+    selected = []
+    for number, line in enumerate(raw.splitlines(keepends=True), 1):
+        try:
+            row = json.loads(line)
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"combined correction row {number} malformed") from exc
+        if (not isinstance(row, dict) or
+                not isinstance(row.get("case_id"), str) or
+                not re.fullmatch(r"[0-9a-f]{18}", row["case_id"]) or
+                not line.endswith(b"\n")):
+            raise ValueError(f"combined correction row {number} invalid")
+        if row["case_id"] == case_id:
+            selected.append(line)
+    return b"".join(selected)
+
+
 def correction_trail(case_id):
     path = records_dir() / f"{case_id}.jsonl"
-    if not path.exists():
-        return []
+    ledger = combined_path()
+    if ledger.exists() or ledger.is_symlink():
+        if ledger.is_symlink() or not ledger.is_file():
+            raise ValueError("combined correction trail must be a regular file")
+        # Older writers are not allowed to silently shadow the new ledger.
+        if any(p != ledger for p in records_dir().glob("*.jsonl")):
+            raise ValueError("legacy correction trails coexist with combined ledger")
+        raw = select_case(ledger.read_bytes(), case_id)
+    else:
+        if not path.exists():
+            return []
+        raw = path.read_bytes()
     rows = []
-    for number, line in enumerate(path.read_text().splitlines(), 1):
+    for number, line in enumerate(raw.splitlines(), 1):
         try:
             row = json.loads(line)
         except (ValueError, TypeError) as exc:
@@ -65,10 +98,22 @@ def committed_confirmed_correction(case_id):
     """
     town = os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche")
     rel = f"records/oversight/corrections/{case_id}.jsonl"
-    p = subprocess.run(["git", "-C", town, "show", f"HEAD:{rel}"],
-                       capture_output=True, text=True, timeout=15)
-    if p.returncode:
-        return None
+    combined = "records/oversight/corrections/ledger.jsonl"
+    def show(path):
+        return subprocess.run(["git", "-C", town, "show", f"HEAD:{path}"],
+                              capture_output=True, timeout=15)
+    p = show(combined)
+    if p.returncode == 0:
+        tree = subprocess.check_output(["git", "-C", town, "ls-tree", "-r", "--name-only",
+                                        "HEAD", "--", "records/oversight/corrections/"])
+        if any(name.endswith(b".jsonl") and name != combined.encode() for name in tree.splitlines()):
+            raise ValueError("legacy committed correction trails coexist with combined ledger")
+        raw = select_case(p.stdout, case_id)
+    else:
+        p = show(rel)
+        if p.returncode:
+            return None
+        raw = p.stdout
     pending = {}
     confirmed = set()
     effective = None
@@ -76,13 +121,13 @@ def committed_confirmed_correction(case_id):
     marker_reviewed = False
     rows = []
     decoded = []
-    for idx, raw_line in enumerate(p.stdout.splitlines(keepends=True), 1):
-        line = raw_line.rstrip("\r\n")
+    for idx, raw_line in enumerate(raw.splitlines(keepends=True), 1):
+        line = raw_line.rstrip(b"\r\n")
         try:
             item = json.loads(line)
         except (TypeError, ValueError) as exc:
             raise ValueError(f"committed correction row {idx} malformed") from exc
-        decoded.append((idx, line, raw_line.encode(), item))
+        decoded.append((idx, line, raw_line, item))
     marker_rows = [item for _, _, _, item in decoded
                    if isinstance(item, dict) and item.get("type") == "legacy_no_identity"]
     if len(marker_rows) > 1:
@@ -228,9 +273,26 @@ def append_correction(case_id, record):
     # Append-only: never overwrite or rewrite a committed entry (Act 17 §2.2, §2.7).
     d = records_dir()
     d.mkdir(parents=True, exist_ok=True)
-    with open(d / f"{case_id}.jsonl", "a") as fh:
+    path = combined_path()
+    if path.exists():
+        # Existing per-case lock serializes the decision. A shared ledger
+        # lock also serializes the physical append across different cases.
+        with (base() / "correction-ledger.lock").open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            correction_trail(case_id)
+            if record.get("case_id") != case_id:
+                raise ValueError("correction identity mismatch")
+            with path.open("ab") as fh:
+                fh.write((json.dumps(record, sort_keys=True) + "\n").encode())
+                fh.flush()
+                os.fsync(fh.fileno())
+        return path
+    if path.is_symlink():
+        raise ValueError("invalid combined correction trail")
+    path = d / f"{case_id}.jsonl"
+    with path.open("a") as fh:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
-    return d / f"{case_id}.jsonl"
+    return path
 
 
 def valid_cycle_token(token):
