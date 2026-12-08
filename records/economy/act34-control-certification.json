@@ -1,10 +1,10 @@
 {
   "certification_id": "act34-common-zero-billed-controls-v1",
-  "control_digest": "0c9feb257dd74cd4ff348df3a371900f26788fbee2877e01f510898101ce5891",
+  "control_digest": "ac00b31600c7b99a8d3ffe7fcb8afce58987105fbf6de41ed2d8678a2599ca9c",
   "control_set": "act34-free-dispatch-controls-v1",
   "controls": {
     "bounds_sha256": "12dfcdf5920f762b36d22140187a328dcc12a9daf8836211250c41d56fe8eaa2",
-    "cycle_sha256": "577d1682570a4380a6990800f7964f76715a7627da22366fd8a1830126bd09cd",
+    "cycle_sha256": "889c5f08a2b6d41724f66169b39f834ee0dedadf715b0df0858c4d7cc3d86282",
     "gate_sha256": "487ac9d10112aa4ad28b2e240e0e403c922bf50091b4f1cf1ff9418c02cb68a6",
     "negative_test_sha256": "5cd948c810c0281df4bfc122ea55a1068f77dd7d3fc2ca396c0b4e69dd381a22",
     "provider_snapshot_sha256": "04eef7b2ba59a974da51beadb4e271fbbdafe44f00034d32314526e029d903ae",
