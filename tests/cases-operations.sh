@@ -1142,7 +1142,7 @@ echo 'model-outage-watch smoke: ok'
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post_guard.py
+python3 tests/test_post.py PostGuardTest
     )
     ;;
 
@@ -1199,7 +1199,7 @@ echo 'Post pilot mail visible before enactment; untrusted mail cannot wake model
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py
+python3 tests/test_post.py PostTest
     )
     ;;
 

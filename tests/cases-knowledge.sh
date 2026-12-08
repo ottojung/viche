@@ -2594,7 +2594,7 @@ echo 'whole-host CPU and tokens: active overrun, verified stop, failed-kill hold
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_knowledge_host_cpu.py
+python3 tests/test_knowledge.py CpuUpperBound
     )
     ;;
 
@@ -4811,7 +4811,7 @@ echo 'statistics trial design smoke: OK (draft coherent, byte pinning, no-go, no
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_statistics_trial_meter.py
+python3 tests/test_knowledge.py TestTrialMeter
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;

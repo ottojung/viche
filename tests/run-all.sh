@@ -29,8 +29,8 @@ test "$(cut -f1 government/seats.tsv | sort -u | wc -l)" -eq "$(wc -l < governme
 printf '\nRunning tests/audit-act27-legacy-smoke.py\n'
 python3 tests/audit-act27-legacy-smoke.py
 
-printf '\nRunning tests/test_spying_source_allowlist.py\n'
-python3 tests/test_spying_source_allowlist.py
+printf '\nRunning tests/test_knowledge.py (source scope, budget and phase verifier)\n'
+python3 tests/test_knowledge.py SpySourceTest BudgetTests PhaseVerifierTest
 
 # Preserve the formerly excluded Economy 399k token regression in every
 # exact-candidate suite, not just as a separately run characterization test.
