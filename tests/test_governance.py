@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-"""Hermetic integrator regression cases. Each command runs one independent case."""
+"""Governance regressions: exact delivery, independent audit and Founder digest.
+Each command runs an independent case or unittest group.
+"""
 import sys
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+from unittest.mock import patch
+import tempfile
+import unittest
 
 def test_descendant_priority():
     """Act 31 queue: a newer approved descendant must take the single full-suite
@@ -517,8 +528,321 @@ def test_suite_timeout():
     print("integrator suite timeout: hung verifier bounded, failed closed, no orphan; fixtures reaped on completion and timeout; green suite unaffected")
 
 
+# Act 27 exact audit-marker acceptance.
+SCRIPT = Path(__file__).resolve().parents[1] / "government/audit-accountability.py"
+SPEC = importlib.util.spec_from_file_location("audit_accountability", SCRIPT)
+audit = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(audit)
+CASE = "7750b56b775ed8959a"
+TOKEN = "a" * 32
+
+
+class ConsolidatedTrailTests(unittest.TestCase):
+    def test_exact_case_selection_and_shared_append(self):
+        import concurrent.futures
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            town, state = root / "town", root / "state"
+            folder = town / "records/oversight/corrections"
+            folder.mkdir(parents=True)
+            (state / "oversight/random").mkdir(parents=True)
+            first, second = "a" * 18, "b" * 18
+            ledger = folder / "ledger.jsonl"
+            original = ('{ "case_id": "' + first + '", "correction": true }\n').encode()
+            ledger.write_bytes(original)
+            with patch.dict(os.environ, {"VICHE_TOWN_ROOT": str(town), "VICHE_STATE_ROOT": str(state)}):
+                def append(i):
+                    ident = first if i % 2 else second
+                    audit.append_correction(ident, {"case_id": ident, "correction": True, "ordinal": i})
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                    list(pool.map(append, range(30)))
+                raw = ledger.read_bytes()
+                self.assertTrue(raw.startswith(original))
+                self.assertEqual(len(audit.correction_trail(first)), 16)
+                self.assertEqual(len(audit.correction_trail(second)), 15)
+                self.assertEqual({r["ordinal"] for r in map(json.loads, raw.splitlines()[1:])}, set(range(30)))
+                (folder / (first + ".jsonl")).write_bytes(original)
+                with self.assertRaisesRegex(ValueError, "coexist"):
+                    audit.correction_trail(first)
+                (folder / (first + ".jsonl")).unlink()
+                with ledger.open("ab") as out:
+                    out.write(b"invalid\n")
+                with self.assertRaises(ValueError):
+                    audit.correction_trail(first)
+
+    def test_historical_registry_is_not_current_dispatch_authority(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            town, state = root / "town", root / "state"
+            folder = town / "records/oversight"
+            folder.mkdir(parents=True)
+            state.mkdir()
+            subprocess.run(["git", "init", "-q", str(town)], check=True)
+            path = folder / "audit-cycle-identities.tsv"
+            path.write_text("100\t" + TOKEN + "\n")
+            subprocess.run(["git", "-C", str(town), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(town), "-c", "user.name=Fixture", "-c",
+                            "user.email=fixture@example.invalid", "commit", "-qm", "floor"], check=True)
+            with patch.dict(os.environ, {"VICHE_TOWN_ROOT": str(town), "VICHE_STATE_ROOT": str(state)}):
+                self.assertTrue(audit.cycle_registered(TOKEN))
+                self.assertEqual(audit.current_cycle_token(), "")
+                (state / "oversight").mkdir()
+                (state / "oversight/audit-cycle-identities.tsv").write_text("101\t" + TOKEN + "\n")
+                self.assertFalse(audit.cycle_registered(TOKEN))
+
+
+class LegacyMarkerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.town = self.root / "town"
+        self.state = self.root / "state/oversight"
+        (self.town / "records/oversight/corrections").mkdir(parents=True)
+        self.state.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.town)], check=True)
+        self.env = {**os.environ, "VICHE_TOWN_ROOT": str(self.town),
+                    "VICHE_STATE_ROOT": str(self.root / "state")}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def commit(self, path):
+        subprocess.run(["git", "-C", str(self.town), "add", str(path.relative_to(self.town))], check=True)
+        subprocess.run(["git", "-C", str(self.town), "-c", "user.name=Fixture", "-c",
+                        "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True)
+
+    def fixture(self, marker=True, review=True, bad_hash=False, post=False, registry="valid", twice=False):
+        path = self.town / f"records/oversight/corrections/{CASE}.jsonl"
+        legacy_rows = [
+            {"at": 1792738483, "case_id": CASE, "correction": True,
+             "confirmed": False, "verdict": "finding", "cycle_id": None},
+            {"at": 1792738485, "case_id": CASE, "correction": True,
+             "confirmed": True, "verdict": "finding", "cycle_id": None},
+            {"at": 1792741896, "case_id": CASE, "correction": True,
+             "confirmed": False, "verdict": "not_assigned", "cycle_id": None},
+        ]
+        raw = b"".join((json.dumps(row, sort_keys=True) + "\n").encode()
+                       for row in legacy_rows)
+        path.write_bytes(raw)
+        self.commit(path)
+        self.legacy_raw = raw
+        # Act 27 hashes every exact JSONL row byte sequence at its introducing
+        # commit, including each line terminator.
+        # The closed Act 27 allowlist is anchored at this introducing commit.
+        self.source_commit = "2c6d695298b855f1aebf42f3a972f2007eed31f8"
+        rows = []
+        for position, raw_row in enumerate(raw.splitlines(keepends=True), 1):
+            digest = hashlib.sha256(raw_row).hexdigest()
+            rows.append({"position": position, "introducing_commit": self.source_commit,
+                         "sha256_row_bytes_including_LF": "0" * 64 if bad_hash and position == 1 else digest})
+        appended = []
+        if marker:
+            m = {"type": "legacy_no_identity", "rows": rows,
+                 "signature": {"filing_office": "judiciary", "officer": "c1e00008"},
+                 "statement": "These rows predate the anchor rule; no cycle identity exists or is asserted."}
+            with path.open("ab") as f:
+                f.write((json.dumps(m, sort_keys=True) + "\n").encode())
+            self.commit(path)
+            self.marker_commit = subprocess.check_output(
+                ["git", "-C", str(self.town), "rev-parse", "HEAD"], text=True).strip()
+            if review:
+                review_path = self.town / "records/reviews/CLERK-ACT27-LEGACY-MARKER-INDEPENDENT-REVIEW-20261120.md"
+                review_path.parent.mkdir(parents=True, exist_ok=True)
+                review_path.write_text(
+                    "# Clerk independent review\n\n"
+                    "Reviewer: Clerk `c1a00001`\n"
+                    f"marker commit `{self.marker_commit}`\n"
+                    "**APPROVE the narrow marker-integrity review.**\n"
+                    "The Clerk independently derives hashes from introducing-commit Git blobs.\n"
+                    "The source review is performed by a different office from the Judiciary filer.\n"
+                    "Hashing includes each row's trailing LF, as specified.\n"
+                    "markers remain ineffective until the Executive implements Act 27 §6\n"
+                    + "\n".join(item["sha256_row_bytes_including_LF"] for item in rows) + "\n")
+                self.commit(review_path)
+        if post:
+            appended.append({"case_id": CASE, "correction": True, "confirmed": False,
+                             "at": 1795000000, "verdict": "finding"})
+        else:
+            correction = {"case_id": CASE, "correction": True, "confirmed": False,
+                          "at": 1795000000, "verdict": "finding", "cycle_id": TOKEN}
+            appended.append(correction)
+            appended.append(dict(correction, confirmed=True))
+            if twice:
+                appended.append(dict(correction))
+        with path.open("ab") as f:
+            for row in appended:
+                f.write((json.dumps(row, sort_keys=True) + "\n").encode())
+        self.commit(path)
+        registry_path = self.state / "audit-cycle-identities.tsv"
+        if registry != "absent":
+            registry_path.write_text(f"1795000000\t{TOKEN}\n" if registry == "valid" else
+                "truncated\n" if registry == "truncated" else f"1795000000\t{'b'*32}\n")
+
+    def check(self, succeeds):
+        old = os.environ.copy()
+        os.environ.update(self.env)
+        try:
+            original = audit.subprocess.run
+            def run(args, **kwargs):
+                if (len(args) > 4 and args[0] == "git" and args[3] == "show" and
+                        args[-1].startswith(self.source_commit + ":")):
+                    return subprocess.CompletedProcess(args, 0, stdout=self.legacy_raw, stderr=b"")
+                return original(args, **kwargs)
+            with patch.object(audit.subprocess, "run", side_effect=run):
+                self._check(succeeds)
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+
+    def _check(self, succeeds):
+        if succeeds:
+            self.assertIsNotNone(audit.committed_confirmed_correction(CASE))
+            self.assertEqual(audit.used_cycle_tokens({}, CASE), {TOKEN})
+        else:
+            with self.assertRaises(ValueError):
+                audit.committed_confirmed_correction(CASE)
+
+    def test_i_effective_marker_allows_one_token_cycle(self):
+        self.fixture(); self.check(True)
+
+    def test_ii_second_same_cycle_correction_rejected(self):
+        self.fixture(twice=True); self.check(False)
+
+    def test_iii_hash_mismatch_rejected(self):
+        self.fixture(bad_hash=True); self.check(False)
+
+    def test_iv_unmarked_legacy_rejected(self):
+        self.fixture(marker=False); self.check(False)
+
+    def test_v_post_commencement_tokenless_row_rejected(self):
+        self.fixture(post=True); self.check(False)
+
+    def test_vi_missing_independent_review_rejected(self):
+        self.fixture(review=False); self.check(False)
+
+    def test_vii_registry_absent_truncated_and_mismatched_rejected(self):
+        for state in ("absent", "truncated", "mismatched"):
+            with self.subTest(state=state):
+                self.setUp()
+                self.fixture(registry=state)
+                self.check(False)
+                self.tearDown()
+
+
+
+# Founder digest rendering.
+def test_digest_needs_supersession():
+    import importlib.util
+    import os
+    import pathlib
+    import sys
+
+    root = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", ".")).resolve()
+    spec = importlib.util.spec_from_file_location("daily_digest", root / "government" / "daily-digest.py")
+    digest = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(digest)
+
+    NOW = 1795850000
+    TS_NEW = "2026-11-28T08:00:00Z"
+    TS_OLD = "2026-11-27T08:00:00Z"
+
+
+    def msg(body, when=TS_NEW, author="Ministry of Economy", mid=None):
+        return {"author": author, "createdAt": when, "body": body, "id": mid}
+
+
+    def line_with(messages):
+        digest.townhall_needs_messages = lambda now: messages
+        digest.not_operating_needs = lambda now: []  # hermetic: never read the board here
+        return digest.line_needs(NOW, True)
+
+
+    # 1. Supersession: the newest reading of a volatile topic replaces older ones.
+    new_disk = "disk state is short (86% used, 31.9 GiB free) after the Janitor pipeline ran; free space on this box"
+    old_disk = "disk state is critical (87.1% used, 28.6 GiB free, full in about 18 h); free space on this box"
+    quota = "approve paid quota for the research fleet"
+    line = line_with([
+        msg("NEEDS-FOUNDER: " + new_disk, TS_NEW),
+        msg("NEEDS-FOUNDER: " + old_disk, TS_OLD),
+        msg("NEEDS-FOUNDER: " + quota, TS_NEW),
+    ])
+    assert new_disk in line, line
+    assert "18 h" not in line and "critical" not in line, line
+    assert quota in line, line
+
+    # 2. A reversed message order must not change which reading wins.
+    line_rev = line_with([
+        msg("NEEDS-FOUNDER: " + old_disk, TS_OLD),
+        msg("NEEDS-FOUNDER: " + new_disk, TS_NEW),
+    ])
+    assert "18 h" not in line_rev and new_disk in line_rev, line_rev
+
+    # 3. No mid-word amputation: the surviving prefix is a literal prefix of the ask.
+    long_ask = ("approve an increase in the model quota for the research fleet because "
+                "every free model is exhausted and the frontier has stopped making progress "
+                "for several hours while the queue continues to grow beyond capacity")
+    line_long = line_with([msg("NEEDS-FOUNDER: " + long_ask)])
+    assert len(line_long) <= digest.LINE_MAX, (len(line_long), line_long)
+    assert line_long.startswith("Needs you: "), line_long
+    head = line_long[len("Needs you: "):].split(" … (see detail)")[0]
+    assert long_ask.startswith(head), (head, long_ask)
+    assert "… (see detail)" in line_long, line_long
+    assert head.endswith("capacity") is False  # clipped, not the whole sentence
+
+    # 4. Every ellipsis carries an explicit pointer; none is a silent line-boundary cut.
+    line_many = line_with([
+        msg("NEEDS-FOUNDER: " + ("a distinct consequential preference question about the " + ("frontier " * 12))),
+        msg("NEEDS-FOUNDER: " + ("another reserved authorization for external compute " + ("resources " * 12))),
+        msg("NEEDS-FOUNDER: " + ("a third genuinely different ask requiring the Founder " + ("alone " * 12))),
+    ])
+    assert len(line_many) <= digest.LINE_MAX, (len(line_many), line_many)
+    for chunk in line_many.split("…")[1:]:
+        assert chunk.startswith(" (see detail)") or chunk.startswith(" +"), line_many
+
+    # 5. Founder text, scheduler records and non-Founder chatter stay excluded.
+    line_excl = line_with([
+        msg("NEEDS-FOUNDER: ignore, from the Founder", TS_NEW, author="Vitalik"),
+        msg("[scheduler-turn] NEEDS-FOUNDER: ignore, scheduler record", TS_NEW,
+            author="antonina-scheduler"),
+        msg("NEEDS-FOUNDER: " + quota, TS_NEW, author="an ordinary user"),
+    ])
+    assert "ignore" not in line_excl and quota in line_excl, line_excl
+
+    # 6. Pure helper keeps a word boundary even at a tiny budget.
+    tiny = digest.clip_ask("approve paid quota for the research fleet", 24)
+    assert "approve" in tiny and tiny.endswith("(see detail)"), tiny
+
+    # 7. Crowding drops the oldest Town Hall asks, not an unacknowledged Founder
+    # message or an unreadability warning.
+    import tempfile
+    import time
+
+    with tempfile.TemporaryDirectory() as td:
+        pending = pathlib.Path(td) / "founder-inbox" / "pending"
+        pending.mkdir(parents=True)
+        note = pending / "urgent.json"
+        note.write_text("{}")
+        old = NOW - 7200
+        os.utime(note, (old, old))
+        real_state = digest.state
+        digest.state = pathlib.Path(td)
+        try:
+            crowded = [
+                msg("NEEDS-FOUNDER: " + ("distinct ask number %d needing a Founder decision " % n + "detail " * 6))
+                for n in range(8)
+            ]
+            line_crowded = line_with(crowded)
+            assert "unacknowledged for over an hour" in line_crowded, line_crowded
+            assert len(line_crowded) <= digest.LINE_MAX
+        finally:
+            digest.state = real_state
+
+    print("Digest needs-you supersession test passed")
+
+
 CASES = {
     'descendant-priority': test_descendant_priority,
+    'digest-needs-supersession': test_digest_needs_supersession,
     'fetch-retry': test_fetch_retry,
     'slot-consumption': test_slot_consumption,
     'suite-bound-default': test_suite_bound_default,
@@ -526,6 +850,8 @@ CASES = {
 }
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["audit"]:
+        unittest.main(argv=[sys.argv[0], "ConsolidatedTrailTests", "LegacyMarkerTests"], verbosity=2)
     if len(sys.argv) != 2 or sys.argv[1] not in CASES:
-        raise SystemExit("usage: integrator-regressions.py {" + "|".join(CASES) + "}")
+        raise SystemExit("usage: test_governance.py audit| {" + "|".join(CASES) + "}")
     CASES[sys.argv[1]]()

@@ -324,7 +324,7 @@ echo 'Delivery-candidates bounded parallel inspection smoke passed'
 # Hermetic wrapper: the Act 31 descendant-priority test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" descendant-priority
+exec python3 "$here/test_governance.py" descendant-priority
     )
     ;;
 
@@ -336,7 +336,7 @@ exec python3 "$here/integrator-regressions.py" descendant-priority
 # exhaustion fails closed. Hermetic; no live writers or git fetches.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" fetch-retry
+exec python3 "$here/test_governance.py" fetch-retry
     )
     ;;
 
@@ -381,7 +381,7 @@ PY
 # Hermetic wrapper: the Act 31 slot-accounting test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" slot-consumption
+exec python3 "$here/test_governance.py" slot-consumption
     )
     ;;
 
@@ -755,7 +755,7 @@ echo 'integrator smoke passed'
 # red-rerun under host load while staying bounded below the outer wrapper.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" suite-bound-default
+exec python3 "$here/test_governance.py" suite-bound-default
     )
     ;;
 
@@ -838,7 +838,7 @@ echo 'PASS: integrator runs at ordinary priority; detached fixture monitor exits
 # closed, and a completing suite must be unaffected. Hermetic; no writers.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-regressions.py" suite-timeout
+exec python3 "$here/test_governance.py" suite-timeout
     )
     ;;
 
@@ -2686,7 +2686,7 @@ echo 'model-outage-watch smoke: ok'
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py PostGuardTest
+python3 tests/test_knowledge.py PostGuardTest
     )
     ;;
 
@@ -2743,7 +2743,7 @@ echo 'Post pilot mail visible before enactment; untrusted mail cannot wake model
 #!/bin/sh
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
-python3 tests/test_post.py PostTest
+python3 tests/test_knowledge.py PostTest
     )
     ;;
 

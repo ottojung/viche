@@ -26,8 +26,8 @@ test -s government/seats.tsv
 awk -F '\t' 'NF != 3 || $1 !~ /^[0-9a-f]+$/ { exit 1 }' government/seats.tsv
 test "$(cut -f1 government/seats.tsv | sort -u | wc -l)" -eq "$(wc -l < government/seats.tsv)"
 
-printf '\nRunning tests/audit-act27-legacy-smoke.py\n'
-python3 tests/audit-act27-legacy-smoke.py
+printf '\nRunning tests/test_governance.py audit\n'
+python3 tests/test_governance.py audit
 
 printf '\nRunning tests/test_knowledge.py (source scope, budget and phase verifier)\n'
 python3 tests/test_knowledge.py SpySourceTest BudgetTests PhaseVerifierTest
