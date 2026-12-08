@@ -44,6 +44,7 @@ else:
 print(json.dumps({"messages": out}))
 PY
     ;;
+  'board list') printf '[]\n' ;;
   *) echo "unexpected: $*" >&2; exit 9 ;;
 esac
 MOCK

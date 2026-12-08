@@ -560,6 +560,38 @@ def registry_needs(now):
         return ["institution registry reconciliation unavailable"]
 
 
+def not_operating_needs(now):
+    """Founder self-repair directive (2026-12-03): an institution that has produced
+    no output in its interval is reported as "Not operating: NAME" on the board.
+    A Founder-facing attention line must show one that has stayed open for over a
+    day, otherwise a persistent failure repeats identically and is never seen.
+    The board is read here; an unreadable board is reported, never treated as zero.
+    """
+    found = []
+    try:
+        for page in range(1, 11):
+            issues = antonina_json("board", "list", "--state", "open", "--page", str(page))
+            if not isinstance(issues, list):
+                raise Unavailable("board list shape")
+            for issue in issues:
+                title = issue.get("title") or ""
+                if not title.lower().startswith("not operating:"):
+                    continue
+                when = iso_epoch(issue.get("createdAt") or issue.get("updatedAt")
+                                 or issue.get("lastActivityAt"))
+                if when is None:
+                    continue
+                if now - when >= 86400:
+                    name = title.split(":", 1)[1].strip() or title
+                    found.append("Not operating %s: %s (#%s)" % (
+                        age(now - when), name[:60], issue.get("number", "?")))
+            if len(issues) == 0:
+                break
+    except Unavailable:
+        return ["board unreadable, so Not operating issues may be missing"]
+    return found
+
+
 def line_needs(now, scan_ok):
     needs = []
     try:
@@ -583,6 +615,7 @@ def line_needs(now, scan_ok):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     needs.extend(registry_needs(now))
+    needs.extend(not_operating_needs(now))
     # Machine-derived needs go first: if the bounded line has to drop items,
     # it drops the oldest Town Hall asks, never an unacknowledged Founder
     # message or an unreadability warning.

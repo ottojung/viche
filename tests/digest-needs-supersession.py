@@ -25,6 +25,7 @@ def msg(body, when=TS_NEW, author="Ministry of Economy", mid=None):
 
 def line_with(messages):
     digest.townhall_needs_messages = lambda now: messages
+    digest.not_operating_needs = lambda now: []  # hermetic: never read the board here
     return digest.line_needs(NOW, True)
 
 

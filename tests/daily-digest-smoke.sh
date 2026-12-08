@@ -23,6 +23,7 @@ printf '{"auto_closed":[{"id":"innovation_stale:5","closed_at":%s}]}\n' "$now" >
 printf '{"models":[{"model":"p/luna","comment":""},{"model":"p/beam","comment":""}]}\n' > "$d/xdg-config/antonina/config.json"
 printf '{"model":"p/luna","reason":"rate_limited","until":%s}\n' "$((now + 7200))" > "$d/xdg-state/antonina/model-cooldowns/p@luna.json"
 ms=$((now * 1000 - 1000))
+old_iso=$(date -u -d "@$((now - 2 * 86400))" +%FT%TZ)
 printf '{"title":"Viche: Clerk","cwd":"/v"}\n' > "$d/xdg-state/antonina/agents/a1/meta.json"
 printf '{"type":"step_finish","timestamp":%s,"sessionID":"ses_a","part":{"tokens":{"input":300,"output":0,"cache":{"read":0}}}}\n{"type":"error","timestamp":%s,"sessionID":"ses_a","error":{"type":"provider.rate-limit"}}\n' "$ms" "$ms" > "$d/xdg-state/antonina/agents/a1/output.log"
 printf '{"title":"SoringP1 frontier: x","cwd":"/s"}\n' > "$d/xdg-state/antonina/agents/s1/meta.json"
@@ -31,7 +32,9 @@ cat > "$d/bin/antonina" <<MOCK
 #!/bin/sh
 case "\$1 \$2" in
   'board list') if [ "\${BOARD_DOWN:-}" = yes ]; then exit 4; fi
-    if [ "\$6" = 1 ]; then printf '[{"number":"9","title":"Done thing","updatedAt":"%s"}]\n' "\$(date -u +%FT%TZ)"; else printf '[]\n'; fi ;;
+    if [ "\$6" != 1 ]; then printf '[]\n'
+    elif [ "\$4" = open ]; then printf '[{"number":"77","title":"Not operating: Example office","createdAt":"%s","updatedAt":"%s"}]\n' "$old_iso" "$old_iso"
+    else printf '[{"number":"9","title":"Done thing","updatedAt":"%s"}]\n' "\$(date -u +%FT%TZ)"; fi ;;
   'board show') printf '{"messages":[{"author":"Viche Clerk","createdAt":"%s","body":"Agenda\\\\nNEEDS-FOUNDER: approve paid quota for the research fleet"},{"author":"Vitalik","createdAt":"%s","body":"NEEDS-FOUNDER: ignored, from the Founder"}]}\n' "\$(date -u +%FT%TZ)" "\$(date -u +%FT%TZ)" ;;
   'board comment') printf '%s\n' "\$*" >> "$d/comments" ;;
   'agent list') printf '{"agents":[{"id":"a1","state":"running","finished_at":null},{"id":"s1","state":"failed","finished_at":%s}],"unreadable":[]}\n' "$now" ;;
@@ -56,7 +59,7 @@ grep -Fq 'Founder-found: 1 open [found-1], 30d +1/-0' "$d/out"
 grep -Fq 'Quota split (context+output tokens): town 75%, SoringP1 25%' "$d/out"
 grep -Fq 'Models: 1/2 usable now — luna rate limited for' "$d/out"
 grep -Fq '0 quota, 1 rate' "$d/out"
-grep -Fq 'Needs you: approve paid quota for the research fleet' "$d/out"
+grep -Fq 'Needs you: Not operating 2d: Example office (#77); approve paid quota for the research fleet' "$d/out"
 if grep -Fq 'ignored, from the Founder' "$d/out"; then echo 'Founder text must not be echoed as a request' >&2; exit 1; fi
 # An unreadable source is named as unavailable, never shown as zero.
 BOARD_DOWN=yes python3 "$d/town/government/daily-digest.py" > "$d/out2"
