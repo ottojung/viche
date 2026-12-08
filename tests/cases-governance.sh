@@ -4623,7 +4623,7 @@ assert {r["id"] for r in report["open_cases"]}=={r["id"] for r in rows if r["sta
 assert report["unresolved_without_closure_evidence_count"]==sum(case_module.closure_unsubstantiated(r) for r in rows)
 audit=load("audit-accountability")
 ledger=repo/"records/oversight/corrections/ledger.jsonl"
-ids={json.loads(l)["case_id"] for l in ledger.read_text().splitlines() if l}
+ids={r["case_id"] for r in map(json.loads,ledger.read_text().splitlines()) if r.get("type")!="cycle_registry_checkpoint"}
 confirmed=sum(audit.committed_confirmed_correction(case_id) is not None for case_id in sorted(ids))
 assert confirmed>0
 assert not audit.current_cycle_token()

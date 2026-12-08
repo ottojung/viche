@@ -289,7 +289,7 @@ through the separate originating board issue.
 
 #### Historical recovery floor
 
-The committed `records/oversight/audit-cycle-identities.tsv` preserves
+The committed cycle_registry_checkpoint row in `records/oversight/corrections/ledger.jsonl` preserves
 known historical registrations from a validated local ledger capture.
 Committed correction verification accepts an exact historical registration
 from this floor when local state is lost. Duplicate or contradictory
