@@ -11,9 +11,15 @@ else
 fi
 
 echo 'Checking shell syntax and constitutional roster'
-for script in constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run deploy/s6/viche-intake/run; do
+for script in constitution/*.sh government/*.sh tests/*.sh deploy/*.sh sentinel/*.sh; do
     /bin/sh -n "$script"
     dash -n "$script"
+done
+for service in viche viche-intake viche-recovery viche-sentinel; do
+    template=$(sh deploy/install-sentinel.sh --template "$service")
+    [ -n "$template" ] || exit 1
+    printf '%s\n' "$template" | dash -n
+    printf '%s\n' "$template" | /bin/sh -n
 done
 ! grep -Fiq 'sole permitted AI model' constitution/CONSTITUTION.md
 # The founder removed Viche's model pin. Guard against accidental reintroduction
@@ -67,5 +73,5 @@ while IFS="$tab" read -r name script arg; do
     fi
 done < "$manifest_dir/sorted"
 printf '\nRunning tests/ballot-integrity.sh\n'
-dash tests/ballot-integrity.sh
+dash tests/cases-governance.sh ballot-integrity.sh
 echo 'All Viche tests passed'

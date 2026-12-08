@@ -45,15 +45,38 @@ def combined_path():
     return records_dir() / "ledger.jsonl"
 
 
+def cycle_checkpoint(raw):
+    """A historical identity floor, never a live dispatched cycle."""
+    checkpoint = None
+    for line in raw.splitlines(keepends=True):
+        row = json.loads(line)
+        if isinstance(row, dict) and row.get("type") == "cycle_registry_checkpoint":
+            if (checkpoint is not None or set(row) != {"type", "entries"}
+                    or not isinstance(row["entries"], list) or not line.endswith(b"\n")):
+                raise ValueError("invalid historical cycle registry checkpoint")
+            entries = {}
+            for pair in row["entries"]:
+                if (not isinstance(pair, list) or len(pair) != 2
+                        or not isinstance(pair[0], str) or not pair[0].isdigit()
+                        or not valid_cycle_token(pair[1]) or pair[1] in entries):
+                    raise ValueError("invalid historical cycle identity")
+                entries[pair[1]] = pair[0]
+            checkpoint = entries
+    return checkpoint
+
+
 def select_case(raw, case_id):
     # Preserve original physical row bytes, including trailing LF. The Act 27
     # legacy-marker hashes bind those bytes and their positions within a case.
+    cycle_checkpoint(raw)
     selected = []
     for number, line in enumerate(raw.splitlines(keepends=True), 1):
         try:
             row = json.loads(line)
         except (ValueError, TypeError) as exc:
             raise ValueError(f"combined correction row {number} malformed") from exc
+        if isinstance(row, dict) and row.get("type") == "cycle_registry_checkpoint":
+            continue
         if (not isinstance(row, dict) or
                 not isinstance(row.get("case_id"), str) or
                 not re.fullmatch(r"[0-9a-f]{18}", row["case_id"]) or
@@ -335,11 +358,20 @@ def cycle_registered(token):
         # checkpoint is supported in old checkouts and isolated fixtures.
         result = subprocess.run(["git", "-C", str(town), "show", "HEAD:" + rel],
                                 capture_output=True, timeout=15)
-        if result.returncode != 0:
-            if (town / rel).exists():
+        combined = "records/oversight/corrections/ledger.jsonl"
+        combined_result = subprocess.run(["git", "-C", str(town), "show", "HEAD:" + combined],
+                                         capture_output=True, timeout=15)
+        checkpoint = cycle_checkpoint(combined_result.stdout) if combined_result.returncode == 0 else None
+        if checkpoint is not None:
+            if result.returncode == 0 or (town / rel).exists() or (town / rel).is_symlink():
+                raise ValueError("mixed historical cycle registry formats")
+            frozen = checkpoint
+        elif result.returncode != 0:
+            if (town / rel).exists() or (town / rel).is_symlink():
                 return False
             return token in current
-        frozen = read_cycle_registry(result.stdout)
+        else:
+            frozen = read_cycle_registry(result.stdout)
         if any(t in current and current[t] != at for t, at in frozen.items()):
             return False
         return token in current or token in frozen
