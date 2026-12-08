@@ -4528,7 +4528,7 @@ build_case() {
 
 run_watch() {
     rm -rf "$scratch/state/oversight"
-    /bin/sh "$repo/government/oversight-watch.sh" >/dev/null 2>&1
+    /bin/sh "$repo/government/board-trail.sh" watch >/dev/null 2>&1
 }
 
 DAY=86400

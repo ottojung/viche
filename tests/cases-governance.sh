@@ -400,7 +400,7 @@ with tempfile.TemporaryDirectory() as td:
         "#!/bin/sh\n"
         "if [ \"$1\" != liveness ] || [ \"$2\" = legislature ]; then exit 0; fi\n"
         "sleep 8\nexit 7\n")
-    (government/"oversight-watch.sh").write_text("#!/bin/sh\nsleep 8\nexit 9\n")
+    (government/"board-trail.sh").write_text("#!/bin/sh\nsleep 8\nexit 9\n")
     # Both budget and activation/dispatch can hang; none may delay the
     # constitutional seat dispatcher or another office.
     (government/"knowledge-budget.sh").write_text("#!/bin/sh\nsleep 8\nexit 7\n")
@@ -4148,7 +4148,7 @@ export VICHE_OVERSIGHT_REPO VICHE_OVERSIGHT_ISSUE_PATTERN VICHE_OVERSIGHT_NOW MO
 VICHE_AUDIT_SELECTION=0
 VICHE_AUDIT_CHECKS=0
 export AUDIT_STATE MODEL VARIANT DISPATCHES NOTICES VICHE_TOWNHALL_ID VICHE_AUDIT_SELECTION VICHE_AUDIT_CHECKS
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 incident=$scratch/state/oversight/incident.json
 jq -e '.first_seen == 20000 and (.signals | index("executive_failed")) and .open_assigned_issues_first_page == 1' "$incident" >/dev/null
 /bin/sh "$repo/government/audit-cycle.sh"
@@ -4158,14 +4158,14 @@ jq -e '.first_seen == 20000 and (.signals | index("executive_failed")) and .open
 
 VICHE_OVERSIGHT_NOW=28001
 export VICHE_OVERSIGHT_NOW
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 jq -e '.parliamentary_response_overdue == true and .parliamentary_hearing_recorded == false and .first_seen == 20000' "$incident" >/dev/null
 [ "$(wc -l < "$NOTICES")" -eq 1 ]
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 [ "$(wc -l < "$NOTICES")" -eq 1 ]
 
 printf '%s\n' '{"incident_id":20000,"evidence_ref":"https://example.com/hearing"}' > "$scratch/state/oversight/hearings/20000.json"
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 jq -e '.parliamentary_response_overdue == false and .parliamentary_hearing_recorded == true' "$incident" >/dev/null
 printf '%s\n' c1a00008 > "$scratch/town/records/SUMMONED.txt"
 /bin/sh "$repo/government/audit-cycle.sh"
@@ -4180,7 +4180,7 @@ MODEL=test-provider/example
 EXEC_STATE=idle
 MOCK_BOARD='[]'
 export MODEL EXEC_STATE MOCK_BOARD
-/bin/sh "$repo/government/oversight-watch.sh"
+/bin/sh "$repo/government/board-trail.sh" watch
 [ ! -e "$incident" ]
 [ -s "$scratch/state/oversight/history.jsonl" ]
 echo 'Independent oversight smoke checks passed'

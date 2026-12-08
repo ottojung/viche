@@ -222,8 +222,8 @@ fi
 
 # Deterministic oversight continues even when every AI session is unavailable.
 # Failure of telemetry/auditing must not prevent unrelated reconciliation.
-if [ -f "$town/government/oversight-watch.sh" ]; then
-    nonblocking_office oversight 180 /bin/sh "$town/government/oversight-watch.sh"
+if [ -f "$town/government/board-trail.sh" ]; then
+    nonblocking_office oversight 180 /bin/sh "$town/government/board-trail.sh" watch
 fi
 # Founder 2026-12-03: tell the Founder when no model works at all. It needs no
 # model, only reads Antonina logs, and never stops or starts anything.
