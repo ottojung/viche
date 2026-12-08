@@ -4690,6 +4690,30 @@ if b list >/dev/null 2>&1; then echo 'shadowed draft accepted' >&2; exit 1; fi
 # The same exact draft can be promoted in a normal reviewed change.
 rm "$t/records/bills/drafts.jsonl"
 test "$(state idea)" = draft
+# The combined format uses the same exact validation rules.
+python3 - "$t" <<'PYTYPED'
+import pathlib,json,hashlib,sys
+root=pathlib.Path(sys.argv[1])/"records/bills"
+p=root/"idea.md"
+raw=p.read_bytes()
+row={"kind":"draft","record":{"id":"idea","text":raw.decode(),"sha256":hashlib.sha256(raw).hexdigest()}}
+(root/"ledger.jsonl").write_text(json.dumps(row)+"\n")
+p.unlink()
+PYTYPED
+test "$(state idea)" = draft
+test "$(b evidence-link idea)" = 'records/bills/ledger.jsonl#idea'
+touch "$t/records/bills/drafts.jsonl"
+if b list >/dev/null 2>&1; then echo 'mixed legislative formats accepted' >&2; exit 1; fi
+rm "$t/records/bills/drafts.jsonl"
+cp "$t/records/bills/ledger.jsonl" "$d/typed.jsonl"
+cat "$d/typed.jsonl" >> "$t/records/bills/ledger.jsonl"
+if b list >/dev/null 2>&1; then echo 'duplicate legislative identity accepted' >&2; exit 1; fi
+cp "$d/typed.jsonl" "$t/records/bills/ledger.jsonl"
+b read-text idea > "$d/idea-typed.md"
+cmp "$d/idea.md" "$d/idea-typed.md"
+rm "$t/records/bills/ledger.jsonl"
+cp "$d/idea-typed.md" "$t/records/bills/idea.md"
+test "$(state idea)" = draft
 printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
 test "$(state idea)" = open
 echo 'bills smoke passed'
