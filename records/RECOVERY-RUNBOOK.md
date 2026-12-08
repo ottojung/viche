@@ -328,7 +328,7 @@ Three consequences that have already bitten this office:
    `c1a0000b`, and that must be *recorded in the ledger*, not merely performed.
 2. **The first due batch is entirely Clerk-authored.** If `c1a0000b` is not convened on 2026-11-15, that
    batch cannot lawfully be resolved by the Clerk and will go overdue exactly as the checkpoints did.
-3. **Resolution must not precede the due date.** `government/predict-scorer.py` records
+3. **Resolution must not precede the due date.** `government/predict-ledger.py score` records
    `resolution_before_due_date` as a defect, and `author_self_resolved` for a self-resolution. Both are
    visible in `records/predictions/calibration.json#integrity`.
 
@@ -387,7 +387,7 @@ Resolutions live in `records/predictions/ledger.json#resolutions`, append-only, 
 1. Run the named evidence **first**: `git rev-parse` the cited commit, then the named commands.
 2. Record the outcome with the citation and timestamps; never resolve from memory or from a later tree
    than the one the proposition names.
-3. Re-run `python3 government/predict-scorer.py` and confirm `integrity.clean == true` and that the due
+3. Re-run `python3 government/predict-ledger.py score` and confirm `integrity.clean == true` and that the due
    count moved.
 4. Publish **one** Act 22 §5 summary for the window (at most one per window), reporting coverage honestly —
    including any `unresolved` and why.

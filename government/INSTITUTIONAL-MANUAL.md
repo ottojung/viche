@@ -83,7 +83,7 @@ agent.
 
 **Before** replacing a failed/stopped/killed or unreachable prior agent,
 `government/appointments.sh` now invokes
-`government/terminal-appointment-evidence.sh` while holding its appointment
+`government/appointments.sh terminal-evidence` while holding its appointment
 lock. It captures once per departed agent ID:
 
 - the last exact Antonina status JSON, including actual execution model,

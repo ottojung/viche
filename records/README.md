@@ -284,3 +284,22 @@ The December 8 migration note formerly in the live manifest reads:
     oversight-board-error.log.current REMOVED 2026-12-08: exact duplicate of empty blob e69de29b (records/SUMMONED.txt); removed for repository-limits migration, bytes preserved in Git history
 
 This note does not modify the original evidence packet.
+
+
+## Consolidated command entry points
+
+Use the current commands rather than recreating the former script files:
+
+- `sh government/branch.sh bootstrap|liveness|health|parliament ...`
+- `sh government/appointments.sh handover due|write|show ...`
+- `sh government/appointments.sh terminal-evidence KEY ID CWD`
+- `sh government/board-trail.sh check|refresh`
+- `python3 government/post.py preview --office OFFICE`
+- `python3 government/post.py migrate-legacy --dry-run|--import`
+- `python3 government/obligation-expiry.py queue ...`
+- `python3 government/proceed-ledger.py COMMAND TOWN ...`
+
+Historical statutory citations retain their original paths and meaning.
+Consult the indexed exact originals where necessary. Keep new regression
+cases in the appropriate governance, operations, or knowledge suite; all
+named cases remain independently runnable.
