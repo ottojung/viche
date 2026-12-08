@@ -2113,6 +2113,34 @@ printf '{"observed_at":%s}\n' "$now" > "$scratch/state/branches/judiciary-measur
 seat_count=$(wc -l < "$town/government/seats.tsv")
 [ "$seat_count" -ge 1 ]
 run_boot
+# The first boot schedules offices and measurements independently. The shell
+# can return before those children publish their observations, particularly
+# on a shared CI runner. Wait for the actual evidence, not a fixed sleep.
+# Keep the exact launch-count and schema assertions below.
+python3 - "$scratch" "$((seat_count+2))" <<'PYWAITBOOT'
+import json, pathlib, sys, time
+root = pathlib.Path(sys.argv[1])
+expected = int(sys.argv[2])
+deadline = time.monotonic() + 30
+def lines(path):
+    try: return len(path.read_text().splitlines())
+    except FileNotFoundError: return 0
+def data(path):
+    try: return json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError): return {}
+while True:
+    created = lines(root / "mock/created")
+    ran = lines(root / "mock/ran")
+    health = data(root / "state/executive/economy/health.json")
+    measurement = data(root / "state/branches/judiciary-measurements.json")
+    if (created >= expected and ran >= expected
+            and health.get("office") == "economy"
+            and "suite_compliance" in measurement):
+        break
+    if time.monotonic() >= deadline:
+        raise SystemExit(f"boot observation deadline: created={created}, ran={ran}, expected={expected}, economy={health.get('office')}, suite_compliance={'suite_compliance' in measurement}")
+    time.sleep(.1)
+PYWAITBOOT
 [ "$(wc -l < "$scratch/mock/created")" -ge $((seat_count+2)) ]
 # Act 24 is enacted, so boot also runs the Executive Innovation Office cycle,
 # which legitimately dispatches once in addition to the seats.
