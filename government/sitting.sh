@@ -462,8 +462,8 @@ if [ -f "$town/government/post.py" ]; then
 fi
 
 # The daily plenary tracks which summoned seats have actually been dispatched.
-if [ "$seat" != "$clerk" ] && [ -f "$town/government/daily-sitting.py" ]; then
-    python3 "$town/government/daily-sitting.py" dispatched "$seat" || :
+if [ "$seat" != "$clerk" ] && [ -f "$town/government/bills.py" ]; then
+    python3 "$town/government/bills.py" plenary dispatched "$seat" || :
 fi
 
 # A fresh session after rotation gets its predecessor's handover note once.

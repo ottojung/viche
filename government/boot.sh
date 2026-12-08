@@ -81,8 +81,8 @@ if [ -f "$town/government/proceed-ledger.py" ]; then
     python3 "$town/government/proceed-ledger.py" sweep "$town" ||
         echo "Viche: proceed-by-default sweep failed" >&2
 fi
-if [ -f "$town/government/daily-sitting.py" ]; then
-    python3 "$town/government/daily-sitting.py" run ||
+if [ -f "$town/government/bills.py" ]; then
+    python3 "$town/government/bills.py" plenary run ||
         echo "Viche: daily plenary convening failed" >&2
 fi
 

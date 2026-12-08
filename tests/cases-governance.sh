@@ -4763,7 +4763,7 @@ done > "$d/town/government/seats.tsv"
 printf '# Laws\n' > "$d/town/government/LAWS.md"
 export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
 no() { if grep -q "$@"; then echo "unexpected match: $*" >&2; exit 1; fi; }
-ds() { python3 "$repo/government/daily-sitting.py" "$@"; }
+ds() { python3 "$repo/government/bills.py" plenary "$@"; }
 at() { date -u -d "$1" +%s; }
 summoned=$d/state/SUMMONED.txt
 record() { cat "$d/state/parliament/daily/$1.json"; }
