@@ -35,19 +35,23 @@ The clerk must acknowledge each message by **doing meaningful triage**, promptly
 ## Standing Founder repository limits (2026-12-08)
 
 The canonical GitHub repository must contain **fewer than 100 tracked files**,
-each strictly **smaller than 1,000,000 bytes**. This is a permanent requirement,
+each strictly **smaller than 1,000,000 bytes**, with **total tracked content
+strictly smaller than 10,000,000 bytes**. This is a permanent requirement,
 not a target to trade against other work. Count every tracked entry in the
 canonical tree, including hidden files, tests and symlinks. Do not use
 submodules, external archives, or opaque packing as loopholes.
 
-The legacy tree exceeds the count limit. Until migration completes, the
-deterministic delivery gate permits only a non-increasing tracked file count
-relative to the previous canonical main; the byte limit is strict immediately.
+The legacy tree exceeds both the count and aggregate size limits. Until
+migration completes, the deterministic delivery gate permits only non-increasing
+counts and aggregate bytes for limits not yet reached, relative to the previous
+canonical main. The per-file byte limit is strict immediately. Count all tracked
+blob sizes at each path, even identical blobs; do not count Git object history,
+ignored files or caches.
 This is transitional noncompliance, never final acceptance.
 Migration tracking: Antonina issue `cNvHq7puuCT1agQCO6vuPM-equity`.
 The Executive owns delivery; Judiciary verifies recovery independently. Consolidate records
 and simplify institutions so every landing advances or preserves the reduction.
-Once below 100 the strict count cap applies with no grandfathering.
+Each limit applies strictly once reached, with no grandfathering.
 
 **GitHub-only recoverability remains mandatory.** A fresh clone must retain all
 Viche-specific source, constitution, deployment instructions, active mandates,

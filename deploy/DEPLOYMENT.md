@@ -91,11 +91,13 @@ Validate with `dash tests/intake-smoke.sh`, check S6 status, post a real Founder
 ## GitHub-only disaster recovery and repository limits
 
 The Founder requires a canonical Git tree of at most 99 tracked entries, each
-at most 999,999 bytes, with no dependence on local Viche files for recovery.
+at most 999,999 bytes, with at most 9,999,999 total tracked bytes and no
+dependence on local Viche files for recovery.
 Reconstruct from a fresh GitHub clone, re-provision standard dependencies and
 credentials, install the Founder-approved constitution in its independent
 read-only mount, and regenerate the S6 configuration and all disposable state.
-The current tree is in a count-reduction migration; it is not yet compliant.
+The current tree is in a count and aggregate-byte reduction migration; it is not
+yet compliant.
 
 Before any consolidation is accepted, demonstrate a new clone with empty
 runtime, seat, cache, agent-history and archive directories. Verify restoration
