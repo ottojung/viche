@@ -3462,7 +3462,9 @@ export VICHE_STATE_ROOT="$d/state" VICHE_TOWN_ROOT="$d/town" \
  VICHE_SEATS_ROOT="$d/seats" VICHE_CONSTITUTION="$d/charter" \
  VICHE_OVERSIGHT_NOW="$base" VICHE_AUDIT_CHECKS=0 VICHE_AUDIT_SELECTION=1 \
  MOCK_RUNS="$d/runs" PATH="$d/bin:$PATH"
-run() { /bin/sh "$d/town/government/audit-cycle.sh"; }
+# This fixture isolates audit cohort identity from dispatch deduplication.
+# Before module consolidation no separate dispatch-gate script was installed.
+run() { VICHE_DISPATCH_GATE=off /bin/sh "$d/town/government/audit-cycle.sh"; }
 run
 first=$(cat "$d/state/oversight/current-audit-cycle")
 [ "${#first}" -eq 32 ]
