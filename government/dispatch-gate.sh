@@ -54,9 +54,9 @@ case "$cmd" in
   board-signature)
     [ "$#" -ge 1 ] || exit 2
     # Bounded parallel fetch with identical input-order output; see
-    # government/board-signature.py. A failed lookup still exits non-zero so
+    # government/board-query.py. A failed lookup still exits non-zero so
     # the caller fails open rather than suppressing work on a broken probe.
-    exec python3 "$town/government/board-signature.py" "$@"
+    exec python3 "$town/government/board-query.py" signature "$@"
     ;;
   incident-signature)
     [ "$#" -ge 1 ] || exit 2

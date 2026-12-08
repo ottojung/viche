@@ -94,7 +94,7 @@ case "$current" in
 esac
 cwd=$seats/branches/executive
 [ -d "$cwd" ] && [ -s "$charter" ] || exit 1
-  eligible=$(python3 "$town/government/eligible-work.py") || exit 1
+  eligible=$(python3 "$town/government/board-query.py" eligible) || exit 1
   # Local Git inventory is read-only and never blocks research dispatch.
   delivery=$(python3 "$town/government/delivery-candidates.py" --brief) || {
     echo "Viche: delivery candidate inventory unavailable" >&2

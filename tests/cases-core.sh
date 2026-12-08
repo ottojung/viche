@@ -289,7 +289,7 @@ MOCK_STATE="$scratch"
 VICHE_BOARD_SIGNATURE_WORKERS=4
 export PATH MOCK_STATE VICHE_BOARD_SIGNATURE_WORKERS
 
-out=$(python3 "$repo/government/board-signature.py" 302 301 303 304 305 306 307 308)
+out=$(python3 "$repo/government/board-query.py" signature 302 301 303 304 305 306 307 308)
 expected='302 2026-11-25T10:00:00Z sha256:302
 301 2026-11-25T10:00:00Z sha256:301
 303 2026-11-25T10:00:00Z sha256:303
@@ -307,23 +307,23 @@ test "$active" -eq 0 || { echo 'FAIL: leaked active fetches' >&2; exit 1; }
 
 # A failed lookup still exits non-zero so the gate fails open.
 rc=0
-python3 "$repo/government/board-signature.py" 302 bad1 >/dev/null 2>&1 || rc=$?
+python3 "$repo/government/board-query.py" signature 302 bad1 >/dev/null 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo 'FAIL: failed lookup must exit 1' >&2; exit 1; }
 
 # Bad issue id is a usage error (2), never a silent empty signature.
 rc=0
-python3 "$repo/government/board-signature.py" 'a b' >/dev/null 2>&1 || rc=$?
+python3 "$repo/government/board-query.py" signature 'a b' >/dev/null 2>&1 || rc=$?
 test "$rc" -eq 2 || { echo 'FAIL: bad issue id must exit 2' >&2; exit 1; }
 
 # Bound of 1 reproduces the historical serial behaviour.
 rm -f "$scratch/max" "$scratch/active"
 VICHE_BOARD_SIGNATURE_WORKERS=1
-python3 "$repo/government/board-signature.py" 302 301 >/dev/null 2>&1
+python3 "$repo/government/board-query.py" signature 302 301 >/dev/null 2>&1
 test "$(cat "$scratch/max")" -eq 1 || { echo 'FAIL: bound=1 must be serial' >&2; exit 1; }
 
 # Hostile worker values cannot create unbounded parallelism.
 VICHE_BOARD_SIGNATURE_WORKERS=99999
-python3 -c 'import importlib.util; spec=importlib.util.spec_from_file_location("bs","'"$repo"'/government/board-signature.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.WORKERS == 16'
+python3 -c 'import importlib.util; spec=importlib.util.spec_from_file_location("bs","'"$repo"'/government/board-query.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.WORKERS == 16'
 
 echo 'Board-signature bounded parallel fetch smoke passed'
     )
@@ -708,7 +708,7 @@ set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 python3 - <<'PY' "$repo"
 import importlib.util, sys
-spec = importlib.util.spec_from_file_location('ew', sys.argv[1] + '/government/eligible-work.py')
+spec = importlib.util.spec_from_file_location('ew', sys.argv[1] + '/government/board-query.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 # hyphenated Execution-Host in issue body (explicit)
 assert m.explicit('Execution-Host: billy-dev')
@@ -784,7 +784,7 @@ export PATH VICHE_STATE_ROOT VICHE_BOARD_FETCH_WORKERS MOCK_STATE
 
 # Four workers over eight issues: several fetches must overlap, but never more
 # than the configured bound. Eligibility and emitted order stay identical.
-python3 "$repo/government/eligible-work.py" > "$scratch/out.json" 2> "$scratch/err.txt"
+python3 "$repo/government/board-query.py" eligible > "$scratch/out.json" 2> "$scratch/err.txt"
 max=$(cat "$scratch/max")
 test "$max" -ge 2 || { echo 'FAIL: no concurrent fetches observed' >&2; exit 1; }
 test "$max" -le 4 || { echo "FAIL: concurrency $max exceeded bound 4" >&2; exit 1; }
@@ -798,13 +798,13 @@ jq -e '.complete == true and .count == 8 and
 rm -f "$scratch/max" "$scratch/active"
 VICHE_BOARD_FETCH_WORKERS=1
 export VICHE_BOARD_FETCH_WORKERS
-python3 "$repo/government/eligible-work.py" > "$scratch/out2.json" 2> "$scratch/err2.txt"
+python3 "$repo/government/board-query.py" eligible > "$scratch/out2.json" 2> "$scratch/err2.txt"
 test "$(cat "$scratch/max")" -eq 1 || { echo 'FAIL: bound=1 must be serial' >&2; exit 1; }
 jq -e '.count == 8' "$scratch/state/branches/eligible-issues.json" >/dev/null
 
 # Hostile worker values cannot create unbounded parallelism.
 VICHE_BOARD_FETCH_WORKERS=99999
-python3 -c 'import importlib.util,sys; spec=importlib.util.spec_from_file_location("ew","'"$repo"'/government/eligible-work.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.FETCH_WORKERS == 16'
+python3 -c 'import importlib.util,sys; spec=importlib.util.spec_from_file_location("ew","'"$repo"'/government/board-query.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.FETCH_WORKERS == 16'
 
 echo 'Eligible-work bounded parallel fetch smoke passed'
     )
@@ -859,7 +859,7 @@ export PATH VICHE_STATE_ROOT VICHE_BOARD_RETRIES VICHE_BOARD_RETRY_DELAY MOCK_ST
 : > "$scratch/list-calls"
 FAIL_CALLS=2
 export FAIL_CALLS
-python3 "$repo/government/eligible-work.py" > "$scratch/out.json" 2> "$scratch/err.txt"
+python3 "$repo/government/board-query.py" eligible > "$scratch/out.json" 2> "$scratch/err.txt"
 test "$(cat "$scratch/list-calls")" -eq 3
 jq -e '.complete == true and .count == 1 and .eligible[0].number == "301"' \
     "$scratch/state/branches/eligible-issues.json" >/dev/null
@@ -870,7 +870,7 @@ test ! -e "$scratch/state/oversight/eligibility-board-errors.jsonl"
 : > "$scratch/list-calls"
 FAIL_CALLS=99
 rm -f "$scratch/state/branches/eligible-issues.json"
-if python3 "$repo/government/eligible-work.py" > "$scratch/out2.json" 2> "$scratch/err2.txt"; then
+if python3 "$repo/government/board-query.py" eligible > "$scratch/out2.json" 2> "$scratch/err2.txt"; then
     echo 'FAIL: exhausted board fetch must exit nonzero' >&2; exit 1
 fi
 grep -q 'ELIGIBILITY_DISCOVERY_UNAVAILABLE: board command unavailable:' "$scratch/err2.txt"
@@ -890,7 +890,7 @@ test "$(printf '%s' "$FULL" | wc -c)" -gt 180
 # Case 3: knobs are bounded, so a hostile value cannot create unbounded work.
 VICHE_BOARD_RETRIES=99999
 export VICHE_BOARD_RETRIES
-python3 -c 'import importlib.util,sys; spec=importlib.util.spec_from_file_location("ew","'"$repo"'/government/eligible-work.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.RETRIES == 10'
+python3 -c 'import importlib.util,sys; spec=importlib.util.spec_from_file_location("ew","'"$repo"'/government/board-query.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); assert m.RETRIES == 10'
 
 echo 'Eligible-work bounded retry and durable full-stderr telemetry smoke passed'
     )
@@ -1788,7 +1788,7 @@ printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/branch-liveness.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/handoff-queue.sh" \
-  "$repo/government/predict-ledger.py" "$repo/government/eligible-work.py" \
+  "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
   "$repo/government/delivery-candidates.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"

@@ -11,7 +11,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/terminal-appointment-evidence.sh" "$repo/government/policy-sync.sh" \
   "$repo/government/seat-liveness.sh" "$repo/government/predict-ledger.py" \
-  "$repo/government/delivery-candidates.py" "$repo/government/eligible-work.py" \
+  "$repo/government/delivery-candidates.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"
 git -C "$d/seats/branches/executive" init -q
@@ -182,7 +182,7 @@ mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/handoff-queue.sh" "$repo/government/terminal-appointment-evidence.sh" \
   "$repo/government/predict-ledger.py" \
-  "$repo/government/delivery-candidates.py" "$repo/government/eligible-work.py" \
+  "$repo/government/delivery-candidates.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/safe/town/government/"
 printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
