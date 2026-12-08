@@ -179,7 +179,7 @@ $charter_text
 === END AUTHORITATIVE CONSTITUTION ===
 EOF
 )
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
 if [ "$mode" = running ]; then
   accepted=0

@@ -127,7 +127,7 @@ if [ "$fresh" != yes ] && [ -f "$town/government/dispatch-gate.sh" ]; then
     exit 0
   fi
 fi
-recovery_policy=$(python3 "$town/government/policy.py" recovery --town "$town") ||
+recovery_policy=$(python3 "$town/government/history.py" policy recovery --root "$town") ||
   { echo 'Recovery stewardship mandate missing' >&2; exit 1; }
 prompt=$(cat <<EOF
 === AUTHORITATIVE FOUNDER CONSTITUTION ===
@@ -146,7 +146,7 @@ if [ -f "$town/government/post.py" ]; then
   post_mail=$(python3 "$town/government/post.py" preview --office recovery-steward) || post_mail='Post preview unavailable'
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show recovery-steward "$id" || :)")
 fi

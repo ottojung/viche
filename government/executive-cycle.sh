@@ -76,7 +76,7 @@ fi
 
 # ---- 2. the Ministry's agent -------------------------------------------------
 [ -n "$charter" ] && [ -s "$charter" ] || exit 0
-python3 "$town/government/policy.py" economy --town "$town" >/dev/null || { echo 'Ministry mandate missing' >&2; exit 1; }
+python3 "$town/government/history.py" policy economy --root "$town" >/dev/null || { echo 'Ministry mandate missing' >&2; exit 1; }
 if [ ! -e "$cwd/.git" ]; then
   [ ! -e "$cwd" ] || { echo "Refusing occupied non-Git Ministry workspace" >&2; exit 1; }
   git -C "$town" worktree add --detach "$cwd" HEAD || exit 1
@@ -189,7 +189,7 @@ EOF
           post_mail=$(python3 "$town/government/post.py" preview --office economy) || post_mail='Post preview unavailable'
           prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
         fi
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
         if [ -f "$town/government/appointments.sh" ]; then
           prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show economy "$id" || :)")
         fi
@@ -518,7 +518,7 @@ if [ -f "$town/government/dispatch-gate.sh" ]; then
     exit 0
   fi
 fi
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show executive "$id" || :)")
 fi

@@ -1390,7 +1390,7 @@ python3 "$repo/government/history.py" --root "$repo" read records/FOUNDER-CI-HOS
 python3 - "$repo" <<'PYPOLICY'
 import importlib.util,pathlib,tempfile,sys
 repo=pathlib.Path(sys.argv[1])
-spec=importlib.util.spec_from_file_location("policy",repo/"government/policy.py")
+spec=importlib.util.spec_from_file_location("policy",repo/"government/history.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 assert b"mailbox remains the operational path" in m.read_section(repo,"reporting")
 assert b"GT2QzYsFG4t92DvJkE4Wuk-lodge" in m.read_section(repo,"dialogue")
@@ -1457,7 +1457,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
@@ -1482,7 +1482,7 @@ MODE=idle MODEL=test-provider/example VARIANT=low ACTIVITY=1000
 DISPATCHES=$scratch/runs
 export PATH VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION
 export VICHE_INNOVATION_NOW MODE MODEL VARIANT ACTIVITY DISPATCHES
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 # A pre-transfer fixture has no Executive Innovation Office Act enacted.
 printf '# Historic Act 14 pilot; no Act 25\n' > "$scratch/town/government/LAWS.md"
 mkdir -p "$scratch/state/institutional-outcomes" "$scratch/state/institutional-cases"
@@ -1833,7 +1833,7 @@ printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
-  "$repo/government/git-workflow.py" "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/git-workflow.py" "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"
 cp "$repo/missions/soringp1/frontier-status.py" "$d/town/missions/soringp1/frontier-status.py"
@@ -2200,7 +2200,7 @@ cp "$root/government/sitting.sh" "$town/government/sitting.sh"
 cp "$root/government/seats.tsv" "$town/government/seats.tsv"
 # sitting.sh requires the Founder reporting policy; stage it or the integration
 # step fails with "mandatory Founder agent policy missing".
-cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/policy.py" "$town/government/"
+cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/history.py" "$town/government/"
 
 export VICHE_TOWN_ROOT=$town
 export VICHE_STATE_ROOT=$state
@@ -2297,7 +2297,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/town/government/"
 git -C "$d/seats/branches/executive" init -q
 git -C "$d/seats/branches/executive" -c user.name=test -c user.email=test@example.test commit --allow-empty -qm baseline
@@ -2468,7 +2468,7 @@ cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" \
   "$d/safe/town/government/"
 printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
 printf 'executive\tsafe-id\n' > "$d/safe/state/appointments/appointments.tsv"
@@ -3290,7 +3290,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
 cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
 printf 'incident\n' > "$d/state/oversight/incident.json"
@@ -3459,11 +3459,11 @@ case "$1 $2" in
 esac
 MOCK
 chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 printf '# Historic Act 14 — Legislative Centre\n' > "$d/town/government/LAWS.md"
 printf 'Founder-controlled fixture Constitution\n' > "$d/charter"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
@@ -3714,7 +3714,7 @@ trap 'rm -rf "$d"' 0
 mkdir -p "$d/bin" "$d/town/government" "$d/state" "$d/seats/c1a00001" "$d/charter" "$d/mock"
 printf 'c1a00001\tClerk\tFounder intake\n' > "$d/town/government/seats.tsv"
 printf 'Protected constitution fixture\n' > "$d/charter/CONSTITUTION.md"
-cp "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/history.py" "$d/town/government/"
 printf '<!-- viche-policy:reporting:begin -->\nReport material blockers to the Judiciary mailbox.\n<!-- viche-policy:reporting:end -->\n' > "$d/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$d/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -3929,7 +3929,7 @@ mkdir -p "$d/bin" \
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 for f in appointments.sh branch.sh office-continuity.sh \
          terminal-continuity.sh sitting.sh \
-         INSTITUTIONAL-MANUAL.md policy.py; do
+         INSTITUTIONAL-MANUAL.md history.py; do
     cp "$repo/government/$f" "$d/town/government/$f"
 done
 for branch in executive judiciary economy innovation-centre; do
@@ -4122,7 +4122,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 VICHE_TOWN_ROOT=$scratch/town
@@ -4759,7 +4759,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/bin"
 printf 'c1a00001\tClerk\tintake\nc1a00002\tExecutive\tdelivery\n' > "$d/town/government/seats.tsv"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$d/town/government/"
 cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'fixture-seat\n'
@@ -4935,8 +4935,8 @@ printf 'c1a00001\tClerk\tlegislature\nc1a00002\tExecutive\tlegislature\n' \
 cat > "$scratch/town/government/LAWS.md" <<'LAWS'
 ## Act 25 — Executive Innovation Office Act (re-enacted in fixture)
 LAWS
-cp "$repo/government/policy.py" "$scratch/town/government/"
-{ printf '<!-- viche-policy:reporting:begin -->\nFounder reports policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:dialogue:begin -->\n'; python3 "$repo/government/policy.py" dialogue --town "$repo"; printf '<!-- viche-policy:dialogue:end -->\n'; } > "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
+cp "$repo/government/history.py" "$scratch/town/government/"
+{ printf '<!-- viche-policy:reporting:begin -->\nFounder reports policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:dialogue:begin -->\n'; python3 "$repo/government/history.py" policy dialogue --root "$repo"; printf '<!-- viche-policy:dialogue:end -->\n'; } > "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$scratch/town/government/branch.sh" <<'SH'
 #!/bin/sh
 exit 0
@@ -5768,7 +5768,7 @@ cat > "$scratch/bin/antonina" <<'ANTONINA'
 [ "$1" = agent ] && [ "$2" = status ] || exit 1
 printf '{"state":"idle"}\n'
 ANTONINA
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/government/"
 chmod +x "$scratch/government/appointments.sh" "$scratch/bin/antonina"
 PATH="$scratch/bin:$PATH"; export PATH
 export VICHE_TOWN_ROOT VICHE_TOWNHALL_ID VICHE_STATE_ROOT

@@ -92,9 +92,9 @@
   },
   "due_resolution_coverage": 1.0,
   "due_scored_coverage": 0.3333,
-  "generated_at": 1796691672,
-  "generated_by": "government/predict-scorer.py",
-  "generated_iso": "2026-12-08T01:01:12Z",
+  "generated_at": 1796765176,
+  "generated_by": "government/predict-ledger.py score",
+  "generated_iso": "2026-12-08T21:26:16Z",
   "integrity": {
     "clean": true,
     "defects": []
@@ -384,9 +384,9 @@
   "schema": "act22-calibration-v1",
   "source": {
     "ledger": "records/predictions/ledger.json",
-    "ledger_bytes": 54252,
+    "ledger_bytes": 61416,
     "ledger_entries": 37,
     "ledger_resolutions": 26,
-    "ledger_sha256": "35107de65c9d9780ebc98829f0f3012e833fc3d28bd92125f5d1d24ea5f6572b"
+    "ledger_sha256": "bc9893272ecc07d3a983d2c601c2eb4db72b3a4aadc0b2ae6eb3775c64c97cf2"
   }
 }

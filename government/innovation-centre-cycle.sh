@@ -82,7 +82,7 @@ EOF
 )
 # The legacy dialogue is kept through any new Act until a separately
 # accepted and reviewed cutover. Public Post is an additive pilot only.
-if dialogue=$(python3 "$town/government/policy.py" dialogue --town "$town" 2>/dev/null); then
+if dialogue=$(python3 "$town/government/history.py" policy dialogue --root "$town" 2>/dev/null); then
     prompt=$(printf '%s\n\n=== CONTINUOUS IMPROVEMENT AND LEGISLATIVE RESEARCH DIALOGUE ===\n%s\n=== END RESEARCH DIALOGUE ===\n' "$prompt" "$dialogue")
 fi
 # The pilot does not replace the working Innovation-Legislature dialogue.
@@ -90,7 +90,7 @@ if [ -f "$town/government/post.py" ]; then
     post_mail=$(python3 "$town/government/post.py" preview --office innovation-centre) || post_mail='Post preview unavailable'
     prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show innovation-centre "$id" || :)")
 fi
@@ -244,7 +244,7 @@ EOF
         recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction innovation-centre) || exit 1
       fi
       prompt=$(printf '%s\n\n%s\n' "$prompt" "$recovery")
-reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/history.py" policy reporting --root "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
       antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach \
         > "$root/dispatch.log" 2>&1 ||

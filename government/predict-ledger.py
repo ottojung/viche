@@ -752,7 +752,14 @@ def score_main(argv=None) -> int:
                             "defect": "review_checkpoint_content_hash_mismatch"})
     checkpoint_by_id = {e.get("id"): e for e in checkpoint_entries}
     checkpoints = []
-    if rc_p.exists():
+    if "review_checkpoint" in ledger:
+        if rc_p.exists() or rc_p.is_symlink():
+            raise SystemExit("predict-ledger: mixed review-checkpoint layouts")
+        rc = ledger["review_checkpoint"]
+        if not isinstance(rc, dict) or not isinstance(rc.get("checkpoints"), list):
+            raise SystemExit("predict-ledger: invalid review checkpoint")
+        definitions = rc["checkpoints"]
+    elif rc_p.exists():
         rc = json.loads(rc_p.read_text())
         definitions = rc.get("checkpoints", [])
     else:

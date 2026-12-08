@@ -190,9 +190,33 @@ def recovery_section(root, section):
     return json.dumps(data["sections"][section],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf-8")+b"\n"
 
 
+# Current operating policies are never read via historical fallback.
+SECTIONS = ("reporting", "dialogue", "economy", "recovery", "knowledge")
+
+
+def read_section(town, section):
+    if section not in SECTIONS:
+        raise ValueError("unknown policy section")
+    path = pathlib.Path(town) / "government/INSTITUTIONAL-MANUAL.md"
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("mandatory operating manual missing or not regular")
+    raw = path.read_bytes()
+    begin = ("<!-- viche-policy:" + section + ":begin -->\n").encode()
+    end = ("<!-- viche-policy:" + section + ":end -->\n").encode()
+    if raw.count(begin) != 1 or raw.count(end) != 1:
+        raise ValueError("missing or duplicate policy section: " + section)
+    start = raw.index(begin) + len(begin)
+    stop = raw.index(end)
+    value = raw[start:stop]
+    if stop <= start or not value.strip() or b"<!-- viche-policy:" in value:
+        raise ValueError("empty or nested policy section: " + section)
+    return value
+
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("list", "show", "verify", "search", "read", "recovery"))
+    ap.add_argument("command", choices=("list", "show", "verify", "search", "read", "recovery", "policy"))
     ap.add_argument("query", nargs="?")
     ap.add_argument("--ref", default="HEAD", help="commit for the read command")
     ap.add_argument("--limit", type=int, default=100, help="maximum matching lines displayed by search")
@@ -200,6 +224,9 @@ def main():
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
     args = ap.parse_args()
     try:
+        if args.command == "policy":
+            sys.stdout.buffer.write(read_section(args.root, args.query))
+            return 0
         if args.command == "recovery":
             sys.stdout.buffer.write(recovery_section(args.root,args.query))
             return 0
