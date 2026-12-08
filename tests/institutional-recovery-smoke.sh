@@ -242,3 +242,40 @@ VICHE_TOWN_ROOT="$d/real/town" VICHE_SEATS_ROOT="$d/real/seats" VICHE_STATE_ROOT
 grep -Fq 'innovation-office' "$MOCK_ROOT/new-agent-args"
 ! grep -Fq 'innovation-centre' "$MOCK_ROOT/new-agent-args"
 echo 'Institutional continuity + executive innovation gate smoke passed'
+
+
+# Git-only case recovery: closed history, unsubstantiated closure and an open
+# obligation survive without an observation index. No restored case is allowed
+# to auto-close merely because the new host has not produced observations.
+rt="$d/recovery-town"
+rs="$d/recovery-state"
+mkdir -p "$rt/records/oversight" "$rt/government" "$d/case-capture/institutional-cases"
+git -C "$rt" init -q
+python3 - "$d/case-capture/institutional-cases" <<'PYCASE'
+import json,sys
+from pathlib import Path
+folder=Path(sys.argv[1])
+for signal,state in (("old_open","open"),("unsubstantiated","verified_closed")):
+ row={"signal":signal,"id":signal+":100","first_seen":100,"last_seen":100,
+      "observations":2,"clear_observations":19,"state":state,"owner":"executive",
+      "private_note":"must not publish this unrelated text"}
+ (folder/(signal+".json")).write_text(json.dumps(row))
+PYCASE
+VICHE_STATE_ROOT="$d/case-capture" python3 "$repo/government/institutional-cases.py" checkpoint > "$rt/records/oversight/cases.json"
+! grep -q 'private_note' "$rt/records/oversight/cases.json"
+git -C "$rt" add .
+git -C "$rt" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm checkpoint
+VICHE_TOWN_ROOT="$rt" VICHE_STATE_ROOT="$rs" python3 "$repo/government/institutional-cases.py" report > "$d/restore-result"
+jq -e '.recovery_review_required and (.open_cases|length)==1 and .unresolved_without_closure_evidence_count==1' "$d/restore-result" >/dev/null
+test ! -e "$rs/institutional-cases/index.json"
+test "$(jq -r .clear_observations "$rs/institutional-cases/old_open.json")" -eq 0
+VICHE_TOWN_ROOT="$rt" VICHE_STATE_ROOT="$rs" VICHE_CASE_AUTOCLOSE_CLEAR=1 VICHE_CASE_NOW=200 python3 "$repo/government/institutional-cases.py" reconcile > "$d/restored-reconcile"
+jq -e '.recovery_review_required and (.open_cases|length)==1' "$d/restored-reconcile" >/dev/null
+if VICHE_TOWN_ROOT="$rt" VICHE_STATE_ROOT="$rs" python3 "$repo/government/institutional-cases.py" checkpoint >/dev/null 2>&1; then
+ echo 'recovered incomplete floor was republished as complete' >&2; exit 1
+fi
+printf '\n' >> "$rt/records/oversight/cases.json"
+if VICHE_TOWN_ROOT="$rt" VICHE_STATE_ROOT="$d/tampered-state" python3 "$repo/government/institutional-cases.py" report >/dev/null 2>&1; then
+ echo 'uncommitted case checkpoint accepted' >&2; exit 1
+fi
+echo 'Institutional case checkpoint: no replay, no auto-closure from absent sensors, exact committed input'

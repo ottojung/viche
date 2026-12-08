@@ -121,6 +121,8 @@ def project_case(name, case):
 
 
 def capture_cases(store):
+    if (store / "recovery-floor.json").exists():
+        raise ValueError("recovered case floor must be reconciled before recapture")
     def snapshot():
         out = {}
         for path in sorted(store.glob("*.json")):
@@ -196,6 +198,11 @@ def restore_cases():
             # rename is atomic on this filesystem and cannot replace a
             # nonempty destination. The recovery lock serializes callers.
             os.rename(staged, STORE)
+            fd = os.open(ROOT, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
 
 
 def collect():
@@ -274,7 +281,7 @@ def reconcile():
     STORE.mkdir(parents=True, exist_ok=True)
     # Archived cases remain indexed but are not probed as fresh signal names.
     existing = [p for p in sorted(STORE.glob("*.json"))
-                if not p.name.startswith("archive-")]
+                if not p.name.startswith("archive-") and p.name not in ("index.json", "recovery-floor.json")]
     names = set(signals) | {p.stem for p in existing}
     for signal in sorted(names):
         if (signal.startswith("archive-")
@@ -433,6 +440,7 @@ if __name__ == "__main__":
     unsubstantiated = unresolved()
     print(json.dumps({
         "open_cases": cases,
+        "recovery_review_required": (STORE / "recovery-floor.json").exists(),
         "unresolved_without_closure_evidence": [
             {"id": x.get("id"), "signal": x.get("signal"), "state": x.get("state"),
              "reason": "verified_closed without a case-bound closure artifact"}

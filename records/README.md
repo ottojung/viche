@@ -101,3 +101,17 @@ history and are indexed by their original full paths. Resolve an older
 directory reference by using `python3 government/history.py list PATH` and
 retrieve individual original bytes with `show PATH`. No current permit,
 attestation, authorization, policy or live verifier input was edited.
+
+### Institutional case recovery floor
+
+`records/oversight/cases.json` records 263 known corrective cases at a
+validated capture: 252 observation-based closures and 11 labelled
+verified-closed, seven of which lack complete closure evidence and remain
+unresolved. The checkpoint retains the operational projection and the
+original source SHA-256, not optional private notes. A missing local case
+store is restored atomically from committed checkpoint bytes. No fresh
+health index is fabricated. A recovery marker prevents automatic closure
+on absent signals until independent reconciliation; it does not declare
+later cases or local-only evidence recovered. A live nonempty case store is
+not overwritten. Capture with `government/institutional-cases.py checkpoint`
+only after reconciling any previous recovery floor.
