@@ -139,4 +139,56 @@ if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
   echo 'Missing founder feed anchor was incorrectly accepted' >&2; exit 1
 fi
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'sha256:missing-event' ]
+# A complete checkpoint restores only exact matching acknowledgments; an
+# unresolved legacy receipt must never become an acknowledgment on recovery.
+mkdir -p "$d/town/records/founder-intake" "$d/snapshot/pending" "$d/snapshot/sent" "$d/snapshot/ack"
+cp "$repo/government/founder-incidents.py" "$d/town/government/"
+python3 - "$d/snapshot" "$d/mock" <<'PYFIX'
+import hashlib,json,sys
+from pathlib import Path
+q,mock=map(Path,sys.argv[1:])
+town="sha256:"+"A"*43; feed="sha256:"+"B"*43
+for k,v in (("town-cursor",town),("feed-cursor",feed)):
+ (q/k).write_text(v+"\n")
+known="known-founder-event"
+key=hashlib.sha256(known.encode()).hexdigest()
+bad="f"*64
+for k,event in ((key,known),(bad,"old-inconsistent-id")):
+ (q/"sent"/(k+".json")).write_text(json.dumps({"id":event,"author":"Vitalik","body":"private fixture body"}))
+ (q/"ack"/k).touch()
+(mock/"comments").write_text(json.dumps({"messages":[{"id":town,"author":"other"},{"id":"new-founder","author":"Vitalik","body":"new instruction"}]}))
+(mock/"feed").write_text(json.dumps({"entries":[{"id":feed,"author":"other","position":1}]}))
+PYFIX
+tool="$d/town/government/founder-incidents.py"
+cpfile="$d/town/records/founder-intake/checkpoint.json"
+if python3 "$tool" checkpoint-intake --inbox "$d/snapshot" > /dev/null 2>&1; then
+  echo 'FAIL: strict checkpoint accepted mismatched event ID' >&2; exit 1
+fi
+python3 "$tool" checkpoint-intake --floor --inbox "$d/snapshot" > "$cpfile"
+jq -e '(.acknowledged|length)==1 and (.unverified|length)==1' "$cpfile" >/dev/null
+! grep -q 'private fixture body' "$cpfile"
+VICHE_STATE_ROOT="$d/recovered"; export VICHE_STATE_ROOT
+if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+  echo 'FAIL: recovery with unresolved receipt and newer event did not block' >&2; exit 1
+fi
+q="$VICHE_STATE_ROOT/founder-inbox"
+[ "$(find "$q/ack" -type f | wc -l)" -eq 1 ]
+[ "$(find "$q/pending" -name '*.json' | wc -l)" -eq 1 ]
+[ -f "$q/recovery-review-required" ]
+[ -f "$q/recovery-unverified.json" ]
+[ "$(wc -l < "$d/mock/calls")" -eq 5 ]
+if python3 "$tool" restore-intake "$cpfile" --inbox "$q" >/dev/null 2>&1; then
+  echo 'FAIL: restore replaced existing local state' >&2; exit 1
+fi
+# A settled checkpoint with both anchors still present and no newer Founder
+# event can resume without a needless operator hold.
+jq '.unverified=[]' "$cpfile" > "$d/settled"
+mv "$d/settled" "$cpfile"
+jq '.messages=[.messages[0]]' "$d/mock/comments" > "$d/settled"
+mv "$d/settled" "$d/mock/comments"
+VICHE_STATE_ROOT="$d/settled-state"; export VICHE_STATE_ROOT
+/bin/sh "$repo/government/founder-intake.sh"
+[ ! -e "$VICHE_STATE_ROOT/founder-inbox/recovery-review-required" ]
+[ "$(wc -l < "$d/mock/calls")" -eq 5 ]
+echo 'Founder intake checkpoint recovery: exact receipts, unknown quarantine, no replay, no overwrite'
 echo 'Viche Founder intake smoke passed'

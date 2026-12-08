@@ -28,9 +28,12 @@ are reported as errors, never silently dropped.
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import pathlib
+import re
+import tempfile
 import sys
 import time
 
@@ -176,6 +179,86 @@ def cmd_report(args):
     return 0
 
 
+# Founder intake checkpoints contain only settled receipt identities, never
+# message bodies or credentials. A checkpoint is a lower bound on what the
+# clerk processed; it cannot authorize replay of instructions after its cut.
+CURSOR = re.compile(r"sha256:[A-Za-z0-9_-]{43}")
+RECEIPT = re.compile(r"[0-9a-f]{64}")
+
+
+def intake_snapshot(q, floor=False):
+    cursors = {key: (q / key).read_text().strip()
+               for key in ("town-cursor", "feed-cursor")}
+    if not all(CURSOR.fullmatch(value) for value in cursors.values()):
+        raise ValueError("intake checkpoint needs two exact opaque anchors")
+    if any((q / "pending").iterdir()):
+        raise ValueError("pending Founder events must be reconciled first")
+    acknowledged = {p.name for p in (q / "ack").iterdir()
+                    if p.is_file() and not p.is_symlink()}
+    sent = {p.stem: p for p in (q / "sent").glob("*.json")}
+    if set(sent) != acknowledged:
+        raise ValueError("sent and acknowledged events differ")
+    unverified = []
+    for key, file in sent.items():
+        if not RECEIPT.fullmatch(key) or file.is_symlink():
+            raise ValueError("malformed receipt")
+        event = json.loads(file.read_text())
+        if (event.get("author") != "Vitalik" or
+                not isinstance(event.get("id"), str) or
+                hashlib.sha256(event["id"].encode()).hexdigest() != key):
+            if not floor:
+                raise ValueError("receipt does not match an exact Founder event")
+            unverified.append(key)
+    return {"schema": "viche-founder-intake-checkpoint-v1",
+            **cursors, "acknowledged": sorted(acknowledged - set(unverified)),
+            "unverified": sorted(unverified)}
+
+
+def cmd_checkpoint(args):
+    q = args.inbox
+    snapshot = intake_snapshot(q, args.floor)
+    if intake_snapshot(q, args.floor) != snapshot:
+        raise ValueError("intake state changed during capture; retry")
+    print(json.dumps(snapshot, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_restore(args):
+    data = json.loads(args.checkpoint.read_text())
+    if (not isinstance(data, dict) or set(data) !=
+            {"schema", "town-cursor", "feed-cursor", "acknowledged", "unverified"} or
+            data["schema"] != "viche-founder-intake-checkpoint-v1" or
+            not all(isinstance(data[k], str) and CURSOR.fullmatch(data[k])
+                    for k in ("town-cursor", "feed-cursor")) or
+            not all(isinstance(data[k], list) for k in ("acknowledged", "unverified")) or
+            not all(isinstance(k, str) and RECEIPT.fullmatch(k)
+                    for k in data["acknowledged"] + data["unverified"]) or
+            len(set(data["acknowledged"] + data["unverified"])) !=
+            len(data["acknowledged"] + data["unverified"])):
+        raise ValueError("invalid Founder intake checkpoint")
+    q = args.inbox
+    if q.exists() or q.is_symlink():
+        raise ValueError("restore refuses existing or partial local state")
+    q.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".intake-restore-", dir=q.parent) as temp:
+        staging = pathlib.Path(temp) / "inbox"
+        staging.mkdir(mode=0o700)
+        for sub in ("pending", "sent", "ack"):
+            (staging / sub).mkdir()
+        for key in ("town-cursor", "feed-cursor"):
+            (staging / key).write_text(data[key] + "\n")
+        for key in data["acknowledged"]:
+            (staging / "ack" / key).touch()
+        if data["unverified"]:
+            (staging / "recovery-unverified.json").write_text(json.dumps(data["unverified"]) + "\n")
+        (staging / "recovery-review-required").write_text(
+            "Checkpoint restored. Reconcile newer Founder events against "
+            "durable records before dispatch.\n")
+        os.rename(staging, q)
+    print("Founder intake checkpoint restored; newer events require reconciliation")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -197,8 +280,20 @@ def main():
     report.add_argument("--digest", action="store_true")
     report.add_argument("--now", type=int)
     report.set_defaults(func=cmd_report)
+    checkpoint = sub.add_parser("checkpoint-intake")
+    checkpoint.add_argument("--inbox", type=pathlib.Path, default=STATE / "founder-inbox")
+    checkpoint.add_argument("--floor", action="store_true", help="record unmatched receipts as unresolved, never acknowledged")
+    checkpoint.set_defaults(func=cmd_checkpoint)
+    restore = sub.add_parser("restore-intake")
+    restore.add_argument("checkpoint", type=pathlib.Path)
+    restore.add_argument("--inbox", type=pathlib.Path, default=STATE / "founder-inbox")
+    restore.set_defaults(func=cmd_restore)
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print("founder records: " + str(exc), file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

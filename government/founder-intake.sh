@@ -4,6 +4,15 @@ set -eu
 : "${VICHE_TOWNHALL_ID:?Town Hall ID required}"
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
 q=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/founder-inbox
+checkpoint=$town/records/founder-intake/checkpoint.json
+if [ -f "$checkpoint" ]; then
+  if [ ! -e "$q" ]; then
+    python3 "$town/government/founder-incidents.py" restore-intake "$checkpoint" --inbox "$q"
+  fi
+  [ -s "$q/town-cursor" ] && [ -s "$q/feed-cursor" ] || {
+    echo 'Founder intake state is partial; reconcile against canonical checkpoint' >&2; exit 1;
+  }
+fi
 mkdir -p "$q/pending" "$q/sent" "$q/ack"
 d=$(mktemp -d)
 trap 'rm -rf "$d"' 0
@@ -31,6 +40,7 @@ while :; do
     if [ -n "$old" ] && [ "$id" = "$old" ]; then stop=1; break; fi
     [ "$(printf '%s\n' "$line" | jq -r '.author // empty')" = Vitalik ] || continue
     key=$(printf '%s' "$id" | sha256sum | cut -d ' ' -f1)
+    [ ! -f "$q/ack/$key" ] || continue
     [ ! -f "$q/pending/$key.json" ] || continue
     [ ! -f "$q/sent/$key.json" ] || continue
     printf '%s\n' "$line" | jq -c --arg issue "$VICHE_TOWNHALL_ID" '{id,author,body,createdAt,issueNumber:$issue}' > "$d/new"
@@ -40,6 +50,10 @@ while :; do
   [ "$count" -eq 50 ] || break
   page=$((page+1))
 done
+if [ -f "$q/recovery-review-required" ] && [ -n "$old" ] && [ "$stop" -eq 0 ]; then
+  echo 'Recovered Founder Town Hall anchor not found; refusing cursor advance' >&2
+  exit 1
+fi
 if [ -n "$latest" ]; then
   printf '%s\n' "$latest" > "$d/cursor"
   mv "$d/cursor" "$q/town-cursor"
@@ -88,6 +102,7 @@ while :; do
     id=$(printf '%s\n' "$line" | jq -r '.messageId // .id // empty')
     [ -n "$id" ] || continue
     key=$(printf '%s' "$id" | sha256sum | cut -d ' ' -f1)
+    [ ! -f "$q/ack/$key" ] || continue
     [ ! -f "$q/pending/$key.json" ] || continue
     [ ! -f "$q/sent/$key.json" ] || continue
     printf '%s\n' "$line" | jq -c '{id:(.messageId // .id),author,body,createdAt:.at,issueNumber:(.issueNumber|tostring)}' > "$d/new"
@@ -118,6 +133,14 @@ for f in "$q/sent"/*.json; do
   if [ $((now-stamp)) -ge 600 ]; then mv "$f" "$q/pending/$(basename "$f")"; fi
 done
 set -- "$q/pending"/*.json
+if [ -f "$q/recovery-review-required" ]; then
+  if [ -f "$1" ] || [ -f "$q/recovery-unverified.json" ]; then
+    echo 'Founder intake recovered: newer events need reconciliation before dispatch' >&2
+    exit 1
+  fi
+  # Both saved anchors were found and no newer unacknowledged event exists.
+  rm "$q/recovery-review-required"
+fi
 [ -f "$1" ] || exit 0
 retry="$q/next-dispatch"
 now=$(date +%s)

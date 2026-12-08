@@ -54,3 +54,26 @@ names `predict-scorer.py` and `predict-due.py` now correspond to
 `python3 government/predict-ledger.py due`, respectively. The scorer still
 recomputes hashes independently of the writer, and the agenda still verifies
 the ledger before reporting. No prediction, resolution, vote or law was changed.
+
+## Founder intake recovery floor
+
+`records/founder-intake/checkpoint.json` preserves the two observed opaque
+watcher anchors and exact matching receipt identities from a settled capture
+on 2026-12-08. It deliberately excludes message bodies and credentials.
+There were 71 matching acknowledged events and one legacy receipt whose
+stored ID did not hash to its receipt filename. The latter is **unverified**,
+not an authorization or restored acknowledgment. Strict capture refuses this
+inconsistency; the explicit floor mode records it as unresolved.
+
+On a completely missing inbox, the watcher restores the known floor without
+replacing existing local state. It collects newer events but fails closed
+before dispatch if an anchor cannot be located, any new event needs
+reconciliation, or a previously unverified receipt remains. Reconcile those
+against original Founder messages and published triage and dispositions
+before releasing the recovery hold; never infer permission to repeat an
+external action from a receipt. The checkpoint is not proof of complete
+post-checkpoint history. Future settled receipts still need durable publication.
+
+Capture command (read-only; review output before publishing):
+`python3 government/founder-incidents.py checkpoint-intake`.
+`--floor` records unresolved receipt identities, not successful verification.
