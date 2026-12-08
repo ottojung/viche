@@ -23,4 +23,4 @@ Use `python3 government/bills.py read-text BILL`,
 with VICHE_TOWN_ROOT set to this clone. Historical audit citations to the
 former files resolve at the ledger's source_commit. The current ledger
 contains the entire bill and vote data, not merely historical pointers.
-The exact old hearing and tally notes remain in the history index.
+The exact old hearing and tally notes remain in `records/history.tsv`.

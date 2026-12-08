@@ -24,3 +24,9 @@ if [ "$failed" -ne 0 ]; then
     exit 1
 fi
 echo "Viche: records carry no committed merge-conflict markers"
+
+
+# Historical evidence must be independently readable from canonical Git.
+if [ -f "$root/records/history.tsv" ]; then
+    python3 "$root/government/history.py" --root "$root" verify
+fi
