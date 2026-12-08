@@ -79,3 +79,5 @@ Capture command (read-only; review output before publishing):
 `--floor` records unresolved receipt identities, not successful verification.
 
 The 2026-11-25 through 2026-11-27 Spying observation/verdict pairs are historical evidence indexed in `records/history.tsv`. References to their former paths in dated reports resolve via `python3 government/history.py show PATH`. The live Spying source allowlist and current authorization evidence are unchanged.
+
+The frozen 2026-11-20 executive board-fetch evidence packet and 2026-12-03 canonical overlap packet are preserved together in the historical index. Each original is independently hash-verified, including the original evidence manifest and packet README. Dated investigation references are not a declaration that any current issue is resolved.
