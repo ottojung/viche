@@ -49,6 +49,7 @@ LAPSE_DAYS = 14
 
 ARCHIVE = "records/bills/enacted.jsonl"
 TERMINAL = "records/bills/terminal.jsonl"
+DRAFTS = "records/bills/drafts.jsonl"
 BILL_ID = re.compile(r"[A-Za-z0-9_-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SHA1 = re.compile(r"[0-9a-f]{40}")
@@ -190,9 +191,44 @@ def terminal_source(ident, ballot=False):
     return raw
 
 
+@functools.lru_cache(maxsize=1)
+def drafts():
+    """Unsolicited legislative proposals remain live, editable draft data.
+
+    A draft does not become a terminal proceeding by moving into this ledger.
+    To solicit ballots, promote only the selected proposal to its ordinary
+    immutable ballot-bound path in the same reviewed commit that removes its
+    draft row. No automatic re-publication or change of authority occurs.
+    """
+    path = TOWN / DRAFTS
+    if not path.exists() and not path.is_symlink():
+        return {}
+    if not regular(path):
+        raise ValueError("draft ledger is not a regular file")
+    rows = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if not isinstance(row, dict) or set(row) != {"id", "text", "sha256"}:
+            raise ValueError("invalid draft ledger row")
+        ident, text, digest = row["id"], row["text"], row["sha256"]
+        if (not isinstance(ident, str) or not BILL_ID.fullmatch(ident)
+                or ident in rows or ident in archived() or ident in terminal()
+                or not isinstance(text, str) or not text
+                or digest_bytes(text.encode("utf-8")) != digest):
+            raise ValueError("invalid or duplicate draft identity/digest")
+        for rel in (f"records/bills/{ident}.md", f"records/ballots/{ident}.tsv",
+                    f"records/ballots/{ident}-vote-instructions.md",
+                    f"records/ballots/{ident.upper()}-VOTE.md"):
+            target = TOWN / rel
+            if target.exists() or target.is_symlink():
+                raise ValueError("unsolicited draft shadowed or solicited: " + rel)
+        rows[ident] = row
+    return rows
+
+
 def bill_ids():
     folder = TOWN / "records/bills"
-    return sorted(set(archived()) | set(terminal()) | {p.stem for p in folder.glob("*.md") if regular(p)})
+    return sorted(set(archived()) | set(terminal()) | set(drafts()) | {p.stem for p in folder.glob("*.md") if regular(p)})
 
 
 def bill_text(bill):
@@ -201,6 +237,8 @@ def bill_text(bill):
         return row["text"].encode("utf-8")
     if bill in terminal():
         return terminal_source(bill)
+    if bill in drafts():
+        return drafts()[bill]["text"].encode("utf-8")
     path = TOWN / "records/bills" / (bill + ".md")
     return path.read_bytes() if regular(path) else None
 
@@ -270,6 +308,7 @@ def verify_archive():
             raise ValueError("active bill cannot be archived: " + bill)
     print(f"Enacted ledger: {len(archived())} exact bill texts and ballot tables verified")
     print(f"Terminal ledger: {len(terminal())} exact historical proceedings verified")
+    print(f"Draft ledger: {len(drafts())} exact unsponsored proposals verified")
     return 0
 
 
@@ -384,7 +423,7 @@ def status(bill, laws=None):
     row = archived().get(bill) or terminal().get(bill)
     ledger = TERMINAL if bill in terminal() else ARCHIVE
     out = {"id": bill, "state": state,
-           "file": ledger if row else "records/bills/%s.md" % bill}
+           "file": ledger if row else DRAFTS if bill in drafts() else "records/bills/%s.md" % bill}
     if row:
         out["archive_id"] = bill
     if state == "open":
@@ -417,7 +456,7 @@ def main(argv):
         if command == "evidence-link":
             row = archived().get(bill) or terminal().get(bill)
             ledger = TERMINAL if bill in terminal() else ARCHIVE
-            print(ledger + "#" + bill if row else f"records/bills/{bill}.md")
+            print(ledger + "#" + bill if row else DRAFTS + "#" + bill if bill in drafts() else f"records/bills/{bill}.md")
             return 0
         raw = bill_text(bill) if command == "read-text" else ballot_text(bill)
         if raw is None:

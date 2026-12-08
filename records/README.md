@@ -89,7 +89,7 @@ withdrawn, superseded and lapsed) to their original reachable Git commits,
 with exact bill and ballot digests, first-ballot and last-activity timestamps
 and solicitation status. `government/bills.py read-text ID` and
 `read-ballots ID` retrieve the exact original bytes; `verify-archive`
-checks the source and timestamps independently. Active drafts remain ordinary files; parity-v3 is now an exact terminal proceeding.
+checks the source and timestamps independently. Unsolicited proposals use the draft ledger described below; parity-v3 is an exact terminal proceeding.
 New live files may not shadow an indexed terminal proceeding. A new draft
 must use a new version identity. Archival does not enact or reopen a bill.
 
@@ -303,3 +303,17 @@ Historical statutory citations retain their original paths and meaning.
 Consult the indexed exact originals where necessary. Keep new regression
 cases in the appropriate governance, operations, or knowledge suite; all
 named cases remain independently runnable.
+
+
+## Unsolicited legislative proposals
+
+Four existing unsolicited bills are preserved in `records/bills/drafts.jsonl`
+as readable JSON lines containing their exact original text and digest.
+These are drafts, not completed or withdrawn proceedings. Read with
+`python3 government/bills.py read-text ID` (set VICHE_TOWN_ROOT to the checkout).
+To publish one for a vote, move just that row's exact text to the usual
+`records/bills/ID.md`, remove its row from the draft ledger, and follow
+the existing solicitation/prediction and reviewed-delivery rules. The
+reader rejects a shadow copy or a ballot for a still-unsolicited draft.
+The redundant December 8 AGENDA.md copy was identical to
+AGENDA-CURRENT.md and has been removed; historical citations remain intact.

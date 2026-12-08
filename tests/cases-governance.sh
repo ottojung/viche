@@ -4629,6 +4629,29 @@ test "$(state stale-act)" = lapsed
 b status live-act | jq -e '.voted == ["c1a00002"] and .not_voted == ["c1a00001","c1a00003"]' >/dev/null
 test "$(b open --json | jq -r '[.[].id] | join(" ")')" = 'live-act twin-act-v2'
 if b status no-such-bill >/dev/null 2>&1; then echo 'unknown bill accepted' >&2; exit 1; fi
+# Moving an unsolicited draft into its ledger preserves exact text and status.
+python3 - "$t" <<'PYDRAFT'
+import pathlib, json, hashlib, sys
+root=pathlib.Path(sys.argv[1])/"records/bills"
+p=root/"idea.md"
+raw=p.read_bytes()
+(root/"drafts.jsonl").write_text(json.dumps(dict(id="idea",text=raw.decode(),sha256=hashlib.sha256(raw).hexdigest()))+"\n")
+p.unlink()
+PYDRAFT
+test "$(state idea)" = draft
+test "$(b read-text idea)" = '# DRAFT — Idea'
+test "$(b evidence-link idea)" = 'records/bills/drafts.jsonl#idea'
+printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
+if b list >/dev/null 2>&1; then echo 'solicited draft ledger row accepted' >&2; exit 1; fi
+rm "$t/records/ballots/idea-vote-instructions.md"
+b read-text idea > "$d/idea.md"
+cp "$d/idea.md" "$t/records/bills/idea.md"
+if b list >/dev/null 2>&1; then echo 'shadowed draft accepted' >&2; exit 1; fi
+# The same exact draft can be promoted in a normal reviewed change.
+rm "$t/records/bills/drafts.jsonl"
+test "$(state idea)" = draft
+printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
+test "$(state idea)" = open
 echo 'bills smoke passed'
     )
     ;;
