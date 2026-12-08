@@ -4469,6 +4469,21 @@ shadow.parent.mkdir(parents=True,exist_ok=True); shadow.write_text("{}")
 try:history.recovery_section(fixture,"cases")
 except ValueError:pass
 else:raise AssertionError("mixed recovery formats accepted")
+shadow.unlink()
+path.unlink()
+try:history.recovery_section(fixture,"cases")
+except ValueError:pass
+else:raise AssertionError("missing recovery data accepted")
+# A committed JSON object with duplicate keys is ambiguous too; exact Git
+# provenance alone must not make two contradictory representations valid.
+path.write_bytes(b'{"schema":"wrong",'+original.lstrip()[1:])
+subprocess.run(["git","-C",str(fixture),"add","records/recovery.json"],check=True)
+subprocess.run(["git","-C",str(fixture),"-c","user.name=Fixture",
+ "-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false",
+ "commit","-qm","duplicate recovery schema"],check=True)
+try:history.recovery_section(fixture,"cases")
+except ValueError as exc:assert "duplicate recovery JSON key" in str(exc)
+else:raise AssertionError("ambiguous committed recovery JSON accepted")
 intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
