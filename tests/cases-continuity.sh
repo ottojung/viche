@@ -2,7 +2,7 @@
 # Continuity, intake and oversight tests; one isolated subshell per named case.
 case "${1:-}" in
   --list)
-    printf "%s\n" 'appointment-recovery-integration-smoke.sh' 'appointments-smoke.sh' 'audit-correction-smoke.sh' 'audit-cycle-identity-smoke.sh' 'continuity-incidents-smoke.sh' 'institutional-recovery-smoke.sh' 'intake-smoke.sh' 'office-failure-recorder-integration-smoke.sh' 'oversight-smoke.sh' 'terminal-continuity-o1-smoke.sh' 'cold-recovery-floor-smoke.sh'
+    printf "%s\n" 'appointment-recovery-integration-smoke.sh' 'appointments-smoke.sh' 'audit-correction-smoke.sh' 'audit-cycle-identity-smoke.sh' 'continuity-incidents-smoke.sh' 'institutional-recovery-smoke.sh' 'intake-smoke.sh' 'office-failure-recorder-integration-smoke.sh' 'oversight-smoke.sh' 'terminal-continuity-o1-smoke.sh' 'cold-recovery-floor-smoke.sh' 'appointment-lock-signal-smoke.sh'
     ;;
   appointment-recovery-integration-smoke.sh)
     shift
@@ -2175,6 +2175,64 @@ assert not audit.current_cycle_token()
 print("Cold recovery floor: %d audit cases, %d confirmed corrections, %d institutional cases, %d known liabilities, %d acknowledged receipts" % (len(ids),confirmed,len(rows),len(budget["rows"]),len(intake["acknowledged"])))
 print("Recovery reconciliation remains required; no claim of full operational recovery")
 PYRECOVERY
+    )
+    ;;
+  appointment-lock-signal-smoke.sh)
+    shift
+    (
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+python3 - "$repo" <<'PYLOCK'
+import os,pathlib,signal,subprocess,sys,tempfile,time
+repo=pathlib.Path(sys.argv[1])
+with tempfile.TemporaryDirectory() as directory:
+    root=pathlib.Path(directory)
+    town,state,seats,binpath=[root/n for n in ("town","state","seats","bin")]
+    for p in (town/"government",state/"appointments",seats/"c1a00001",binpath):
+        p.mkdir(parents=True)
+    (town/"government/seats.tsv").write_text("c1a00001\tClerk\tintake\n")
+    registry=state/"appointments/appointments.tsv"
+    registry.write_text("c1a00001\tfixture-agent\n")
+    mock=binpath/"antonina"
+    mock.write_text("""#!/bin/sh
+set -eu
+[ "$1 $2" = "agent status" ] || exit 99
+if [ "${BLOCK_STATUS:-}" = yes ]; then
+  touch "$FIXTURE_ROOT/entered"
+  while [ ! -e "$FIXTURE_ROOT/release" ]; do sleep 0.05; done
+fi
+printf '{"state":"idle"}\n'
+""")
+    mock.chmod(0o755)
+    env=dict(os.environ,PATH=str(binpath)+":"+os.environ["PATH"],
+             VICHE_TOWN_ROOT=str(town),VICHE_STATE_ROOT=str(state),
+             VICHE_SEATS_ROOT=str(seats),VICHE_SESSION_ROTATION="off",
+             FIXTURE_ROOT=str(root),BLOCK_STATUS="yes")
+    command=["/bin/sh",str(repo/"government/appointments.sh"),"ensure","c1a00001"]
+    first=subprocess.Popen(command,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    second=None
+    try:
+        deadline=time.monotonic()+5
+        while not (root/"entered").exists() and time.monotonic()<deadline:
+            time.sleep(.02)
+        assert (root/"entered").exists() and (state/"appointments/lock").is_dir()
+        # Second caller cannot enter while the first retains its critical section.
+        second=subprocess.Popen(command,env=dict(env,BLOCK_STATUS="no"),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        first.send_signal(signal.SIGTERM)
+        (root/"release").touch()
+        out,err=first.communicate(timeout=10)
+        assert first.returncode==130,(first.returncode,out,err)
+        out,err=second.communicate(timeout=12)
+        assert second.returncode==0 and out==b"fixture-agent\n",(second.returncode,out,err)
+        assert not (state/"appointments/lock").exists()
+        assert registry.read_text()=="c1a00001\tfixture-agent\n"
+    finally:
+        (root/"release").touch()
+        for proc in (first,second):
+            if proc is not None and proc.poll() is None:
+                proc.kill();proc.communicate(timeout=5)
+print("Appointment lock signal: holder exits, successor serialized, registry unchanged")
+PYLOCK
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;
