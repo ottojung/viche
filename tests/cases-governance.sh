@@ -3284,7 +3284,7 @@ cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'judicial-fixture-agent\n'
 APPOINT
-cat > "$d/town/government/audit-selection.py" <<'SAMPLE'
+cat > "$d/town/government/audit-accountability.py" <<'SAMPLE'
 import json,os,pathlib
 now=int(os.environ['VICHE_OVERSIGHT_NOW'])
 r=pathlib.Path(os.environ['VICHE_STATE_ROOT'])/'oversight/random'

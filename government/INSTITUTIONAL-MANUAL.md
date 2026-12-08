@@ -592,7 +592,7 @@ The watchdog's on-box state survives S6 and container restarts. Git and Antonina
 
 ## Randomized adversarial oversight (existing Auditor; no new office)
 
-The independent selector (`government/audit-selection.py`) reads **all paginated
+The independent selector (`government/audit-accountability.py`) reads **all paginated
 open and closed issue summaries**, and recent government decisions directly. It
 freezes that universe before drawing a 256-bit secret seed. Selection is
 reproducible from the stored seed and snapshot hash, but cannot be known

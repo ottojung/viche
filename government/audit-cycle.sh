@@ -88,7 +88,7 @@ if [ "${VICHE_AUDIT_SELECTION:-1}" = 1 ]; then
   if [ "$incident" = yes ] && [ "$fresh_sample" = no ]; then
     selection=$(cat "$root/random/latest.json")
   else
-    selection=$(python3 "$town/government/audit-selection.py") || exit 1
+    selection=$(python3 "$town/government/audit-accountability.py" select) || exit 1
   fi
 fi
 # Identity is stable for the exact sampled case cohort. Repeated incident

@@ -3661,7 +3661,7 @@ cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'judicial-fixture-agent\n'
 APPOINT
-cat > "$d/town/government/audit-selection.py" <<'SAMPLE'
+cat > "$d/town/government/audit-accountability.py" <<'SAMPLE'
 import json,os,pathlib
 now=int(os.environ['VICHE_OVERSIGHT_NOW'])
 r=pathlib.Path(os.environ['VICHE_STATE_ROOT'])/'oversight/random'
@@ -4616,7 +4616,7 @@ VICHE_OVERSIGHT_NOW=2000000000
 VICHE_AUDIT_EVIDENCE_DEADLINE=7200
 DISPATCHES=$scratch/dispatches
 export PATH VICHE_STATE_ROOT VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_CONSTITUTION VICHE_OVERSIGHT_NOW VICHE_AUDIT_EVIDENCE_DEADLINE DISPATCHES
-python3 "$repo/government/audit-selection.py" > "$scratch/sample"
+python3 "$repo/government/audit-accountability.py" select > "$scratch/sample"
 jq -e '.universe.ignored_work==4 and .universe.claimed_delivery==1 and .universe.government_decision>0 and (.cases|length)==4 and ([.cases[].case_id]|unique|length)==4' "$scratch/sample" > /dev/null
 jq -e '([.cases[].population]|sort)==["claimed_delivery","government_decision","ignored_work","ignored_work"]' "$scratch/sample" >/dev/null
 # All selections happen from board, independent of executive supplied task claims.
