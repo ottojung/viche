@@ -380,6 +380,119 @@ class SpySourceTest(unittest.TestCase):
         with self.assertRaises(m.AllowlistError):
             m.load_allowlist(self.allow, now=NOW)
 
+    # ---- bounded logarithmic search for deep pins ----------------------
+    BASE_TS = 1795000000
+
+    def _page_ts(self, page, index):
+        return self.BASE_TS - ((page - 1) * 50 + index) * 60
+
+    def _iso(self, ts):
+        import datetime as _dt
+        return _dt.datetime.fromtimestamp(ts, _dt.timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%S.000Z")
+
+    def _fake_deep_board(self, total_pages, target_page, target_index=25,
+                         fail_from_page=None):
+        import json as _json
+        reads = []
+
+        def fake_run(argv, **kw):
+            page = int(argv[argv.index("--page") + 1])
+            reads.append(page)
+            if fail_from_page is not None and page >= fail_from_page:
+                class Bad:
+                    returncode = 1
+                    stdout = ""
+                return Bad()
+            msgs = []
+            if page <= total_pages:
+                for i in range(50):
+                    if page == target_page and i == target_index:
+                        msgs.append({"id": MSG_ID, "author": "Vitalik",
+                                     "body": BODY,
+                                     "createdAt": self._iso(self._page_ts(page, i))})
+                    else:
+                        msgs.append({"id": "filler-%d-%d" % (page, i),
+                                     "author": "x", "body": "x",
+                                     "createdAt": self._iso(self._page_ts(page, i))})
+            class P:
+                returncode = 0
+                stdout = _json.dumps({"number": HUB, "messages": msgs})
+            return P()
+
+        return fake_run, reads
+
+    def _target_ts(self, page, index=25):
+        return self._iso(self._page_ts(page, index))
+
+    def test_search_finds_deep_pin_within_hard_budget(self):
+        fake_run, reads = self._fake_deep_board(60, 47)
+        original = m.subprocess.run
+        m.subprocess.run = fake_run
+        try:
+            r = m.BoardResolver()
+            found = r.resolve_founder_message(
+                {"id": MSG_ID, "issue": HUB, "createdAt": self._target_ts(47)},
+                max_pages=2, search_reads=24)
+            self.assertEqual(found["id"], MSG_ID)
+            self.assertLessEqual(len(reads), 2 + 24)
+        finally:
+            m.subprocess.run = original
+
+    def test_search_fails_closed_when_budget_exhausted(self):
+        fake_run, reads = self._fake_deep_board(60, 47)
+        original = m.subprocess.run
+        m.subprocess.run = fake_run
+        try:
+            r = m.BoardResolver()
+            with self.assertRaises(m.BoardUnavailable):
+                r.resolve_founder_message(
+                    {"id": MSG_ID, "issue": HUB, "createdAt": self._target_ts(47)},
+                    max_pages=2, search_reads=3)
+            self.assertLessEqual(len(reads), 2 + 3)
+        finally:
+            m.subprocess.run = original
+
+    def test_search_fails_closed_on_unreadable_page(self):
+        fake_run, _ = self._fake_deep_board(60, 47, fail_from_page=16)
+        original = m.subprocess.run
+        m.subprocess.run = fake_run
+        try:
+            r = m.BoardResolver()
+            with self.assertRaises(m.BoardUnavailable):
+                r.resolve_founder_message(
+                    {"id": MSG_ID, "issue": HUB, "createdAt": self._target_ts(47)},
+                    max_pages=2, search_reads=24)
+        finally:
+            m.subprocess.run = original
+
+    def test_search_disabled_by_default_and_without_created_at(self):
+        fake_run, _ = self._fake_deep_board(60, 47)
+        original = m.subprocess.run
+        m.subprocess.run = fake_run
+        try:
+            r = m.BoardResolver()
+            with self.assertRaises(m.BoardUnavailable):
+                r.resolve_founder_message({"id": MSG_ID, "issue": HUB},
+                                          max_pages=2)
+            with self.assertRaises(m.BoardUnavailable):
+                r.resolve_founder_message(
+                    {"id": MSG_ID, "issue": HUB, "createdAt": self._target_ts(47)},
+                    max_pages=2, search_reads=0)
+        finally:
+            m.subprocess.run = original
+
+    def test_allowlist_search_budget_validated(self):
+        cfg = allowlist_doc()
+        cfg["max_board_search_reads"] = 12
+        self.allow.write_text(json.dumps(cfg))
+        self.assertEqual(m.load_allowlist(self.allow, now=NOW)["max_board_search_reads"], 12)
+        for bad in (-1, 65, "10", True):
+            cfg["max_board_search_reads"] = bad
+            self.allow.write_text(json.dumps(cfg))
+            with self.assertRaises(m.AllowlistError):
+                m.load_allowlist(self.allow, now=NOW)
+
     def test_preflight_denies_without_recorded_source_scope(self):
         town = self.root
         (town / "government").mkdir(exist_ok=True)

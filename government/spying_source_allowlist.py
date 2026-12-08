@@ -66,6 +66,7 @@ DEFAULT_ALLOWLIST = "records/knowledge/spying-source-allowlist.json"
 FUTURE_SKEW_SECONDS = 300
 BOARD_TIMEOUT_SECONDS = 15
 MAX_BOARD_PAGES = 5          # bounded: no unbounded board scan
+MAX_SEARCH_READS = 64        # hard cap for the logarithmic page search
 BOARD_PAGE_SIZE = 50         # Antonina board show pages hold up to 50 messages
 
 # Rule names only are ever returned; matched text is never retained or logged.
@@ -192,6 +193,13 @@ def load_allowlist(path, now=None):
     if not isinstance(pages, int) or pages <= 0 or pages > 10:
         raise AllowlistError("invalid max_board_pages")
     data["max_board_pages"] = pages
+    # Optional hard budget for the bounded logarithmic page search used when a
+    # pinned message lies beyond the forward scan. 0 (the default) disables it.
+    search_reads = data.get("max_board_search_reads", 0)
+    if (isinstance(search_reads, bool) or not isinstance(search_reads, int)
+            or search_reads < 0 or search_reads > MAX_SEARCH_READS):
+        raise AllowlistError("invalid max_board_search_reads")
+    data["max_board_search_reads"] = search_reads
     eff = data.get("effective_from")
     exp = data.get("expires_at")
     if not isinstance(eff, (int, float)) or not isinstance(exp, (int, float)):
@@ -242,23 +250,7 @@ class BoardResolver:
         seen = set()
         base = None
         for page in range(1, max_pages + 1):
-            try:
-                proc = subprocess.run(
-                    ["antonina", "board", "show", "--id", issue_id,
-                     "--page", str(page), "--json"],
-                    capture_output=True, text=True, timeout=BOARD_TIMEOUT_SECONDS,
-                    check=False)
-            except (OSError, subprocess.SubprocessError) as exc:
-                raise BoardUnavailable("board CLI unavailable: %s" % type(exc).__name__)
-            if proc.returncode != 0:
-                raise BoardUnavailable("board CLI exit %s on page %d" %
-                                       (proc.returncode, page))
-            try:
-                doc = json.loads(proc.stdout)
-            except (ValueError, TypeError):
-                raise BoardUnavailable("board JSON unparseable on page %d" % page)
-            if not isinstance(doc, dict) or not isinstance(doc.get("messages"), list):
-                raise BoardUnavailable("board JSON missing messages array on page %d" % page)
+            doc = self._fetch_page(issue_id, page)
             if base is None:
                 base = doc
             for msg in doc["messages"]:
@@ -272,17 +264,109 @@ class BoardResolver:
         result["messages"] = merged
         return result
 
-    def resolve_founder_message(self, pinned, max_pages=MAX_BOARD_PAGES):
-        """Return the authoritative message for a pinned Founder message id."""
+    def _fetch_page(self, issue_id, page):
+        """Fetch and validate exactly one authoritative board page."""
+        try:
+            proc = subprocess.run(
+                ["antonina", "board", "show", "--id", issue_id,
+                 "--page", str(page), "--json"],
+                capture_output=True, text=True, timeout=BOARD_TIMEOUT_SECONDS,
+                check=False)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise BoardUnavailable("board CLI unavailable: %s" % type(exc).__name__)
+        if proc.returncode != 0:
+            raise BoardUnavailable("board CLI exit %s on page %d" %
+                                   (proc.returncode, page))
+        try:
+            doc = json.loads(proc.stdout)
+        except (ValueError, TypeError):
+            raise BoardUnavailable("board JSON unparseable on page %d" % page)
+        if not isinstance(doc, dict) or not isinstance(doc.get("messages"), list):
+            raise BoardUnavailable("board JSON missing messages array on page %d" % page)
+        return doc
+
+    @staticmethod
+    def _oldest_ts(messages, page):
+        """Oldest authoritative createdAt on a page; fail closed if unknown."""
+        oldest = None
+        for msg in messages:
+            if not isinstance(msg, dict):
+                raise BoardUnavailable("malformed board message on page %d" % page)
+            ts = _parse_created_ts(msg.get("createdAt"))
+            if ts is None:
+                raise BoardUnavailable("unparseable board timestamp on page %d" % page)
+            if oldest is None or ts < oldest:
+                oldest = ts
+        return oldest
+
+    def _search_message(self, issue_id, msg_id, target_ts, reads):
+        """Bounded logarithmic page search for one pinned message.
+
+        Board pages are ordered newest first. Reads at most `reads` pages and
+        fails closed (never returns "absent") when the budget runs out or a
+        page is unreadable. Used only after the forward scan missed a message
+        whose pinned createdAt is known.
+        """
+        used = 0
+
+        def read(page):
+            nonlocal used
+            if used >= reads:
+                raise BoardUnavailable("search read budget exhausted")
+            used += 1
+            doc = self._fetch_page(issue_id, page)
+            for msg in doc["messages"]:
+                if isinstance(msg, dict) and msg.get("id") == msg_id:
+                    return doc["messages"], msg
+            return doc["messages"], None
+
+        lo = 1  # invariant: everything on pages <= lo is newer than target
+        hi = None
+        page = 2
+        while True:
+            messages, found = read(page)
+            if found is not None:
+                return found
+            if not messages:
+                hi = page  # past the last page: target, if any, is older than all
+                break
+            if self._oldest_ts(messages, page) <= target_ts:
+                hi = page
+                break
+            lo = page
+            page *= 2
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            messages, found = read(mid)
+            if found is not None:
+                return found
+            if not messages or self._oldest_ts(messages, mid) <= target_ts:
+                hi = mid
+            else:
+                lo = mid
+        raise BoardUnavailable("pinned message id not present on authoritative board")
+
+    def resolve_founder_message(self, pinned, max_pages=MAX_BOARD_PAGES, search_reads=0):
+        """Return the authoritative message for a pinned Founder message id.
+
+        `search_reads` is a separate hard budget for a bounded logarithmic page
+        search when the pin lies beyond the forward scan. It defaults to 0, so
+        existing callers keep the plain forward-scan semantics.
+        """
         doc = self.resolve(pinned["issue"], max_pages=max_pages)
         found = None
         for msg in doc.get("messages", []):
             if isinstance(msg, dict) and msg.get("id") == pinned.get("id"):
                 found = msg
                 break
-        if found is None:
-            raise BoardUnavailable("pinned message id not present on authoritative board")
-        return found
+        if found is not None:
+            return found
+        target_ts = _parse_created_ts(pinned.get("createdAt"))
+        if (search_reads and target_ts is not None
+                and self._offline is None and self._fetch is None):
+            return self._search_message(
+                pinned["issue"], pinned.get("id"), target_ts, search_reads)
+        raise BoardUnavailable("pinned message id not present on authoritative board")
 
 
 def _parse_created_ts(created_at):
@@ -328,7 +412,7 @@ def _allow(extra=None):
     return result
 
 
-def _board_attestation(evidence, allowlist, resolver, now, max_pages):
+def _board_attestation(evidence, allowlist, resolver, now, max_pages, search_reads):
     """Validate a publication attestation against real board provenance.
 
     Returns (None, epoch) on success, or (deny_code, "") on failure. The
@@ -341,7 +425,8 @@ def _board_attestation(evidence, allowlist, resolver, now, max_pages):
         return "publication_attestation_unpinned", ""
     try:
         msg = resolver.resolve_founder_message(
-            {"id": attested_by, "issue": pin.get("issue")}, max_pages=max_pages)
+            {"id": attested_by, "issue": pin.get("issue"), "createdAt": pin.get("createdAt")},
+            max_pages=max_pages, search_reads=search_reads)
     except BoardUnavailable as exc:
         return "board_unreadable", str(exc)
     if msg.get("author") != FOUNDER or msg.get("id") != attested_by:
@@ -363,6 +448,7 @@ def validate_source(ref, evidence, allowlist, resolver, now):
     evidence = evidence if isinstance(evidence, dict) else {}
     max_age = allowlist["max_evidence_age_seconds"]
     max_pages = allowlist.get("max_board_pages", MAX_BOARD_PAGES)
+    search_reads = allowlist.get("max_board_search_reads", 0)
     ts_reason = _check_timestamp(evidence.get("captured_at"), now, max_age)
     text = _evidence_text(evidence)
 
@@ -388,7 +474,8 @@ def validate_source(ref, evidence, allowlist, resolver, now):
             return _deny("pinned_author_not_exact_vitalik")
         try:
             msg = resolver.resolve_founder_message(
-                {"id": rest, "issue": pin.get("issue")}, max_pages=max_pages)
+                {"id": rest, "issue": pin.get("issue"), "createdAt": pin.get("createdAt")},
+                max_pages=max_pages, search_reads=search_reads)
         except BoardUnavailable as exc:
             return _deny("board_unreadable", str(exc))
         if msg.get("author") != FOUNDER or msg.get("id") != rest:
@@ -442,10 +529,13 @@ def validate_source(ref, evidence, allowlist, resolver, now):
             return _deny("github_authorization_unpinned")
         try:
             resolver.resolve_founder_message(
-                {"id": auth.get("id"), "issue": auth.get("issue")}, max_pages=max_pages)
+                {"id": auth.get("id"), "issue": auth.get("issue"),
+                 "createdAt": auth.get("createdAt")},
+                max_pages=max_pages, search_reads=search_reads)
         except BoardUnavailable as exc:
             return _deny("board_unreadable", str(exc))
-        att_code, att_ts = _board_attestation(evidence, allowlist, resolver, now, max_pages)
+        att_code, att_ts = _board_attestation(evidence, allowlist, resolver, now,
+                                              max_pages, search_reads)
         if att_code:
             return _deny(att_code)
         result.update({"class": "github:public", "repo": repo, "ref": refpart,
@@ -469,12 +559,15 @@ def validate_source(ref, evidence, allowlist, resolver, now):
             return _deny("project_authorization_unpinned")
         try:
             resolver.resolve_founder_message(
-                {"id": auth.get("id"), "issue": auth.get("issue")}, max_pages=max_pages)
+                {"id": auth.get("id"), "issue": auth.get("issue"),
+                 "createdAt": auth.get("createdAt")},
+                max_pages=max_pages, search_reads=search_reads)
         except BoardUnavailable as exc:
             return _deny("board_unreadable", str(exc))
         if evidence.get("content_sha256") != entry.get("content_sha256"):
             return _deny("content_hash_mismatch_forged_evidence")
-        att_code, att_ts = _board_attestation(evidence, allowlist, resolver, now, max_pages)
+        att_code, att_ts = _board_attestation(evidence, allowlist, resolver, now,
+                                              max_pages, search_reads)
         if att_code:
             return _deny(att_code)
         result.update({"class": "authorized_project", "source_id": rest,
