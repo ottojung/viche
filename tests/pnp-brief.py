@@ -35,6 +35,11 @@ class Test(unittest.TestCase):
         answer=d._next_gap()
         self.assertEqual(brief.acquisition(answer["gap"],answer)["shard"],2)
         self.assertEqual(brief.acquisition(answer["gap"],answer)["shards"],8)
+    def test_retired_desk_is_not_a_shape_error(self):
+        d=desk.Desk(request=lambda *a:(410,"gone"),min_interval=0)
+        with self.assertRaises(desk.DeskError) as caught:
+            d._next_gap()
+        self.assertIn("retired",str(caught.exception))
     def test_reacquisition_replaces_previous_hints(self):
         with tempfile.TemporaryDirectory() as tmp, patch.multiple(config,GAPS_DIR=tmp+"/gaps",CACHE_DIR=tmp+"/cache"):
             state.create(REC["gap_id"],state="RELEASED",desk_notes={"sketch":"old","shard":3})

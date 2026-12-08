@@ -89,6 +89,13 @@ def status_doc(max_age=15, timeout=45, with_time=False):
             except urllib.error.HTTPError as exc:
                 if exc.code==429:
                     desk.record_status_retry(desk.retry_response(exc.read(),exc.headers))
+                if exc.code==410:
+                    # Retired v1 interface: state it plainly instead of a bare
+                    # HTTPError, so allocators and monitors do not mistake it
+                    # for a transient network fault.
+                    raise OSError(
+                        "desk v1 is retired (HTTP 410): the PnP hub moved to version 2; "
+                        "install og and reload the instructions (og attach pnp)")
                 raise
             doc=json.loads(body)
             if not isinstance(doc,dict) or 'open_gaps' not in doc:
