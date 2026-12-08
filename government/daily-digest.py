@@ -437,8 +437,20 @@ def line_inaction(now):
             if entry.get("action") == "expired" and when is not None and when >= now - WINDOW:
                 expired += 1
     defaulted = audited = 0
-    proceed_dir = town / "records/proceed"
-    if proceed_dir.is_dir():
+    proceed_reader = town / "government/proceed-ledger.py"
+    if proceed_reader.is_file():
+        for row in run(["python3", str(proceed_reader), "list", str(town), str(state), "all"]).splitlines():
+            fields = row.split("\t")
+            if len(fields) < 2:
+                raise Unavailable("invalid proceed ledger row")
+            if fields[1] == "proceeded":
+                defaulted += 1
+            elif fields[1].startswith("audited-"):
+                defaulted += 1
+                audited += 1
+    else:
+        # Compatibility with older detached test fixtures.
+        proceed_dir = town / "records/proceed"
         for path in proceed_dir.glob("P-*.txt"):
             status = re.search(r"^status:\s*(\S+)", path.read_text(), re.M)
             if status and status.group(1) == "proceeded":

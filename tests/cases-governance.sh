@@ -999,7 +999,8 @@ ledger=$VICHE_STATE_ROOT/proceed
 fails() { if "$@" >/dev/null 2>&1; then echo "expected failure: $*" >&2; exit 1; fi; }
 age() { # ID HOURS_AGO: move the deadline into the past
   past=$(date -u -d "@$(( $(date +%s) - $2 * 3600 ))" +%FT%TZ)
-  sed "s/^deadline: .*/deadline: $past/" "$ledger/$1.txt" > "$d/x" && mv "$d/x" "$ledger/$1.txt"
+  created=$(date -u -d "@$(( $(date +%s) - ($2+1) * 3600 ))" +%FT%TZ)
+  sed -e "s/^deadline: .*/deadline: $past/" -e "s/^created: .*/created: $created/" "$ledger/$1.txt" > "$d/x" && mv "$d/x" "$ledger/$1.txt"
 }
 
 # Validation.
@@ -1089,6 +1090,21 @@ after=$(sha256sum "$d/legacy-town/records/proceed/P-legacy.txt" | cut -d ' ' -f 
 test "$after" = "$before"
 grep -q '^status: approved$' "$VICHE_STATE_ROOT/proceed/P-legacy.txt"
 
+# Canonical terminal decisions must survive empty runtime state without
+# being offered for automatic replay, including previously pending requests.
+mkdir -p "$d/recovered/records/proceed"
+VICHE_STATE_ROOT=$d/recovered-state
+export VICHE_STATE_ROOT
+printf '%s\n' 'id	status	requester	addressee	class	created	deadline	source_sha256	public_action' \
+ 'P-recovered	approved	executive	judiciary	reversible	2026-12-03T00:00:00Z	2026-12-04T00:00:00Z	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	previously public action' \
+ > "$d/recovered/records/proceed/terminal.tsv"
+test "$($pbd list "$d/recovered" all | cut -f2)" = approved
+test -z "$($pbd brief "$d/recovered" executive)"
+fails $pbd proceed "$d/recovered" P-recovered 'replay'
+mkdir -p "$VICHE_STATE_ROOT/proceed"
+printf 'id: P-recovered\nstatus: pending\nrequester: executive\naddressee: judiciary\nclass: reversible\ncreated: 2026-12-03T00:00:00Z\ndeadline: 2026-12-04T00:00:00Z\naction: stale local copy\n' > "$VICHE_STATE_ROOT/proceed/P-recovered.txt"
+fails $pbd brief "$d/recovered" executive
+fails $pbd list "$d/recovered" all
 echo 'proceed-by-default smoke passed'
     )
     ;;

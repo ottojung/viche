@@ -34,7 +34,7 @@ init() {
     checkpoint=${VICHE_BUDGET_RECOVERY_CHECKPOINT:-$TOWN/records/knowledge/budget-recovery.json}
     if [ -f "$checkpoint" ]; then
       set -- "$RES"/*.json
-      if [ ! -e "$1" ] || [ -e "$ROOT/recovery-unverified.json" ]; then
+      if [ ! -e "$1" ] || { [ -e "$ROOT/recovery-unverified.json" ] && [ ! -s "$ROOT/aggregate.json" ]; }; then
         with_lock python3 "$TOWN/government/budget-recovery.py" restore "$checkpoint" "$ROOT" >&2 ||
           die 'cannot restore GitHub liability floor; new budget work refused'
       fi

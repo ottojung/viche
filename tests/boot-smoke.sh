@@ -126,6 +126,12 @@ VICHE_TEST_NO_SYNC=1
 VICHE_TOWNHALL_ID=999
 export MOCK_STATE PATH VICHE_TOWN_ROOT VICHE_SEATS_ROOT
 export VICHE_STATE_ROOT VICHE_SENTINEL_STATE VICHE_TEST_NO_SYNC VICHE_TOWNHALL_ID
+# The independent budget recovery smoke covers actual checkpoint restoration
+# and conservative dispatch blocking. Keep this mocked bootstrap fixture
+# independent of the production-sized checkpoint and its fsync workload.
+VICHE_BUDGET_STATE=$scratch/state/knowledge/budget
+export VICHE_BUDGET_STATE
+
 
 # Periodic broad audit is separately tested. Suppress its timer in bootstrap smoke.
 mkdir -p "$scratch/state/oversight"

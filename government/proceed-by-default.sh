@@ -23,8 +23,8 @@
 #       Prompt block for OFFICE: requests it may proceed on, requests waiting
 #       on it (with deadlines), and actions it must audit. Empty if none.
 #
-# One file per request at TOWN/records/proceed/P-<epoch>-<hex>.txt, written
-# atomically; Git records keep the history (Act 5).
+# Live requests remain atomically written in state/proceed. The canonical
+# terminal ledger prevents stale requests reopening after recovery.
 set -eu
 cmd=${1:-}
 [ -n "$cmd" ] || { echo 'usage: proceed-by-default.sh request|answer|proceed|audit|sweep|list|brief TOWN ...' >&2; exit 2; }
@@ -36,6 +36,12 @@ legacy_dir=$town/records/proceed
 state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
 dir=$state/proceed
 now=$(date +%s)
+reader=$(CDPATH= cd "$(dirname "$0")" && pwd -P)/proceed-ledger.py
+terminal_ids=
+if [ -f "$legacy_dir/terminal.tsv" ]; then
+  terminal_ids=$(python3 "$reader" ids "$town" "$state") || exit 1
+fi
+is_terminal() { printf '%s\n' "$terminal_ids" | grep -Fxq "$1"; }
 iso() { date -u -d "@$1" +%FT%TZ; }
 field() { sed -n "s/^$2:[[:space:]]*//p" "$1" | head -n 1; }
 epoch_of() {
@@ -50,6 +56,10 @@ write_atomic() { # file <- stdin
   mv -f "$tmp" "$1"
 }
 need_file() {
+  if is_terminal "$1"; then
+    echo "request $1 has a canonical terminal disposition; refusing replay" >&2
+    exit 1
+  fi
   file=$dir/$1.txt
   [ -f "$file" ] || file=$legacy_dir/$1.txt
   [ -f "$file" ] || { echo "no such request: $1" >&2; exit 1; }
@@ -128,6 +138,7 @@ case "$cmd" in
     [ -d "$dir" ] || [ -d "$legacy_dir" ] || exit 0
     for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
       [ -f "$file" ] || continue
+      is_terminal "$(basename "$file" .txt)" && continue
       case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
       [ "$(field "$file" status)" = pending ] || continue
       [ "$now" -ge "$(epoch_of "$(field "$file" deadline)")" ] || continue
@@ -135,16 +146,7 @@ case "$cmd" in
     done
     ;;
   list)
-    which=${1:-all}
-    [ -d "$dir" ] || [ -d "$legacy_dir" ] || exit 0
-    for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
-      [ -f "$file" ] || continue
-      case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
-      st=$(field "$file" status)
-      [ "$which" = all ] || [ "$which" = "$st" ] || continue
-      printf '%s\t%s\t%s>%s\t%s\t%s\t%s\n' "$(field "$file" id)" "$st" "$(field "$file" requester)" \
-        "$(field "$file" addressee)" "$(field "$file" class)" "$(field "$file" deadline)" "$(field "$file" action)"
-    done
+    python3 "$reader" list "$town" "$state" "${1:-all}"
     ;;
   brief)
     [ "$#" -ge 1 ] || { echo 'usage: brief TOWN OFFICE' >&2; exit 2; }
@@ -153,6 +155,7 @@ case "$cmd" in
     may= waiting= audit=
     for file in "$legacy_dir"/P-*.txt "$dir"/P-*.txt; do
       [ -f "$file" ] || continue
+      is_terminal "$(basename "$file" .txt)" && continue
       case "$file" in "$legacy_dir"/*) [ ! -f "$dir/${file##*/}" ] || continue ;; esac
       st=$(field "$file" status)
       line="$(field "$file" id) | $(field "$file" requester) -> $(field "$file" addressee) | deadline $(field "$file" deadline) | $(field "$file" action)"

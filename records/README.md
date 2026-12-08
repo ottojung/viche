@@ -31,3 +31,16 @@ Do not generate a new file for every idle sitting or repeated observation.
 Update an existing compact current record or ledger with substantive
 changes; retain exact historical audit evidence through canonical Git
 history. Do not archive an active dependency or remove an open obligation.
+
+## Act 30 terminal history and recovery
+
+`records/proceed/terminal.tsv` preserves the known terminal dispositions of
+95 requests, including all 18 previously committed request records. Their
+original bytes remain in the historical catalog. Local state is compared with
+canonical identity and disposition; a conflicting stale local request fails
+closed. Historical approval is not proof of execution and is never offered
+for replay. Only action text that was already published in the canonical
+repository is included in this checkpoint; other private details are omitted.
+The reader merges current local requests for live reporting. Future active
+requests still require a durable publication mechanism before GitHub-only
+recovery can be considered complete.
