@@ -245,10 +245,10 @@ fi
 # automatic bill, summons, or new source of authority.
 # A new communications law is NOT proof that the Post pilot has been
 # independently received and accepted. Preserve working legacy dialogue.
-if [ -s "$town/government/INNOVATION-LEGISLATURE-DIALOGUE.md" ]; then
+if dialogue=$(python3 "$town/government/policy.py" dialogue --town "$town" 2>/dev/null); then
     cat <<EOF
 === INNOVATION–LEGISLATURE RESEARCH DIALOGUE ===
-$(cat "$town/government/INNOVATION-LEGISLATURE-DIALOGUE.md")
+$dialogue
 === END INNOVATION–LEGISLATURE RESEARCH DIALOGUE ===
 Use the standing hub to find topic threads and replies. Each topic can begin
 with an incomplete idea and develop over many rounds; only voting members may
@@ -489,6 +489,5 @@ if [ "$seat" = "$clerk" ] || [ "$seat" = c1a0000b ]; then
 fi
 
 # The Founder policy is appended to each seat's generated launch prompt.
-[ -s "$town/government/AGENT-REPORTING-POLICY.md" ] || exit 1
 printf '\n'
-cat "$town/government/AGENT-REPORTING-POLICY.md"
+python3 "$town/government/policy.py" reporting --town "$town" || exit 1

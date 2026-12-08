@@ -113,7 +113,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/seats" "$d/state" "$d/bin"
 g=$d/town/government
 for f in executive-economy-cycle.sh dispatch-gate.sh proceed-ledger.py proceed-ledger.py terminal-continuity.sh \
-         MINISTRY-OF-ECONOMY.md AGENT-REPORTING-POLICY.md; do
+         INSTITUTIONAL-MANUAL.md policy.py; do
   cp "$repo/government/$f" "$g/$f"
 done
 printf 'c1a00001\tClerk\tx\n' > "$g/seats.tsv"
@@ -677,7 +677,7 @@ for f in "$repo"/government/*; do
   [ -f "$f" ] || continue
   grep -q 'antonina/config.json' "$f" || continue
   case "$(basename "$f")" in
-    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|MINISTRY-OF-ECONOMY.md|daily-digest.py) : ;;
+    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|INSTITUTIONAL-MANUAL.md|daily-digest.py) : ;;
     *) echo "unexpected global-config reference in $(basename "$f")" >&2; exit 1 ;;
   esac
 done
@@ -3132,7 +3132,7 @@ rec=records/knowledge/phases/statistics-initial.json
 
 [ -s "$ver" ]
 [ -s "$town/$rec" ]
-grep -q "Historical phase-gate schema reference" "$town/government/KNOWLEDGE-OFFICES.md"
+grep -q "Historical phase-gate schema reference" "$town/government/INSTITUTIONAL-MANUAL.md"
 python3 -m py_compile "$town/government/knowledge-phase-verifier.py"
 
 # verify: non-zero and a hold disposition (draft, no Git-anchored review).
@@ -3181,8 +3181,8 @@ mkdir -p "$d/town/government" "$d/town/records/knowledge" \
   "$d/seats/branches/statistics" "$d/state" "$d/bin" "$d/failing-post"
 : > "$d/seats/branches/statistics/.git"
 printf 'Synthetic charter fixture\n' > "$d/charter"
-printf 'Synthetic reporting policy fixture\n' > "$d/town/government/AGENT-REPORTING-POLICY.md"
-printf 'Synthetic governance fixture\n' > "$d/town/government/KNOWLEDGE-OFFICES.md"
+cp "$repo/government/policy.py" "$d/town/government/"
+printf '<!-- viche-policy:reporting:begin -->\nSynthetic reporting policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:knowledge:begin -->\nSynthetic governance fixture\n<!-- viche-policy:knowledge:end -->\n' > "$d/town/government/INSTITUTIONAL-MANUAL.md"
 printf '## Act 32 — Institutional Knowledge and Communications Act (enacted for test)\n' > "$d/town/government/LAWS.md"
 printf 'Synthetic frozen baseline\n' > "$d/town/records/knowledge/baseline-20261119.json"
 cp "$repo/government/post.py" "$repo/government/post_guard.py" \
@@ -3471,8 +3471,8 @@ cp "$repo/government/knowledge-office-cycle.sh" "$repo/government/statistics-inq
    "$t/government/"
 printf '## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)\n' \
   > "$t/government/LAWS.md"
-printf 'One authorized scientific office, not a fixed metrics script.\n' \
-  > "$t/government/KNOWLEDGE-OFFICES.md"
+cp "$repo/government/policy.py" "$t/government/"
+printf '<!-- viche-policy:knowledge:begin -->\nOne authorized scientific office, not a fixed metrics script.\n<!-- viche-policy:knowledge:end -->\n' > "$t/government/INSTITUTIONAL-MANUAL.md"
 printf '{}\n' > "$t/records/knowledge/baseline-20261119.json"
 printf 'The institution must use evidence, not fake achievements.\n' > "$d/constitution"
 cat > "$t/records/statistics/inquiries/unexpected-recovery-debt.json" <<'JSON'

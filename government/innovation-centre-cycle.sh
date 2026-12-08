@@ -117,9 +117,8 @@ EOF
         recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction innovation-centre) || exit 1
       fi
       prompt=$(printf '%s\n\n%s\n' "$prompt" "$recovery")
-policy_file="$town/government/AGENT-REPORTING-POLICY.md"
-[ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
-prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
+reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
       antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach \
         > "$root/dispatch.log" 2>&1 ||
         { echo "Innovation Centre dispatch failed for agent $id" >&2

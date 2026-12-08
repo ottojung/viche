@@ -1599,7 +1599,7 @@ cp "$repo/government/predict-ledger.py" "$d2/town/government/predict-ledger.py"
 # The real executive-cycle.sh requires the Founder agent-reporting policy and
 # reads the delivery-candidate inventory. Stage both so the fixture exercises
 # the actual code path instead of failing on files it never copied.
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d2/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d2/town/government/"
 cp "$repo/government/git-workflow.py" "$d2/town/government/git-workflow.py"
 cat > "$d2/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -2104,7 +2104,7 @@ mkdir -p "$scratch/town/missions/soringp1"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
 cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -2243,7 +2243,7 @@ cp "$repo/government/board-query.py" "$scratch/town/government/board-query.py"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
 cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 
@@ -2760,7 +2760,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/home" "$d/town/government" "$d/seats" "$d/state" "$d/mock"
 git init -q "$d/town"
 git -C "$d/town" -c user.name=fixture -c user.email=fixture@example.com commit --allow-empty -qm start
-cp "$repo/government/RECOVERY-STEWARD.md" "$d/town/government/"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$d/town/government/"
 printf 'test-authoritative-charter\n' > "$d/charter"
 printf 'old-agent\n' > "$d/mock/registry"
 cat > "$d/town/government/appointments.sh" <<'MOCK'
@@ -2796,7 +2796,7 @@ esac
 MOCK
 chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats"
@@ -3653,7 +3653,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
 cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
 printf 'incident\n' > "$d/state/oversight/incident.json"

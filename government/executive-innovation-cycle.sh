@@ -77,23 +77,21 @@ $cases
 $recovery
 EOF
 )
-dialogue_file="$town/government/INNOVATION-LEGISLATURE-DIALOGUE.md"
 # The legacy dialogue is kept through any new Act until a separately
 # accepted and reviewed cutover. Public Post is an additive pilot only.
-if [ -s "$dialogue_file" ]; then
-    prompt=$(printf '%s\n\n=== CONTINUOUS IMPROVEMENT AND LEGISLATIVE RESEARCH DIALOGUE ===\n%s\n=== END RESEARCH DIALOGUE ===\n' "$prompt" "$(cat "$dialogue_file")")
+if dialogue=$(python3 "$town/government/policy.py" dialogue --town "$town" 2>/dev/null); then
+    prompt=$(printf '%s\n\n=== CONTINUOUS IMPROVEMENT AND LEGISLATIVE RESEARCH DIALOGUE ===\n%s\n=== END RESEARCH DIALOGUE ===\n' "$prompt" "$dialogue")
 fi
 # The pilot does not replace the working Innovation-Legislature dialogue.
 if [ -f "$town/government/post.py" ]; then
     post_mail=$(python3 "$town/government/post.py" preview --office innovation-centre) || post_mail='Post preview unavailable'
     prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
-policy_file="$town/government/AGENT-REPORTING-POLICY.md"
-[ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show innovation-centre "$id" || :)")
 fi
-prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
+prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
       # Unchanged urgent mail can remain unread; do not repeat the same prompt.
       if [ -f "$town/government/dispatch-gate.sh" ]; then
         if ! { printf '%s\n' "$orders" "$recovery"; } |
