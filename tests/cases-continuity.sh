@@ -189,7 +189,7 @@ test ! -s "$MOCK_ROOT/runs"
 mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
   "$d/safe/seats/branches/executive" "$d/safe/state/appointments"
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
-  "$repo/government/handoff-queue.sh" "$repo/government/terminal-appointment-evidence.sh" \
+  "$repo/government/obligation-expiry.py" "$repo/government/terminal-appointment-evidence.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -198,7 +198,7 @@ printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
 printf 'executive\tsafe-id\n' > "$d/safe/state/appointments/appointments.tsv"
 printf '{"state":"idle","model":null,"variant":null}\n' > "$MOCK_ROOT/safe-id.json"
 printf 'charter\n' > "$d/safe/charter"
-safe_id=$(/bin/sh "$d/safe/town/government/handoff-queue.sh" add "$d/safe/town" test evidence 'resume this latest safe handoff')
+safe_id=$(python3 "$d/safe/town/government/obligation-expiry.py" queue add "$d/safe/town" test evidence 'resume this latest safe handoff')
 mkdir -p "$d/safe/state"
 touch "$d/safe/state/inaugurated"
 export VICHE_TOWN_ROOT="$d/safe/town" VICHE_SEATS_ROOT="$d/safe/seats" \

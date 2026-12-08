@@ -40,7 +40,7 @@ bill `records/bills/office-continuity-act.md`; deployment record
   decision is decidable from `$VICHE_STATE_ROOT/liveness/failures/<id>`
   regardless of the currently-observed state.
 - Work intent is durable: `records/handoffs/` is the dispatch's single input
-  (`government/handoff-queue.sh`); the Executive dispatch must include open
+  (`python3 government/obligation-expiry.py queue`); the Executive dispatch must include open
   handoffs and must not run the generic eligible-issue prompt while any are
   open, and must not dispatch at all if it fails before reading the queue.
 - AGENDA/MANDATES reference queue entries by id; the queue prevails on conflict.

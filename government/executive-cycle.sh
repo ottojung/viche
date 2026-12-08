@@ -48,7 +48,7 @@ fi
 # script fails before this read, no dispatch occurs at all. Open handoffs are
 # carried in the dispatch alongside the ordinary eligible-issue work (Founder
 # directive 2026-11-16); they no longer suspend it.
-handoffs=$(/bin/sh "$town/government/handoff-queue.sh" list-open "$town") || exit 1
+handoffs=$(python3 "$town/government/obligation-expiry.py" queue list-open "$town") || exit 1
 # A transient backend failure can make Antonina return 'unknown' or an
 # unparseable status. Re-read a bounded number of times before deciding, and on
 # exhaustion fail with a distinct, actionable diagnostic. 'unknown' is NEVER
@@ -150,7 +150,7 @@ $handoffs
 === END OPEN HANDOFFS ===
 Act now on each handoff whose next action belongs to the Executive, then mark
 it done (with an evidence link) or superseded using
-government/handoff-queue.sh mark. A handoff whose next action belongs to
+python3 government/obligation-expiry.py queue mark. A handoff whose next action belongs to
 another office (Clerk, Judiciary, Auditor, Parliament) is listed for awareness
 only: do not wait on it, do not re-report it as a blocker every pass, and never
 let it suspend the eligible-issue work above.

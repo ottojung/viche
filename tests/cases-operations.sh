@@ -50,7 +50,7 @@ printf 'Founder charter fixture\n' > "$d2/charter"
 printf '%s\n' c1e00002 > "$d2/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$d2/town/government/board-query.py"
 cp "$repo/government/executive-cycle.sh" "$d2/town/government/executive-cycle.sh"
-cp "$repo/government/handoff-queue.sh" "$d2/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$d2/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$d2/town/government/predict-ledger.py"
 # The real executive-cycle.sh requires the Founder agent-reporting policy and
 # reads the delivery-candidate inventory. Stage both so the fixture exercises
@@ -102,14 +102,13 @@ grep -Fq '301' "$PROMPT_FILE"
 test -s "$d2/state/branches/eligible-issues.json"
 
 # Atomic steer: the steer writes the queue entry at steer time.
-id1=$(/bin/sh "$d2/town/government/handoff-queue.sh" add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Deliver the Act 18 section 7 step: verify the tally and publish')
-id2=$(/bin/sh "$d2/town/government/handoff-queue.sh" add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Second open handoff item')
+id1=$(python3 "$d2/town/government/obligation-expiry.py" queue add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Deliver the Act 18 section 7 step: verify the tally and publish')
+id2=$(python3 "$d2/town/government/obligation-expiry.py" queue add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Second open handoff item')
 test -n "$id1"
 test "$id1" != "$id2"
-test -s "$d2/town/records/handoffs/$id1.txt"
-grep -Fq 'status: open' "$d2/town/records/handoffs/$id1.txt"
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.status=="open"' >/dev/null
 # list-open is the dispatch input: one line per open handoff, id and work present.
-listed=$(/bin/sh "$d2/town/government/handoff-queue.sh" list-open "$d2/town")
+listed=$(python3 "$d2/town/government/obligation-expiry.py" queue list-open "$d2/town")
 test "$(printf '%s\n' "$listed" | wc -l)" -eq 2
 printf '%s\n' "$listed" | grep -Fq "$id1"
 printf '%s\n' "$listed" | grep -Fq "$id2"
@@ -131,13 +130,13 @@ grep -Fq 'let it suspend the eligible-issue work' "$PROMPT_FILE"
 test -s "$d2/state/branches/eligible-issues.json"
 
 # The steer's own evidence and assigning authority are durable in the entry.
-grep -Fq 'assigned-by: Viche Clerk c1a00001' "$d2/town/records/handoffs/$id1.txt"
-grep -Fq 'evidence: board #313 2026-10-19T11:14Z' "$d2/town/records/handoffs/$id1.txt"
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.["assigned-by"]=="Viche Clerk c1a00001"' >/dev/null
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.evidence=="board #313 2026-10-19T11:14Z"' >/dev/null
 
 # Marking done is atomic and only open handoffs can transition.
-/bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id1" done 'Act 18 section 7 published, evidence in PROCEEDINGS.md'
-grep -Fq 'status: done' "$d2/town/records/handoffs/$id1.txt"
-if /bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id1" done 'again' 2>/dev/null; then
+python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id1" done 'Act 18 section 7 published, evidence in PROCEEDINGS.md'
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.status=="done"' >/dev/null
+if python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id1" done 'again' 2>/dev/null; then
   echo "re-closing a closed handoff must fail" >&2
   exit 1
 fi
@@ -147,7 +146,7 @@ test "$(wc -l < "$OUTPUT")" -eq 3
 grep -Fq "$id2" "$PROMPT_FILE"
 grep -Fq 'Verified issue assignments' "$PROMPT_FILE"
 if grep -Fq "$id1" "$PROMPT_FILE"; then echo "a done handoff must not be carried" >&2; exit 1; fi
-/bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id2" superseded 'newer durable handoff arrived'
+python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id2" superseded 'newer durable handoff arrived'
 # With no open handoffs the handoff section disappears.
 /bin/sh "$d2/town/government/executive-cycle.sh"
 test "$(wc -l < "$OUTPUT")" -eq 4
@@ -157,10 +156,10 @@ test -s "$d2/state/branches/eligible-issues.json"
 
 # No dispatch at all when the script fails before the queue read: a queue
 # read crash exits non-zero and leaves the agent undispatched.
-cat > "$d2/town/government/handoff-queue.sh" <<'BROKEN'
-#!/bin/sh
-echo "simulated queue read crash" >&2
-exit 1
+cat > "$d2/town/government/obligation-expiry.py" <<'BROKEN'
+import sys
+print("simulated queue read crash", file=sys.stderr)
+sys.exit(1)
 BROKEN
 if /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
   echo "dispatch must not occur when the queue read fails" >&2
@@ -168,7 +167,7 @@ if /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
 fi
 test "$(wc -l < "$OUTPUT")" -eq 4
 # A missing charter is likewise a pre-read failure: no dispatch.
-cp "$repo/government/handoff-queue.sh" "$d2/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$d2/town/government/obligation-expiry.py"
 if env -u VICHE_CONSTITUTION /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
   echo "dispatch must not occur without the charter" >&2
   exit 1
@@ -456,14 +455,14 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/town/government" "$d/town/records" "$d/state/institutional-cases" \
   "$d/xdg-state/antonina/agents/a1" "$d/xdg-state/antonina/agents/s1" "$d/xdg-state/antonina/model-cooldowns" \
   "$d/xdg-config/antonina" "$d/home"
-cp "$repo/government/handoff-queue.sh" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
+cp "$repo/government/obligation-expiry.py" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
 git -C "$d/town" init -q -b main
 git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q --allow-empty -m 'baseline'
 mkdir -p "$d/town/government/x"; printf 'law\n' > "$d/town/government/x/law.md"
 git -C "$d/town" add -A; git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q -m 'Repeal handoff preemption'
 printf 'r\n' > "$d/town/records/r.md"
 git -C "$d/town" add -A; git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q -m 'Clerk: record cursor'
-/bin/sh "$d/town/government/handoff-queue.sh" add "$d/town" clerk evidence 'Judiciary: fact-find the reconciliation' >/dev/null
+python3 "$d/town/government/obligation-expiry.py" queue add "$d/town" clerk evidence 'Judiciary: fact-find the reconciliation' >/dev/null
 now=$(date +%s)
 printf '{"id":"x:1","signal":"judiciary_mailbox_pending","state":"open","first_seen":%s,"owner":"judiciary"}\n' "$((now - 3 * 86400))" \
   > "$d/state/institutional-cases/judiciary_mailbox_pending.json"
@@ -559,7 +558,7 @@ printf '%s\n' c1a00002 > "$scratch/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$scratch/town/government/board-query.py"
 mkdir -p "$scratch/town/missions/soringp1"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
-cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
@@ -698,7 +697,7 @@ printf 'c1a00001\tClerk\tintake\nc1a00002\tMember\tvoting\n' > "$scratch/town/go
 printf '%s\n' c1a00002 > "$scratch/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$scratch/town/government/board-query.py"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
-cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
@@ -1518,31 +1517,31 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 town=$d/town
 mkdir -p "$town/records/handoffs" "$town/government" "$d/state"
-cp "$repo/government/handoff-queue.sh" "$repo/government/handoff-ledger.py" "$repo/government/obligation-expiry.py" "$town/government/"
+cp "$repo/government/obligation-expiry.py" "$town/government/"
 : > "$town/records/handoffs/queue.jsonl"
-queue=$town/government/handoff-queue.sh
+queue=$town/government/obligation-expiry.py
 export VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$d/state"
-first=$(/bin/sh "$queue" add "$town" Executive source 'work one')
-second=$(/bin/sh "$queue" add "$town" Clerk source 'work two')
+first=$(python3 "$queue" queue add "$town" Executive source 'work one')
+second=$(python3 "$queue" queue add "$town" Clerk source 'work two')
 for n in 1 2 3 4 5; do
-    /bin/sh "$queue" add "$town" Clerk source "concurrent $n" > "$d/id-$n" &
+    python3 "$queue" queue add "$town" Clerk source "concurrent $n" > "$d/id-$n" &
 done
 wait
-test "$(/bin/sh "$queue" list-open "$town" | wc -l)" = 7
-/bin/sh "$queue" mark "$town" "$first" done verified
-if /bin/sh "$queue" mark "$town" "$first" done again; then
+test "$(python3 "$queue" queue list-open "$town" | wc -l)" = 7
+python3 "$queue" queue mark "$town" "$first" done verified
+if python3 "$queue" queue mark "$town" "$first" done again; then
     echo 'closed item was incorrectly reopened' >&2; exit 1
 fi
 now=$(date +%s)
 python3 "$town/government/obligation-expiry.py" --now "$now" renew handoff "$second" --reason 'still needed'
 python3 "$town/government/obligation-expiry.py" --now "$now" close handoff "$second" --evidence 'owner evidence'
-/bin/sh "$queue" show "$town" "$second" | python3 -c 'import json,sys; r=json.load(sys.stdin);assert r["status"]=="closed_by_owner" and r["independently-verified"] is False and r["renewals"]'
+python3 "$queue" queue show "$town" "$second" | python3 -c 'import json,sys; r=json.load(sys.stdin);assert r["status"]=="closed_by_owner" and r["independently-verified"] is False and r["renewals"]'
 python3 "$town/government/obligation-expiry.py" --now "$((now+73*3600))" sweep >/dev/null
-test -z "$(/bin/sh "$queue" list-open "$town")"
+test -z "$(python3 "$queue" queue list-open "$town")"
 test "$(find "$town/records/handoffs" -name '*.jsonl' | wc -l)" = 1
 test "$(find "$town/records/handoffs" -name '*.txt' | wc -l)" = 0
 printf 'id: H-old\nstatus: open\n' > "$town/records/handoffs/H-old.txt"
-if /bin/sh "$queue" list-open "$town"; then
+if python3 "$queue" queue list-open "$town"; then
     echo 'legacy live obligation was silently ignored' >&2; exit 1
 fi
 echo 'Ledger dispatch, concurrent writes, closure, renewal, expiry and legacy fail-closed passed'

@@ -356,7 +356,7 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
     if { printf '%s\n' "$hall_sig"
          /bin/sh "$town/government/dispatch-gate.sh" clerk-signature "$town" 2>/dev/null || date +%s
          if [ -e "$gate_state/SUMMONED.txt" ]; then cat "$gate_state/SUMMONED.txt" 2>/dev/null; else cat "$town/records/SUMMONED.txt" 2>/dev/null; fi || :
-         /bin/sh "$town/government/handoff-queue.sh" list-open "$town" 2>/dev/null || :
+         python3 "$town/government/obligation-expiry.py" queue list-open "$town" 2>/dev/null || :
          find "$town/records/bills" "$town/records/ballots" -type f -printf '%p %s\n' 2>/dev/null | sort || :
          find "$gate_state/oversight/judiciary-mailbox/inbox" -type f 2>/dev/null | sort || :
          for incident_file in "$gate_state/oversight/incident.json" "$gate_state/oversight/random/incident.json" \

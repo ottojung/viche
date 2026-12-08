@@ -1575,8 +1575,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/town/records/handoffs" "$d/state/continuity" \
   "$d/state/oversight/judiciary-mailbox/inbox"
-cp "$repo/government/obligation-expiry.py" "$repo/government/terminal-continuity.sh" \
-  "$repo/government/handoff-queue.sh" "$d/town/government/"
+cp "$repo/government/obligation-expiry.py" "$repo/government/terminal-continuity.sh" "$d/town/government/"
 export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
 tool="python3 $d/town/government/obligation-expiry.py"
 now=$(date -u -d '2026-11-16T12:00:00Z' +%s)
@@ -1632,7 +1631,7 @@ grep -q '^status: expired$' "$d/town/records/handoffs/H-1-aaaa.txt"
 grep -q 'expired unverified' "$d/town/records/handoffs/H-1-aaaa.txt"
 grep -q '^status: open$' "$d/town/records/handoffs/H-2-bbbb.txt"
 grep -q '^status: done$' "$d/town/records/handoffs/H-3-cccc.txt"
-test "$(/bin/sh "$d/town/government/handoff-queue.sh" list-open "$d/town" | cut -f2)" = H-2-bbbb
+test "$(python3 "$d/town/government/obligation-expiry.py" queue list-open "$d/town" | cut -f2)" = H-2-bbbb
 
 # Mailbox: stale report archived (not deleted), new and undated-fresh stay.
 test ! -e "$inbox/20261102T202742Z-executive-old.md"
@@ -1789,7 +1788,7 @@ printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
   "$repo/government/branch-liveness.sh" "$repo/government/executive-cycle.sh" \
-  "$repo/government/office-continuity.sh" "$repo/government/handoff-queue.sh" \
+  "$repo/government/office-continuity.sh" "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
   "$repo/government/git-workflow.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
   "$d/town/government/"

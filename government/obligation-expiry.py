@@ -29,6 +29,10 @@ Environment
   VICHE_TOWN_ROOT / VICHE_STATE_ROOT
 """
 import argparse
+import contextlib
+import fcntl
+import secrets
+from pathlib import Path
 import datetime
 import json
 import os
@@ -47,13 +51,7 @@ HANDOFFS = TOWN / "records" / "handoffs"
 MAILBOX = STATE / "oversight" / "judiciary-mailbox"
 
 def handoff_ledger():
-    if not (HANDOFFS / "queue.jsonl").is_file():
-        return None
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("handoff_ledger", TOWN / "government/handoff-ledger.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return (HANDOFFS / "queue.jsonl").is_file()
 
 
 def ttl_seconds():
@@ -172,7 +170,7 @@ def handoff_fields(path):
 def expire_handoffs(now, ttl):
     store = handoff_ledger()
     if store:
-        changes = store.expire(TOWN, now, ttl)
+        changes = queue_expire(TOWN, now, ttl)
         for ident, age in changes:
             ledger({"at": epoch_to_iso(now), "kind": "handoff", "id": ident,
                     "age_hours": age, "action": "expired"})
@@ -266,8 +264,8 @@ def report(now):
                 "expires_at": epoch_to_iso(clock + ttl) if clock and ttl else None})
     store = handoff_ledger()
     if store:
-        for row in store.list_open(TOWN):
-            due = store.expires(row, ttl)
+        for row in queue_list_open(TOWN):
+            due = queue_expires(row, ttl)
             live["handoffs"].append({"id": row["id"], "expires_at": epoch_to_iso(due) if due is not None else None})
     elif HANDOFFS.is_dir():
         for path in sorted(HANDOFFS.glob("H-*.txt")):
@@ -310,7 +308,7 @@ def renew(kind, ident, reason, now):
     elif kind == "handoff":
         store = handoff_ledger()
         if store:
-            store.renew(TOWN, ident, reason, now)
+            queue_renew(TOWN, ident, reason, now)
             ledger({"at": epoch_to_iso(now), "kind": kind, "id": ident, "action": "renewed", "reason": reason.strip()})
             return
         path = HANDOFFS / (ident + ".txt")
@@ -347,7 +345,7 @@ def close_handoff(ident, evidence, now):
         raise SystemExit("closing a handoff requires evidence text")
     store = handoff_ledger()
     if store:
-        store.close(TOWN, ident, evidence, now)
+        queue_close(TOWN, ident, evidence, now)
         ledger({"at": epoch_to_iso(now), "kind": "handoff", "id": ident, "action": "closed_by_owner",
                 "evidence": evidence.strip()})
         return
@@ -370,7 +368,185 @@ def close_handoff(ident, evidence, now):
             "evidence": evidence.strip()})
 
 
+# --- Normalized handoff storage and command API -----------------------------
+QUEUE_STATES = {"open", "done", "superseded", "expired", "closed_by_owner"}
+
+def queue_validate(row):
+    if not isinstance(row, dict) or not re.fullmatch(r"H-[A-Za-z0-9_-]+", row.get("id", "")):
+        raise ValueError("invalid handoff identity")
+    if row.get("status") not in QUEUE_STATES:
+        raise ValueError("invalid handoff state")
+    if not all(isinstance(row.get(k), str) and row[k] for k in ("created", "work", "assigned-by", "evidence")):
+        raise ValueError("missing handoff evidence or intent")
+    if iso_to_epoch(row["created"]) is None:
+        raise ValueError("invalid handoff creation time")
+    return row
+
+def queue_load(path):
+    rows = {}
+    for line in path.read_text().splitlines():
+        if not line.strip():
+            continue
+        row = queue_validate(json.loads(line))
+        if row["id"] in rows:
+            raise ValueError("duplicate handoff: " + row["id"])
+        rows[row["id"]] = row
+    # Detect older agents writing live work in the legacy format. Never silently
+    # drop it or pretend it is already represented by the new ledger.
+    for old in path.parent.glob("H-*.txt"):
+        if any(m.group(1).strip() == "open" for m in re.finditer(r"(?m)^status:\s*([^\n]*)$", old.read_text())):
+            raise ValueError("legacy open handoff requires reconciliation: " + old.name)
+    return rows
+
+def queue_save(path, rows):
+    fd, tmp = tempfile.mkstemp(prefix=".handoffs-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as handle:
+            for row in sorted(rows.values(), key=lambda r: r["id"]):
+                handle.write(json.dumps(queue_validate(row), ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+        fd = os.open(path.parent, os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+@contextlib.contextmanager
+def queue_transaction(town, write=False):
+    path = Path(town) / "records/handoffs/queue.jsonl"
+    with (path.parent / ".queue.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+        rows = queue_load(path)
+        yield rows
+        if write:
+            queue_save(path, rows)
+
+def queue_open_row(rows, ident):
+    if ident not in rows:
+        raise ValueError("no such handoff: " + ident)
+    row = rows[ident]
+    if row["status"] != "open":
+        raise ValueError("handoff is not open: " + ident)
+    return row
+
+def queue_list_open(town):
+    with queue_transaction(town) as rows:
+        return sorted((r for r in rows.values() if r["status"] == "open"), key=lambda r:(r["created"],r["id"]))
+
+def queue_expires(row, ttl):
+    times = [iso_to_epoch(row.get(k)) for k in ("created", "renewed")]
+    return max(t for t in times if t is not None) + ttl if ttl > 0 else None
+
+def queue_expire(town, now, ttl):
+    expired = []
+    with queue_transaction(town, True) as rows:
+        for row in rows.values():
+            due = queue_expires(row, ttl)
+            if row["status"] == "open" and due is not None and now >= due:
+                row.update(status="expired", closed=epoch_to_iso(now), note="expired unverified after %dh without renewal (Act 30); evidence preserved" % (ttl // 3600))
+                expired.append((row["id"], round((now-due+ttl)/3600, 1)))
+    return expired
+
+def queue_renew(town, ident, reason, now):
+    with queue_transaction(town, True) as rows:
+        row = queue_open_row(rows, ident)
+        row.setdefault("renewals", []).append({"at":epoch_to_iso(now),"reason":reason.strip()})
+        row.update(renewed=epoch_to_iso(now), **{"renewal-reason": " ".join(reason.split())})
+
+def queue_close(town, ident, evidence, now):
+    with queue_transaction(town, True) as rows:
+        row = queue_open_row(rows, ident)
+        row.update(status="closed_by_owner", closed=epoch_to_iso(now), **{"closed-by":"owner","closure-evidence":evidence.strip(),"independently-verified":False})
+
+def queue_main(args):
+    cmd, town, *rest = args
+    now = int(time.time())
+    if cmd == "list-open" and not rest:
+        for row in queue_list_open(town):
+            print(row["created"], row["id"], row["work"], sep="\t")
+    elif cmd == "add" and len(rest) == 3:
+        authority, evidence, work = rest
+        if not all(x.strip() and "\n" not in x and "\t" not in x for x in rest):
+            raise ValueError("authority, evidence and work must be nonempty single-line fields")
+        with queue_transaction(town, True) as rows:
+            ident = "H-%d-%s" % (now, secrets.token_hex(4))
+            if ident in rows:
+                raise ValueError("identity collision")
+            rows[ident] = {"id":ident, "status":"open", "assigned-by":authority, "created":epoch_to_iso(now), "evidence":evidence, "work":work}
+        print(ident)
+    elif cmd == "mark" and len(rest) == 3 and rest[1] in {"done","superseded","expired"}:
+        ident, status, note = rest
+        with queue_transaction(town, True) as rows:
+            queue_open_row(rows, ident).update(status=status,closed=epoch_to_iso(now),note=note)
+    elif cmd == "show" and len(rest) == 1:
+        with queue_transaction(town) as rows:
+            print(json.dumps(rows[rest[0]],ensure_ascii=False,indent=2,sort_keys=True))
+    else:
+        raise ValueError("usage: obligation-expiry.py queue add|list-open|mark|show TOWN ...")
+
+
+
+def legacy_queue(args):
+    command, town, *rest = args
+    directory = Path(town) / "records/handoffs"
+    if command == "list-open" and not rest:
+        rows = []
+        for path in directory.glob("H-*.txt"):
+            row = handoff_fields(path)
+            if row.get("status") == "open":
+                rows.append((row["created"], row["id"], row["work"]))
+        for row in sorted(rows):
+            print(*row, sep="\t")
+        return
+    if command == "add" and len(rest) == 3:
+        if any(directory.glob("H-*.txt")):
+            raise ValueError("legacy handoffs require explicit reconciliation before new writes")
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / "queue.jsonl"
+        # Exclusive creation prevents one initializing writer truncating another.
+        with (directory / ".queue.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not path.exists():
+                queue_save(path, {})
+        queue_main(args)
+        return
+    if command == "mark" and len(rest) == 3 and rest[1] in {"done", "superseded", "expired"}:
+        ident, status, note = rest
+        if not re.fullmatch(r"H-[A-Za-z0-9_-]+", ident):
+            raise ValueError("invalid legacy handoff identity")
+        path = directory / (ident + ".txt")
+        row = handoff_fields(path)
+        if row.get("status") != "open":
+            raise ValueError("legacy handoff not open: " + ident)
+        text = re.sub(r"(?m)^status: open$", "status: " + status, path.read_text(), count=1)
+        atomic_write(path, text.rstrip("\n") + "\nclosed: " + epoch_to_iso(time.time()) + "\nnote: " + note + "\n")
+        return
+    raise ValueError("invalid queue operation or absent ledger")
+
+
+def queue_command(args):
+    if len(args) < 2:
+        raise ValueError("queue add|list-open|mark|show TOWN ...")
+    path = Path(args[1]) / "records/handoffs/queue.jsonl"
+    if path.is_file():
+        return queue_main(args)
+    return legacy_queue(args)
+
+
 def main(argv):
+    if argv and argv[0] == "queue":
+        try:
+            queue_command(argv[1:])
+            return 0
+        except (OSError, ValueError, KeyError) as error:
+            print("handoff queue: " + str(error), file=sys.stderr)
+            return 1
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--now", type=int, default=None)
     sub = parser.add_subparsers(dest="command")
@@ -385,6 +561,8 @@ def main(argv):
     close_p.add_argument("ident")
     close_p.add_argument("--evidence", required=True)
     args = parser.parse_args(argv)
+    if args.command in ("renew", "close") and not re.fullmatch(r"[A-Za-z0-9_-]+", args.ident):
+        parser.error("invalid obligation identity")
     now = args.now if args.now is not None else int(os.environ.get("VICHE_OBLIGATION_NOW", time.time()))
     command = args.command or "sweep"
     if command == "sweep":
