@@ -1,9 +1,0 @@
-{
-  "mode": "local",
-  "checks": {
-    "(2, 'no-one')": 105,
-    "(3, 'False')": 455,
-    "(4, 'None')": 2
-  },
-  "cover": null
-}

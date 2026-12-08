@@ -1,5 +1,0 @@
-by
-  intro C hm hr hp
-  obtain ⟨D, hdM, hdR, hdP, hdSz⟩ := viche_o_83a6422500568bf30b90c79ab1121bbc C hm hr hp
-  have hLower := viche_o_851784a8c05ca0566f6e8d9a38b9e901 D hdM hdR hdP
-  omega

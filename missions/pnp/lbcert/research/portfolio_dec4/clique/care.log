@@ -1,2 +1,0 @@
-rewrite 1 size 132 cut 47 expr ('and', 2, 19)
-FINAL 132 rewrites 1

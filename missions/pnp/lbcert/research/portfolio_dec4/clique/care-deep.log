@@ -1,4 +1,0 @@
-rewrite 1 132 20 ('and', 6, 47)
-rewrite 2 143 138 ('and', 30, 136)
-rewrite 3 142 102 ('and', 23, 2)
-FINAL 132 rewrites 3

@@ -14,7 +14,7 @@ fi
 rm -f /tmp/mission-boundary-matches-$$
 [ ! -e "$repo/government/pnp" ]
 [ ! -e "$repo/government/pnp-cycle.sh" ]
-[ -s "$repo/missions/pnp/mandate.md" ]
+[ -s "$repo/missions/left-to-solve/mandate.md" ]
 [ -s "$repo/missions/soringp1/mandate.md" ]
 
 d=$(mktemp -d)

@@ -1,2 +1,0 @@
-encoding 1981 15 43394 3790 sym True distinct True
-RESULT {'table': 1981, 'k': 15, 'status': 'budget', 'seconds': 310.51190596912056, 'variables': 3790, 'clauses': 43394, 'stats': {'restarts': 43273, 'conflicts': 510011, 'decisions': 2594026, 'propagations': 92595413}}

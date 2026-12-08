@@ -1,8 +1,0 @@
-{
-  "prime": 23,
-  "modulus": 12167,
-  "jacobian_columns": 7,
-  "second_order_controls": 26,
-  "annihilators_exact": true,
-  "nonzero_kernel_directions_excluded": true
-}
