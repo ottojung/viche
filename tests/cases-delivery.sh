@@ -814,7 +814,7 @@ cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import importlib.util,tempfile,pathlib,time,os,hashlib
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location('archive','government/janitor-suite-archive.py')
+spec=importlib.util.spec_from_file_location('archive','government/janitor-tools.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 with tempfile.TemporaryDirectory() as d:
  s=pathlib.Path(d);(s/'branches').mkdir();(s/'janitor').mkdir()
