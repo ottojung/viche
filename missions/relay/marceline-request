@@ -1,4 +1,0 @@
-#!/bin/sh
-# Retired transport. No argument or environment setting can enable it.
-echo '{"status":"remote_transport_disabled","reason":"out-of-host proof transport is prohibited; use the managed local compiler from an exact bound workspace. GitHub-hosted CI remains allowed."}'
-exit 9

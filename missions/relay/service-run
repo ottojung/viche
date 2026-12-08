@@ -1,4 +1,0 @@
-#!/bin/sh
-# Retired relay s6 entry point. Fails closed; starts no service.
-echo '{"status":"remote_transport_disabled","reason":"the relay service is retired; no process is started"}'
-exit 9

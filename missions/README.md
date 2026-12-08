@@ -18,5 +18,6 @@ The generic Executive still checks live board scope before dispatch.
 Finishing an implementation issue does not automatically end a standing
 mandate. Historical laws retain original enacted text; a task is not a law.
 
-Shared cross-host request tooling lives in [relay/](relay/README.md); it is a
-transport utility, not a separate standing mission.
+The former cross-host proof relay is retired and must not be installed or
+started. Its disabled source remains in Git history at `9c74dff6030d75271cc04247d70eb980c092b722`
+under `missions/relay/`; it is not an active transport interface.
