@@ -35,7 +35,7 @@ init() {
     if [ -f "$checkpoint" ]; then
       set -- "$RES"/*.json
       if [ ! -e "$1" ] || { [ -e "$ROOT/recovery-unverified.json" ] && [ ! -s "$ROOT/aggregate.json" ]; }; then
-        with_lock python3 "$TOWN/government/budget-recovery.py" restore "$checkpoint" "$ROOT" >&2 ||
+        with_lock python3 "$TOWN/government/knowledge-budget-tool.py" recovery restore "$checkpoint" "$ROOT" >&2 ||
           die 'cannot restore GitHub liability floor; new budget work refused'
       fi
     fi

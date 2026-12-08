@@ -1542,7 +1542,7 @@ cat > "$d/town/records/knowledge/activation.json" <<'JSON'
 JSON
 run() {
   VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    python3 "$repo/government/institution-registry-reconcile.py" --print
+    python3 "$repo/government/institutional-cases.py" registry --print
 }
 # Consistent registries: no discrepancy, artifact written under the state root.
 run > "$d/out.json"
@@ -2279,7 +2279,6 @@ mkdir -p "$d/bin" "$d/town/government" "$d/seats/branches/executive" "$d/seats/c
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
-  "$repo/government/policy-sync.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -2559,7 +2558,6 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/bin" "$tmp/town/government" "$tmp/seats/a1" "$tmp/seats/branches/executive" "$tmp/state" "$tmp/mock"
 printf 'a1\tClerk\tFounder intake\n' > "$tmp/town/government/seats.tsv"
-cp "$town/government/restart-orphan.sh" "$tmp/town/government/restart-orphan.sh"
 cat > "$tmp/bin/antonina" <<'EOF'
 #!/bin/sh
 set -eu
@@ -3284,7 +3282,7 @@ cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'judicial-fixture-agent\n'
 APPOINT
-cat > "$d/town/government/audit-selection.py" <<'SAMPLE'
+cat > "$d/town/government/audit-accountability.py" <<'SAMPLE'
 import json,os,pathlib
 now=int(os.environ['VICHE_OVERSIGHT_NOW'])
 r=pathlib.Path(os.environ['VICHE_STATE_ROOT'])/'oversight/random'
@@ -4396,7 +4394,7 @@ python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
 python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
-python3 "$repo/government/budget-recovery.py" restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
 python3 - "$repo" "$scratch" <<'PYRECOVERY'
 import importlib.util,json,pathlib,sys
@@ -4631,6 +4629,29 @@ test "$(state stale-act)" = lapsed
 b status live-act | jq -e '.voted == ["c1a00002"] and .not_voted == ["c1a00001","c1a00003"]' >/dev/null
 test "$(b open --json | jq -r '[.[].id] | join(" ")')" = 'live-act twin-act-v2'
 if b status no-such-bill >/dev/null 2>&1; then echo 'unknown bill accepted' >&2; exit 1; fi
+# Moving an unsolicited draft into its ledger preserves exact text and status.
+python3 - "$t" <<'PYDRAFT'
+import pathlib, json, hashlib, sys
+root=pathlib.Path(sys.argv[1])/"records/bills"
+p=root/"idea.md"
+raw=p.read_bytes()
+(root/"drafts.jsonl").write_text(json.dumps(dict(id="idea",text=raw.decode(),sha256=hashlib.sha256(raw).hexdigest()))+"\n")
+p.unlink()
+PYDRAFT
+test "$(state idea)" = draft
+test "$(b read-text idea)" = '# DRAFT — Idea'
+test "$(b evidence-link idea)" = 'records/bills/drafts.jsonl#idea'
+printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
+if b list >/dev/null 2>&1; then echo 'solicited draft ledger row accepted' >&2; exit 1; fi
+rm "$t/records/ballots/idea-vote-instructions.md"
+b read-text idea > "$d/idea.md"
+cp "$d/idea.md" "$t/records/bills/idea.md"
+if b list >/dev/null 2>&1; then echo 'shadowed draft accepted' >&2; exit 1; fi
+# The same exact draft can be promoted in a normal reviewed change.
+rm "$t/records/bills/drafts.jsonl"
+test "$(state idea)" = draft
+printf 'vote\n' > "$t/records/ballots/idea-vote-instructions.md"
+test "$(state idea)" = open
 echo 'bills smoke passed'
     )
     ;;

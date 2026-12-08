@@ -251,7 +251,7 @@ def publish(office, day, report):
     if not src:
         raise Denied("source material absent; no fact invented")
     if office == "spying":
-        subprocess.run(["/bin/sh", str(TOWN / "government/spying-source-preflight.sh"),
+        subprocess.run([sys.executable, str(TOWN / "government/spying_source_allowlist.py"), "launch",
                         str(TOWN)], check=True, capture_output=True, timeout=28)
     body = json.dumps(report, indent=2, sort_keys=True)
     result = subprocess.run([

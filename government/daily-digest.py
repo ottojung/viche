@@ -552,15 +552,15 @@ def registry_needs(now):
     """Act 35 §2(1): reconcile institution registries against activation records.
 
     The comparison and its dated durable artifact are produced by
-    government/institution-registry-reconcile.py; the digest only reports the
+    government/institutional-cases.py; the digest only reports the
     discrepancies. Absence of the program in a minimal fixture is not an error.
     """
-    script = town / "government/institution-registry-reconcile.py"
+    script = town / "government/institutional-cases.py"
     if not script.is_file():
         return []
     try:
         proc = subprocess.run(
-            [sys.executable, str(script), "--now", str(int(now)), "--print"],
+            [sys.executable, str(script), "registry", "--now", str(int(now)), "--print"],
             capture_output=True, text=True, timeout=30)
         if proc.returncode != 0:
             return ["institution registry reconciliation failed"]

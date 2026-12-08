@@ -21,6 +21,10 @@ Subcommands:
   admit CONFIG AGGJSON OFFICE   decide whether a reservation may be admitted
   overrun CAPSJSON SNAPJSON WALL   decide whether measured usage exceeds caps
 """
+import argparse
+import hashlib
+import re
+from pathlib import Path
 import json
 import math
 import os
@@ -495,5 +499,245 @@ def main(argv):
     return fail("unknown subcommand: %s" % cmd, 2)
 
 
+# Recovery of the durable accounting floor. No new dispatch authorization.
+RECOVERY_SCHEMA = "viche-budget-recovery-floor-v1"
+ROW_SCHEMA = "viche-knowledge-budget-reservation-v1"
+MARKER = "recovery-unverified.json"
+ID = re.compile(r"r[0-9]+-[A-Za-z0-9_-]+")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def charge_values(row):
+    caps = row["caps"]
+    require(check_caps(caps, "caps")[0], "invalid reservation caps")
+    source = row.get("usage") or {}
+    require(isinstance(source, dict), "invalid usage record")
+    values = {}
+    for key in CAP_KEYS:
+        v = source.get(key, caps[key])
+        require(type(v) in (int, float) and math.isfinite(v) and v >= 0,
+                "invalid charged liability")
+        values[key] = float(v) if key == "cpu_seconds" else int(v)
+    return values
+
+
+def project(path):
+    require(path.is_file() and not path.is_symlink(), "invalid reservation file")
+    raw = path.read_bytes()
+    row = json.loads(raw)
+    require(isinstance(row, dict) and row.get("schema") == ROW_SCHEMA,
+            "invalid reservation schema")
+    require(isinstance(row.get("id"), str) and ID.fullmatch(row["id"])
+            and path.name == row["id"] + ".json", "invalid reservation identity")
+    require(row.get("office") in OFFICES, "unknown reservation office")
+    if row.get("state") in ("rolled_back", "rejected"):
+        return None
+    require(row.get("state") == "closed",
+            "checkpoint requires quiescent reservations; unresolved liability must not be omitted")
+    require(type(row.get("created_at")) is int and row["created_at"] > 0
+            and type(row.get("closed_at")) is int and row["closed_at"] >= row["created_at"],
+            "invalid reservation timestamps")
+    return {"schema": ROW_SCHEMA, "id": row["id"], "office": row["office"],
+            "state": "closed", "created_at": row["created_at"], "closed_at": row["closed_at"],
+            "caps": {k: row["caps"][k] for k in CAP_KEYS},
+            "usage": charge_values(row), "liability_retained": row.get("liability_retained") is True,
+            "source_sha256": row.get("source_sha256") if row.get("recovered_floor") is True
+                else hashlib.sha256(raw).hexdigest(),
+            "recovered_floor": True}
+
+
+def aggregate(resdir, now, window):
+    value, counted, skipped = charges(resdir, now, window)
+    return {**value, "counted": counted, "skipped": skipped}
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".recovery-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            json.dump(obj, stream, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+        directory = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def validate(obj):
+    require(isinstance(obj, dict) and obj.get("schema") == RECOVERY_SCHEMA, "invalid checkpoint schema")
+    require(set(obj) == {"schema", "captured_at", "window", "rows", "aggregate"},
+            "unexpected checkpoint field")
+    now, window = obj["captured_at"], obj["window"]
+    require(type(now) is int and now > 0 and type(window) is int
+            and 1 <= window <= MAX_WINDOW, "invalid checkpoint clock/window")
+    require(isinstance(obj["rows"], list), "invalid checkpoint rows")
+    seen = set()
+    with tempfile.TemporaryDirectory(prefix="viche-budget-floor-") as temp:
+        folder = Path(temp)
+        for row in obj["rows"]:
+            require(isinstance(row, dict) and set(row) == {
+                "schema", "id", "office", "state", "created_at", "closed_at", "caps",
+                "usage", "liability_retained", "source_sha256", "recovered_floor"},
+                "invalid checkpoint row shape")
+            ident = row["id"]
+            require(isinstance(ident, str) and ID.fullmatch(ident) and ident not in seen,
+                    "duplicate or invalid checkpoint identity")
+            require(row["schema"] == ROW_SCHEMA and row["state"] == "closed"
+                    and row["office"] in OFFICES and row["recovered_floor"] is True
+                    and type(row["liability_retained"]) is bool, "invalid checkpoint row state")
+            require(type(row["created_at"]) is int and type(row["closed_at"]) is int
+                    and 0 < row["created_at"] <= row["closed_at"] <= now + 60,
+                    "invalid checkpoint row time")
+            require(isinstance(row["source_sha256"], str)
+                    and re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"]), "invalid source digest")
+            require(set(row["caps"]) == set(CAP_KEYS)
+                    and set(row["usage"]) == set(CAP_KEYS)
+                    and charge_values(row) == row["usage"], "invalid checkpoint charge")
+            seen.add(ident)
+            write(folder / (ident + ".json"), row)
+        require(aggregate(folder, now, window) == obj["aggregate"],
+                "checkpoint aggregate does not reconcile")
+    return obj
+
+
+def capture(resdir, now, window):
+    require(resdir.is_dir(), "reservation directory missing")
+    rows = [r for f in sorted(resdir.glob("*.json")) if (r := project(f)) is not None]
+    obj = {"schema": RECOVERY_SCHEMA, "captured_at": now, "window": window,
+           "rows": rows, "aggregate": aggregate(resdir, now, window)}
+    return validate(obj)
+
+
+def restore(checkpoint, root, now):
+    # Caller holds the budget lock. Do not overwrite live or partially recovered
+    # state. The marker is durable BEFORE the first recovered reservation.
+    data = checkpoint.read_bytes()
+    obj = validate(json.loads(data))
+    require(now >= obj["captured_at"] - 60, "recovery clock predates checkpoint")
+    resdir = root / "reservations"
+    require(not resdir.is_symlink(), "unsafe reservation directory")
+    resdir.mkdir(parents=True, exist_ok=True)
+    marker = root / MARKER
+    expected = {"schema": RECOVERY_SCHEMA, "captured_at": obj["captured_at"],
+                "checkpoint_sha256": hashlib.sha256(data).hexdigest(),
+                "reason": "post-checkpoint exposure unknown; refuse new spend"}
+    existing = list(resdir.glob("*.json"))
+    if marker.exists():
+        require(not marker.is_symlink() and json.loads(marker.read_bytes()) == expected,
+                "existing recovery marker belongs to a different checkpoint")
+        projected = {row["id"] + ".json": row for row in obj["rows"]}
+        for path in existing:
+            require(not path.is_symlink() and path.name in projected
+                    and json.loads(path.read_bytes()) == projected[path.name],
+                    "existing recovered reservation conflicts with checkpoint")
+    elif existing:
+        print("budget recovery: existing reservation state untouched")
+        return
+    else:
+        write(marker, expected)
+    for row in obj["rows"]:
+        path = resdir / (row["id"] + ".json")
+        if not path.exists():
+            write(path, row)
+    write(root / "aggregate.json", aggregate(resdir, now, obj["window"]))
+    print(f"budget recovery: restored {len(obj['rows'])} known liability rows; new spend blocked")
+
+
+def recovery_main(argv):
+    ap = argparse.ArgumentParser(description="Recover a verified liability floor; never authorize new spending")
+    ap.add_argument("command", choices=("capture", "restore", "verify"))
+    ap.add_argument("path", type=Path)
+    ap.add_argument("target", type=Path, nargs="?")
+    ap.add_argument("--now", type=int, default=int(time.time()))
+    ap.add_argument("--window", type=int, default=MAX_WINDOW)
+    args = ap.parse_args(argv)
+    try:
+        if args.command == "capture":
+            obj = capture(args.path, args.now, args.window)
+            print(json.dumps(obj, sort_keys=True, separators=(",", ":")))
+        elif args.command == "verify":
+            obj = validate(json.loads(args.path.read_text()))
+            print(f"budget recovery: {len(obj['rows'])} known liability rows reconcile")
+        else:
+            require(args.target is not None, "restore needs a destination")
+            restore(args.path, args.target, args.now)
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        print("budget recovery: " + str(exc), file=sys.stderr)
+        return 1
+
+
+
+# Legacy SQLite reservation format: retained for old database validation and
+# migration only; the active dispatch controller uses the current tool above.
+DIMENSIONS = ("tokens", "cpu_seconds", "wall_seconds")
+
+
+def positive_limits(value):
+    if not isinstance(value, dict) or set(value) != set(DIMENSIONS):
+        raise ValueError("missing resource dimensions")
+    if any(type(value[k]) is not int or value[k] <= 0 for k in DIMENSIONS):
+        raise ValueError("invalid resource ceiling")
+    return value
+
+
+def reserve(config_path, db_path, office, key):
+    if office not in OFFICES or not key or len(key) > 128:
+        raise ValueError("invalid reservation identity")
+    cfg = json.loads(Path(config_path).read_text())
+    if cfg.get("schema") != "viche-knowledge-budget-v1":
+        raise ValueError("unapproved budget schema")
+    if set(cfg.get("offices", {})) != set(OFFICES):
+        raise ValueError("missing office budget")
+    aggregate = positive_limits(cfg["aggregate"])
+    limits = {name: positive_limits(cfg["offices"][name]["limit"]) for name in OFFICES}
+    claims = {name: positive_limits(cfg["offices"][name]["per_dispatch"]) for name in OFFICES}
+    now = int(time.time())
+    if type(cfg.get("expires_at")) is not int or now >= cfg["expires_at"]:
+        raise ValueError("budget expired")
+    db = sqlite3.connect(db_path, timeout=15, isolation_level=None)
+    try:
+        db.execute("PRAGMA busy_timeout=15000")
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS reservations (key TEXT PRIMARY KEY, office TEXT NOT NULL, tokens INTEGER NOT NULL, cpu_seconds INTEGER NOT NULL, wall_seconds INTEGER NOT NULL)")
+        if db.execute("SELECT 1 FROM reservations WHERE key=?", (key,)).fetchone():
+            raise ValueError("duplicate reservation")
+        for scope, cap in ((office, limits[office]), (None, aggregate)):
+            where = "WHERE office=?" if scope else ""
+            params = (scope,) if scope else ()
+            sums = db.execute("SELECT COALESCE(SUM(tokens),0),COALESCE(SUM(cpu_seconds),0),COALESCE(SUM(wall_seconds),0) FROM reservations " + where, params).fetchone()
+            if any(sums[i] + claims[office][dim] > cap[dim] for i, dim in enumerate(DIMENSIONS)):
+                raise ValueError("resource budget exhausted")
+        values = [claims[office][dim] for dim in DIMENSIONS]
+        db.execute("INSERT INTO reservations VALUES (?,?,?,?,?)", (key, office, *values))
+        db.execute("COMMIT")
+    except BaseException:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+    finally:
+        db.close()
+
+
+
+def cli(argv):
+    if argv and argv[0] == "recovery":
+        return recovery_main(argv[1:])
+    return main(argv)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(cli(sys.argv[1:]))

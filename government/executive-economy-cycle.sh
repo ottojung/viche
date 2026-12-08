@@ -22,7 +22,7 @@ mkdir -p "$root" "$econ"
 now=$(date +%s)
 
 # ---- 1. deterministic funding refresh --------------------------------------
-if [ -f "$town/government/economy-models.py" ]; then
+if [ -f "$town/government/economy.py" ]; then
   last=0
   [ ! -s "$root/last-refresh" ] || last=$(cat "$root/last-refresh")
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
@@ -37,7 +37,7 @@ if [ -f "$town/government/economy-models.py" ]; then
     (
       flock -n 9 || exit 0
       printf '%s\n' "$now" > "$root/last-refresh"
-      timeout 900 nice python3 "$town/government/economy-models.py" refresh ||
+      timeout 900 nice python3 "$town/government/economy.py" models refresh ||
         echo "Viche: economy model refresh failed; model list left as it was" >&2
     ) 9>"$root/refresh.lock" >> "$root/refresh.log" 2>&1 < /dev/null &
   fi
@@ -47,7 +47,7 @@ fi
 # Measures, forecasts time-to-full and acts early through the Janitor's own
 # pipeline; no model call. Every 30 minutes, every 10 while anything is short.
 resource_level=ok
-if [ -f "$town/government/economy-resources.py" ]; then
+if [ -f "$town/government/economy.py" ]; then
   last=0
   [ ! -s "$root/last-resource-refresh" ] || last=$(cat "$root/last-resource-refresh")
   case "$last" in ''|*[!0-9]*) last=0 ;; esac
@@ -60,7 +60,7 @@ if [ -f "$town/government/economy-resources.py" ]; then
     (
       flock -n 8 || exit 0
       printf '%s\n' "$now" > "$root/last-resource-refresh"
-      timeout -k 5 900 nice python3 "$town/government/economy-resources.py" refresh ||
+      timeout -k 5 900 nice python3 "$town/government/economy.py" resources refresh ||
         echo "Viche: economy resource refresh failed; nothing was changed by it" >&2
     ) 8>"$root/resources.lock" >> "$root/resources.log" 2>&1 < /dev/null &
   fi
@@ -142,7 +142,7 @@ $(cat "$charter")
 Read your mandate at $town/government/MINISTRY-OF-ECONOMY.md and the CANONICAL
 $town/government/LAWS.md (Acts 29 and 30 in particular). Your working files are
 in $econ; your worktree is $cwd.
-Model order is tiered and enforced by government/economy-models.py: free models
+Model order is tiered and enforced by government/economy.py: free models
 first, then contributor models, then Luna, then paid models at the bottom.
 All configured models request low reasoning effort. You steer within a tier through
 $econ/model-policy.json; you never put a paid model above a free one.
@@ -162,7 +162,7 @@ from earlier reports. The Executive oversees staffing and allocation; mission-sp
 controllers reconcile routine staffing according to their mandates.
 Report evidence and resource-cost mitigations, not a staffing plan.
 Your mandate is the availability of EVERY scarce resource, not only model funding
-(Act 29 section 6). government/economy-resources.py measures and forecasts and has
+(Act 29 section 6). government/economy.py measures and forecasts and has
 already run the safe Janitor steps listed under actions_this_pass; you act on what
 it cannot: pick quarantine candidates with evidence (Act 12.4), run
 government/janitor.sh modes yourself when the report says short or critical, ask

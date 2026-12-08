@@ -99,8 +99,8 @@ if grep -Eq '^## Act 33 — Prospective Statistics Trial Clarification \(enacted
     .schema=="viche-knowledge-phase-gate-v1" and
     .office==$office and .act==$act and .decision=="proceed"
   ' "$town/$record" >/dev/null 2>&1 || exit 1
-  [ -s "$town/government/knowledge-phase-gate.sh" ] || exit 1
+  [ -s "$town/government/knowledge-phase-verifier.py" ] || exit 1
   # A missing or hung verifier denies only the office. Do not stop Parliament.
-  timeout 30 /bin/sh "$town/government/knowledge-phase-gate.sh" verify "$record" >/dev/null 2>&1 || exit 1
+  timeout 30 python3 "$town/government/knowledge-phase-verifier.py" --town "$town" verify "$record" >/dev/null 2>&1 || exit 1
 fi
 exit 0

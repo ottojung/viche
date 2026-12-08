@@ -114,7 +114,7 @@ real service recovery and real external connectivity require separate checks.
 The canonical `records/knowledge/budget-recovery.json` records a quiescent,
 sanitized checkpoint of known charged liabilities, including retained
 pessimistic settlements. Capture from the current budget state under its
-exclusive lock with `government/budget-recovery.py capture RESERVATIONS`;
+exclusive lock with `python3 government/knowledge-budget-tool.py recovery capture RESERVATIONS`;
 verify the output using `verify CHECKPOINT`. The recovery tool restores the
 accounting projection into a missing budget state and durably marks it
 unverified before writing any reservation. An interrupted restore is resumable

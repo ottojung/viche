@@ -905,14 +905,14 @@ printf 'independent staged work\n' > "$seat/notes"
 git -C "$seat" add notes
 printf 'independent untracked work\n' > "$seat/free-note"
 VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat"
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat"
 cmp "$town/AGENTS.md" "$seat/AGENTS.md"
 test "$(git -C "$seat" show HEAD:AGENTS.md)" = 'Current founder instructions'
 test "$(git -C "$seat" diff --cached --name-only)" = notes
 test "$(cat "$seat/free-note")" = 'independent untracked work'
 old=$(git -C "$seat" rev-parse HEAD)
 VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat"
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat"
 test "$(git -C "$seat" rev-parse HEAD)" = "$old"
 
 # Refuse to clobber genuine edits to the agent's policy draft.
@@ -920,7 +920,7 @@ printf 'Newer founder instructions\n' > "$town/AGENTS.md"
 git -C "$town" commit --only -qm newest -- AGENTS.md
 printf 'Agent local edit\n' > "$seat/AGENTS.md"
 if VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat" >/dev/null 2>&1; then
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat" >/dev/null 2>&1; then
   echo 'Overwrote dirty instructions' >&2
   exit 1
 fi
@@ -931,7 +931,7 @@ test "$(git -C "$seat" rev-parse HEAD)" = "$old"
 mkdir -p "$scratch/unregistered"
 printf 'Legacy\n' > "$scratch/unregistered/AGENTS.md"
 if VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$scratch/unregistered" >/dev/null 2>&1; then
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$scratch/unregistered" >/dev/null 2>&1; then
   echo 'Accepted an unmanaged worktree' >&2
   exit 1
 fi
@@ -2408,10 +2408,10 @@ root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 
 # Scripts remain POSIX and syntactically valid.
 /bin/sh -n "$root/government/janitor.sh"
-python3 -c "compile(open('$root/government/economy-resources.py').read(), 'economy-resources.py', 'exec')"
+python3 -c "compile(open('$root/government/economy.py').read(), 'economy.py', 'exec')"
 
 # Load-aware inventory budget: scales with load, hard ceiling, other modes fixed.
-python3 - "$root/government/economy-resources.py" <<'PY'
+python3 - "$root/government/economy.py" <<'PY'
 import importlib.util, os, sys
 spec = importlib.util.spec_from_file_location("er", sys.argv[1])
 m = importlib.util.module_from_spec(spec)
@@ -3661,7 +3661,7 @@ cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'judicial-fixture-agent\n'
 APPOINT
-cat > "$d/town/government/audit-selection.py" <<'SAMPLE'
+cat > "$d/town/government/audit-accountability.py" <<'SAMPLE'
 import json,os,pathlib
 now=int(os.environ['VICHE_OVERSIGHT_NOW'])
 r=pathlib.Path(os.environ['VICHE_STATE_ROOT'])/'oversight/random'
@@ -4616,7 +4616,7 @@ VICHE_OVERSIGHT_NOW=2000000000
 VICHE_AUDIT_EVIDENCE_DEADLINE=7200
 DISPATCHES=$scratch/dispatches
 export PATH VICHE_STATE_ROOT VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_CONSTITUTION VICHE_OVERSIGHT_NOW VICHE_AUDIT_EVIDENCE_DEADLINE DISPATCHES
-python3 "$repo/government/audit-selection.py" > "$scratch/sample"
+python3 "$repo/government/audit-accountability.py" select > "$scratch/sample"
 jq -e '.universe.ignored_work==4 and .universe.claimed_delivery==1 and .universe.government_decision>0 and (.cases|length)==4 and ([.cases[].case_id]|unique|length)==4' "$scratch/sample" > /dev/null
 jq -e '([.cases[].population]|sort)==["claimed_delivery","government_decision","ignored_work","ignored_work"]' "$scratch/sample" >/dev/null
 # All selections happen from board, independent of executive supplied task claims.
