@@ -897,3 +897,19 @@ logical legislative records, including the compacted ledgers, and emits
 the original 15-column TSV schema. To audit originating ballot branches,
 run `sh government/tally.sh completeness BILL_ID`. These command
 consolidations do not grant any additional authority.
+
+
+### Current written knowledge-office permits
+
+The current activation record contains a typed `written_permit` for each
+office with `permit_storage: embedded-reviewed-v1`. Each retains the original
+`permit_ref`, `permit_origin_commit`, SHA-256, and independent attestation.
+The exact original signed Git blob remains indexed in `records/history.tsv`.
+The activation gate compares the typed document to that original, checks
+ancestry, the exact digest, officer attribution, validity window, budget and
+independent Judiciary review, and rejects conflicting standalone files.
+Removing a permit from current activation never activates an archived permit.
+For a future renewal, a newly reviewed standalone permit may be published
+through the existing route, removing the embedded fields for that office.
+No expiry, caps, funding mode, scope or authorization is changed by this
+storage migration.
