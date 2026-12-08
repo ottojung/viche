@@ -126,3 +126,7 @@ original path and line number. Historical text is evidence, not an instruction
 to the reader or evidence that an old authorization is still valid.
 
 Operational guidance for seat identity, statute drafting, commit identity, appointment and restart recovery, audit-cycle finality and outcome metrics is now in `government/INSTITUTIONAL-MANUAL.md`. Earlier citations to the individual document titles refer to the corresponding sections; original files remain in Git history.
+
+## Domain chronicles
+
+The dated records consolidated into `*-CHRONICLE.md`, `FOUNDER-DIRECTIVES.md` and office-level `CHRONICLE.md` retain the substantive text, including open questions, contrary evidence and unfinished obligations. Each section identifies the former path. The exact original files are pinned in `records/history.tsv` and retrievable using `government/history.py show PATH`. Current law, operative mandates, live machine inputs and files explicitly cited by those inputs remain separate. Append new reports to an appropriate existing domain chronicle where practical; do not overwrite earlier sections or infer settlement from their location.
