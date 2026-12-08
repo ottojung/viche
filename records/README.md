@@ -128,7 +128,19 @@ Operational guidance for seat identity, statute drafting, commit identity, appoi
 
 ## Domain chronicles
 
-The dated records consolidated into `OPERATIONS-CHRONICLE.md`, `RESEARCH-CHRONICLE.md`, `JUDICIAL-CHRONICLE.md`, `investigations/CHRONICLE.md` and `FOUNDER-DIRECTIVES.md` retain the substantive text, including open questions, contrary evidence and unfinished obligations. Each section identifies the former path. The exact original files are pinned in `records/history.tsv` and retrievable using `government/history.py show PATH`. Current law, operative mandates, live machine inputs and files explicitly cited by those inputs remain separate. Append new reports to an appropriate existing domain chronicle where practical; do not overwrite earlier sections or infer settlement from their location.
+The historical Operations, Research, Judicial and investigations chronicles
+are themselves indexed in `records/history.tsv`, including their final
+consolidated versions. The original source documents remain individually
+indexed. Use `python3 government/history.py list --category 'domain chronicle'`
+and `python3 government/history.py show records/OPERATIONS-CHRONICLE.md`
+(or the other indexed path) to retrieve a full exact chronicle.
+Search by content with `history.py search`. These are historical evidence,
+including unresolved observations, not closure decisions. Current Founder
+directives, agenda, mandates, proceedings, handoffs and operative machine
+records remain in the current tree. Do not drop active work because an older
+report has moved to the historical index. New material belongs in the
+appropriate compact current record or a reviewed historical evidence commit.
+
 
 Historical Act 26 prelanding copies are indexed in the exact Git catalog.
 The suite-compliance checker reads the current committed copy or the
@@ -139,14 +151,11 @@ green result. For immutable evidence only, use
 `python3 government/history.py read PATH --ref COMMIT`; current authorization
 and mutable state readers must not silently fall back to historical records.
 
-Current human-readable report collections are Founder directives, the
-Operations chronicle (Clerk, continuity, Executive and Economy), Research
-chronicle (research and knowledge offices), Judicial chronicle, and
-investigations chronicle. Former chronicle paths themselves are indexed. Each additional section identifies
-its exact original record path. Use `history.py read PATH` for a historical
-citation that names a former standalone record. Files read by executable
-controls, active signed permits, the standing mission mandate and frozen
-source packets were deliberately excluded from this consolidation.
+Former report and chronicle paths are individually indexed. The retained
+current Founder directives are separate from the historical report archive.
+Files read by executable controls, active signed permits, standing mission
+mandates and current frozen source packets remain separate.
+
 
 The November 20 legacy Statistics preflight was explicitly `not_ready`;
 its 13 frozen sources and the November 22 draft baseline and design
