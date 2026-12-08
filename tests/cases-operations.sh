@@ -2408,10 +2408,10 @@ root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 
 # Scripts remain POSIX and syntactically valid.
 /bin/sh -n "$root/government/janitor.sh"
-python3 -c "compile(open('$root/government/economy-resources.py').read(), 'economy-resources.py', 'exec')"
+python3 -c "compile(open('$root/government/economy.py').read(), 'economy.py', 'exec')"
 
 # Load-aware inventory budget: scales with load, hard ceiling, other modes fixed.
-python3 - "$root/government/economy-resources.py" <<'PY'
+python3 - "$root/government/economy.py" <<'PY'
 import importlib.util, os, sys
 spec = importlib.util.spec_from_file_location("er", sys.argv[1])
 m = importlib.util.module_from_spec(spec)

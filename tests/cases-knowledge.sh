@@ -53,7 +53,7 @@ from pathlib import Path
 from unittest.mock import patch
 import tempfile
 import copy
-spec = importlib.util.spec_from_file_location("economy", "government/economy-resources.py")
+spec = importlib.util.spec_from_file_location("economy", "government/economy.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 r = {"disk:state":{"status":"short"}, "memory":{"status":"ok","headroom_gib":11,"oom_kills":5},
@@ -128,10 +128,15 @@ cat > "$g/branch.sh" <<'STUB'
 mkdir -p "$VICHE_SEATS_ROOT/branches/economy"
 STUB
 # Stand-in for the funding instrument: records that it ran (the real one is tested separately).
-cat > "$g/economy-models.py" <<'STUB'
+cat > "$g/economy.py" <<'STUB'
 #!/usr/bin/env python3
 import os, sys
-open(os.environ["MOCK_REFRESH_LOG"], "a").write(" ".join(sys.argv[1:]) + "\n")
+operation=sys.argv[1]
+assert operation in ("models","resources")
+if operation=="resources":
+    open(os.environ["MOCK_RESOURCES_LOG"], "a").write(" ".join(sys.argv[2:]) + "\n")
+    raise SystemExit(0)
+open(os.environ["MOCK_REFRESH_LOG"], "a").write(" ".join(sys.argv[2:]) + "\n")
 if os.environ.get("MOCK_REFRESH_BARRIER"):
     from pathlib import Path
     import time
@@ -143,11 +148,6 @@ if os.environ.get("MOCK_REFRESH_BARRIER"):
             raise SystemExit("refresh barrier not released")
         time.sleep(0.05)
     (barrier / "finished").touch()
-STUB
-cat > "$g/economy-resources.py" <<'STUB'
-#!/usr/bin/env python3
-import os, sys
-open(os.environ["MOCK_RESOURCES_LOG"], "a").write(" ".join(sys.argv[1:]) + "\n")
 STUB
 cat > "$d/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -174,7 +174,7 @@ printf 'Founder test constitution\n' > "$d/constitution"
 mkdir -p "$d/state/economy"
 printf '{"at":"x","funding_risk":"none","free_available_now":3,"order":[],"probes_run":[]}\n' > "$d/state/economy/report.json"
 # Keep the dispatcher's inherited host XDG pointers on scratch too: this test
-# stubs economy-models.py, but the real dispatcher reads these variables, and a
+# stubs economy.py, but the real dispatcher reads these variables, and a
 # leaked /home/lubko/.config must never be reachable from a scratch checkout.
 export PATH="$d/bin:$PATH" VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" \
   ANTONINA_HOST_XDG_CONFIG_HOME="$d/xdg-config" ANTONINA_HOST_XDG_STATE_HOME="$d/xdg-state" \
@@ -384,7 +384,7 @@ export PATH="$d/bin:$PATH" MOCK_PROBES="$d/probes.log" HOME="$d/home" \
 python3 - "$repo" <<'PYTEST'
 import importlib.util,sys,json,subprocess
 from pathlib import Path
-spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy-models.py")
+spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy.py")
 eco=importlib.util.module_from_spec(spec);spec.loader.exec_module(eco)
 for msg,want in [
     ("Variant unavailable for opencode/model-free: low","required low variant unavailable"),
@@ -419,7 +419,7 @@ PYTEST
 python3 - "$repo" <<'PYTEST'
 import importlib.util,json,sys
 from pathlib import Path
-spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy-models.py")
+spec=importlib.util.spec_from_file_location("eco",Path(sys.argv[1])/"government/economy.py")
 eco=importlib.util.module_from_spec(spec);spec.loader.exec_module(eco)
 now=eco.now();a="opencode/alpha-free";b="opencode/beta-free";c="opencode/gamma-free";paid="openai/gpt-6-luna"
 cfg={"models":[{"model":m,"comment":"authorized","variant":"low"} for m in (a,b,paid)]}
@@ -454,7 +454,7 @@ assert r["free_recent_successes"]==[b]
 (root/"probes.json").unlink()
 PYTEST
 : > "$d/probes.log"
-eco="python3 $repo/government/economy-models.py"
+eco="python3 $repo/government/economy.py models"
 order() { jq -r '[.models[].model] | join(",")' "$VICHE_ANTONINA_CONFIG"; }
 
 cat > "$d/catalogue.txt" <<'EOF'
@@ -635,7 +635,7 @@ test "$(order)" = 'opencode/alpha-free,opencode/beta-free,opencode/delta-free,op
 # Service discovery and free probes share Antonina's isolated XDG roots.
 python3 - "$repo" <<'PYTEST'
 import importlib.util, pathlib, sys
-spec=importlib.util.spec_from_file_location("eco", pathlib.Path(sys.argv[1])/"government/economy-models.py")
+spec=importlib.util.spec_from_file_location("eco", pathlib.Path(sys.argv[1])/"government/economy.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 e=m.service_env()
 root=m.COOLDOWNS.parent/"opencode-service"
@@ -677,7 +677,7 @@ for f in "$repo"/government/*; do
   [ -f "$f" ] || continue
   grep -q 'antonina/config.json' "$f" || continue
   case "$(basename "$f")" in
-    economy-models.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|MINISTRY-OF-ECONOMY.md|daily-digest.py) : ;;
+    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|MINISTRY-OF-ECONOMY.md|daily-digest.py) : ;;
     *) echo "unexpected global-config reference in $(basename "$f")" >&2; exit 1 ;;
   esac
 done
@@ -745,7 +745,7 @@ env -u VICHE_ANTONINA_CONFIG -u VICHE_ANTONINA_COOLDOWNS \
   ANTONINA_HOST_XDG_STATE_HOME=/home/lubko/.local/state \
   VICHE_TOWN_ROOT="$repo" VICHE_STATE_ROOT="$d/state" \
   VICHE_OPENCODE_MODELS="$d/catalogue.txt" \
-  python3 "$repo/government/economy-models.py" refresh --probe-limit 0 2>"$d/live-refuse-a.err" || rc=$?
+  python3 "$repo/government/economy.py" models refresh --probe-limit 0 2>"$d/live-refuse-a.err" || rc=$?
 test "$rc" -eq 1
 grep -q 'noncanonical refresh skipped' "$d/live-refuse-a.err"
 
@@ -760,7 +760,7 @@ env HOME="$d/home" ANTONINA_HOST_XDG_CONFIG_HOME=/home/lubko/.config \
   VICHE_OPENCODE_MODELS="$d/catalogue.txt" \
   python3 - "$repo" <<'PY'
 import importlib.util, pathlib, sys
-spec = importlib.util.spec_from_file_location("eco", pathlib.Path(sys.argv[1])/"government/economy-models.py")
+spec = importlib.util.spec_from_file_location("eco", pathlib.Path(sys.argv[1])/"government/economy.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 reason = m.noncanonical_refusal()
 assert reason is not None, "guard would allow a noncanonical refresh of the live ladder"
@@ -773,7 +773,7 @@ env HOME="$d/home" ANTONINA_HOST_XDG_CONFIG_HOME=/home/lubko/.config \
   VICHE_ANTONINA_COOLDOWNS=/home/lubko/.local/state/antonina/model-cooldowns \
   VICHE_STATE_ROOT="$d/state" VICHE_TOWN_ROOT="$repo" \
   VICHE_OPENCODE_MODELS="$d/catalogue.txt" \
-  python3 "$repo/government/economy-models.py" refresh --probe-limit 0 2>"$d/live-refuse-b.err" || rc=$?
+  python3 "$repo/government/economy.py" models refresh --probe-limit 0 2>"$d/live-refuse-b.err" || rc=$?
 test "$rc" -eq 1
 grep -q 'noncanonical refresh skipped' "$d/live-refuse-b.err"
 
@@ -781,7 +781,7 @@ grep -q 'noncanonical refresh skipped' "$d/live-refuse-b.err"
 # writes only scratch; the live ladder is byte-for-byte unchanged.
 env HOME=/home/lubko ANTONINA_HOST_XDG_CONFIG_HOME=/home/lubko/.config \
   ANTONINA_HOST_XDG_STATE_HOME=/home/lubko/.local/state VICHE_ECONOMY_NOW=1794837700 \
-  python3 "$repo/government/economy-models.py" refresh --probe-limit 0 >/dev/null
+  python3 "$repo/government/economy.py" models refresh --probe-limit 0 >/dev/null
 check_live_untouched
 
 echo 'economy models smoke passed'
@@ -810,7 +810,7 @@ export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$
   VICHE_ECONOMY_LOAD_OVERRIDE='{"load1":0.10,"load5":0.10,"load15":0.10}'
 NOW=1794830400
 : > "$d/janitor.log"
-res="python3 $repo/government/economy-resources.py"
+res="python3 $repo/government/economy.py resources"
 report=$d/state/economy/resources.json
 GIB=1073741824
 fs() { # fs TOTAL_GIB AVAIL_GIB -> filesystem override
@@ -993,8 +993,8 @@ VICHE_ECONOMY_JANITOR="$d/nope.sh" VICHE_ECONOMY_NOW=$NOW $res refresh | jq -e '
 jq -e 'select(.mode == "inventory") | .ok == false' "$d/state/economy/actions.log" >/dev/null
 
 # Nothing in the instrument deletes anything itself: only Janitor modes are ever invoked.
-if grep -n 'os.remove\|os.unlink(\(path\|file\)\|shutil.rmtree\|rm -rf' "$repo/government/economy-resources.py" | grep -v 'name)' ; then
-  echo 'economy-resources.py must not delete directly' >&2; exit 1
+if grep -n 'os.remove\|os.unlink(\(path\|file\)\|shutil.rmtree\|rm -rf' "$repo/government/economy.py" | grep -v 'name)' ; then
+  echo 'economy.py must not delete directly' >&2; exit 1
 fi
 
 # Sizes of Town-owned directories are measured when du is allowed.
