@@ -203,7 +203,7 @@ echo 'act22-act24-due-resolution-smoke: passed'
 #!/bin/sh
 # Shared agent-state probe: a transient "unknown" is retried boundedly, a
 # persistent one is reported with a reason, and a failed dispatch log is
-# surfaced instead of hidden. Unit test of government/agent-state.sh.
+# surfaced instead of hidden. Unit test of government/office-continuity.sh.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 d=$(mktemp -d)
@@ -234,7 +234,7 @@ chmod +x "$d/bin/antonina"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 mkdir -p "$d/mock"
 printf 'idle\n' > "$d/mock/mode"
-. "$repo/government/agent-state.sh"
+. "$repo/government/office-continuity.sh"
 
 # 1. One transient sample, then a recognized state.
 printf '1\n' > "$d/mock/unknown_left"
@@ -1443,7 +1443,7 @@ mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
 # Four scripts grep LAWS.md for that heading to choose the office model; this
 # fixture asserts the LEGISLATIVE path, so it supplies a minimal law that does
@@ -1776,7 +1776,7 @@ chmod +x "$scratch/bin/pgrep"
 PATH=$scratch/bin:$PATH
 VICHE_TOWN_ROOT=$repo
 export PATH VICHE_TOWN_ROOT
-/bin/sh "$repo/records/research/sample-metrics.sh" no-running-agents > "$scratch/sample"
+python3 "$repo/government/measurements.py" sample no-running-agents > "$scratch/sample"
 awk -F '\t' '
     NR == 1 { if (NF != 15) exit 1 }
     NR == 2 { if (NF != 15 || $6 != "0") exit 1 }
@@ -1788,13 +1788,15 @@ cat > "$scratch/bin/pgrep" <<'SH'
 exit 127
 SH
 chmod +x "$scratch/bin/pgrep"
-/bin/sh "$repo/records/research/sample-metrics.sh" pgrep-unavailable > "$scratch/sample"
+python3 "$repo/government/measurements.py" sample pgrep-unavailable > "$scratch/sample"
 awk -F '\t' '
     NR == 1 { if (NF != 15) exit 1 }
     NR == 2 { if (NF != 15 || $6 != "0") exit 1 }
     END { if (NR != 2) exit 1 }
 ' "$scratch/sample"
-echo 'Sampler empty-process checks passed'
+expected=$(VICHE_TOWN_ROOT="$repo" python3 "$repo/government/bills.py" list --json | jq length)
+awk -F '\t' -v n="$expected" 'NR==2 {exit ($10!=n)}' "$scratch/sample"
+echo 'Sampler empty-process checks and logical bill count passed'
     )
     ;;
 
@@ -3273,7 +3275,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
@@ -4108,7 +4110,7 @@ mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$scratch/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_SEATS_ROOT=$scratch/seats
 VICHE_STATE_ROOT=$scratch/state
@@ -4422,6 +4424,20 @@ cases=read(repo/"records/oversight/cases.json")
 report=read(scratch/"cases.json")
 assert report["recovery_review_required"] is True
 case_module=load("institutional-cases")
+# The committed appointment history is useful evidence, not a live registry.
+appointment_history=case_module.historical_appointments()
+assert not (state/"appointments").exists()
+assert appointment_history["registry"] and appointment_history["transitions"]
+print("Historical appointments: %d transitions, %d omitted rows, %d chain breaks" % (
+ len(appointment_history["transitions"]),len(appointment_history["omitted"]),
+ len(appointment_history["summary"]["gaps"])))
+bad=dict(appointment_history,summary={"gaps":[],"current_mismatches":["invalid"]})
+try:
+ case_module.validate_appointment_history(bad)
+except ValueError:
+ pass
+else:
+ raise AssertionError("false appointment summary accepted")
 rows=[r["case"] for r in cases["records"].values()]
 assert {r["id"] for r in report["open_cases"]}=={r["id"] for r in rows if r["state"]=="open"}
 assert report["unresolved_without_closure_evidence_count"]==sum(case_module.closure_unsubstantiated(r) for r in rows)
@@ -4533,7 +4549,7 @@ town=$scratch/town
 git init -q --bare "$origin"
 git clone -q "$origin" "$town"
 mkdir -p "$town/government" "$town/records/ballots"
-cp "$repo/government/ballot-completeness.sh" "$town/government/"
+cp "$repo/government/tally.sh" "$town/government/"
 git -C "$town" config user.email t@t
 git -C "$town" config user.name t
 echo seed > "$town/seed"
@@ -4555,14 +4571,14 @@ done
 # Durable record counts only c1a00001 -> c1a00002 must be reported missing.
 mkdir -p "$town/records/ballots"
 printf 'c1a00001\tyes\tdeadbeef\n' > "$town/records/ballots/b.tsv"
-if VICHE_TOWN_ROOT=$town /bin/sh "$town/government/ballot-completeness.sh" b; then
+if VICHE_TOWN_ROOT=$town /bin/sh "$town/government/tally.sh" completeness b; then
     echo "FAIL: expected a missing-ballot failure"; exit 1
 fi
 
 # Count c1a00002 too -> complete.
 mkdir -p "$town/records/ballots"
 printf 'c1a00001\tyes\tdeadbeef\nc1a00002\tyes\tdeadbeef\n' > "$town/records/ballots/b.tsv"
-VICHE_TOWN_ROOT=$town /bin/sh "$town/government/ballot-completeness.sh" b >/dev/null
+VICHE_TOWN_ROOT=$town /bin/sh "$town/government/tally.sh" completeness b >/dev/null
 
 echo "ballot-completeness smoke passed"
     )

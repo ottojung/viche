@@ -13,7 +13,7 @@ check) shift; (
 # them (Act 15 §2 — no reform proposals). Same-model / measurement-reliability
 # limits are reported by the caller, not hidden.
 #
-# Terminal rule (Act 18 §3.3/§3.4), identical to government/board-trail-index.py
+# Terminal rule (Act 18 §3.3/§3.4), identical to government/board-query.py
 # §7: a terminal update carries a stage marker AND a DECLARED terminal state in a
 # declaration position. Inline-code/quoted spans are stripped before matching, so
 # a comment that merely QUOTES a declaration (e.g. the classifier's own fixture)
@@ -21,7 +21,7 @@ check) shift; (
 # [progress-checkpoint] lines are excluded (§3.3.4).
 #
 # Output: one JSON object per line (JSONL) on stdout, one per originating
-# issue, with classified fields. The caller (government/judiciary-measurements.py)
+# issue, with classified fields. The caller (government/measurements.py)
 # aggregates the §5 metrics and records the honest limitations.
 #
 # Input mapping: records/board-trail/originating.tsv (Git). When the Executive's
@@ -151,7 +151,7 @@ interval=${VICHE_BOARD_TRAIL_REFRESH_SECONDS:-3600}
 case "$interval" in ''|*[!0-9]*) interval=3600;; esac
 # Allow tests and hermetic callers to suppress the live board scan.
 [ "${VICHE_BOARD_TRAIL_REFRESH:-1}" = 0 ] && exit 0
-gen=$town/government/board-trail-index.py
+gen=$town/government/board-query.py
 [ -f "$gen" ] || exit 0
 now=$(date +%s)
 stampdir=$state/board-trail
@@ -167,7 +167,7 @@ fi
 # Write the regenerated index to the state directory; the Git copy is landed
 # deliberately through Act 31 by its owning office when it belongs in Git.
 index=$state/board-trail/index.json
-if VICHE_BOARD_TRAIL_INDEX="$index" python3 "$gen"; then
+if VICHE_BOARD_TRAIL_INDEX="$index" python3 "$gen" trail; then
     printf '%s\n' "$now" > "$stamp"
 else
     echo "Viche: board-trail index regeneration failed; index may be stale" >&2

@@ -16,7 +16,7 @@ id=$(/bin/sh "$town/government/appointments.sh" ensure judiciary)
 [ -s "$charter" ] && [ -d "$seats/branches/judiciary" ] || exit 1
 [ -f "$root/observations.tsv" ] || exit 0
 # The Judiciary has its own durable officer; parliamentary summons never gate it.
-. "$town/government/agent-state.sh"
+. "$town/government/office-continuity.sh"
 agent_state_probe "$id"
 kind=$AGENT_STATE
 case "$kind" in

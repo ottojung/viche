@@ -1846,7 +1846,7 @@ VICHE_BRANCH_NOW=3001
 export VICHE_BRANCH_NOW
 sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("legislature_stale")' "$scratch/branches/incident.json" >/dev/null
-python3 "$repo/government/judiciary-measurements.py" >/dev/null
+python3 "$repo/government/measurements.py" judiciary >/dev/null
 jq -e '.destination=="Legislature" and .no_proposals==true and .false_negative_rate==null' "$scratch/branches/judiciary-measurements.json" >/dev/null
 echo 'Three-branch liveness and Judiciary self-measurement smoke passed'
     )
@@ -2798,7 +2798,7 @@ chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats"
 export VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 # Exercise the service's actual profile/strict-mode prefix. Both errexit and
@@ -3652,7 +3652,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
-cp "$repo/government/agent-state.sh" "$d/town/government/agent-state.sh"
+cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
@@ -3745,9 +3745,9 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 export SCRATCH=$scratch
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 cp "$repo/government/board-trail.sh" "$town/government/"
-cp "$repo/government/judiciary-measurements.py" "$town/government/"
+cp "$repo/government/measurements.py" "$town/government/"
 
 # 400: enacted, board readable, no terminal update -> a GENUINE gap.
 # 401: enacted, board persistently unreadable -> must NOT be a gap.
@@ -3788,7 +3788,7 @@ VICHE_BRANCH_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_RETRIES
 export VICHE_BOARD_TRAIL_BACKOFF VICHE_BRANCH_NOW
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # Genuine gap preserved.
@@ -3806,7 +3806,7 @@ jq -e 'select(.issue=="401") | .board_readable==false and .terminal==null' "$scr
 jq -e 'select(.issue=="402") | .board_readable==true and .terminal==1' "$scratch/s5" >/dev/null
 
 # The §5 measurement excludes unreadable issues from the gap/rate computation.
-python3 "$town/government/judiciary-measurements.py" >/dev/null
+python3 "$town/government/measurements.py" judiciary >/dev/null
 report=$scratch/state/branches/judiciary-measurements.json
 jq -e '.board_trail.status=="measured" and .board_trail.completed_total==3 and .board_trail.readable_total==2' "$report" >/dev/null
 jq -e '.board_trail.terminal_reached==1 and .board_trail.fraction_terminal==0.5' "$report" >/dev/null
@@ -3831,7 +3831,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$town/records/bills" "$scratch/bin"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 # Hermetic fixture mapping (NOT the live records file): the live
 # records/board-trail/originating.tsv changes as new originating issues appear,
 # so coupling this test to it makes a legitimate records update break the full
@@ -3876,7 +3876,7 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 export SCRATCH=$scratch
 PATH="$scratch/bin:$PATH"
-VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 python3 "$town/government/board-trail-index.py" >/dev/null
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 python3 "$town/government/board-query.py" trail >/dev/null
 
 idx="$town/records/board-trail/index.json"
 [ -s "$idx" ]
@@ -3911,14 +3911,14 @@ jq -e '.issues[] | select(.issue==303) | .title=="Three-branch legislation"' "$i
 mkdir -p "$scratch/state/board-trail"
 VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 \
   VICHE_BOARD_TRAIL_INDEX="$scratch/state/board-trail/index.json" \
-  python3 "$town/government/board-trail-index.py" >/dev/null
+  python3 "$town/government/board-query.py" trail >/dev/null
 [ -s "$scratch/state/board-trail/index.json" ]
 
 # Regenerating with a different clock but unchanged board content must not
 # rewrite the derived index: a timestamp-only rewrite dirties the canonical
 # checkout (Founder issue 4s1dSoNf5DiizRZ1xXpo4u-cannula).
 cp "$idx" "$scratch/index.before"
-VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 VICHE_BOARD_TRAIL_NOW=9999999999 python3 "$town/government/board-trail-index.py" >/dev/null
+VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$scratch/state" VICHE_BOARD_TRAIL_RETRIES=1 VICHE_BOARD_TRAIL_NOW=9999999999 python3 "$town/government/board-query.py" trail >/dev/null
 if ! cmp -s "$scratch/index.before" "$idx"; then
     echo 'board-trail index was rewritten although only generated_at changed' >&2
     exit 1
@@ -3944,9 +3944,9 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
 cp "$repo/government/board-trail.sh" "$town/government/"
-cp "$repo/government/judiciary-measurements.py" "$town/government/"
+cp "$repo/government/measurements.py" "$town/government/"
 
 cat > "$town/records/board-trail/originating.tsv" <<'MAP'
 # fixture mapping (numeric then opaque)
@@ -3976,7 +3976,7 @@ VICHE_BRANCH_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_RETRIES
 export VICHE_BOARD_TRAIL_BACKOFF VICHE_BRANCH_NOW
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # The opaque id is present (not skipped), classified, and terminal.
@@ -3995,7 +3995,7 @@ jq -e 'select(.issue=="ErkrX8EKQJXF6fCQv5fzYl-cannon") | .terminal==1 and .board
 jq -e 'select(.issue=="400") | .terminal==0' "$scratch/s5" >/dev/null
 
 # The §5 measurement counts the opaque issue in its universe.
-python3 "$town/government/judiciary-measurements.py" >/dev/null
+python3 "$town/government/measurements.py" judiciary >/dev/null
 report=$scratch/state/branches/judiciary-measurements.json
 jq -e '.board_trail.completed_total==2 and .board_trail.readable_total==2 and .board_trail.terminal_reached==1 and .board_trail.fraction_terminal==0.5' "$report" >/dev/null
 jq -e '(.board_trail.git_only_gaps|length)==1 and .board_trail.git_only_gaps[0].issue=="400"' "$report" >/dev/null
@@ -4016,7 +4016,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$repo/government/board-trail.sh" "$town/government/"
+cp "$repo/government/board-query.py" "$repo/government/board-trail.sh" "$town/government/"
 printf 'issue\twork_id\tact\tenacted_epoch\ttype\n999\tlong-history\t18\t1000\tlaw\n' > "$town/records/board-trail/originating.tsv"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -4034,7 +4034,7 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 export SCRATCH=$scratch PATH="$scratch/bin:$PATH" VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state VICHE_BOARD_TRAIL_RETRIES=1
 
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 jq -e '.issues[] | select(.issue==999) | .board_readable==false and .git_only_gap==false' "$town/records/board-trail/index.json" >/dev/null
 [ "$(wc -l < "$scratch/pages")" -eq 20 ]
 
@@ -4066,7 +4066,7 @@ cp "$repo/government/board-trail.sh" "$town/government/"
 mark=$scratch/runs
 
 # Stub generator: append a line, or fail when the failure flag is present.
-cat > "$town/government/board-trail-index.py" <<'STUB'
+cat > "$town/government/board-query.py" <<'STUB'
 import os
 if os.path.exists(os.environ["SCRATCH"] + "/fail"):
     raise SystemExit(1)
@@ -4129,7 +4129,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 mkdir -p "$scratch/bin" "$scratch/town/government" "$scratch/town/records/board-trail" "$scratch/state/oversight/random"
 cp "$repo/government/board-trail.sh" "$scratch/town/government/board-trail.sh"
-cp "$repo/government/judiciary-measurements.py" "$scratch/town/government/judiciary-measurements.py"
+cp "$repo/government/measurements.py" "$scratch/town/government/measurements.py"
 cat > "$scratch/town/records/board-trail/originating.tsv" <<'MAP'
 # fixture mapping
 100	law-a	1	1000	law
@@ -4178,7 +4178,7 @@ jq -e 'select(.issue=="103") | .stage_markers=="proposal" and .chatter==0' "$scr
 jq -e 'select(.issue=="104") | .terminal==0 and .stage_markers=="" and .post_completion==1' "$scratch/rows" >/dev/null
 jq -e 'select(.issue=="105") | .terminal==0 and .stage_markers=="verification" and .post_completion==1' "$scratch/rows" >/dev/null
 jq -e 'select(.issue=="106") | .terminal==1 and .stage_markers=="verification" and .post_completion==1' "$scratch/rows" >/dev/null
-python3 "$scratch/town/government/judiciary-measurements.py" >/dev/null
+python3 "$scratch/town/government/measurements.py" judiciary >/dev/null
 report=$scratch/state/branches/judiciary-measurements.json
 jq -e '.board_trail.status=="measured"' "$report" >/dev/null
 jq -e '.board_trail.completed_total==6 and .board_trail.terminal_reached==2 and .board_trail.fraction_terminal==0.3333' "$report" >/dev/null
@@ -4191,7 +4191,7 @@ cat > "$scratch/town/government/board-trail.sh" <<'SLOW'
 #!/bin/sh
 sleep 2
 SLOW
-VICHE_BOARD_TRAIL_TIMEOUT=1 python3 "$scratch/town/government/judiciary-measurements.py" >/dev/null
+VICHE_BOARD_TRAIL_TIMEOUT=1 python3 "$scratch/town/government/measurements.py" judiciary >/dev/null
 jq -e '.board_trail.status=="not_measured" and (.board_trail.reason|contains("timed out"))' "$report" >/dev/null
 # Recurrence regression (2026-11-25): a genuinely slow but successful scan must
 # be MEASURED under the default budget, not reported "not_measured" because a
@@ -4202,7 +4202,7 @@ sleep 2
 printf '%s\n' '{"issue":"100","work":"law-a","act":"1","type":"law","enacted_epoch":1000,"comments_total":1,"post_completion":1,"terminal":1,"stage_markers":"verification","chatter":0,"latest_iso":"1970-01-01T00:20:00Z","board_readable":true}'
 SLOWOK
 chmod +x "$scratch/town/government/board-trail.sh"
-python3 "$scratch/town/government/judiciary-measurements.py" >/dev/null
+python3 "$scratch/town/government/measurements.py" judiciary >/dev/null
 jq -e '.board_trail.status=="measured" and .board_trail.completed_total==1 and .board_trail.terminal_reached==1' "$report" >/dev/null
 echo 'Board-trail completeness lens smoke passed'
     )
@@ -4213,7 +4213,7 @@ echo 'Board-trail completeness lens smoke passed'
     (
 #!/bin/sh
 # Act 18 §5/§7 — the §5 lens (government/board-trail.sh) and the §7
-# generator (government/board-trail-index.py) MUST classify the same board the
+# generator (government/board-query.py) MUST classify the same board the
 # same way: an originating issue whose work is complete is terminal in BOTH iff
 # it carries a DECLARED terminal update. This test pins the terminal rule,
 # including the quoted-fixture false positive that made #312 terminal in §5 but
@@ -4228,8 +4228,8 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
 cp "$repo/government/board-trail.sh" "$town/government/"
-cp "$repo/government/board-trail-index.py" "$town/government/"
-cp "$repo/government/judiciary-measurements.py" "$town/government/"
+cp "$repo/government/board-query.py" "$town/government/"
+cp "$repo/government/measurements.py" "$town/government/"
 
 # Fixture issues 200..211 (all enacted laws, epoch 1000) — one row per terminal
 # class. Expected terminality is asserted below for BOTH instruments.
@@ -4282,7 +4282,7 @@ VICHE_BOARD_TRAIL_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_NOW
 
 sh "$town/government/board-trail.sh" check > "$scratch/s5"
-python3 "$town/government/board-trail-index.py" >/dev/null
+python3 "$town/government/board-query.py" trail >/dev/null
 idx="$town/records/board-trail/index.json"
 
 # expect <issue> <1|0>: assert §5 terminal, §7 terminality, and agreement.
@@ -4425,7 +4425,7 @@ printf '%s\n' '{"branch":"executive","readiness":"ready","observed_at":179277480
 printf '%s\n' '{"branch":"judiciary","readiness":"running","observed_at":1792774800}' > "$tmp/state/branches/judiciary.json"
 VICHE_METRICS_NOW=1792774900 VICHE_TOWN_ROOT="$root" \
 VICHE_STATE_ROOT="$tmp/state" VICHE_METRICS_ANTONINA="$tmp/bin/antonina" \
-python3 "$root/government/outcome-metrics.py" > "$tmp/output"
+python3 "$root/government/measurements.py" outcomes > "$tmp/output"
 python3 - "$tmp/state/institutional-outcomes/latest.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1]))
@@ -4441,7 +4441,7 @@ PY
 printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/antonina"
 VICHE_METRICS_NOW=1792774961 VICHE_TOWN_ROOT="$root" \
 VICHE_STATE_ROOT="$tmp/state" VICHE_METRICS_ANTONINA="$tmp/bin/antonina" \
-python3 "$root/government/outcome-metrics.py" > "$tmp/output"
+python3 "$root/government/measurements.py" outcomes > "$tmp/output"
 python3 - "$tmp/state/institutional-outcomes/latest.json" <<'PY'
 import json,sys
 x=json.load(open(sys.argv[1]))

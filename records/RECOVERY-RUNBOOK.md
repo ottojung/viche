@@ -47,7 +47,7 @@ bill `records/bills/office-continuity-act.md`; deployment record
 
 ## Verification
 
-- `dash tests/boot-smoke.sh` — launch and recovery of all seats.
+- `dash tests/cases-governance.sh boot-smoke.sh` — launch and recovery of all seats.
 - `dash tests/act19-office-continuity-smoke.sh` — Act 19 mechanisms (failure-count reset, non-supersession, commit-age signal).
 - `dash tests/tally-smoke.sh` — tally accepts valid ballots, rejects stale ones.
 - `dash tests/records-smoke.sh` — no committed conflict markers in durable records.
@@ -190,7 +190,7 @@ Derive each from the **enacted text**, not from the diff. At minimum:
 ```sh
 git rev-parse HEAD HEAD^{tree}          # commit + tree to record
 git rev-parse origin/main               # must equal the candidate's parent
-dash tests/boot-smoke.sh
+dash tests/cases-governance.sh boot-smoke.sh
 dash tests/run-all.sh
 sh tests/records-smoke.sh
 ```
@@ -484,7 +484,7 @@ therefore produced records missing a field that §2.1(3) says makes them "not a 
   "main_at_verification": "<full 40-hex origin/main you compared against>",
   "commands": [
     {
-      "command": "dash tests/boot-smoke.sh",
+      "command": "dash tests/cases-governance.sh boot-smoke.sh",
       "exit": 0
     },
     {
@@ -518,3 +518,28 @@ therefore produced records missing a field that §2.1(3) says makes them "not a 
   "sha256": "<sha256 of this record file with the sha256 field set to the empty string>"
 }
 ```
+
+
+### Historical appointment floor
+
+The December 8 appointment capture preserves 4,828 typed transitions,
+19 last-known assignments, 14 historical predecessor-chain gaps and one
+malformed source row represented only by its hash and line number.
+The source log and registry digests identify the exact captured inputs.
+The capture contained no live-registry/last-transition mismatch. The
+checkpoint is committed at `records/oversight/appointments.json` and can
+be checked with `python3 government/institutional-cases.py appointment-history`
+(set VICHE_TOWN_ROOT to the checkout). The command never creates a live
+registry, agent, dispatch authorization, or restored session. The old
+identity and corroboration gaps require independent reconciliation; do
+not treat this evidence floor as a replacement for the board review or
+current activation and spending guards.
+
+
+The current inspection commands are `python3 government/measurements.py
+outcomes`, `python3 government/measurements.py judiciary`, and
+`python3 government/measurements.py sample SITTING_ID`. The last counts
+logical legislative records, including the compacted ledgers, and emits
+the original 15-column TSV schema. To audit originating ballot branches,
+run `sh government/tally.sh completeness BILL_ID`. These command
+consolidations do not grant any additional authority.
