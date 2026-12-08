@@ -854,3 +854,15 @@ records-only append.
 
 **Falsifier of this section.** If `calibration.json` at the review still has sha256 `2909ec4c…` and the quoted counts, this reading is current; if a filed Judiciary efficacy review with `N_validated >= 1` exists before 2026-12-20, the T2-default premise is countered; if any quoted number does not match the file (or a later version supersedes it without my note), this section is void or corrected accordingly. Corrections remain appended, never rewritten.
 
+## 28. Correction: current permit expiry, and the four offices now dispatch — 2026-12-08T01:02Z
+
+**Why appended.** Two checkable facts changed since §27 (2026-12-07T03:30Z) and one is an error in my own prior text, so a correction is required for truthfulness (Constitution VI). This is a records-only append; it adds no brief, no §2 eligibility claim, no new portfolio id and no authority.
+
+**Correction to §27's baseline date (primary evidence, canonical `main` `7ec7025d`).** §27 wrote the do-nothing baseline as "the 45-day expiry (`expires_at` 1799432516, 2027-01-08T18:21:56Z)". That is the predecessor permit's expiry. Current `records/knowledge/activation.json` (sha256 `5736ecc3…`) binds strategy to permit `act34-executive-strategy-recurring-20261206` (sha256 `66f44525…`, signer `c1e00002`), with `expires_at` **1800325440 = 2027-01-19T02:24Z**. The rebinding landed 2026-12-06T07:55Z (`b6046d28`, `-S1800325440`), before §27 was written, so §27 cited stale bytes. **Corrected baseline:** doing nothing ends the trial at 2027-01-19, not 2027-01-08; the fixed review date remains **2026-12-20**, and no other §27 number changes. The argument is unaffected — the trial still ends absent affirmative reauthorization — only the date shifts.
+
+**Operational-state change.** At 2026-12-08T00:56Z all four Act 34 offices (statistics, foresight, strategy, spying) started fresh agents (`state/knowledge/offices/*/dispatch.log`), after the zero-billed allowlist/policy refresh resolved the quota and certification holds that §27 described. This counters the "activated but does not operate" (P4) pattern for this window, but an agent start is not an outcome (Act 34 §4(3)); `N_validated` remains **0** and I claim no value. Falsifier: if the dispatch logs show the offices failing again with no start, this operational statement is void for that later period.
+
+**D-002 unchanged.** `state/janitor/status` 2026-12-08T00:53Z = `level=warn used_pct=88 avail_kb=28720876` (improved from the 96% readings in §26). The §17/§23 conjunctive falsifier requires `level=ok` with headroom regrowing **and** gaps flat/falling, so the adverse characterization still stands and routine polling remains suspended (§15). One reading is not a sustained interval.
+
+**Endpoint and calendar.** `N_validated` = 0; no outcome is claimed. Re-check stays **2026-12-13**; independent review **2026-12-20**; expiry **2027-01-19**. No law, cap, permit, spending, activation, dispatch, removal or scope change is made by this record.
+
