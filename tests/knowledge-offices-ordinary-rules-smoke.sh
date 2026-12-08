@@ -15,7 +15,7 @@ cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
 repo=$(pwd -P)
 
 mkdir -p /tmp/opencode
-d=$(mktemp -d /tmp/opencode/knowledge-ordinary-acceptance.XXXXXXXX)
+d=$(mktemp -d "${TMPDIR:-/tmp}/knowledge-ordinary-acceptance.XXXXXXXX")
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 
 pass() { printf 'PASS: %s\n' "$1"; }

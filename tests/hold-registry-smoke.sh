@@ -6,7 +6,7 @@ set -u
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 . "$repo/government/office-continuity.sh"
 
-BASE=$(mktemp -d "${TMPDIR:-/tmp/opencode}/hold-registry-XXXXXX") || exit 1
+BASE=$(mktemp -d "${TMPDIR:-/tmp}/hold-registry-XXXXXX") || exit 1
 trap 'rm -rf "$BASE"' EXIT PIPE HUP INT TERM
 
 pass=0; fail=0
