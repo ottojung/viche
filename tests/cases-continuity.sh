@@ -2126,6 +2126,11 @@ VICHE_STATE_ROOT=$scratch/state
 export VICHE_TOWN_ROOT VICHE_STATE_ROOT
 mkdir -p "$VICHE_STATE_ROOT"
 # All input is committed source, ledgers or reachable Git history.
+# A linked worktree may see unpublished branch objects, unlike a fresh clone.
+# Require the exact independently reviewed legacy marker to be in HEAD ancestry.
+marker_commit=$(sed -n 's/.*marker commit `\([0-9a-f]\{40\}\)`.*/\1/p' "$repo/records/reviews/CLERK-ACT27-LEGACY-MARKER-INDEPENDENT-REVIEW-20261120.md")
+test -n "$marker_commit"
+git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
