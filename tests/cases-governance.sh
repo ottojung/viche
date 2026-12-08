@@ -1776,7 +1776,7 @@ chmod +x "$scratch/bin/pgrep"
 PATH=$scratch/bin:$PATH
 VICHE_TOWN_ROOT=$repo
 export PATH VICHE_TOWN_ROOT
-/bin/sh "$repo/records/research/sample-metrics.sh" no-running-agents > "$scratch/sample"
+python3 "$repo/government/measurements.py" sample no-running-agents > "$scratch/sample"
 awk -F '\t' '
     NR == 1 { if (NF != 15) exit 1 }
     NR == 2 { if (NF != 15 || $6 != "0") exit 1 }
@@ -1788,13 +1788,15 @@ cat > "$scratch/bin/pgrep" <<'SH'
 exit 127
 SH
 chmod +x "$scratch/bin/pgrep"
-/bin/sh "$repo/records/research/sample-metrics.sh" pgrep-unavailable > "$scratch/sample"
+python3 "$repo/government/measurements.py" sample pgrep-unavailable > "$scratch/sample"
 awk -F '\t' '
     NR == 1 { if (NF != 15) exit 1 }
     NR == 2 { if (NF != 15 || $6 != "0") exit 1 }
     END { if (NR != 2) exit 1 }
 ' "$scratch/sample"
-echo 'Sampler empty-process checks passed'
+expected=$(VICHE_TOWN_ROOT="$repo" python3 "$repo/government/bills.py" list --json | jq length)
+awk -F '\t' -v n="$expected" 'NR==2 {exit ($10!=n)}' "$scratch/sample"
+echo 'Sampler empty-process checks and logical bill count passed'
     )
     ;;
 

@@ -340,10 +340,50 @@ def judiciary_main():
     print('Judiciary measurement report:',counts)
 
 
+def sitting_sample(sitting_id):
+    """The legacy 15-column sitting sample, counting legislative records
+    rather than files after ledger consolidation. No dispatch or mutation."""
+    import bills
+    def optional(args, default=""):
+        try:
+            result=subprocess.run(args,capture_output=True,text=True,timeout=30)
+            return result.stdout.strip() or default
+        except (OSError,subprocess.SubprocessError):
+            return default
+    def cgroup(name, default="0"):
+        try:
+            return (Path("/sys/fs/cgroup") / name).read_text().strip() or default
+        except OSError:
+            return default
+    mem=next(line.split() for line in shell(["free","-m"]).splitlines() if line.startswith("Mem:"))
+    load=optional(["uptime"]).split("load average: ")[-1]
+    running=optional(["pgrep","-c","opencode"],"0")
+    if not running.isdecimal():
+        running="0"
+    rss=0
+    for line in optional(["ps","-eo","rss,comm"]).splitlines():
+        fields=line.split(None,1)
+        if len(fields)==2 and fields[0].isdecimal() and "opencode" in fields[1]:
+            rss+=int(fields[0])
+    ids=bills.bill_ids()
+    ballots=sum(len((bills.ballot_text(ident) or b"").splitlines()) for ident in ids)
+    events=dict(line.split() for line in cgroup("memory.events","").splitlines())
+    values=[sitting_id,time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),mem[1],mem[2],
+        load,running,str(round(rss/1024)),optional(["nproc"],"0"),str(ballots),str(len(ids)),
+        str(len(optional(["git","-C",str(TOWN),"log","--oneline","--since=24 hours ago"]).splitlines())),
+        cgroup("memory.current"),cgroup("memory.max"),events.get("max","0"),events.get("oom_kill","0")]
+    if any("\t" in value or "\n" in value for value in values):
+        raise ValueError("sample contains invalid TSV field")
+    print("sitting_id\tts\tram_total_mb\tram_used_mb\tload\tseat_agents\tseat_rss_mb\tcpus\tballots_on_main\tbills_on_main\tdeliverables_24h\tcgroup_mem_current\tcgroup_mem_max\tcgroup_max_hits\tcgroup_oom_kill")
+    print("\t".join(values))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["outcomes"]:
         outcome_main()
     elif sys.argv[1:] == ["judiciary"]:
         judiciary_main()
+    elif len(sys.argv)==3 and sys.argv[1]=="sample":
+        sitting_sample(sys.argv[2])
     else:
-        raise SystemExit("usage: measurements.py outcomes|judiciary")
+        raise SystemExit("usage: measurements.py outcomes|judiciary|sample SITTING_ID")
