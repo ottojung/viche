@@ -10,7 +10,8 @@
 #   handoff-queue.sh mark <town> <id> done|superseded <note>
 #       Atomically transition an open handoff to done/superseded.
 #
-# Each entry is one file at <town>/records/handoffs/<id>.txt. Writes are
+# Current format: records/handoffs/queue.jsonl (use add, list-open, mark, show).
+# Older checkouts without the ledger use one file per entry. Writes are
 # atomic (temp file + rename in the same directory), so a steer IS the queue
 # entry at steer time — there is no separate "read the queue" step that a
 # failure could skip between the steer and the durable record.
@@ -22,6 +23,10 @@ set -eu
 cmd=$1
 town=$2
 dir=$town/records/handoffs
+# New checkouts use the normalized queue; retain legacy fixture/checkout compatibility.
+if [ -f "$dir/queue.jsonl" ]; then
+  exec python3 "$town/government/handoff-ledger.py" "$@"
+fi
 
 case "$cmd" in
   add)

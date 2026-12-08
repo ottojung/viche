@@ -12,7 +12,7 @@ progress), it only stops the obligation from taxing every future pass.
 Kinds handled
   receipt  state/continuity/reconciliation-OFFICE.json  (state awaiting_reconciliation)
            owner: the office named in the receipt
-  handoff  records/handoffs/H-*.txt                      (status open)
+  handoff  records/handoffs/queue.jsonl                  (status open)
            owner: the office that holds the handoff (see its ``assigned-by``)
   mailbox  state/oversight/judiciary-mailbox/inbox/*     (unreviewed reports)
            owner: the Judiciary
@@ -45,6 +45,15 @@ LEDGER_DIR = STATE / "obligations"
 CONTINUITY = STATE / "continuity"
 HANDOFFS = TOWN / "records" / "handoffs"
 MAILBOX = STATE / "oversight" / "judiciary-mailbox"
+
+def handoff_ledger():
+    if not (HANDOFFS / "queue.jsonl").is_file():
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("handoff_ledger", TOWN / "government/handoff-ledger.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def ttl_seconds():
@@ -161,6 +170,13 @@ def handoff_fields(path):
 
 
 def expire_handoffs(now, ttl):
+    store = handoff_ledger()
+    if store:
+        changes = store.expire(TOWN, now, ttl)
+        for ident, age in changes:
+            ledger({"at": epoch_to_iso(now), "kind": "handoff", "id": ident,
+                    "age_hours": age, "action": "expired"})
+        return [ident for ident, _ in changes]
     expired = []
     if not HANDOFFS.is_dir():
         return expired
@@ -248,7 +264,12 @@ def report(now):
             live["receipts"].append({
                 "office": data.get("office"),
                 "expires_at": epoch_to_iso(clock + ttl) if clock and ttl else None})
-    if HANDOFFS.is_dir():
+    store = handoff_ledger()
+    if store:
+        for row in store.list_open(TOWN):
+            due = store.expires(row, ttl)
+            live["handoffs"].append({"id": row["id"], "expires_at": epoch_to_iso(due) if due is not None else None})
+    elif HANDOFFS.is_dir():
         for path in sorted(HANDOFFS.glob("H-*.txt")):
             fields = handoff_fields(path)
             if fields.get("status") == "open":
@@ -287,6 +308,11 @@ def renew(kind, ident, reason, now):
         data["renewal_reason"] = reason.strip()
         atomic_write(path, json.dumps(data, separators=(",", ":")) + "\n", 0o600)
     elif kind == "handoff":
+        store = handoff_ledger()
+        if store:
+            store.renew(TOWN, ident, reason, now)
+            ledger({"at": epoch_to_iso(now), "kind": kind, "id": ident, "action": "renewed", "reason": reason.strip()})
+            return
         path = HANDOFFS / (ident + ".txt")
         fields = handoff_fields(path)
         if fields.get("status") != "open":
@@ -319,6 +345,12 @@ def close_receipt(office, evidence, now):
 def close_handoff(ident, evidence, now):
     if not evidence or not evidence.strip():
         raise SystemExit("closing a handoff requires evidence text")
+    store = handoff_ledger()
+    if store:
+        store.close(TOWN, ident, evidence, now)
+        ledger({"at": epoch_to_iso(now), "kind": "handoff", "id": ident, "action": "closed_by_owner",
+                "evidence": evidence.strip()})
+        return
     path = HANDOFFS / (ident + ".txt")
     if not path.is_file():
         raise SystemExit("no such handoff: %s" % ident)

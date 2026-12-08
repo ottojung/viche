@@ -15,3 +15,6 @@ __pycache__/
 
 # Act 18 §7: the board-trail index is GENERATED, never hand-maintained in Git.
 records/board-trail/index.json
+
+# Untracked synchronization for atomic handoff ledger updates.
+records/handoffs/.queue.lock

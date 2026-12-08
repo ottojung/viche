@@ -12,6 +12,7 @@ case "${1:-}" in
       'executive-cycle-smoke.sh' \
       'executive-prompt-file-smoke.sh' \
       'executive-recovery-timing-smoke.sh' \
+      'handoff-ledger-smoke.sh' \
       'janitor-fast-path-smoke.sh' \
       'janitor-hotspots-smoke.sh' \
       'janitor-inventory-recovery-smoke.sh' \
@@ -1505,6 +1506,45 @@ export VICHE_SENTINEL_NOW
 [ -s "$scratch/state/history.jsonl" ]
 [ -s "$scratch/state/pending-message" ] # outbox preserved if external board unavailable
 echo 'Hourly Sentinel smoke checks passed'
+    )
+    ;;
+  handoff-ledger-smoke.sh)
+    shift
+    (
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT HUP INT TERM
+town=$d/town
+mkdir -p "$town/records/handoffs" "$town/government" "$d/state"
+cp "$repo/government/handoff-queue.sh" "$repo/government/handoff-ledger.py" "$repo/government/obligation-expiry.py" "$town/government/"
+: > "$town/records/handoffs/queue.jsonl"
+queue=$town/government/handoff-queue.sh
+export VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$d/state"
+first=$(/bin/sh "$queue" add "$town" Executive source 'work one')
+second=$(/bin/sh "$queue" add "$town" Clerk source 'work two')
+for n in 1 2 3 4 5; do
+    /bin/sh "$queue" add "$town" Clerk source "concurrent $n" > "$d/id-$n" &
+done
+wait
+test "$(/bin/sh "$queue" list-open "$town" | wc -l)" = 7
+/bin/sh "$queue" mark "$town" "$first" done verified
+if /bin/sh "$queue" mark "$town" "$first" done again; then
+    echo 'closed item was incorrectly reopened' >&2; exit 1
+fi
+now=$(date +%s)
+python3 "$town/government/obligation-expiry.py" --now "$now" renew handoff "$second" --reason 'still needed'
+python3 "$town/government/obligation-expiry.py" --now "$now" close handoff "$second" --evidence 'owner evidence'
+/bin/sh "$queue" show "$town" "$second" | python3 -c 'import json,sys; r=json.load(sys.stdin);assert r["status"]=="closed_by_owner" and r["independently-verified"] is False and r["renewals"]'
+python3 "$town/government/obligation-expiry.py" --now "$((now+73*3600))" sweep >/dev/null
+test -z "$(/bin/sh "$queue" list-open "$town")"
+test "$(find "$town/records/handoffs" -name '*.jsonl' | wc -l)" = 1
+test "$(find "$town/records/handoffs" -name '*.txt' | wc -l)" = 0
+printf 'id: H-old\nstatus: open\n' > "$town/records/handoffs/H-old.txt"
+if /bin/sh "$queue" list-open "$town"; then
+    echo 'legacy live obligation was silently ignored' >&2; exit 1
+fi
+echo 'Ledger dispatch, concurrent writes, closure, renewal, expiry and legacy fail-closed passed'
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;
