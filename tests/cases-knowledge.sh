@@ -3,6 +3,8 @@
 # Run one by name, or --list for the canonical runner. No unpacking.
 case "${1:-}" in
   --list)
+    printf "%s\n" 'knowledge-free-dispatch-smoke.sh'
+    printf "%s\n" 'knowledge-act34-adaptive-smoke.sh'
     printf "%s\n" \
       'economy-capacity-smoke.sh' \
       'economy-cycle-smoke.sh' \
@@ -1053,14 +1055,14 @@ EOF
 chmod +x "$d/bin/antonina"
 
 # The dispatch gate, wrapper and shared controls must not be mutated by a test.
-legacy_files='government/knowledge-phase-verifier.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-zero-billed.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
+legacy_files='government/knowledge-phase-verifier.py tests/cases-knowledge.sh government/knowledge-free-dispatch.sh tests/cases-knowledge.sh government/knowledge-zero-billed.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
 check_case() {
   variant=$1; expect=$2; marker=$3
   case_dir="$d/case-$variant"
   mkdir -p "$case_dir"
-  python3 "$repo/tests/knowledge-act34-parity-v3-fixture.py" \
+  python3 "$repo/tests/test_knowledge.py" --act34-fixture \
     "$repo" "$case_dir/town" "$case_dir/state" "$variant" > "$case_dir/facts.json"
   for office in statistics foresight strategy spying; do
     log="$case_dir/$office.log"
@@ -1174,7 +1176,7 @@ check_case wrong-host pass ''
 check_case wrong-mission pass ''
 
 # The canonical tests/run-all.sh loop already executes
-# tests/knowledge-act34-adaptive-smoke.sh on every exact candidate. Running it
+# tests/cases-knowledge.sh on every exact candidate. Running it
 # here as well was a duplicate execution of the identical hermetic test: no
 # extra assertion, only extra wall-clock inside the Act 21 bound. Keep the one
 # canonical execution; this script's own 21 certified cases and legacy byte
@@ -5036,6 +5038,613 @@ for malformed in (None, {}, {"statistics":{}},
 print("PASS: 399000 / 400000 / 1200000 used office tokens refuse another full 400000 reservation")
 print("NOTE: remaining in-flight OpenCode provider billing risk is NOT solved")
 PYTEST
+    )
+    ;;
+  knowledge-act34-adaptive-smoke.sh)
+    shift
+    (
+# Full broad Act34 adaptive launch, never self-authorization from JSON strings.
+# Exercise existing institutional board/agent/appointment corroboration, real
+# Executive permit source commit, Economy provider tier control and 48h stop.
+# Everything lives inside an isolated /tmp Git fixture, never the live town.
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT HUP INT TERM
+town="$d/town"; state="$d/state"
+mkdir -p "$d/global/antonina" "$town/government" "$town/records/economy/evidence" "$town/records/knowledge/permits" \
+  "$town/records/knowledge/pilot-reviews" "$state/economy" \
+  "$state/appointments" "$state/board" "$d/bin"
+for f in knowledge-phase-verifier.py \
+  knowledge-activation-verify.sh knowledge-budget.conf \
+  knowledge-free-dispatch.sh knowledge-zero-billed.py \
+  knowledge-zero-billed.py knowledge-zero-billed-policy.json \
+  knowledge-office-cycle.sh; do
+ cp "$repo/government/$f" "$town/government/"
+done
+mkdir -p "$town/records/economy/evidence"
+for name in 2026-11-24-provider-models.json 2026-11-24-go-provider-models.json; do
+  python3 "$repo/government/history.py" --root "$repo" read "records/economy/evidence/$name" > "$town/records/economy/evidence/$name"
+done
+# Follow the committed policy's referenced snapshots so evidence refreshes do not
+# break this fixture; keep the 2026-11-24 snapshots as the synthetic control base.
+python3 - "$repo" "$town" <<'CPEV'
+import json, shutil, sys, subprocess
+from pathlib import Path
+repo, town = Path(sys.argv[1]), Path(sys.argv[2])
+policy = json.loads((town/'government/knowledge-zero-billed-policy.json').read_text())
+refs = [policy.get('snapshot_ref')]
+for key in ('source','go_source'):
+    refs.append((policy.get(key) or {}).get('snapshot_ref'))
+for ref in refs:
+    if ref:
+        src = repo/ref
+        dst = town/ref
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.exists():
+            shutil.copy2(src, dst)
+        else:
+            dst.write_bytes(subprocess.check_output(['python3',str(repo/'government/history.py'),'--root',str(repo),'read',ref]))
+for key in ('source','go_source'):
+    (policy.get(key) or {}).pop('snapshot_commit',None)
+(town/'government/knowledge-zero-billed-policy.json').write_text(json.dumps(policy))
+CPEV
+cp "$repo/tests/cases-knowledge.sh" "$town/tests-placeholder"
+mkdir -p "$town/tests"
+mv "$town/tests-placeholder" "$town/tests/cases-knowledge.sh"
+cat > "$town/government/LAWS.md" <<'EOF'
+## Act 32 — Institutional Knowledge and Communications Act (enacted 2026-11-20)
+## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act (enacted 2026-11-23 by real ballot)
+EOF
+cat > "$town/government/branch-officers.tsv" <<'EOF'
+executive	c1e00002	Executive
+economy	c1e00012	Ministry of Economy
+judiciary	c1e00008	Judiciary
+EOF
+cat > "$state/appointments/appointments.tsv" <<'EOF'
+executive	exec-agent
+economy	econ-agent
+judiciary	jud-agent
+EOF
+cat > "$state/economy/model-policy.json" <<'EOF'
+{"prefer":["opencode-go/hy4-flash-free","opencode/hy4-flash-free"]}
+EOF
+cat > "$d/global/antonina/config.json" <<'EOF'
+{"models":[{"model":"opencode-go/hy4-flash-free","comment":"fixture","variant":"low"},{"model":"opencode/hy4-flash-free","comment":"fixture","variant":"low"}]}
+EOF
+cat > "$state/appointments/appointments.log" <<'EOF'
+2026-11-22T00:00:00Z	executive	-	exec-agent
+2026-11-22T00:00:00Z	economy	-	econ-agent
+2026-11-22T00:00:00Z	judiciary	-	jud-agent
+EOF
+cat > "$state/economy/catalogue.json" <<'EOF'
+{"models":{"opencode-go/hy4-flash-free":{"tier":"free"},"opencode/hy4-flash-free":{"tier":"free"},
+ "provider/paid-free":{"tier":"free"}}}
+EOF
+# Fake read-only Antonina coordination surface. The source verifier itself is
+# real, and validates the board review, own-officer comment and live appointment.
+cat > "$d/bin/antonina" <<'EOF'
+#!/bin/sh
+set -eu
+case "$1 $2" in
+  'board show')
+    shift 2
+    [ "$1" = --id ] || exit 2
+    cat "$VICHE_STATE_ROOT/board/$2.json"
+    ;;
+  'agent status')
+    shift 2
+    [ "$1" = --id ] || exit 2
+    printf '{"id":"%s","state":"idle"}\n' "$2"
+    ;;
+  *) exit 2;;
+esac
+EOF
+chmod +x "$d/bin/antonina"
+cat > "$town/records/economy/2026-11-24-act34-fresh-verification.md" <<'EOF'
+Economy exact-path zero-cost control verification fixture.
+EOF
+python3 - "$town" <<'PY'
+import hashlib,importlib.util,json,sys,time
+from pathlib import Path
+root=Path(sys.argv[1]);now=int(time.time())
+# Only this isolated test town gets a synthetic evidence validity window.
+# Production policy bytes and runtime expiry checks are never altered.
+import datetime
+policy_path=root/"government/knowledge-zero-billed-policy.json"
+policy=json.loads(policy_path.read_text())
+stamp=lambda t: datetime.datetime.fromtimestamp(t,datetime.timezone.utc).isoformat()
+policy["source"]["retrieved_at"]=stamp(now-60)
+if "go_source" in policy:policy["go_source"]["retrieved_at"]=stamp(now-60)
+policy["review_after"]=stamp(now+86400)
+policy_path.write_text(json.dumps(policy))
+spec=importlib.util.spec_from_file_location("zb",root/"government/knowledge-zero-billed.py")
+zb=importlib.util.module_from_spec(spec);spec.loader.exec_module(zb)
+policy_ref = policy.get("snapshot_ref") or (policy.get("source") or {}).get("snapshot_ref") or "records/economy/evidence/2026-11-24-provider-models.json"
+control_paths={
+ "wrapper":root/"government/knowledge-free-dispatch.sh",
+ "zero_billed_policy":root/"government/knowledge-zero-billed-policy.json",
+ "bounds":root/"government/knowledge-zero-billed.py",
+ "negative_test":root/"tests/cases-knowledge.sh",
+ "verifier":root/"government/knowledge-zero-billed.py",
+ "gate":root/"government/knowledge-phase-verifier.py",
+ "cycle":root/"government/knowledge-office-cycle.sh",
+ "provider_snapshot":root/policy_ref}
+control_hashes={key+"_sha256":hashlib.sha256(path.read_bytes()).hexdigest()
+ for key,path in control_paths.items() if key!="gate"}
+control_hashes["zero_billed_verifier_sha256"]=control_hashes.pop("verifier_sha256")
+control_hashes["gate_sha256"]=hashlib.sha256(control_paths["gate"].read_bytes()).hexdigest()
+control_hashes["provider_snapshot_sha256"]=hashlib.sha256(control_paths["provider_snapshot"].read_bytes()).hexdigest()
+negative_digest=zb.negative_acceptance_digest(control_paths)
+cfgpath=root/"government/knowledge-budget.conf"
+cfg=json.loads(cfgpath.read_text())
+offices=("statistics","foresight","strategy","spying")
+for office in offices:cfg["offices"][office]["enabled"]=True
+cfgpath.write_text(json.dumps(cfg))
+digest=hashlib.sha256(cfgpath.read_bytes()).hexdigest()
+rows={}
+for office in offices:
+ row={
+  "schema":"viche-act34-operating-permit-v1",
+  "office":office,"signer":"c1e00002",
+  "authorized_by":"act:34:"+office,
+  "not_before":now-25,"expires_at":now+86400*14,
+  "budget_sha256":digest,"caps":cfg["offices"][office]["caps"],
+  "per_run_caps":cfg["offices"][office].get("per_run_caps",cfg["offices"][office]["caps"]),
+  "provider_budget_mode":"zero-billed-runtime-allowlist",
+  "provider_tier":"free_only","signature_status":"signed",
+  "inflight_overrun_risk_disclosed":True,
+  "enforcement_evidence":dict(control_hashes,negative_acceptance_digest=negative_digest),
+  "negative_acceptance_digest":negative_digest,
+  "cancellation":"stop-agent-and-hold-budget",
+  "reboot_recovery":"reconcile-held-liability",
+ }
+ path=root/"records/knowledge/permits"/(office+".json")
+ path.write_text(json.dumps(row))
+ rows[office]={
+    "enabled":True,"authorized_by":"act:34:"+office,
+    "trial_mode":"adaptive-v1","signer":"c1e00002",
+    "not_before":row["not_before"],"expires_at":row["expires_at"],
+    "permit_ref":"records/knowledge/permits/"+office+".json",
+    "permit_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+ }
+(root/"records/knowledge/spying-source-scope.json").write_text('{"fixture":"exact-author source scope"}')
+(root/"records/knowledge/activation.json").write_text(json.dumps({
+  "schema":"viche-knowledge-activation-v1","offices":rows}))
+PY
+git -C "$town" init -q
+git -C "$town" config user.name 'Act34 institutional integration fixture'
+git -C "$town" config user.email 'fixture@example.invalid'
+git -C "$town" add .
+git -C "$town" commit -qm 'Original Executive permits and independently tested Economy control'
+origin=$(git -C "$town" rev-parse HEAD)
+# Authority attested AFTER original source commit, not via a self-authored
+# source-commit hash embedded in the same file (that would be circular).
+python3 - "$town" "$state" "$origin" <<'PY'
+import hashlib,json,sys,time
+from pathlib import Path
+root, state, commit=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]
+act=root/"records/knowledge/activation.json"
+data=json.loads(act.read_text()); offices=("statistics","foresight","strategy","spying")
+def att(role,agent,issue):
+ return {"issue_id":issue,"expected_reviewer":role,"officer_agent_id":agent}
+permit=json.loads((root/"records/knowledge/permits/statistics.json").read_text())
+evidence={"artifact_commit":commit,
+ "report_ref":"records/economy/2026-11-24-act34-fresh-verification.md",
+ "report_sha256":hashlib.sha256(
+  (root/"records/economy/2026-11-24-act34-fresh-verification.md").read_bytes()).hexdigest(),
+ **permit["enforcement_evidence"],
+ "attestation":att("c1e00012","econ-agent","economy-test-issue")}
+data["economy_free_tier_evidence"]=evidence
+for office in offices:
+ row=data["offices"][office]
+ row["permit_origin_commit"]=commit
+ row["permit_attestation"]=att("c1e00002","exec-agent","executive-test-issue")
+act.write_text(json.dumps(data))
+def issue(reviewer, gate_ids):
+ return {"review":{"commit":commit,"verdict":"approve","reviewer":reviewer,
+  "recordedAt":"2026-11-23T08:00:00Z"},
+  "messages":[{"author":reviewer,"body":g+" "+commit[:12]+" reviewed",
+               "createdAt":"2026-11-23T08:00:01Z"}
+              for g in gate_ids]}
+(state/"board/executive-test-issue.json").write_text(json.dumps(
+ issue("c1e00002",["act34-executive-"+x for x in offices])))
+(state/"board/economy-test-issue.json").write_text(json.dumps(
+ issue("c1e00012",["act34-economy-free-provider-control"])))
+PY
+git -C "$town" add .
+git -C "$town" commit -qm 'Second commitment: independently corroborated officer actions'
+export VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$state" PATH="$d/bin:$PATH"
+export XDG_CONFIG_HOME="$d/global"
+for office in statistics foresight strategy spying; do
+ /bin/sh "$town/government/knowledge-activation-verify.sh" "$office"
+done
+echo 'PASS: FOUR broad adaptive offices, independent Exec+Economy board review/comment, Git source and agent appointment proof'
+# The signing officers rotate and old agents may disappear. Board approvals
+# remain attributable to the officer at their action times.
+printf '%s\n' '2026-11-23T09:00:00Z	executive	exec-agent	exec-successor' \
+ '2026-11-23T09:00:00Z	economy	econ-agent	econ-successor' >> "$state/appointments/appointments.log"
+printf 'executive\texec-successor\neconomy\tecon-successor\njudiciary\tjud-agent\n' > "$state/appointments/appointments.tsv"
+rm "$state/economy/catalogue.json" "$state/economy/model-policy.json"
+for office in statistics foresight strategy spying; do
+ /bin/sh "$town/government/knowledge-activation-verify.sh" "$office"
+done
+echo 'PASS: rotation and unavailable discovery cannot revoke recorded authorization'
+# A later appointee cannot appropriate an earlier agent's approval.
+cp "$town/records/knowledge/activation.json" "$d/original-activation.json"
+python3 - "$town/records/knowledge/activation.json" <<'PYROTATE'
+from pathlib import Path
+import json,sys
+p=Path(sys.argv[1]);d=json.loads(p.read_text())
+d["offices"]["statistics"]["permit_attestation"]["officer_agent_id"]="exec-successor"
+p.write_text(json.dumps(d))
+PYROTATE
+git -C "$town" add records/knowledge/activation.json
+git -C "$town" commit -qm 'Negative fixture: later appointee claims earlier approval'
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: wrong historical appointee accepted' >&2;exit 1
+fi
+cp "$d/original-activation.json" "$town/records/knowledge/activation.json"
+git -C "$town" add records/knowledge/activation.json
+git -C "$town" commit -qm 'Restore real historical attribution'
+
+# Act 36 repealed enforcement_evidence and negative_acceptance_digest as
+# dispatch conditions. Mutating a source-committed permit still breaks the
+# Executive permit attestation (a preserved authority control), so the gate
+# must refuse for that reason, not for the removed fields.
+cp "$town/records/knowledge/permits/statistics.json" "$d/permit-good.json"
+python3 - "$town/records/knowledge/permits/statistics.json" "$town/records/knowledge/activation.json" <<'PY'
+from pathlib import Path
+import hashlib,json,sys
+permit,activation=map(Path,sys.argv[1:])
+p=json.loads(permit.read_text());p.pop("enforcement_evidence",None);p.pop("negative_acceptance_digest",None)
+permit.write_text(json.dumps(p))
+a=json.loads(activation.read_text());a["offices"]["statistics"]["permit_sha256"]=hashlib.sha256(permit.read_bytes()).hexdigest();activation.write_text(json.dumps(a))
+PY
+git -C "$town" add records/knowledge/permits/statistics.json records/knowledge/activation.json
+git -C "$town" commit -qm 'Negative fixture: permit lacks required enforcement evidence'
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: mutated permit with broken Executive attestation accepted' >&2;exit 1
+fi
+cp "$d/permit-good.json" "$town/records/knowledge/permits/statistics.json"
+git -C "$town" checkout HEAD^ -- records/knowledge/activation.json
+git -C "$town" add records/knowledge/permits/statistics.json records/knowledge/activation.json
+git -C "$town" commit -qm 'Restore valid permit fixture'
+# A signer string in a valid Git JSON without the Board review is NOT enough.
+cp "$state/board/executive-test-issue.json" "$d/review-good.json"
+python3 - "$state/board/executive-test-issue.json" <<'PY'
+from pathlib import Path
+import json,sys
+p=Path(sys.argv[1]);d=json.loads(p.read_text())
+d["review"]["verdict"]="reject"
+p.write_text(json.dumps(d))
+PY
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: bogus Executive signed label passed without independent approval' >&2;exit 1
+fi
+cp "$d/review-good.json" "$state/board/executive-test-issue.json"
+# A bogus paid provider whose model id ENDS in -free is NEVER free.
+cp "$d/global/antonina/config.json" "$d/policy-good.json"
+echo '{"models":[{"model":"provider/paid-free","comment":"fixture","variant":"low"}]}' > "$d/global/antonina/config.json"
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: billable provider with -free-looking id accepted' >&2;exit 1
+fi
+cp "$d/policy-good.json" "$d/global/antonina/config.json"
+# Mutated uncommitted activation cannot grant authority.
+python3 - "$town/records/knowledge/activation.json" <<'PY'
+from pathlib import Path
+import json,sys
+p=Path(sys.argv[1]);d=json.loads(p.read_text())
+d["offices"]["statistics"]["expires_at"]+=3600
+p.write_text(json.dumps(d))
+PY
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: unreviewed permit bytes accepted' >&2;exit 1
+fi
+git -C "$town" checkout -- records/knowledge/activation.json
+# At T+48h a missing authentic Judiciary decision must BLOCK renewed dispatch.
+# First verify that an adverse source-committed disposition is immediately
+# binding (even before 48h); no self-attested legal authority exists.
+python3 - "$town" <<'PY'
+from pathlib import Path
+import json,sys,time
+root=Path(sys.argv[1]);activation=json.loads((root/"records/knowledge/activation.json").read_text())
+row=activation["offices"]["statistics"]
+p=root/"records/knowledge/pilot-reviews/statistics.json"
+p.write_text(json.dumps({"schema":"viche-act34-judiciary-review-v1",
+ "office":"statistics","reviewer":"c1e00008",
+ "permit_sha256":row["permit_sha256"],
+ "decision":"hold","reviewed_at":int(time.time())}))
+PY
+git -C "$town" add records/knowledge/pilot-reviews/statistics.json
+git -C "$town" commit -qm 'Judiciary adverse review fixture'
+if /bin/sh "$town/government/knowledge-activation-verify.sh" statistics >/dev/null 2>&1; then
+ echo 'FAIL: uncorroborated/negative Judiciary verdict accepted' >&2;exit 1
+fi
+echo 'PASS: spoofed Exec review, deceptive paid-free model, forged permit, and uncorroborated Judiciary HOLD denied'
+
+    )
+    ;;
+  knowledge-free-dispatch-smoke.sh)
+    shift
+    (
+# Hermetic tests for the per-invocation FREE-ONLY Antonina allowlist wrapper.
+# No live agent is dispatched; global model config is never touched.
+set -eu
+cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
+wrap=government/knowledge-free-dispatch.sh
+[ -s "$wrap" ]
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT HUP INT TERM
+mkdir -p "$d/state/economy" "$d/town/government" "$d/town/records/economy/evidence" "$d/bin"
+cat > "$d/state/economy/catalogue.json" <<'CATALOGUE'
+{"models":{
+  "opencode/tidepool-alpha-free":{"tier":"free"},
+  "opencode/hy4-flash-free":{"tier":"free"},
+  "opencode-go/hy4-flash-free":{"tier":"free"},
+  "opencode-go/hungerg-free":{"tier":"free"},
+  "provider/paid-free":{"tier":"free"}
+}}
+CATALOGUE
+cp government/knowledge-zero-billed.py "$d/town/government/"
+python3 government/history.py --root "$PWD" read records/economy/evidence/2026-11-24-provider-models.json > "$d/town/records/economy/evidence/2026-11-24-provider-models.json"
+python3 - "$d/town/government/knowledge-zero-billed-policy.json" "$d/town/records/economy/evidence/provider-snapshot.json" <<'BILLINGPY'
+import hashlib,json,sys
+policy,snapshot=sys.argv[1:]
+data={"object":"list","data":[
+ {"id":"tidepool-alpha-free","owned_by":"opencode","cost":{"text":{"input":{"price":0,"cache":{"read":0}},"output":{"price":0}}}},
+ {"id":"hy4-flash-free","owned_by":"opencode","cost":{"text":{"input":{"price":0,"cache":{"read":0}},"output":{"price":0}}}}
+]}
+blob=json.dumps(data,sort_keys=True,separators=(",",":")).encode()
+open(snapshot,"wb").write(blob)
+p={"schema":"viche-zero-billed-model-policy-v1",
+ "source":{"url":"https://opencode.ai/inference/v1/models","retrieved_at":"2026-11-24T00:00:00Z","sha256":hashlib.sha256(blob).hexdigest()},
+ "review_after":"2099-01-01T00:00:00Z",
+ "snapshot_ref":"records/economy/evidence/provider-snapshot.json","snapshot_sha256":hashlib.sha256(blob).hexdigest(),
+ "models":{
+  "opencode/tidepool-alpha-free":{"provider":"opencode","provider_model":"tidepool-alpha-free","cost":{"input":0,"output":0,"cache_read":0}},
+  "opencode/hy4-flash-free":{"provider":"opencode","provider_model":"hy4-flash-free","cost":{"input":0,"output":0,"cache_read":0}}
+ }}
+json.dump(p,open(policy,"w"))
+BILLINGPY
+# CI has no actual Antonina global config; create a sentinel and verify that
+# successful and rejected per-invocation dispatches never modify it.
+mkdir -p "$d/global/antonina"
+printf '%s\n' '{"models":[{"model":"global-sentinel"}]}' > "$d/global/antonina/config.json"
+cp "$d/global/antonina/config.json" "$d/global-before.json"
+XDG_CONFIG_HOME="$d/global"
+export XDG_CONFIG_HOME
+# The fixture's explicit global authorization is independent of the volatile
+# discovery preference. Only tests translate each desired authorized set.
+authorize_fixture() {
+ python3 - "$d/state/economy/model-policy.json" "$d/global/antonina/config.json" <<'PYAUTH'
+import json,sys
+ids=json.load(open(sys.argv[1]))["prefer"]
+json.dump({"models":[{"model":mid,"comment":"fixture","variant":"low"} for mid in ids]},open(sys.argv[2],"w"))
+PYAUTH
+ cp "$d/global/antonina/config.json" "$d/global-before.json"
+}
+
+python3 - "$d/state/economy/model-policy.json" <<'PY'
+import json,sys
+json.dump({"prefer":["opencode/tidepool-alpha-free","opencode/hy4-flash-free"],"exclude":[]},open(sys.argv[1],"w"))
+PY
+authorize_fixture
+# Stub antonina records the env and args instead of dispatching.
+cat > "$d/bin/antonina" <<'EOF'
+#!/bin/sh
+printf 'XDG=%s ARGS=%s\n' "${XDG_CONFIG_HOME:-}" "$*" > "$CAPTURE"
+EOF
+chmod +x "$d/bin/antonina"
+fail=0
+
+# The wrapper builds a free-only config from policy and pins XDG on `run`.
+CAPTURE="$d/capture" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+  PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach
+grep -q "XDG=$d/state/knowledge/free-allowlist ARGS=agent run --id fake --cwd /tmp --prompt hi --detach" "$d/capture" ||
+  { echo 'FAIL: XDG not pinned / args changed' >&2; fail=1; }
+python3 - "$d/state/knowledge/free-allowlist/antonina/config.json" <<'PY'
+import json,sys
+c=json.load(open(sys.argv[1]))
+assert [e['model'] for e in c['models']]==['opencode/tidepool-alpha-free','opencode/hy4-flash-free']
+assert all('-free' in e['model'] and e['variant']=='low' for e in c['models'])
+PY
+
+# Global ladder is untouched (wrapper works from a temp state root only).
+cmp -s "$d/global/antonina/config.json" "$d/global-before.json" ||
+  { echo 'FAIL: global config changed' >&2; fail=1; }
+
+# Destroy discovery metadata while retaining the durable authorization.
+printf '%s\n' 'invalid-json' > "$d/state/economy/catalogue.json"
+rm "$d/state/economy/model-policy.json"
+CAPTURE="$d/capture-no-discovery" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+  PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach
+cmp "$d/global/antonina/config.json" "$d/global-before.json"
+test -s "$d/capture-no-discovery"
+
+# A disguised paid id containing -free mid-string must be refused.
+python3 - "$d/state/economy/model-policy.json" <<'PYMASK'
+import json,sys
+json.dump({"prefer":["provider/paid-free-trial"],"exclude":[]},open(sys.argv[1],"w"))
+PYMASK
+authorize_fixture
+if CAPTURE="$d/capture3" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+   PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+ echo 'FAIL: disguised paid id admitted' >&2; fail=1
+fi
+
+# A model literally named paid-free is STILL PAID, even though its id
+# ends in -free AND the production-style name-derived catalogue says free.
+# Only absence from the exact provider-cost policy may reject it.
+python3 - "$d/state/economy/model-policy.json" <<'PYPRETEND'
+import json,sys
+json.dump({"prefer":["provider/paid-free"],"exclude":[]},open(sys.argv[1],"w"))
+PYPRETEND
+authorize_fixture
+if CAPTURE="$d/capture4" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+  PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+  echo 'FAIL: deceptive paid-free provider was admitted as free' >&2; fail=1
+fi
+
+# A non-free id in policy prefer is refused (fail closed).
+python3 - "$d/state/economy/model-policy.json" <<'PY'
+import json,sys
+json.dump({"prefer":["openai/gpt-6-luna"],"exclude":[]},open(sys.argv[1],"w"))
+PY
+authorize_fixture
+if CAPTURE="$d/capture2" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+  PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+  echo 'FAIL: non-free id admitted' >&2; fail=1
+fi
+
+# A secondary-catalogue-only free ID is omitted from the Act34 allowlist;
+# the primary-confirmed model still dispatches and the global ladder is untouched.
+python3 - "$d/state/economy/model-policy.json" <<'PYSECONDARY'
+import json,sys
+json.dump({"prefer":["opencode/hy4-flash-free","opencode-go/hy4-flash-free","opencode-go/hungerg-free"]},open(sys.argv[1],"w"))
+PYSECONDARY
+authorize_fixture
+CAPTURE="$d/capture7" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+  PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach
+python3 - "$d/state/knowledge/free-allowlist/antonina/config.json" <<'PYOMIT'
+import json,sys
+c=json.load(open(sys.argv[1]));assert [e['model'] for e in c['models']]==['opencode/hy4-flash-free']
+PYOMIT
+
+# A reviewed exact ID with a nonzero provider cost is refused.
+cp "$d/town/government/knowledge-zero-billed-policy.json" "$d/billing-good.json"
+python3 - "$d/town/government/knowledge-zero-billed-policy.json" "$d/state/economy/model-policy.json" <<'PYCOST'
+import json,sys
+billing,policy=sys.argv[1:]
+b=json.load(open(billing))
+b["models"]["opencode/hy4-flash-free"]["cost"]["output"]=0.1
+json.dump(b,open(billing,"w"))
+json.dump({"prefer":["opencode/hy4-flash-free"]},open(policy,"w"))
+PYCOST
+authorize_fixture
+if CAPTURE="$d/capture5" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+   PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+  echo 'FAIL: nonzero provider cost admitted' >&2; fail=1
+fi
+cp "$d/billing-good.json" "$d/town/government/knowledge-zero-billed-policy.json"
+
+# Expired provider-cost evidence fails closed even for an exact free ID.
+python3 - "$d/town/government/knowledge-zero-billed-policy.json" <<'PYEXP'
+import json,sys
+p=sys.argv[1];b=json.load(open(p));b["review_after"]="2000-01-01T00:00:00Z";json.dump(b,open(p,"w"))
+PYEXP
+if CAPTURE="$d/capture6" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+   PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+  echo 'FAIL: expired zero-cost evidence admitted' >&2; fail=1
+fi
+cp "$d/billing-good.json" "$d/town/government/knowledge-zero-billed-policy.json"
+
+# A new provider billing object (for example image/audio pricing) is unknown,
+# not implicitly free. Refuse even when the familiar text prices stay zero.
+python3 - "$d/town/records/economy/evidence/provider-snapshot.json" "$d/town/government/knowledge-zero-billed-policy.json" <<'PYDIM'
+import hashlib,json,sys
+snapshot,policy=sys.argv[1:]
+d=json.load(open(snapshot))
+d["data"][1]["cost"]["image"]={"input":{"price":0.1}}
+blob=json.dumps(d,sort_keys=True,separators=(",",":")).encode();open(snapshot,"wb").write(blob)
+b=json.load(open(policy))
+b["source"]["sha256"]=hashlib.sha256(blob).hexdigest();b["snapshot_sha256"]=b["source"]["sha256"]
+json.dump(b,open(policy,"w"))
+PYDIM
+if CAPTURE="$d/capture8" VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
+   PATH="$d/bin:$PATH" /bin/sh "$wrap" run --id fake --cwd /tmp --prompt hi --detach >/dev/null 2>&1; then
+  echo 'FAIL: unknown provider billing dimension admitted' >&2; fail=1
+fi
+# Restore the exact fixture snapshot and policy for the digest calculation.
+python3 - "$d/town/records/economy/evidence/provider-snapshot.json" "$d/town/government/knowledge-zero-billed-policy.json" <<'PYRESTORE'
+import hashlib,json,sys
+snapshot,policy=sys.argv[1:]
+d=json.load(open(snapshot));d["data"][1]["cost"].pop("image",None)
+blob=json.dumps(d,sort_keys=True,separators=(",",":")).encode();open(snapshot,"wb").write(blob)
+b=json.load(open(policy))
+b["source"]["sha256"]=hashlib.sha256(blob).hexdigest();b["snapshot_sha256"]=b["source"]["sha256"]
+json.dump(b,open(policy,"w"))
+PYRESTORE
+
+cmp -s "$d/global/antonina/config.json" "$d/global-before.json" ||
+  { echo 'FAIL: rejected dispatch modified global config' >&2; fail=1; }
+[ "$fail" -eq 0 ] || { echo 'knowledge free dispatch smoke: FAILED' >&2; exit 1; }
+echo 'knowledge free dispatch smoke: OK (XDG pinned, exact-ID zero-cost allowlist, global untouched, fail-closed)'
+python3 - "$PWD/government/knowledge-zero-billed.py" "$wrap" \
+  government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py \
+  tests/cases-knowledge.sh government/knowledge-phase-verifier.py \
+  government/knowledge-office-cycle.sh <<'PYDIGEST'
+import datetime,importlib.util,json,os,pathlib,sys,tempfile
+from functools import partial
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location("zb",sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+policy_path=pathlib.Path(sys.argv[3])
+data=json.loads(policy_path.read_text())
+# Validate the committed evidence as of publication; the runtime gate uses the
+# real clock and the fixture above separately proves expiry fails closed.
+publication_now=m._timestamp(data["source"]["retrieved_at"])
+snapshot_path=pathlib.Path(sys.argv[3]).resolve().parents[1] / data["snapshot_ref"]
+verified=m.load_verified(policy_path,now=publication_now,snapshot_path=snapshot_path)
+source_bytes=m.provider_snapshot(policy_path,data["source"],data["snapshot_ref"],snapshot_path)
+assert verified["models"]
+# Only IDs the refreshed policy actually admits may pass subset selection.
+expected=sorted(verified["models"])
+with patch.object(m,"load_verified",partial(m.load_verified,now=publication_now)):
+    assert set(m.verified_subset(policy_path,expected,snapshot_path=snapshot_path)) == set(expected)
+# Expiry boundary still fails closed.
+try:
+    m.load_verified(policy_path,now=m._timestamp(data["review_after"]),snapshot_path=snapshot_path)
+except ValueError as exc:
+    assert "expired" in str(exc)
+else:
+    raise AssertionError("policy admitted at expiry boundary")
+# Route mismatch and corrupted Go bytes cannot authorize a Go model.
+go=data.get("go_source")
+if go:
+    with tempfile.TemporaryDirectory() as td:
+        p=pathlib.Path(td)
+        primary=p/pathlib.Path(data["snapshot_ref"]).name
+        primary.write_bytes(m.provider_snapshot(policy_path,data["source"],data["snapshot_ref"],snapshot_path))
+        go_name=pathlib.Path(go["snapshot_ref"]).name
+        go_path=p/go_name
+        go_bytes=m.provider_snapshot(policy_path,go,go["snapshot_ref"],snapshot_path.parent/go_name)
+        go_path.write_bytes(go_bytes)
+        # Detached negative fixtures deliberately exercise the ordinary
+        # standalone snapshot mode, not the committed archive mode.
+        data=json.loads(json.dumps(data))
+        data["source"].pop("snapshot_commit",None)
+        data["go_source"].pop("snapshot_commit",None)
+        policy=p/"policy.json"
+        bad=json.loads(json.dumps(data));bad["go_source"]["url"]="https://opencode.ai/inference/v1/models"
+        policy.write_text(json.dumps(bad))
+        try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+        except ValueError:pass
+        else:raise AssertionError("wrong Go route admitted")
+        # Exact zero price is insufficient for restricted data-handling routes.
+        go_rows=json.loads(go_bytes).get("data",[])
+        go_ids={r.get("id") for r in go_rows if isinstance(r,dict)}
+        for mid in ("opencode-go/beam-free","opencode-go/iceman-contributor-free"):
+            if mid.split("/",1)[1] not in go_ids:
+                continue
+            bad=json.loads(json.dumps(data))
+            bad["models"][mid]={"provider":"opencode-go","provider_model":mid.split("/")[1],
+                               "cost":{"input":0,"output":0,"cache_read":0}}
+            policy.write_text(json.dumps(bad))
+            try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+            except ValueError as exc:assert "data-handling scope" in str(exc)
+            else:raise AssertionError("unsafe Go data scope admitted")
+        policy.write_text(json.dumps(data));go_path.write_bytes(b"{}")
+        try:m.load_verified(policy,now=publication_now,snapshot_path=primary)
+        except ValueError:pass
+        else:raise AssertionError("changed Go snapshot admitted")
+paths={"wrapper":sys.argv[2],"zero_billed_policy":sys.argv[3],"bounds":sys.argv[4],"negative_test":sys.argv[5],"verifier":sys.argv[1],"gate":sys.argv[6],"cycle":sys.argv[7],"provider_snapshot":str(snapshot_path.relative_to(pathlib.Path(sys.argv[3]).resolve().parents[1]))}
+with tempfile.TemporaryDirectory() as digest_tmp:
+    exact=pathlib.Path(digest_tmp)/"provider-snapshot.json"
+    exact.write_bytes(source_bytes)
+    paths["provider_snapshot"]=exact
+    print("PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST="+m.negative_acceptance_digest(paths))
+PYDIGEST
+
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;
