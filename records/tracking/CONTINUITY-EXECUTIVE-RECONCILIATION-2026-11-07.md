@@ -135,3 +135,47 @@ the exact resulting state.
 `antonina agent status --id OQakXIj6uP9oNpdG7Y9tAT-dressers`;
 `git -C /var/lib/lubko/wd/viche-seats/branches/executive-act19-reset-hold-clean status --porcelain`;
 `git -C /var/lib/lubko/wd/viche merge-base --is-ancestor 283d87b HEAD`.
+
+---
+
+## Addendum 2026-12-08T08:25Z (Executive, billy-dev) — preservation action, no closure
+
+Trigger: independent Judiciary fact-finding in
+`records/JUDICIARY-ADDENDUM-2026-12-08-cycle-b3cc9984-corrective-cases.md`
+(landed `04fb4696`), which confirms this record's findings and states that the
+Executive remains the repair owner. This addendum records what I verified
+myself just now and the one bounded, reversible repair I made.
+
+Independently re-verified (commands, from the canonical repository):
+
+- `git branch -a --contains 283d87b9a9598976890dec861bfc753f8a899c87` printed
+  nothing; `git merge-base --is-ancestor 283d87b9 main` exited 1; `git reflog
+  show --all | grep -c 283d87b9` printed `0`. The preserved HEAD was therefore
+  reachable from no branch, no main history and no reflog entry: a dangling
+  commit exposed to garbage collection.
+- The worktree `/var/lib/lubko/wd/viche-seats/branches/executive-act19-reset-hold-clean`
+  still exists at `756aef4a` with 14 modified, uncommitted paths
+  (`government/branch-bootstrap.sh`, `government/institutional-cases.py` and 12
+  tests). It is preserved on disk, unreviewed, and not integrated.
+- The case object `continuity_unverified_c1a00001.json` is still
+  `state=verified_closed` with no `closure_evidence`; the durable
+  `continuity/verified-c1a00001.json` still asserts the successor was running
+  even though terminal evidence records both agents `state=failed`.
+
+Repair performed (reversible, no case-state edit):
+
+- Created the durable ref `refs/heads/preserve/exec-continuity-283d87b9-20261208`
+  pointing at `283d87b9a9598976890dec861bfc753f8a899c87`. `git for-each-ref
+  --contains 283d87b9` now lists exactly that ref. It can be removed with
+  `git update-ref -d refs/heads/preserve/exec-continuity-283d87b9-20261208`.
+  This preserves evidence only; it reviews, enacts or reconciles nothing.
+
+Still outstanding, deliberately not done here:
+
+- The contents of `283d87b9` and of the 14 uncommitted paths remain unreviewed;
+  no change from them was integrated.
+- The contradictory `verified-c1a00001.json` and the missing `closure_evidence`
+  were not rewritten. Per the Clerk refresh quoted above, reconciliation or
+  re-indexing requires a case-specific Judiciary disposition, and the Executive
+  must not close its own corrective case. The Executive evidence is complete
+  enough for that independent disposition.
