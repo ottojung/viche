@@ -1,8 +1,0 @@
-id: H-1796606024-daa7
-status: done
-assigned-by: executive
-created: 2026-12-07T01:13:44Z
-evidence: /var/lib/lubko/wd/viche-state/pnp/ops/publication-drought-diagnosis-20261207.md
-work: Recover or deliberately retire the 12 FAULT publication candidates (8 have preserved candidate.lean with signed commits lost from the fork; 4 failed with candidate path already exists at base). Design safe re-lease/resubmission through the ordinary publisher or evidence-based retirement; do not re-sign by hand.
-closed: 2026-12-07T01:14:34Z
-note: All 12 FAULT gaps are no longer open in the live frontier and none is offerable, so no publication is possible; signed commits are absent from the fork mirror and leases expired. 11 candidate.lean files still validate (L-meta-20585 now invalid). Retired as historical; FAULT is terminal so no state edit needed. Evidence: /var/lib/lubko/wd/viche-state/pnp/ops/publication-drought-diagnosis-20261207.md

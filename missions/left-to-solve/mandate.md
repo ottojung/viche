@@ -2,7 +2,7 @@
 
 Authority: Antonina issue xnyBzc8Vd7bi21w23JcWnm-outspread, Founder Vitalik.
 Execution host: billy-dev. This is the town's main continuous external
-research mission. It replaces the revoked P vs NP mission; never resume it.
+research mission. Do not revive retired assignments.
 Do not close the standing issue unless the Founder explicitly revokes it.
 
 ## Objective
@@ -37,7 +37,7 @@ prerequisites, renew leases every seven minutes, release failures honestly,
 locally check exact proofs and axioms, submit then send batches promptly,
 monitor CI and fix or close rejected PRs before further acquisition.
 Use accurate per-run Agent and Model metadata. Follow the standing signed
-commit and coauthor policy. Never use old PnP-scoped GitHub credentials.
+commit and coauthor policy. Use only credentials authorized for this repository.
 If publishing authentication is missing, continue preparing and checking
 eligible work without claiming successful publication, and report the
 specific authorization needed. Do not leak credentials or use a different

@@ -166,10 +166,8 @@ for diagnostic in "$town"/missions/*/status.sh; do
   [ -f "$diagnostic" ] || continue
   label=${diagnostic%/status.sh}
   label=${label##*/}
-  # Mission diagnostics such as missions/pnp/status.sh legitimately need
-  # ~20-25 s (many gap states plus the live agent roster). A 15 s bound made
-  # them report "unavailable" on nearly every dispatch, hiding the mission
-  # coordination signal from the Executive. Keep it bounded but realistic.
+  # Some mission diagnostics legitimately require several seconds to enumerate
+  # current work and the live agent roster. Keep the bound realistic.
   line=$(timeout 45 /bin/sh "$diagnostic" 2>/dev/null) ||
     line='{"status":"unavailable","action":"investigate diagnostic failure"}'
   mission_diagnostics="$mission_diagnostics
@@ -236,8 +234,9 @@ cap or artificial resource consumption. Preserve existing safety and funding
 policy. Do not wait for one worker or a long review before assigning other
 independent work. Delegate long investigations rather than monopolizing
 the Executive coordinator. Only the Executive dispatches workers outside
-missions with delegated programmatic staffing. For PnP the controller
-owns lifecycle; inspect health and adjust policy, never refill manually.
+missions with delegated programmatic staffing. When a mission delegates
+lifecycle to a controller, inspect health and adjust policy rather than
+refilling manually.
 EOF
 )
 cases='{"open_cases":[]}'
