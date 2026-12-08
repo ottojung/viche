@@ -156,7 +156,7 @@ Install `deploy/s6/viche-recovery/run` as the persistent S6 entrypoint at
 The minimal supervised loop is
 `government/recovery-steward-service.sh`; the launch-only transaction is
 `government/recovery-steward-cycle.sh`. The *actual investigation and repair
-authority* is the broad, editable `government/RECOVERY-STEWARD.md` agent
+authority* is the broad, editable `government/INSTITUTIONAL-MANUAL.md (recovery section)` agent
 mandate, subject to the Founder Constitution and current laws.
 
 This is an Executive-support operational investigator, not a government

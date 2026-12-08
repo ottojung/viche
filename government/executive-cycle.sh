@@ -300,12 +300,11 @@ if [ -f "$town/government/dispatch-gate.sh" ]; then
     exit 0
   fi
 fi
-policy_file="$town/government/AGENT-REPORTING-POLICY.md"
-[ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
 if [ -f "$town/government/appointments.sh" ]; then
   prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show executive "$id" || :)")
 fi
-prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
+prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
 # The assembled prompt embeds every active mission mandate, mission diagnostic,
 # handoff and the Founder reporting policy. It now regularly exceeds the
 # kernel's per-argument ceiling (131072 bytes), so passing it as one --prompt

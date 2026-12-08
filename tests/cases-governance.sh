@@ -1395,6 +1395,32 @@ grep -Fq 'GitHub-hosted CI builds, tests and Lean verification' "$repo/governmen
 grep -Fq 'GitHub-hosted CI' "$repo/government/audit-cycle.sh"
 grep -Fq 'CI on GitHub-hosted runners' "$repo/government/INSTITUTIONAL-MANUAL.md"
 python3 "$repo/government/history.py" --root "$repo" read records/FOUNDER-CI-HOST-CLARIFICATION-2026-10-16.md | grep -Fq 'not restrict GitHub'
+# The current policy reader extracts one section, never the whole manual or a
+# historical fallback. Reject missing, duplicate, nested, or empty sections.
+python3 - "$repo" <<'PYPOLICY'
+import importlib.util,pathlib,tempfile,sys
+repo=pathlib.Path(sys.argv[1])
+spec=importlib.util.spec_from_file_location("policy",repo/"government/policy.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+assert b"mailbox remains the operational path" in m.read_section(repo,"reporting")
+assert b"GT2QzYsFG4t92DvJkE4Wuk-lodge" in m.read_section(repo,"dialogue")
+for section in m.SECTIONS:
+ assert m.read_section(repo,section).strip()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); (root/"government").mkdir()
+ path=root/"government/INSTITUTIONAL-MANUAL.md"
+ begin=b"<!-- viche-policy:reporting:begin -->\n"
+ end=b"<!-- viche-policy:reporting:end -->\n"
+ for raw in (b"", begin+end,begin+b"x\n"+end+begin+b"y\n"+end,
+             begin+b"<!-- viche-policy:dialogue:begin -->\n"+end):
+  path.write_bytes(raw)
+  try:m.read_section(root,"reporting")
+  except ValueError:pass
+  else:raise AssertionError("malformed policy accepted")
+ path.write_bytes(begin+b"fixture\n"+end)
+ assert m.read_section(root,"reporting")==b"fixture\n"
+print("Current policy section isolation and rejection tests passed")
+PYPOLICY
 echo 'Host assignment and GitHub Actions CI policy smoke checks passed'
     )
     ;;
@@ -1441,7 +1467,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 # Fixture law, deliberately WITHOUT the Executive Innovation Office heading.
@@ -1466,8 +1492,7 @@ MODE=idle MODEL=test-provider/example VARIANT=low ACTIVITY=1000
 DISPATCHES=$scratch/runs
 export PATH VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION
 export VICHE_INNOVATION_NOW MODE MODEL VARIANT ACTIVITY DISPATCHES
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
 # A pre-transfer fixture has no Executive Innovation Office Act enacted.
 printf '# Historic Act 14 pilot; no Act 25\n' > "$scratch/town/government/LAWS.md"
 mkdir -p "$scratch/state/institutional-outcomes" "$scratch/state/institutional-cases"
@@ -1818,7 +1843,7 @@ printf 'Founder charter fixture\n' > "$d/charter"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
-  "$repo/government/git-workflow.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
+  "$repo/government/git-workflow.py" "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
   "$d/town/government/"
 mkdir -p "$d/town/missions/soringp1"
 cp "$repo/missions/soringp1/frontier-status.py" "$d/town/missions/soringp1/frontier-status.py"
@@ -2181,12 +2206,11 @@ town=$d/town
 state=$d/state
 cgroup=$d/cgroup
 mkdir -p "$town/government" "$state" "$cgroup"
-cp "$root/government/resource-safety.sh" "$town/government/resource-safety.sh"
 cp "$root/government/sitting.sh" "$town/government/sitting.sh"
 cp "$root/government/seats.tsv" "$town/government/seats.tsv"
 # sitting.sh requires the Founder reporting policy; stage it or the integration
 # step fails with "mandatory Founder agent policy missing".
-cp "$root/government/AGENT-REPORTING-POLICY.md" "$town/government/AGENT-REPORTING-POLICY.md"
+cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/policy.py" "$town/government/"
 
 export VICHE_TOWN_ROOT=$town
 export VICHE_STATE_ROOT=$state
@@ -2204,18 +2228,18 @@ MAX=8589934592
 
 # 1. Adequate headroom (2 GiB) -> convene (exit 0), no deferral logged.
 set_cgroup "$MAX" 6442450944            # headroom 2 GiB
-/bin/sh "$town/government/resource-safety.sh" c1a00003
+/bin/sh "$town/government/sitting.sh" resource-check c1a00003
 [ ! -f "$state/resource-safety/deferrals.log" ]
 
 # 1b. Large reclaimable page cache does NOT defer (the bug being fixed).
 printf 'anon 1073741824\nslab 0\nkernel_stack 0\nsock 0\nfile 6442450944\n' > "$cgroup/memory.stat"
 printf '7516192768\n' > "$cgroup/memory.current"   # current shows only ~1 GiB free
-/bin/sh "$town/government/resource-safety.sh" c1a00003   # must PASS (7 GiB unreclaimable-free)
+/bin/sh "$town/government/sitting.sh" resource-check c1a00003   # must PASS (7 GiB unreclaimable-free)
 [ ! -f "$state/resource-safety/deferrals.log" ]
 
 # 2. Unreclaimable headroom below floor (1.5 GiB) -> defer (exit 1), low logged.
 set_cgroup "$MAX" 6979321856            # headroom 1.5 GiB
-if /bin/sh "$town/government/resource-safety.sh" c1a00003; then
+if /bin/sh "$town/government/sitting.sh" resource-check c1a00003; then
     echo "Viche: FAIL - low headroom did not defer" >&2; exit 1
 fi
 [ -f "$state/resource-safety/deferrals.log" ]
@@ -2224,7 +2248,7 @@ grep -q 'level=low' "$state/resource-safety/deferrals.log"
 
 # 3. Headroom below critical (0.5 GiB) -> defer (exit 1), critical logged.
 set_cgroup "$MAX" 8053063680            # headroom 0.5 GiB
-if /bin/sh "$town/government/resource-safety.sh" c1a00003; then
+if /bin/sh "$town/government/sitting.sh" resource-check c1a00003; then
     echo "Viche: FAIL - critical headroom did not defer" >&2; exit 1
 fi
 grep -q 'level=critical' "$state/resource-safety/deferrals.log"
@@ -2232,12 +2256,12 @@ grep -q 'level=critical' "$state/resource-safety/deferrals.log"
 # 4. No cgroup limit (memory.max = max) -> convene (exit 0), no new deferral.
 before=$(wc -l < "$state/resource-safety/deferrals.log")
 printf 'max\n' > "$cgroup/memory.max"
-/bin/sh "$town/government/resource-safety.sh" c1a00003
+/bin/sh "$town/government/sitting.sh" resource-check c1a00003
 [ "$(wc -l < "$state/resource-safety/deferrals.log")" -eq "$before" ]
 
 # 5. Unreadable cgroup -> fail open (exit 0), no deferral.
 rm -f "$cgroup/memory.max" "$cgroup/memory.current" "$cgroup/memory.stat"
-/bin/sh "$town/government/resource-safety.sh" c1a00003
+/bin/sh "$town/government/sitting.sh" resource-check c1a00003
 [ "$(wc -l < "$state/resource-safety/deferrals.log")" -eq "$before" ]
 
 # 6. sitting.sh invokes the guard and defers on low headroom (integration).
@@ -2283,7 +2307,7 @@ cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/AGENT-REPORTING-POLICY.md" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
   "$d/town/government/"
 git -C "$d/seats/branches/executive" init -q
 git -C "$d/seats/branches/executive" -c user.name=test -c user.email=test@example.test commit --allow-empty -qm baseline
@@ -2454,7 +2478,7 @@ cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
-  "$repo/government/AGENT-REPORTING-POLICY.md" \
+  "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" \
   "$d/safe/town/government/"
 printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
 printf 'executive\tsafe-id\n' > "$d/safe/state/appointments/appointments.tsv"
@@ -3276,7 +3300,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/seats/branches/judiciary" "$d/bin"
 cp "$repo/government/audit-cycle.sh" "$d/town/government/audit-cycle.sh"
 cp "$repo/government/office-continuity.sh" "$d/town/government/office-continuity.sh"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 printf 'Charter\n' > "$d/charter"
 printf 'observation\n' > "$d/state/oversight/observations.tsv"
 printf 'incident\n' > "$d/state/oversight/incident.json"
@@ -3445,12 +3469,11 @@ case "$1 $2" in
 esac
 MOCK
 chmod +x "$d/bin/antonina" "$d/town/government/appointments.sh"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$d/town/government/INSTITUTIONAL-MANUAL.md"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 printf '# Historic Act 14 — Legislative Centre\n' > "$d/town/government/LAWS.md"
 printf 'Founder-controlled fixture Constitution\n' > "$d/charter"
 export PATH="$d/bin:$PATH" MOCK_ROOT="$d/mock"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 cp "$repo/government/git-workflow.py" "$d/town/government/git-workflow.py"
 export VICHE_TOWN_ROOT="$d/town" VICHE_SEATS_ROOT="$d/seats" VICHE_STATE_ROOT="$d/state" VICHE_CONSTITUTION="$d/charter"
 
@@ -3701,7 +3724,8 @@ trap 'rm -rf "$d"' 0
 mkdir -p "$d/bin" "$d/town/government" "$d/state" "$d/seats/c1a00001" "$d/charter" "$d/mock"
 printf 'c1a00001\tClerk\tFounder intake\n' > "$d/town/government/seats.tsv"
 printf 'Protected constitution fixture\n' > "$d/charter/CONSTITUTION.md"
-printf 'Report material blockers to the Judiciary mailbox.\n' > "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/policy.py" "$d/town/government/"
+printf '<!-- viche-policy:reporting:begin -->\nReport material blockers to the Judiciary mailbox.\n<!-- viche-policy:reporting:end -->\n' > "$d/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$d/bin/antonina" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -3915,7 +3939,7 @@ mkdir -p "$d/bin" \
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 for f in appointments.sh branch.sh office-continuity.sh \
          terminal-continuity.sh sitting.sh \
-         AGENT-REPORTING-POLICY.md; do
+         INSTITUTIONAL-MANUAL.md policy.py; do
     cp "$repo/government/$f" "$d/town/government/$f"
 done
 for branch in executive judiciary economy innovation-centre; do
@@ -4108,7 +4132,7 @@ chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
 cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
 VICHE_TOWN_ROOT=$scratch/town
@@ -4700,7 +4724,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/state/oversight/random" "$d/bin"
 printf 'c1a00001\tClerk\tintake\nc1a00002\tExecutive\tdelivery\n' > "$d/town/government/seats.tsv"
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$d/town/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$d/town/government/"
 cat > "$d/town/government/appointments.sh" <<'APPOINT'
 #!/bin/sh
 printf 'fixture-seat\n'
@@ -4764,7 +4788,7 @@ done > "$d/town/government/seats.tsv"
 printf '# Laws\n' > "$d/town/government/LAWS.md"
 export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state"
 no() { if grep -q "$@"; then echo "unexpected match: $*" >&2; exit 1; fi; }
-ds() { python3 "$repo/government/daily-sitting.py" "$@"; }
+ds() { python3 "$repo/government/bills.py" plenary "$@"; }
 at() { date -u -d "$1" +%s; }
 summoned=$d/state/SUMMONED.txt
 record() { cat "$d/state/parliament/daily/$1.json"; }
@@ -4876,10 +4900,8 @@ printf 'c1a00001\tClerk\tlegislature\nc1a00002\tExecutive\tlegislature\n' \
 cat > "$scratch/town/government/LAWS.md" <<'LAWS'
 ## Act 25 — Executive Innovation Office Act (re-enacted in fixture)
 LAWS
-printf 'Founder reports policy fixture\n' \
-    > "$scratch/town/government/AGENT-REPORTING-POLICY.md"
-cp "$repo/government/INNOVATION-LEGISLATURE-DIALOGUE.md" "$scratch/town/government/"
-cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$scratch/town/government/"
+cp "$repo/government/policy.py" "$scratch/town/government/"
+{ printf '<!-- viche-policy:reporting:begin -->\nFounder reports policy fixture\n<!-- viche-policy:reporting:end -->\n<!-- viche-policy:dialogue:begin -->\n'; python3 "$repo/government/policy.py" dialogue --town "$repo"; printf '<!-- viche-policy:dialogue:end -->\n'; } > "$scratch/town/government/INSTITUTIONAL-MANUAL.md"
 cat > "$scratch/town/government/branch.sh" <<'SH'
 #!/bin/sh
 exit 0
@@ -4938,7 +4960,7 @@ grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$PROMPT_LOG"
 grep -Fq 'GT2QzYsFG4t92DvJkE4Wuk-lodge' "$scratch/enacted-clerk.txt"
 # Private/sensitive blockers must not be automatically rerouted to PUBLIC Post.
 grep -Fq 'mailbox remains the operational path' \
-    "$repo/government/AGENT-REPORTING-POLICY.md"
+    "$repo/government/INSTITUTIONAL-MANUAL.md"
 echo 'Innovation–Legislature dialogue survives knowledge-Act enactment; public Post cannot replace protected mailbox automatically'
     )
     ;;
@@ -5711,7 +5733,7 @@ cat > "$scratch/bin/antonina" <<'ANTONINA'
 [ "$1" = agent ] && [ "$2" = status ] || exit 1
 printf '{"state":"idle"}\n'
 ANTONINA
-cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/government/AGENT-REPORTING-POLICY.md"
+cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/policy.py" "$scratch/government/"
 chmod +x "$scratch/government/appointments.sh" "$scratch/bin/antonina"
 PATH="$scratch/bin:$PATH"; export PATH
 export VICHE_TOWN_ROOT VICHE_TOWNHALL_ID VICHE_STATE_ROOT

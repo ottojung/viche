@@ -1,6 +1,74 @@
 #!/bin/sh
 # Parliament-editable agenda hook, called by the founder-controlled boot.
 set -eu
+# Resource admission is independently callable without convening a seat.
+resource_safety() (
+# Resource-safety pre-convene guard (Resource Safety Act).
+# Defers convening a fresh seat when cgroup memory headroom is below the floor.
+# This is a memory-safety gate, NOT a worker cap (Constitution VII): it defers
+# convening until headroom recovers; it never permanently limits how many seats
+# may run. The founder-controlled boot treats a non-zero exit as "agenda hook
+# failed" and skips (defers) the seat, exactly as it does for clerk-liveness.
+set -eu
+
+town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
+state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+cgroup=${RESOURCE_SAFETY_CGROUP_DIR:-/sys/fs/cgroup}
+floor=${RESOURCE_SAFETY_FLOOR_BYTES:-2147483648}       # 2 GiB
+critical=${RESOURCE_SAFETY_CRITICAL_BYTES:-1073741824} # 1 GiB
+
+[ "$#" -eq 1 ] || exit 2
+seat=$1
+
+max=$(cat "$cgroup/memory.max" 2>/dev/null || printf 'max\n')
+[ "$max" = max ] && exit 0
+case "$max" in ''|*[!0-9]*) exit 0;; esac
+
+# Act 13's intent is OOM-safety headroom. `memory.current` includes RECLAIMABLE
+# page cache (file), which the kernel frees before OOM; counting it as "used"
+# over-defers and can stall the Town (the clerk and executive were deferred for
+# hours while ~6 GiB of page cache sat reclaimable). Measure headroom against
+# UNRECLAIMABLE memory instead (anon + slab + kernel_stack + sock). This is a
+# correction of a measurement bug to match the Act's intent, not a policy change;
+# a formal Act 13 amendment is proposed for ratification. See
+# records/INCIDENT-2026-10-17-resource-guard-overdefer.md.
+unreclaim=0
+if [ -r "$cgroup/memory.stat" ]; then
+    unreclaim=$(awk '/^anon /{a=$2} /^slab /{s=$2} /^kernel_stack /{k=$2} /^sock /{o=$2}
+        END{printf "%d", a+s+k+o}' "$cgroup/memory.stat" 2>/dev/null) || unreclaim=0
+fi
+case "$unreclaim" in ''|*[!0-9]*) unreclaim=0;; esac
+
+headroom=$((max - unreclaim))
+now=$(date -u +%FT%TZ)
+
+# Fail open on unreadable cgroup (cannot measure -> do not block seats).
+[ "$headroom" -ge 0 ] || exit 0
+
+if [ "$headroom" -lt "$critical" ]; then
+    mkdir -p "$state/resource-safety" 2>/dev/null || :
+    printf '%s seat=%s headroom_bytes=%s level=critical action=defer\n' \
+        "$now" "$seat" "$headroom" >> "$state/resource-safety/deferrals.log" 2>/dev/null || :
+    echo "Viche: $seat DEFERRED - cgroup headroom $headroom B below critical $critical B" >&2
+    exit 1
+fi
+
+if [ "$headroom" -lt "$floor" ]; then
+    mkdir -p "$state/resource-safety" 2>/dev/null || :
+    printf '%s seat=%s headroom_bytes=%s level=low action=defer\n' \
+        "$now" "$seat" "$headroom" >> "$state/resource-safety/deferrals.log" 2>/dev/null || :
+    echo "Viche: $seat DEFERRED - cgroup headroom $headroom B below floor $floor B" >&2
+    exit 1
+fi
+
+exit 0
+
+)
+if [ "${1:-}" = resource-check ]; then
+  shift
+  resource_safety "$@"
+  exit $?
+fi
 [ "$#" -eq 1 ] || exit 2
 seat=$1
 town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
@@ -63,12 +131,10 @@ case "$mode" in stopped|killed) exit 1;; esac
 # Resource Safety Act: defer convening when cgroup headroom is below the floor.
 # A memory-safety gate, not a worker cap (Constitution VII); the boot defers the
 # seat on non-zero exit, the same mechanism as the clerk-liveness gate.
-if [ -f "$town/government/resource-safety.sh" ]; then
-    /bin/sh "$town/government/resource-safety.sh" "$seat" || {
-        echo "Viche: $seat sitting deferred by resource-safety guard" >&2
-        exit 1
-    }
-fi
+resource_safety "$seat" || {
+    echo "Viche: $seat sitting deferred by resource-safety guard" >&2
+    exit 1
+}
 if [ "$seat" = "$clerk" ]; then
     cat <<EOF
 You are the provisional parliamentary clerk. Poll Town Hall issue
@@ -179,10 +245,10 @@ fi
 # automatic bill, summons, or new source of authority.
 # A new communications law is NOT proof that the Post pilot has been
 # independently received and accepted. Preserve working legacy dialogue.
-if [ -s "$town/government/INNOVATION-LEGISLATURE-DIALOGUE.md" ]; then
+if dialogue=$(python3 "$town/government/policy.py" dialogue --town "$town" 2>/dev/null); then
     cat <<EOF
 === INNOVATION–LEGISLATURE RESEARCH DIALOGUE ===
-$(cat "$town/government/INNOVATION-LEGISLATURE-DIALOGUE.md")
+$dialogue
 === END INNOVATION–LEGISLATURE RESEARCH DIALOGUE ===
 Use the standing hub to find topic threads and replies. Each topic can begin
 with an incomplete idea and develop over many rounds; only voting members may
@@ -396,8 +462,8 @@ if [ -f "$town/government/post.py" ]; then
 fi
 
 # The daily plenary tracks which summoned seats have actually been dispatched.
-if [ "$seat" != "$clerk" ] && [ -f "$town/government/daily-sitting.py" ]; then
-    python3 "$town/government/daily-sitting.py" dispatched "$seat" || :
+if [ "$seat" != "$clerk" ] && [ -f "$town/government/bills.py" ]; then
+    python3 "$town/government/bills.py" plenary dispatched "$seat" || :
 fi
 
 # A fresh session after rotation gets its predecessor's handover note once.
@@ -423,6 +489,5 @@ if [ "$seat" = "$clerk" ] || [ "$seat" = c1a0000b ]; then
 fi
 
 # The Founder policy is appended to each seat's generated launch prompt.
-[ -s "$town/government/AGENT-REPORTING-POLICY.md" ] || exit 1
 printf '\n'
-cat "$town/government/AGENT-REPORTING-POLICY.md"
+python3 "$town/government/policy.py" reporting --town "$town" || exit 1

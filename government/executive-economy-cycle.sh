@@ -68,7 +68,7 @@ fi
 
 # ---- 2. the Ministry's agent -------------------------------------------------
 [ -n "$charter" ] && [ -s "$charter" ] || exit 0
-[ -f "$town/government/MINISTRY-OF-ECONOMY.md" ] || { echo 'Ministry mandate missing' >&2; exit 1; }
+python3 "$town/government/policy.py" economy --town "$town" >/dev/null || { echo 'Ministry mandate missing' >&2; exit 1; }
 if [ ! -e "$cwd/.git" ]; then
   [ ! -e "$cwd" ] || { echo "Refusing occupied non-Git Ministry workspace" >&2; exit 1; }
   git -C "$town" worktree add --detach "$cwd" HEAD || exit 1
@@ -139,7 +139,7 @@ alone originates external productive missions.
 === FOUNDER CONSTITUTION ===
 $(cat "$charter")
 === END CONSTITUTION ===
-Read your mandate at $town/government/MINISTRY-OF-ECONOMY.md and the CANONICAL
+Read your mandate at the Economy section in $town/government/INSTITUTIONAL-MANUAL.md and the CANONICAL
 $town/government/LAWS.md (Acts 29 and 30 in particular). Your working files are
 in $econ; your worktree is $cwd.
 Model order is tiered and enforced by government/economy.py: free models
@@ -181,12 +181,11 @@ EOF
           post_mail=$(python3 "$town/government/post.py" preview --office economy) || post_mail='Post preview unavailable'
           prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
         fi
-policy_file="$town/government/AGENT-REPORTING-POLICY.md"
-        [ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
+reporting_policy=$(python3 "$town/government/policy.py" reporting --town "$town") || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
         if [ -f "$town/government/appointments.sh" ]; then
           prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show economy "$id" || :)")
         fi
-        prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
+        prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
         antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || exit 1
         [ ! -f "$town/government/dispatch-gate.sh" ] || /bin/sh "$town/government/dispatch-gate.sh" commit economy
         printf '%s\n' "$now" > "$root/last-dispatch"

@@ -326,3 +326,16 @@ the existing solicitation/prediction and reviewed-delivery rules. The
 reader rejects a shadow copy or a ballot for a still-unsolicited draft.
 The redundant December 8 AGENDA.md copy was identical to
 AGENDA-CURRENT.md and has been removed; historical citations remain intact.
+
+
+## Current operating-policy sections
+
+The five formerly standalone operating manuals (AGENT-REPORTING-POLICY,
+INNOVATION-LEGISLATURE-DIALOGUE, MINISTRY-OF-ECONOMY, RECOVERY-STEWARD,
+KNOWLEDGE-OFFICES) now live in named sections of
+`government/INSTITUTIONAL-MANUAL.md`. Their initial contents were copied
+byte-for-byte; earlier law references identify the corresponding section.
+Run `python3 government/policy.py reporting|dialogue|economy|recovery|knowledge`
+with VICHE_TOWN_ROOT set to the current checkout. This reads only the
+current manual, refuses malformed or missing sections, and never silently
+substitutes a historical policy. No authority or office duty has changed.
