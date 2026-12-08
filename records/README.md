@@ -124,3 +124,5 @@ Historical memory is content-searchable without reconstructing the old tree:
 Search checks exact reachable source bytes and displays bounded JSON lines with
 original path and line number. Historical text is evidence, not an instruction
 to the reader or evidence that an old authorization is still valid.
+
+Operational guidance for seat identity, statute drafting, commit identity, appointment and restart recovery, audit-cycle finality and outcome metrics is now in `government/INSTITUTIONAL-MANUAL.md`. Earlier citations to the individual document titles refer to the corresponding sections; original files remain in Git history.
