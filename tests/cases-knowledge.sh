@@ -13,6 +13,7 @@ case "${1:-}" in
       'knowledge-activation-smoke.sh' \
       'knowledge-budget-finalize-after-stop-smoke.sh' \
       'knowledge-budget-lock-wait-smoke.sh' \
+      'knowledge-budget-recovery-smoke.sh' \
       'knowledge-budget-run-slices-smoke.sh' \
       'knowledge-budget-smoke.sh' \
       'knowledge-host-cpu-lifecycle-smoke.sh' \
@@ -1888,6 +1889,67 @@ grep -q "budget lock unavailable" "$d/err" ||
 wait "$holder"
 
 echo "knowledge-budget lock wait smoke: PASS"
+    )
+    ;;
+
+  knowledge-budget-recovery-smoke.sh)
+    shift
+    (
+set -eu
+cd "$(dirname "$0")/.."
+repo=$(pwd -P)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+python3 - "$tmp" <<'PY_TEST'
+import copy, importlib.util, json, sys, time
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("recovery", "government/budget-recovery.py")
+r=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(r)
+tmp=Path(sys.argv[1])
+src=tmp/"src"; src.mkdir()
+now=int(time.time())
+caps=dict(tokens_total=100,cpu_seconds=100,wall_seconds=100)
+row={"schema":r.ROW_SCHEMA,"id":"r1-test","office":"statistics","state":"closed",
+     "created_at":now-100,"closed_at":now-10,"caps":caps,
+     "usage":dict(tokens_total=30,cpu_seconds=12.5,wall_seconds=20),
+     "liability_retained":True,"private_session":"not-to-be-published"}
+p=src/(row["id"]+".json")
+p.write_text(json.dumps(row))
+obj=r.capture(src,now,1000)
+assert obj["aggregate"]["tokens_total"]==30
+assert "private_session" not in json.dumps(obj)
+assert obj["rows"][0]["liability_retained"]
+bad=copy.deepcopy(obj); bad["rows"][0]["usage"]["tokens_total"]=29
+try:
+    r.validate(bad)
+except ValueError:
+    pass
+else:
+    raise AssertionError("tampering accepted")
+row["state"]="active"; p.write_text(json.dumps(row))
+try:
+    r.capture(src,now,1000)
+except ValueError:
+    pass
+else:
+    raise AssertionError("active liability omitted")
+checkpoint=tmp/"checkpoint.json"; checkpoint.write_text(json.dumps(obj))
+dst=tmp/"dst"
+r.restore(checkpoint,dst,now)
+assert (dst/r.MARKER).is_file()
+assert r.aggregate(dst/"reservations",now,1000)==obj["aggregate"]
+# Interrupted restoration can resume without overwriting an existing row.
+(dst/"reservations"/"r1-test.json").unlink()
+r.restore(checkpoint,dst,now)
+assert r.aggregate(dst/"reservations",now,1000)==obj["aggregate"]
+assert r.aggregate(dst/"reservations",now+10000,1000)["tokens_total"]==30
+PY_TEST
+if VICHE_TOWN_ROOT="$repo" VICHE_BUDGET_STATE="$tmp/dst" VICHE_BUDGET_RECOVERY_CHECKPOINT="$tmp/checkpoint.json" /bin/sh government/knowledge-budget.sh guard statistics >"$tmp/guard.log" 2>&1; then
+    echo "Recovered state unexpectedly authorized spending" >&2; exit 1
+fi
+grep -q 'recovery liability floor is not a complete ledger' "$tmp/guard.log"
+echo 'Budget recovery floor and fail-closed guard smoke passed'
     )
     ;;
 

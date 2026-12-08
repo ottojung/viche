@@ -28,6 +28,23 @@ die() { log "$*"; exit 1; }
 init() {
   python3 "$TOOL" durable-mkdir "$RES" >/dev/null 2>&1 || die 'cannot durably create budget state directories'
   umask 077
+  # A fresh production state directory must not silently reset the historical
+  # spend ledger. Explicit fixture roots opt out unless they name a checkpoint.
+  if [ -z "${VICHE_BUDGET_STATE+x}" ] || [ -n "${VICHE_BUDGET_RECOVERY_CHECKPOINT:-}" ]; then
+    checkpoint=${VICHE_BUDGET_RECOVERY_CHECKPOINT:-$TOWN/records/knowledge/budget-recovery.json}
+    if [ -f "$checkpoint" ]; then
+      set -- "$RES"/*.json
+      if [ ! -e "$1" ] || [ -e "$ROOT/recovery-unverified.json" ]; then
+        with_lock python3 "$TOWN/government/budget-recovery.py" restore "$checkpoint" "$ROOT" >&2 ||
+          die 'cannot restore GitHub liability floor; new budget work refused'
+      fi
+    fi
+  fi
+}
+
+require_recovery_complete() {
+  [ ! -e "$ROOT/recovery-unverified.json" ] ||
+    die 'recovery liability floor is not a complete ledger; reconcile before new spend'
 }
 
 # All mutations run in a locked subshell; the lock is held only for the duration
@@ -477,6 +494,7 @@ finalize_locked() {
 # ---- reservation lifecycle ---------------------------------------------------
 
 do_reserve_locked() {
+  require_recovery_complete
   _dr_office=$1; _dr_agent=$2
   cfg_load
   probe_or_die
@@ -568,6 +586,7 @@ do_start_locked() {
 }
 
 mark_dispatched_locked() {
+  require_recovery_complete
   _md_id=$1
   _md_cur=$(res_read "$_md_id")
   [ "$(printf '%s\n' "$_md_cur" | jq -r '.state')" = reserved ] || return 0
@@ -899,6 +918,7 @@ finalize() { with_lock finalize_locked "$@"; }
 # ---- external subcommands ----------------------------------------------------
 
 guard_locked() {
+  require_recovery_complete
   _g_office=$1
   cfg_load
   probe_or_die

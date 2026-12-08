@@ -108,3 +108,20 @@ reconcile external effects without duplicate submissions. Do not place
 credentials in this public repository. Do not weaken existing tests merely to
 make the file count pass. A mocked boot verifies only local orchestration;
 real service recovery and real external connectivity require separate checks.
+
+### Knowledge-budget disaster recovery (partial)
+
+The canonical `records/knowledge/budget-recovery.json` records a quiescent,
+sanitized checkpoint of known charged liabilities, including retained
+pessimistic settlements. Capture from the current budget state under its
+exclusive lock with `government/budget-recovery.py capture RESERVATIONS`;
+verify the output using `verify CHECKPOINT`. The recovery tool restores the
+accounting projection into a missing budget state and durably marks it
+unverified before writing any reservation. An interrupted restore is resumable
+against the same checkpoint. New spending is refused until independent
+reconciliation establishes all post-checkpoint liabilities. Do not remove the
+marker simply to restart dispatch. The checkpoint is a known floor, not a
+claim that future charges are already durable. Full GitHub-only recovery still
+requires a durable pre-dispatch liability protocol and reconciliation of other
+live obligations. Do not publish native sessions, provider credentials, or
+private conversation data.
