@@ -866,3 +866,18 @@ records-only append.
 
 **Endpoint and calendar.** `N_validated` = 0; no outcome is claimed. Re-check stays **2026-12-13**; independent review **2026-12-20**; expiry **2027-01-19**. No law, cap, permit, spending, activation, dispatch, removal or scope change is made by this record.
 
+## 29. Review-packet refresh: the calibration artifact regenerated; overall coverage fell to 0.70 from one new registration, not from a calibration change — 2026-12-08T03:15Z
+
+**Why appended.** §27's preparation item 1 (2026-12-07T03:30Z) says that if `records/predictions/calibration.json` changes again, record both versions rather than splicing numbers across them; §28 (2026-12-08T01:02Z) did not cite it. The artifact has regenerated. This is a records-only refresh of the 2026-12-20 review packet, not routine indicator polling and not a new portfolio id.
+
+**Primary evidence inspected directly (read-only, canonical `main`; not secondhand):**
+- `records/predictions/calibration.json` now has sha256 `c9cd56f2…`, `generated_iso` **2026-12-08T01:01:12Z** by `government/predict-scorer.py`, with source ledger sha256 `35107de6…`, 37 entries and 26 resolutions. §27 cited sha256 `2909ec4c…` generated 2026-12-05T04:24:11Z; those bytes are superseded.
+- `counts`: registered **30** (was 29), due 21, due_resolved 21, due_unresolved 0, due_scored 7, unresolved 14, rejected 2.
+- `coverage` **0.70** (was 0.7241); `due_resolution_coverage` **1.0** and `due_scored_coverage` **0.3333** unchanged. `brier.aggregate` **0.243214** unchanged; base-rate `skill_vs_ledger` **0.006875** and always-0.5 skill **0.027143** unchanged. `act32_calibration_minimum_gate.eligible: true`; `integrity.clean: true`.
+
+**Interpretation (limited).** The only material change is one additional registration with no new resolution: overall coverage is 21/30 = 0.70 versus 21/29 = 0.7241. That is arithmetic, not a change in calibration, Brier score or skill; due-resolution coverage stays 1.0. The gate remains numerically eligible, and §27's caveat stands: near-zero skill over the base rate and only seven scored predictions is not evidence of stable calibration. No strategy efficacy review is filed (`records/knowledge/pilot-reviews/` does not exist), so no T1 efficacy finding exists and `N_validated` remains **0**.
+
+**Effect on endpoint.** `N_validated` = 0; no outcome claimed. Re-check **2026-12-13**; independent review **2026-12-20**; expiry **2027-01-19** (per §28). No law, cap, permit, spending, activation, dispatch, removal or scope change is made by this record.
+
+**Falsifier.** If the current file's hash or counts do not match those quoted here, this section is void; if a later artifact changes the Brier score, skill or due-resolution coverage, or a strategy efficacy review with `N_validated >= 1` is filed before 2026-12-20, this section is superseded and corrected by appended note, never rewritten.
+
