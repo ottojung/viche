@@ -53,13 +53,29 @@ The Executive owns delivery; Judiciary verifies recovery independently. Consolid
 and simplify institutions so every landing advances or preserves the reduction.
 Each limit applies strictly once reached, with no grandfathering.
 
-**GitHub-only recoverability remains mandatory.** A fresh clone must retain all
-Viche-specific source, constitution, deployment instructions, active mandates,
-laws, unfinished obligations, institutional memory and evidence required to
-operate correctly. Local archives, Antonina conversation/board history, live
-runtime state, caches and other private repositories may not be necessary to
-reconstruct the town. External software and independently reprovisioned
-credentials are infrastructure prerequisites, not substitutes for town state.
-Never commit secrets. Preserve meaningful auditability and constitutional
-authority; do not bypass either to meet the count. Require a cold-start
-recovery exercise and full regression suite before claiming completion.
+**Catastrophic-loss resilience is a best-effort optimization objective.**
+If every town-specific file outside the canonical GitHub repository is lost,
+minimize the resulting damage and maximize the functions Viche can recover,
+approximately and eventually. Preserve compact, useful recovery information
+within the hard repository limits. Exact restoration of every session, record,
+obligation, database, or prior operational state is not a requirement.
+Rebuild missing institutions and state where practical; reconcile uncertainty
+rather than inventing evidence. Prefer restoring core governance, Founder
+communication, oversight, and the standing mission over reproducing incidental
+history. Partial recovery and temporary degradation are acceptable. External
+software and independently reprovisioned credentials are normal prerequisites.
+Never publish secrets or private correspondence merely to improve recovery.
+Constitutional authority, spending limits, safety and evidence requirements
+remain binding. Do not replay uncertain external actions or authorize spending
+from incomplete records. Keep recovery exercises as useful regression tests
+and report residual losses honestly; perfect recovery is not a condition of
+repository-limit compliance or deployment. The Founder supersedes the prior
+exact GitHub-only recovery requirement on 2026-12-08.
+
+
+Current records layout: update the agenda and standing mission records in
+`records/MANDATES.md`, and the Founder intake chronology/cursor section in
+`records/FOUNDER-DIRECTIVES.md`. The former separate paths AGENDA-CURRENT.md,
+TOWNHALL_CURSOR.md and the Left to Solve successor memo have exact original
+snapshots in the historical catalog; do not recreate those separate files.
+The never-authorized initial Statistics phase draft is historical only.

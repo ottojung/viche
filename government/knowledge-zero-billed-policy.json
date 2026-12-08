@@ -4,7 +4,8 @@
     "url": "https://opencode.ai/inference/v1/models",
     "retrieved_at": "2026-12-05T02:24:00Z",
     "sha256": "04eef7b2ba59a974da51beadb4e271fbbdafe44f00034d32314526e029d903ae",
-    "note": "Provider-owned exact model cost metadata refreshed after 2026-12-01 evidence expiry. Admission is by exact ID and zero published input/output/cache-read cost; no cache-write charge is listed. Models absent from the refreshed provider snapshot were removed (tidepool-alpha-free, beam-free, opencode-go/hy4-flash-free, opencode-go/hungerg-free). Never inferred from a -free name."
+    "note": "Provider-owned exact model cost metadata refreshed after 2026-12-01 evidence expiry. Admission is by exact ID and zero published input/output/cache-read cost; no cache-write charge is listed. Models absent from the refreshed provider snapshot were removed (tidepool-alpha-free, beam-free, opencode-go/hy4-flash-free, opencode-go/hungerg-free). Never inferred from a -free name.",
+    "snapshot_commit": "4cc275a51aec42e71527cf30861c17e2ed4972c0"
   },
   "review_after": "2026-12-12T02:24:00Z",
   "snapshot_ref": "records/economy/evidence/2026-12-05-provider-models.json",
@@ -97,6 +98,7 @@
     "retrieved_at": "2026-12-05T02:24:00Z",
     "sha256": "36b69619082cde0064444122fa8a8ea1c7fd719b03580762cda17dfb70f7054d",
     "snapshot_ref": "records/economy/evidence/2026-12-05-go-provider-models.json",
-    "note": "First-party Go route refreshed 2026-12-05; no zero-billed Go models with approved data-handling scope remained in the snapshot. Go source retained for verifier binding; policy admits no Go models."
+    "note": "First-party Go route refreshed 2026-12-05; no zero-billed Go models with approved data-handling scope remained in the snapshot. Go source retained for verifier binding; policy admits no Go models.",
+    "snapshot_commit": "4cc275a51aec42e71527cf30861c17e2ed4972c0"
   }
 }

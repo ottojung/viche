@@ -96,15 +96,15 @@ if [ -f "$town/government/appointments.sh" ]; then
 fi
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
       # Unchanged urgent mail can remain unread; do not repeat the same prompt.
-      if [ -f "$town/government/dispatch-gate.sh" ]; then
+      if [ -f "$town/government/office-continuity.sh" ]; then
         if ! { printf '%s\n' "$orders" "$recovery"; } |
-            /bin/sh "$town/government/dispatch-gate.sh" check innovation-centre 21600 > "$root/gate.log"; then
+            /bin/sh "$town/government/office-continuity.sh" check innovation-centre 21600 > "$root/gate.log"; then
           exit 0
         fi
       fi
       antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || exit 1
-      [ ! -f "$town/government/dispatch-gate.sh" ] ||
-          /bin/sh "$town/government/dispatch-gate.sh" commit innovation-centre
+      [ ! -f "$town/government/office-continuity.sh" ] ||
+          /bin/sh "$town/government/office-continuity.sh" commit innovation-centre
       printf '%s\n' "$now" > "$root/last-dispatch"
       last=$now
       readiness=dispatched
