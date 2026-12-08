@@ -19,21 +19,22 @@
     "zero_billed_policy_sha256": "d462c5010d5c3eef736d539f609837f4daae0eded257f6e1267f58f44b708096",
     "zero_billed_verifier_sha256": "54c77efc3739a67c8945eb7fc4f7b379d5070ae20ee1aee6c474ad454636be92"
   },
-  "note": "Act34 recurring-renewal activation. Genuine Executive c1e00002 signatures on exact origin commit aff4dedce272cd8c2fe9f73350fb5dce6cb915dc, board approve review + four act34-executive gate comments recorded on issue bpzNUUt9izRYOOcONcTy9K-implicate under appointment FxkZWjmZ1T5WXbO0h55tME-lightly. Budget b80f48 bound to Economy measured recurring envelope b85e4a5d; zero-billed free_only controls, non-resettable 45-day debt and original expiry 1799432516 preserved. Predecessor permits, adverse Spying review and attestations archived byte-identically with provenance under permit-history/; current review files removed atomically so each new permit opens a fresh 48h after-start Judiciary window. not_before=1795560059. No paid route, no new source scope, no efficacy claim.",
+  "note": "Act34 renewed 2026-12-08 under Act 36: fresh 48h after-start Judiciary window from this permit cycle; same zero-billed free_only controls, budget b80f48 and source scope. Permit bytes renewed and prior permits archived byte-identically under permit-history/. No paid route, no new source scope, no efficacy claim.",
   "offices": {
     "foresight": {
       "authorized_by": "act:34:foresight",
       "enabled": true,
       "expires_at": 1800325440,
-      "not_before": 1796534728,
+      "not_before": 1796711640,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
-        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
       },
-      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
+      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
       "permit_ref": "records/knowledge/permits/foresight.json",
-      "permit_sha256": "21006a9d6f4e6ef52eec2bcbe0fe4f94ae8aa4eebd66734e90b9fe20a8d8850e",
+      "permit_sha256": "91adc8c4a388f2705ca4ff653a997d02e2329d61c8b0e6b0b685d4de64689d6f",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -41,15 +42,16 @@
       "authorized_by": "act:34:spying",
       "enabled": true,
       "expires_at": 1800325440,
-      "not_before": 1796534728,
+      "not_before": 1796711640,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
-        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
       },
-      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
+      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
       "permit_ref": "records/knowledge/permits/spying.json",
-      "permit_sha256": "2a533812303c3544b9ed7ab1b218f343fd178f8e154e9d818946c916d50dd75b",
+      "permit_sha256": "99084ffc450b13a3295df0e0492219110b033204e457a71fb3d5a5815446d064",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -57,15 +59,16 @@
       "authorized_by": "act:34:statistics",
       "enabled": true,
       "expires_at": 1800325440,
-      "not_before": 1796534728,
+      "not_before": 1796711640,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
-        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
       },
-      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
+      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
       "permit_ref": "records/knowledge/permits/statistics.json",
-      "permit_sha256": "f822e908d2c99fd6442c2ae563224603921059d05be7178c32d276a2ac9038c7",
+      "permit_sha256": "8abc9bc695e219ecb33d8a9fad2787d797de2b1da03f531e28a975eb1319f40d",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     },
@@ -73,15 +76,16 @@
       "authorized_by": "act:34:strategy",
       "enabled": true,
       "expires_at": 1800325440,
-      "not_before": 1796534728,
+      "not_before": 1796711640,
       "permit_attestation": {
         "expected_reviewer": "c1e00002",
-        "issue_id": "plM5Bj3WZ6kQcY6Bp9ERey-gestures",
-        "officer_agent_id": "OCYabxZu0ck0msUc3QBA5B-futile"
+        "issue_id": "4UJUCE2IpCkjmKLufzcv9a-knows",
+        "officer_agent_id": "ogxeK8tbbEIA2TKgENhE9A-threats",
+        "note": "Executive c1e00002 board approve review and officer comment on the exact new permit origin commit under the seated executive appointment ogxeK8tbbEIA2TKgENhE9A-threats."
       },
-      "permit_origin_commit": "f58c14d272fe563fc82875b6238439ec6d8ba7a1",
+      "permit_origin_commit": "e1fa6b72c4f23d4d3bfc8f69a216995a3fefab9c",
       "permit_ref": "records/knowledge/permits/strategy.json",
-      "permit_sha256": "66f445254f7874202b5166f162fabf4781d6df7a7f1ea46322cdc5107557acb6",
+      "permit_sha256": "d8d44fb1af264b9d860df5763e9a578be8d90b1a0d0bb2e00cf61ee223e479c4",
       "signer": "c1e00002",
       "trial_mode": "adaptive-v1"
     }
