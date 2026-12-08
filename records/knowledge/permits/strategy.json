@@ -29,7 +29,7 @@
  "host": "billy-dev",
  "inflight_overrun_risk_disclosed": true,
  "mission_source": "government/KNOWLEDGE-OFFICES.md -> strategy",
- "negative_acceptance_digest": "ba5797606f6f1cbbf8037d8832c3bf35f4cc0c1adfee8d49b789eb74327d71d7",
+ "negative_acceptance_digest": "fbfdd32e31b54631843184669c3e4b9f4aee3e89eb079e40de0fbff7fdefac11",
  "not_before": 1796711640,
  "office": "strategy",
  "per_run_caps": {
