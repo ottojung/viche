@@ -223,7 +223,9 @@ printf '309\toversized-history\t18\t1792400760\tlaw\n' >> "$town/records/board-t
 printf '312\tboard-reporting-act\t18\t1792400760\tlaw\n' >> "$town/records/board-trail/originating.tsv"
 printf '310\tdetector-calibration-act\t-\t0\tdraft\n' >> "$town/records/board-trail/originating.tsv"
 cp "$repo/government/LAWS.md" "$town/government/"
-cp "$repo"/records/bills/judiciary-independence.md "$repo"/records/bills/board-reporting-act.md "$town/records/bills/"
+for bill in judiciary-independence board-reporting-act; do
+    VICHE_TOWN_ROOT="$repo" python3 "$repo/government/bills.py" read-text "$bill" > "$town/records/bills/$bill.md"
+done
 
 # Mock board: #307's terminal update is on page 3 behind two full pages;
 # #312 has a terminal verification update on page 1, and #303 only mentions a

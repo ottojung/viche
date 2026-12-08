@@ -81,3 +81,15 @@ Capture command (read-only; review output before publishing):
 The 2026-11-25 through 2026-11-27 Spying observation/verdict pairs are historical evidence indexed in `records/history.tsv`. References to their former paths in dated reports resolve via `python3 government/history.py show PATH`. The live Spying source allowlist and current authorization evidence are unchanged.
 
 The frozen 2026-11-20 executive board-fetch evidence packet and 2026-12-03 canonical overlap packet are preserved together in the historical index. Each original is independently hash-verified, including the original evidence manifest and packet README. Dated investigation references are not a declaration that any current issue is resolved.
+
+## Terminal legislative proceedings
+
+`records/bills/terminal.jsonl` pins completed proceedings (enacted,
+withdrawn, superseded and lapsed) to their original reachable Git commits,
+with exact bill and ballot digests, first-ballot and last-activity timestamps
+and solicitation status. `government/bills.py read-text ID` and
+`read-ballots ID` retrieve the exact original bytes; `verify-archive`
+checks the source and timestamps independently. Active drafts and the
+still-referenced parity-v3 verification input remain ordinary files.
+New live files may not shadow an indexed terminal proceeding. A new draft
+must use a new version identity. Archival does not enact or reopen a bill.

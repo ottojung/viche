@@ -48,6 +48,7 @@ TOWN = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche")
 LAPSE_DAYS = 14
 
 ARCHIVE = "records/bills/enacted.jsonl"
+TERMINAL = "records/bills/terminal.jsonl"
 BILL_ID = re.compile(r"[A-Za-z0-9_-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SHA1 = re.compile(r"[0-9a-f]{40}")
@@ -119,15 +120,87 @@ def archived():
     return result
 
 
+def git_blob(commit, rel):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(TOWN), *args],
+                                       stderr=subprocess.DEVNULL)
+    entry = git("ls-tree", "-z", "--full-tree", commit, "--", rel)
+    if not entry:
+        return None
+    meta, path = entry.rstrip(b"\0").split(b"\t", 1)
+    mode, kind, oid = meta.split()
+    if path.decode("utf-8") != rel or kind != b"blob" or mode not in (b"100644", b"100755"):
+        raise ValueError("not an exact regular legislative source: " + rel)
+    return git("cat-file", "blob", oid.decode("ascii"))
+
+
+@functools.lru_cache(maxsize=1)
+def terminal():
+    """Older completed legislative proceedings, pinned to reachable Git blobs.
+
+    Unlike enacted.jsonl this ledger needs no repeated text or vote rows. It
+    preserves superseded, withdrawn and lapsed drafts as well as enactments.
+    """
+    path = TOWN / TERMINAL
+    if not path.exists() and not path.is_symlink():
+        return {}
+    if not regular(path):
+        raise ValueError("terminal legislative index is not regular")
+    rows = {}
+    commits = set()
+    keys = {"id", "source_commit", "sha256", "ballots_sha256",
+            "last_activity", "first_ballot_at", "solicited"}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if not isinstance(row, dict) or set(row) != keys:
+            raise ValueError("invalid terminal legislative index row")
+        ident = row["id"]
+        if (not isinstance(ident, str) or not BILL_ID.fullmatch(ident)
+                or ident in rows or ident in archived()
+                or not isinstance(row["source_commit"], str) or not SHA1.fullmatch(row["source_commit"])
+                or not isinstance(row["sha256"], str) or not SHA256.fullmatch(row["sha256"])
+                or type(row["last_activity"]) is not int or row["last_activity"] <= 0
+                or type(row["solicited"]) is not bool):
+            raise ValueError("invalid or duplicate terminal legislative identity")
+        first, digest = row["first_ballot_at"], row["ballots_sha256"]
+        if (first is None) != (digest is None) or (first is not None and (
+                type(first) is not int or not 0 < first <= row["last_activity"]
+                or not isinstance(digest, str) or not SHA256.fullmatch(digest))):
+            raise ValueError("invalid terminal ballot provenance: " + ident)
+        for rel in (f"records/bills/{ident}.md", f"records/ballots/{ident}.tsv",
+                    f"records/ballots/{ident}-vote-instructions.md", f"records/ballots/{ident.upper()}-VOTE.md"):
+            target = TOWN / rel
+            if target.exists() or target.is_symlink():
+                raise ValueError("terminal legislative source shadowed: " + rel)
+        commits.add(row["source_commit"])
+        rows[ident] = row
+    for commit in commits:
+        subprocess.run(["git", "-C", str(TOWN), "merge-base", "--is-ancestor", commit, "HEAD"],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return rows
+
+
+def terminal_source(ident, ballot=False):
+    row = terminal()[ident]
+    rel = f"records/ballots/{ident}.tsv" if ballot else f"records/bills/{ident}.md"
+    expected = row["ballots_sha256" if ballot else "sha256"]
+    raw = git_blob(row["source_commit"], rel)
+    if (raw is None) != (expected is None) or (raw is not None and digest_bytes(raw) != expected):
+        raise ValueError("terminal legislative source mismatch: " + rel)
+    return raw
+
+
 def bill_ids():
     folder = TOWN / "records/bills"
-    return sorted(set(archived()) | {p.stem for p in folder.glob("*.md") if regular(p)})
+    return sorted(set(archived()) | set(terminal()) | {p.stem for p in folder.glob("*.md") if regular(p)})
 
 
 def bill_text(bill):
     row = archived().get(bill)
     if row:
         return row["text"].encode("utf-8")
+    if bill in terminal():
+        return terminal_source(bill)
     path = TOWN / "records/bills" / (bill + ".md")
     return path.read_bytes() if regular(path) else None
 
@@ -136,6 +209,8 @@ def ballot_text(bill):
     row = archived().get(bill)
     if row:
         return archive_ballots(row)
+    if bill in terminal():
+        return terminal_source(bill, ballot=True)
     path = TOWN / "records/ballots" / (bill + ".tsv")
     return path.read_bytes() if regular(path) else None
 
@@ -171,7 +246,30 @@ def verify_archive():
         listed = git("ls-tree", "-r", "--name-only", commit, "--", *paths[2:]).splitlines()
         if bool(listed) != row["solicited"]:
             raise ValueError("archived solicitation differs from source: " + bill)
+    for bill, row in terminal().items():
+        commit = row["source_commit"]
+        raw, ballots = terminal_source(bill), terminal_source(bill, ballot=True)
+        if ballots is not None:
+            seen = set()
+            for line in ballots.decode("utf-8").splitlines():
+                seat, vote, digest = line.split("\t")
+                if seat in seen or seat not in history or vote not in ("yes", "no", "abstain") or digest != row["sha256"]:
+                    raise ValueError("invalid historical terminal ballot: " + bill)
+                seen.add(seat)
+        paths = [f"records/bills/{bill}.md", f"records/ballots/{bill}.tsv",
+                 f"records/ballots/{bill}-vote-instructions.md", f"records/ballots/{bill.upper()}-VOTE.md"]
+        last = int(git("log", "-1", "--format=%ct", commit, "--", *paths))
+        first = int(git("log", "--diff-filter=A", "--format=%ct", commit,
+                        "--", paths[1]).splitlines()[0]) if ballots is not None else None
+        if (last, first) != (row["last_activity"], row["first_ballot_at"]):
+            raise ValueError("terminal legislative timestamps differ: " + bill)
+        listed = git("ls-tree", "-r", "--name-only", commit, "--", *paths[2:]).splitlines()
+        if bool(listed) != row["solicited"]:
+            raise ValueError("terminal solicitation differs: " + bill)
+        if status(bill)["state"] not in ("enacted", "withdrawn", "superseded", "lapsed"):
+            raise ValueError("active bill cannot be archived: " + bill)
     print(f"Enacted ledger: {len(archived())} exact bill texts and ballot tables verified")
+    print(f"Terminal ledger: {len(terminal())} exact historical proceedings verified")
     return 0
 
 
@@ -180,7 +278,7 @@ def now():
 
 
 def last_activity(bill):
-    row = archived().get(bill)
+    row = archived().get(bill) or terminal().get(bill)
     if row:
         return row["last_activity"]
     rel = ["records/bills/%s.md" % bill, "records/ballots/%s.tsv" % bill,
@@ -228,7 +326,7 @@ def withdrawn(bill):
 
 
 def solicited(bill):
-    row = archived().get(bill)
+    row = archived().get(bill) or terminal().get(bill)
     if row:
         return row["solicited"]
     ballots = TOWN / "records" / "ballots"
@@ -283,9 +381,10 @@ def status(bill, laws=None):
         state = "open" if now() - last_activity(bill) < LAPSE_DAYS * 86400 else "lapsed"
     else:
         state = "draft"
-    row = archived().get(bill)
+    row = archived().get(bill) or terminal().get(bill)
+    ledger = TERMINAL if bill in terminal() else ARCHIVE
     out = {"id": bill, "state": state,
-           "file": ARCHIVE if row else "records/bills/%s.md" % bill}
+           "file": ledger if row else "records/bills/%s.md" % bill}
     if row:
         out["archive_id"] = bill
     if state == "open":
@@ -312,12 +411,13 @@ def main(argv):
             return 2
         bill = argv[1]
         if command == "ballot-time":
-            row = archived().get(bill)
-            print(row["first_ballot_at"] if row else "none")
+            row = archived().get(bill) or terminal().get(bill)
+            print(row["first_ballot_at"] if row and row["first_ballot_at"] is not None else "none")
             return 0
         if command == "evidence-link":
-            row = archived().get(bill)
-            print(ARCHIVE + "#" + bill if row else f"records/bills/{bill}.md")
+            row = archived().get(bill) or terminal().get(bill)
+            ledger = TERMINAL if bill in terminal() else ARCHIVE
+            print(ledger + "#" + bill if row else f"records/bills/{bill}.md")
             return 0
         raw = bill_text(bill) if command == "read-text" else ballot_text(bill)
         if raw is None:
