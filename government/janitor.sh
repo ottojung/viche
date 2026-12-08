@@ -1139,7 +1139,7 @@ reclaim_idle_caches() {
 # this pass converts old raw snapshots under the same Janitor mutation lock.
 # It never discards logical evidence and preserves a legacy-reference reader.
 archive_suite() {
-    [ -f "$town/government/janitor-suite-archive.py" ] || return 0
+    [ -f "$town/government/janitor-tools.py" ] || return 0
     [ "$reclaim_enabled" -eq 1 ] || return 0
     _archive_limit=256
     _archive_seconds=25
@@ -1150,7 +1150,7 @@ archive_suite() {
     set -- archive --limit "$_archive_limit" --seconds "$_archive_seconds"
     if [ "$dry_run" -eq 1 ]; then set -- "$@" --dry-run; fi
     if _archive_result=$(VICHE_STATE_ROOT="$state" timeout -k 3 "$((_archive_seconds+10))" \
-        python3 "$town/government/janitor-suite-archive.py" "$@" 2>&1); then
+        python3 "$town/government/janitor-tools.py" "$@" 2>&1); then
         log_append "$jstate/actions.log" "$ts suite-archive $_archive_result"
         printf '%s\n' "$_archive_result"
     else
@@ -1165,14 +1165,14 @@ reconcile_quarantine() {
     # The helper validates ownership, locality, the Act 12.4 manifest's source
     # and timestamp, and appends ordinary ledger rows under this run's lock. It
     # never moves or deletes anything and never invents evidence.
-    _rq_helper=$town/government/janitor-quarantine-reconcile.py
+    _rq_helper=$town/government/janitor-tools.py
     [ -f "$_rq_helper" ] || {
         printf 'janitor: reconcile helper missing: %s\n' "$_rq_helper" >&2
         return 1
     }
     _rq_dry=
     if [ "$dry_run" -eq 1 ]; then _rq_dry=--dry-run; fi
-    if _rq_out=$(python3 "$_rq_helper" --state "$state" \
+    if _rq_out=$(python3 "$_rq_helper" reconcile-quarantine --state "$state" \
             --quarantine-dir "$quarantine_dir" $_rq_dry 2>&1); then
         _rq_summary=$(printf '%s\n' "$_rq_out" | grep '^janitor: reconcile-quarantine' | tail -n 1)
         log_append "$jstate/actions.log" "$ts ${_rq_summary:-reconcile-quarantine complete}"
@@ -1243,12 +1243,12 @@ case "$mode" in
                 "$ts" "$level" "$fs_used_pct" "$fs_avail_kb" "$ino_used_pct" "$fs_dev" > "$_pressure_tmp"
             mv "$_pressure_tmp" "$jstate/pressure-status"
             # Cheap producer-level observations survive a busy inventory lock.
-            if [ -f "$town/government/janitor-hotspots.py" ]; then
-                VICHE_STATE_ROOT="$state" timeout -k 1 8 python3 "$town/government/janitor-hotspots.py" >/dev/null 2>&1 || :
+            if [ -f "$town/government/janitor-tools.py" ]; then
+                VICHE_STATE_ROOT="$state" timeout -k 1 8 python3 "$town/government/janitor-tools.py" hotspots >/dev/null 2>&1 || :
             fi
-            if [ "$mode" = cycle ] && [ -f "$town/government/janitor-space-map.py" ]; then
+            if [ "$mode" = cycle ] && [ -f "$town/government/janitor-tools.py" ]; then
                 # Never hold the Janitor mutation lock during a slow scan.
-                VICHE_STATE_ROOT="$state" nohup setsid python3 "$town/government/janitor-space-map.py" </dev/null >/dev/null 2>&1 &
+                VICHE_STATE_ROOT="$state" nohup setsid python3 "$town/government/janitor-tools.py" space-map </dev/null >/dev/null 2>&1 &
             fi
         else
             exit 1

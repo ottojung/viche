@@ -827,7 +827,7 @@ cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import importlib.util,pathlib,tempfile
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location("hotspots","government/janitor-hotspots.py")
+spec=importlib.util.spec_from_file_location("hotspots","government/janitor-tools.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 with tempfile.TemporaryDirectory() as d:
  s=pathlib.Path(d)
@@ -835,15 +835,15 @@ with tempfile.TemporaryDirectory() as d:
  p=root/("pack-"+"a"*40+".pack");p.write_bytes(b"x"*65536)
  for i in range(8):
   (root/("pack-"+str(i).zfill(40)+".keep")).write_text("fetch-pack 1 on fixture\n")
- row=m.observe(s,1000)
+ row=m.hotspot_observe(s,1000)
  assert row["mirror"]["pack_count"]==1
  assert row["mirror"]["fetch_keep_count"]==8
  assert row["alerts"]
  with patch.object(m,"measure",return_value={**row,"at":1120,"available_bytes":row["available_bytes"]-2*m.GIB,"alerts":[]}):
-  later=m.observe(s,1120)
+  later=m.hotspot_observe(s,1120)
  assert later["available_delta_bytes"]==-2*m.GIB
  assert later["alerts"]
- assert m.observe(s,1130)==later
+ assert m.hotspot_observe(s,1130)==later
  print("Janitor producer hotspots: pack counts, recent-loss signal and sampling bound passed")
 PY
     )
@@ -929,14 +929,14 @@ cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import importlib.util, io, os, pathlib, tempfile, time
 from contextlib import redirect_stderr, redirect_stdout
-spec = importlib.util.spec_from_file_location('recon', 'government/janitor-quarantine-reconcile.py')
+spec = importlib.util.spec_from_file_location('recon', 'government/janitor-tools.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 def run(state, dry=False):
     out, err = io.StringIO(), io.StringIO()
     argv = ['--state', str(state)] + (['--dry-run'] if dry else [])
     with redirect_stdout(out), redirect_stderr(err):
-        rc = m.main(argv)
+        rc = m.reconcile_main(argv)
     return rc, out.getvalue(), err.getvalue()
 
 with tempfile.TemporaryDirectory() as d:
@@ -990,17 +990,17 @@ cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import importlib.util,pathlib,tempfile,json
 from unittest.mock import patch
-spec=importlib.util.spec_from_file_location("space_map","government/janitor-space-map.py")
+spec=importlib.util.spec_from_file_location("space_map","government/janitor-tools.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 with tempfile.TemporaryDirectory() as d:
  s=pathlib.Path(d);a=s/"a";b=s/"b";a.mkdir();b.mkdir()
  (a/"file").write_bytes(b"x"*8192)
  assert m.scan(a)["status"]=="complete"
- with patch.object(m,"roots",return_value=[a,b]):
-  x=m.observe(s,100000);assert x["path"]==str(a) and x["status"]=="complete"
+ with patch.object(m,"space_roots",return_value=[a,b]):
+  x=m.space_observe(s,100000);assert x["path"]==str(a) and x["status"]=="complete"
   with patch.object(m,"scan",return_value={"status":"timeout"}):
-   x=m.observe(s,100181);assert x["path"]==str(b) and x["status"]=="timeout"
-   x=m.observe(s,110000);assert x["path"]==str(a) and x["status"]=="timeout"
+   x=m.space_observe(s,100181);assert x["path"]==str(b) and x["status"]=="timeout"
+   x=m.space_observe(s,110000);assert x["path"]==str(a) and x["status"]=="timeout"
   r=json.loads((s/"janitor/space-map.json").read_text())
   assert r["roots"][str(a)]["last_complete"]["allocated_bytes"]>0
  print("Incremental space map: bounded cadence, rotation and preserved last complete sample passed")
