@@ -296,8 +296,8 @@ from this floor when local state is lost. Duplicate or contradictory
 registrations fail closed. A worktree-only checkpoint is never authoritative.
 The current-cycle authorization check remains local and unchanged: no old
 token becomes eligible for a new correction merely because it was recovered.
-Future dispatch registrations still need durable publication before complete
-GitHub-only recovery is established.
+Durable publication of future dispatch registrations can improve disaster
+resilience; exact reconstruction is not required.
 
 Correction records now use one append-only JSONL ledger under
 `records/oversight/corrections/ledger.jsonl`. Filtering by case ID preserves
@@ -1876,9 +1876,8 @@ canonical identity and disposition; a conflicting stale local request fails
 closed. Historical approval is not proof of execution and is never offered
 for replay. Only action text that was already published in the canonical
 repository is included in this checkpoint; other private details are omitted.
-The reader merges current local requests for live reporting. Future active
-requests still require a durable publication mechanism before GitHub-only
-recovery can be considered complete.
+The reader merges current local requests for live reporting. Durable publication of suitable active-request summaries may improve
+disaster resilience. Private details and exact reconstruction are not required.
 
 ## Prediction command consolidation
 

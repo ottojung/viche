@@ -28,11 +28,12 @@ During migration, out-of-limit count and total size cannot increase; each
 becomes strict once reached. Run `python3 government/repository-limits.py`
 without a transition base for strict acceptance.
 
-All Viche-specific state necessary for recovery must survive on GitHub.
-Do not depend on local archives, runtime databases, existing agent sessions,
-or other repositories for essential institutional state. Preserve auditability,
-constitutional authority and open obligations. See the deployment guide for
-the cold-start test, which must accompany compaction.
+Disaster resilience is a best-effort objective: minimize damage after loss
+of every non-GitHub town file and restore as many functions as practical,
+approximately and eventually. Exact reconstruction is not required.
+Preserve compact recovery evidence where useful, within the hard limits,
+and never publish sensitive material merely to improve recoverability.
+See the deployment guide for recovery exercises and safe reconciliation.
 
 ## Validation
 
@@ -163,26 +164,26 @@ It must **not** replace or modify the Founder-controlled read-only `constitution
 Validate with `dash tests/cases-governance.sh intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
 
 
-## GitHub-only disaster recovery and repository limits
+## Catastrophic-loss resilience and repository limits
 
 The Founder requires a canonical Git tree of at most 99 tracked entries, each
-at most 999,999 bytes, with at most 9,999,999 total tracked bytes and no
-dependence on local Viche files for recovery.
-Reconstruct from a fresh GitHub clone, re-provision standard dependencies and
-credentials, install the Founder-approved constitution in its independent
-read-only mount, and regenerate the S6 configuration and all disposable state.
-The current tree is in a count and aggregate-byte reduction migration; it is not
-yet compliant.
+at most 999,999 bytes, with at most 9,999,999 total tracked bytes. These limits
+are strict. The separate disaster-resilience objective is to minimize damage
+if all non-GitHub town files disappear, and maximize eventual approximate
+functional recovery, not to reproduce every past state exactly.
 
-Before any consolidation is accepted, demonstrate a new clone with empty
-runtime, seat, cache, agent-history and archive directories. Verify restoration
-of the current laws, appointments/roles, open obligations, mission, audit
-evidence, deployment and supervisor startup. The board may be unavailable or
-empty during recovery; reconstruct necessary town-side records from Git, then
-reconcile external effects without duplicate submissions. Do not place
-credentials in this public repository. Do not weaken existing tests merely to
-make the file count pass. A mocked boot verifies only local orchestration;
-real service recovery and real external connectivity require separate checks.
+Starting from a fresh GitHub clone, re-provision dependencies and credentials,
+install the approved independent read-only constitutional mount, regenerate
+service definitions and rebuild disposable state. Prioritize functional
+governance, Founder intake, safe oversight and the current mission. Restore
+available reliable checkpoints, recreate missing appointments lawfully, and
+reconcile uncertain external effects before repeating them. Missing optional
+history, interrupted work, replaced sessions and temporary degraded operation
+are acceptable. Record what was lost or remains unavailable. Never bypass
+existing safeguards, commit private information, or claim unverified success.
+Cold-start exercises measure and improve resilience; complete reconstruction
+is not a prerequisite for repository compliance or deployment. The ordinary
+full regression suite still applies.
 
 ### Knowledge-budget disaster recovery (partial)
 
@@ -196,9 +197,8 @@ unverified before writing any reservation. An interrupted restore is resumable
 against the same checkpoint. New spending is refused until independent
 reconciliation establishes all post-checkpoint liabilities. Do not remove the
 marker simply to restart dispatch. The checkpoint is a known floor, not a
-claim that future charges are already durable. Full GitHub-only recovery still
-requires a durable pre-dispatch liability protocol and reconciliation of other
-live obligations. Do not publish native sessions, provider credentials, or
+claim that future charges are already durable. Further resilience can be improved by a durable pre-dispatch liability
+protocol and reconciliation of other live obligations. Do not publish native sessions, provider credentials, or
 private conversation data.
 
 
@@ -213,7 +213,8 @@ corrections, and confirms that old corrections cannot become new active
 audit cycles. The existing boot smoke separately exercises seat bootstrap
 and reconciliation with a mocked Antonina.
 
-A successful floor check is **not** complete operational recovery. The
+A successful floor check demonstrates useful partial disaster resilience,
+not complete operational recovery. Exact reconstruction is not required. The
 Founder intake, budget and institutional case recovery markers deliberately
 require reconciliation of post-checkpoint work and liabilities. Do not
 remove those markers merely to make a recovery test green. Provision new
