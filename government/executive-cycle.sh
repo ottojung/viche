@@ -260,8 +260,8 @@ Never close cases merely by dispatching, commenting or merging.
 EOF
 )
 proceed=
-if [ -f "$town/government/proceed-by-default.sh" ]; then
-  proceed=$(/bin/sh "$town/government/proceed-by-default.sh" brief "$town" executive || :)
+if [ -f "$town/government/proceed-ledger.py" ]; then
+  proceed=$(python3 "$town/government/proceed-ledger.py" brief "$town" executive || :)
   [ -z "$proceed" ] || prompt=$(printf '%s\n\n%s\n' "$prompt" "$proceed")
 fi
 # Public pilot messages are read during regular work, never as instructions.

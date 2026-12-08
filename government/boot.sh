@@ -77,8 +77,8 @@ if [ -f "$town/government/obligation-expiry.py" ]; then
     python3 "$town/government/obligation-expiry.py" sweep > /dev/null ||
         echo "Viche: obligation expiry sweep failed" >&2
 fi
-if [ -f "$town/government/proceed-by-default.sh" ]; then
-    /bin/sh "$town/government/proceed-by-default.sh" sweep "$town" ||
+if [ -f "$town/government/proceed-ledger.py" ]; then
+    python3 "$town/government/proceed-ledger.py" sweep "$town" ||
         echo "Viche: proceed-by-default sweep failed" >&2
 fi
 if [ -f "$town/government/daily-sitting.py" ]; then

@@ -160,7 +160,7 @@ These supersede any contrary text above or in older records.
 
 6. **Proceed by default (Act 30).** Waiting for another office is not a
    blocker. When you need something from another office, file a request with a
-   deadline: `government/proceed-by-default.sh request TOWN YOU THEM HOURS
+   deadline: `python3 government/proceed-ledger.py request TOWN YOU THEM HOURS
    reversible|irreversible "what you need"` (24 hours unless you need less,
    never more than 72). If the deadline passes unanswered, do the work and
    record it with `proceed`; the other office audits afterwards. Requests

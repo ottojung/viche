@@ -225,8 +225,8 @@ if [ -f "$town/government/terminal-continuity.sh" ]; then
 fi
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$recovery")
 proceed=
-if [ -f "$town/government/proceed-by-default.sh" ]; then
-  proceed=$(/bin/sh "$town/government/proceed-by-default.sh" brief "$town" judiciary || :)
+if [ -f "$town/government/proceed-ledger.py" ]; then
+  proceed=$(python3 "$town/government/proceed-ledger.py" brief "$town" judiciary || :)
   [ -z "$proceed" ] || prompt=$(printf '%s\n\n%s\n' "$prompt" "$proceed")
 fi
 # Pilot correspondence is an optional ordinary-session input. No topic is
