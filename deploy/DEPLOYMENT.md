@@ -85,7 +85,7 @@ Install the **separate** `viche-intake` S6 service alongside (not instead of) th
 
 It must **not** replace or modify the Founder-controlled read-only `constitution/boot.sh`, and must not accelerate ordinary ten-minute sittings or introduce direct OpenCode invocations. Intake consults Antonina's Town Hall pages and activity feed, and maintains crash-resilient `pending/`, `sent/`, `ack/`, and cursors under `$VICHE_STATE_ROOT/founder-inbox`. A running clerk is steered via `antonina agent run --steer --detach`; an idle or failed clerk is started normally. Sent events without durable acknowledgement are redelivered after ten minutes. Do not delete this queue during restarts or routine cleanup; the Janitor Office must protect it.
 
-Validate with `dash tests/cases-continuity.sh intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
+Validate with `dash tests/cases-governance.sh intake-smoke.sh`, check S6 status, post a real Founder comment on #302, and confirm that the corresponding event becomes `sent` and a concrete triage acknowledgement is recorded. CI green alone does not prove that the live endpoint works.
 
 
 ## GitHub-only disaster recovery and repository limits
@@ -130,7 +130,7 @@ private conversation data.
 ### Verify recoverability without an existing town
 
 Clone the complete canonical Git history (not a shallow checkout). In the
-fresh clone run `sh government/suite-env.sh dash tests/cases-continuity.sh cold-recovery-floor-smoke.sh`.
+fresh clone run `sh government/suite-env.sh dash tests/cases-governance.sh cold-recovery-floor-smoke.sh`.
 The test restores the known Git-published checkpoints into an empty,
 disposable state directory, checks their identity and counts, verifies
 historical evidence, terminal legislative proceedings and prior audit
