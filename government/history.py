@@ -180,7 +180,19 @@ def recovery_section(root, section):
         raise ValueError("recovery floor differs from committed bytes")
     if any((root / old).exists() or (root / old).is_symlink() for old in RECOVERY_PATHS.values()):
         raise ValueError("mixed recovery floor formats")
-    data = json.loads(raw)
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate recovery JSON key")
+            result[key] = value
+        return result
+
+    def reject_nonfinite(value):
+        raise ValueError("non-finite recovery JSON value")
+
+    data = json.loads(raw, object_pairs_hook=unique_object,
+                      parse_constant=reject_nonfinite)
     if (not isinstance(data, dict) or set(data) != {"schema", "sections"}
             or data["schema"] != "viche-recovery-floor-v1"
             or not isinstance(data["sections"],dict)

@@ -738,7 +738,7 @@ def test_digest_needs_supersession():
     import sys
 
     root = pathlib.Path(os.environ.get("VICHE_TOWN_ROOT", ".")).resolve()
-    spec = importlib.util.spec_from_file_location("daily_digest", root / "government" / "daily-digest.py")
+    spec = importlib.util.spec_from_file_location("daily_digest", root / "government" / "founder-incidents.py")
     digest = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(digest)
 

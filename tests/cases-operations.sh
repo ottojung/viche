@@ -1893,7 +1893,7 @@ for bad_created_at in (None, "", "not-a-timestamp", "2026-99-99T99:99:99Z"):
         raise AssertionError("invalid createdAt was silently treated as no request: %r" % (bad_created_at,))
 PY
 
-DIGEST_PATH="$repo/government/daily-digest.py" python3 "$d/check.py"
+DIGEST_PATH="$repo/government/founder-incidents.py" python3 "$d/check.py"
 echo 'Daily digest invalid-timestamp smoke passed'
     )
     ;;
@@ -1964,7 +1964,7 @@ spec.loader.exec_module(mod)
 print(mod.line_needs(int(time.time()), True))
 PY
 
-PATH="$d/bin:$PATH" DIGEST_PATH="$repo/government/daily-digest.py" \
+PATH="$d/bin:$PATH" DIGEST_PATH="$repo/government/founder-incidents.py" \
   VICHE_TOWNHALL_ID=302 VICHE_STATE_ROOT="$d/state" XDG_CONFIG_HOME="$d/xdg-config" \
   python3 "$d/drive.py" > "$d/out"
 cat "$d/out"
@@ -1999,7 +1999,7 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/town/government" "$d/town/records" "$d/state/institutional-cases" \
   "$d/xdg-state/antonina/agents/a1" "$d/xdg-state/antonina/agents/s1" "$d/xdg-state/antonina/model-cooldowns" \
   "$d/xdg-config/antonina" "$d/home"
-cp "$repo/government/obligation-expiry.py" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
+cp "$repo/government/obligation-expiry.py" "$repo/government/founder-incidents.py" "$d/town/government/"
 git -C "$d/town" init -q -b main
 git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q --allow-empty -m 'baseline'
 mkdir -p "$d/town/government/x"; printf 'law\n' > "$d/town/government/x/law.md"
@@ -2039,7 +2039,7 @@ unset ANTONINA_HOST_XDG_STATE_HOME ANTONINA_HOST_XDG_CONFIG_HOME
 python3 "$d/town/government/founder-incidents.py" record --id found-1 --source 'board:302/comment/x' \
   --summary 'test Founder-found incident' --owner executive \
   --found-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
-python3 "$d/town/government/daily-digest.py" > "$d/out"
+python3 "$d/town/government/founder-incidents.py" digest > "$d/out"
 test "$(wc -l < "$d/out")" -eq 10
 grep -Fq 'Shipped (Viche main): 1 law/code change(s), 1 records-only commit(s) — Repeal handoff preemption' "$d/out"
 grep -Fq 'board issues closed (whole board): 1 — Done thing' "$d/out"
@@ -2053,34 +2053,34 @@ grep -Fq '0 quota, 1 rate' "$d/out"
 grep -Fq 'Needs you: Not operating 2d: Example office (#77); approve paid quota for the research fleet' "$d/out"
 if grep -Fq 'ignored, from the Founder' "$d/out"; then echo 'Founder text must not be echoed as a request' >&2; exit 1; fi
 # An unreadable source is named as unavailable, never shown as zero.
-BOARD_DOWN=yes python3 "$d/town/government/daily-digest.py" > "$d/out2"
+BOARD_DOWN=yes python3 "$d/town/government/founder-incidents.py" digest > "$d/out2"
 test "$(wc -l < "$d/out2")" -eq 10
 grep -Fq 'Shipped (elsewhere): unavailable' "$d/out2"
 # Every model cooling is something only the Founder can fix.
 printf '{"model":"p/beam","reason":"quota_exhausted","until":%s}\n' "$((now + 7200))" > "$d/xdg-state/antonina/model-cooldowns/p@beam.json"
-python3 "$d/town/government/daily-digest.py" | grep -Fq 'every configured model is rate-limited or out of quota'
+python3 "$d/town/government/founder-incidents.py" digest | grep -Fq 'every configured model is rate-limited or out of quota'
 # The knowledge offices launch only from their own free-only allowlist. When
 # every entry there is cooling, the digest must say so even though the global
 # ladder still has a usable route; otherwise a repeated identical refusal never
 # changes an input and stays invisible for days.
 mkdir -p "$d/state/knowledge/free-allowlist/antonina"
 printf '{"models":[{"model":"p/luna"},{"model":"p/beam"}]}\n' > "$d/state/knowledge/free-allowlist/antonina/config.json"
-python3 "$d/town/government/daily-digest.py" > "$d/out3"
+python3 "$d/town/government/founder-incidents.py" digest > "$d/out3"
 grep -Fq 'knowledge offices blocked: all 2 free-only models cooling' "$d/out3"
 grep -Fq 'knowledge free-only 0/2 usable' "$d/out3"
 rm -f "$d/xdg-state/antonina/model-cooldowns/p@beam.json"
-python3 "$d/town/government/daily-digest.py" > "$d/out4"
+python3 "$d/town/government/founder-incidents.py" digest > "$d/out4"
 if grep -Fq 'knowledge offices blocked' "$d/out4"; then
   echo 'a partially usable knowledge allowlist must not be reported as fully blocked' >&2; exit 1
 fi
 # Posting: not before the configured hour, then once per UTC day.
 noon=$(( (now / 86400) * 86400 + 16 * 3600 ))
-VICHE_DIGEST_HOUR=17 python3 "$d/town/government/daily-digest.py" --post --now "$noon" >/dev/null
+VICHE_DIGEST_HOUR=17 python3 "$d/town/government/founder-incidents.py" digest --post --now "$noon" >/dev/null
 test ! -e "$d/comments"
-VICHE_DIGEST_HOUR=15 python3 "$d/town/government/daily-digest.py" --post --now "$noon" >/dev/null
+VICHE_DIGEST_HOUR=15 python3 "$d/town/government/founder-incidents.py" digest --post --now "$noon" >/dev/null
 test "$(grep -c 'board comment --id 302 --author Viche daily digest' "$d/comments")" -eq 1
 test -s "$d/state/digest/$(date -u -d "@$noon" +%F).md"
-VICHE_DIGEST_HOUR=15 python3 "$d/town/government/daily-digest.py" --post --now "$((noon + 600))" >/dev/null
+VICHE_DIGEST_HOUR=15 python3 "$d/town/government/founder-incidents.py" digest --post --now "$((noon + 600))" >/dev/null
 test "$(grep -c 'board comment' "$d/comments")" -eq 1
 echo 'Daily digest smoke passed'
     )
@@ -2646,7 +2646,7 @@ export PATH="$d/bin:$PATH" MOCK_CALLS="$d/calls" VICHE_STATE_ROOT="$d/state" \
 : > "$d/calls"
 now=$(date +%s)  # log files are written now; their mtime must be in the window
 ms=$(( (now - 60) * 1000 ))
-watch() { VICHE_MODEL_WATCH_NOW=$now python3 "$repo/government/model-outage-watch.py" 2>> "$d/log"; }
+watch() { VICHE_MODEL_WATCH_NOW=$now python3 "$repo/government/measurements.py" model-outage 2>> "$d/log"; }
 event() { printf '{"type":"%s","timestamp":%s%s}\n' "$2" "$ms" "${3:-}" >> "$d/agents/$1/output.log"; }
 
 # Idle town: no attempts, no evidence, no issue.

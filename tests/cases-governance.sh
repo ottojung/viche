@@ -4436,7 +4436,7 @@ test -n "$marker_commit"
 git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
-python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
+python3 "$repo/government/obligation-expiry.py" proceed verify "$repo" "$VICHE_STATE_ROOT"
 python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/recovery.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
 python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
@@ -4469,6 +4469,21 @@ shadow.parent.mkdir(parents=True,exist_ok=True); shadow.write_text("{}")
 try:history.recovery_section(fixture,"cases")
 except ValueError:pass
 else:raise AssertionError("mixed recovery formats accepted")
+shadow.unlink()
+path.unlink()
+try:history.recovery_section(fixture,"cases")
+except ValueError:pass
+else:raise AssertionError("missing recovery data accepted")
+# A committed JSON object with duplicate keys is ambiguous too; exact Git
+# provenance alone must not make two contradictory representations valid.
+path.write_bytes(b'{"schema":"wrong",'+original.lstrip()[1:])
+subprocess.run(["git","-C",str(fixture),"add","records/recovery.json"],check=True)
+subprocess.run(["git","-C",str(fixture),"-c","user.name=Fixture",
+ "-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false",
+ "commit","-qm","duplicate recovery schema"],check=True)
+try:history.recovery_section(fixture,"cases")
+except ValueError as exc:assert "duplicate recovery JSON key" in str(exc)
+else:raise AssertionError("ambiguous committed recovery JSON accepted")
 intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
@@ -5612,7 +5627,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town"
 export VICHE_STATE_ROOT="$d/state"
-pbd="python3 $repo/government/proceed-ledger.py"
+pbd="python3 $repo/government/obligation-expiry.py proceed"
 t=$d/town
 ledger=$VICHE_STATE_ROOT/proceed
 fails() { if "$@" >/dev/null 2>&1; then echo "expected failure: $*" >&2; exit 1; fi; }
@@ -5644,7 +5659,7 @@ age "$r1" 1
 $pbd sweep "$t"
 test "$($pbd list "$t" due | cut -f1)" = "$r1"
 $pbd brief "$t" executive | grep -q 'DEADLINE PASSED, NO ANSWER'
-$pbd brief "$t" executive | grep -q "proceed-ledger.py proceed $t"
+$pbd brief "$t" executive | grep -q "obligation-expiry.py proceed proceed $t"
 $pbd proceed "$t" "$r1" 'closed C-12 with evidence E'
 grep -q '^status: proceeded$' "$ledger/$r1.txt"
 fails $pbd proceed "$t" "$r1" 'twice'

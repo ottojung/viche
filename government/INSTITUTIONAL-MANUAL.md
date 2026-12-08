@@ -639,7 +639,7 @@ correction. The historical example is commit \`785e31d3\`, reversed by PR #3.
 
 ## Total model outage (Founder, 2026-12-03)
 
-When no model answers, no office can notice or report anything, including the Ministry of Economy's `NEEDS-FOUNDER:` line. `government/model-outage-watch.py` therefore needs no model: run from `boot.sh`, it reads the Antonina agent logs, and when agents kept trying for 30 minutes with no model output at all it opens one board issue for the Founder, then comments the duration and closes it when output resumes. It only observes; it never stops, starts or steers work. Each outage is appended to `model-watch/outages.jsonl` under the state root, the Town's availability record.
+When no model answers, no office can notice or report anything, including the Ministry of Economy's `NEEDS-FOUNDER:` line. `government/measurements.py model-outage` therefore needs no model: run from `boot.sh`, it reads the Antonina agent logs, and when agents kept trying for 30 minutes with no model output at all it opens one board issue for the Founder, then comments the duration and closes it when output resumes. It only observes; it never stops, starts or steers work. Each outage is appended to `model-watch/outages.jsonl` under the state root, the Town's availability record.
 
 ## Daily liveness duty (Founder self-repair, rule 2)
 
@@ -888,7 +888,7 @@ inspect nonempty hold files under the durable state root
 `liveness/unsafe-holds/`, especially `recovery-steward`. The named
 Executive owner, evidence checklist, manual-review cadence, and
 lawful clearance/escalation procedure are in
-`state/executive/recovery-steward-manual-duty.md` in this repository.
+the "Recovery Steward self-stop holds" section in this manual.
 A held worker is a blocker requiring independent investigation, not an
 invitation to retry its old prompt or silently restart it. Never clear a
 hold without case-bound evidence and authorized review. This duty
@@ -1068,7 +1068,7 @@ These supersede any contrary text above or in older records.
 
 6. **Proceed by default (Act 30).** Waiting for another office is not a
    blocker. When you need something from another office, file a request with a
-   deadline: `python3 government/proceed-ledger.py request TOWN YOU THEM HOURS
+   deadline: `python3 government/obligation-expiry.py proceed request TOWN YOU THEM HOURS
    reversible|irreversible "what you need"` (24 hours unless you need less,
    never more than 72). If the deadline passes unanswered, do the work and
    record it with `proceed`; the other office audits afterwards. Requests
@@ -1277,7 +1277,7 @@ You never spend money, add a paid model, create an account, hold a credential, o
 **What you do beyond that**, because the script cannot judge:
 - Read the `town_owned_largest` list and the Janitor's classification, and find what is actually growing. Ask why: a worktree no office uses, a log with no rotation, a snapshot kept for a dead investigation, a loop that writes every pass.
 - Select further quarantine candidates **with the evidence Act 12.4 requires** (what it is, why unneeded, recoverable, not live, before/after measure), and run the Janitor modes yourself. Quarantine first; removal only after the grace window and with `reclaim_enabled=1`, which Act 12.7 lets the Executive set for evidence-satisfying actions.
-- Fix the **cause** when it is cheap and reversible (rotate a log, stop a loop from rewriting a large file) by asking the owning office through a request (`government/proceed-ledger.py`, 24 h deadline) and proceeding if it does not answer. Prevention beats reclamation.
+- Fix the **cause** when it is cheap and reversible (rotate a log, stop a loop from rewriting a large file) by asking the owning office through a request (`government/obligation-expiry.py proceed`, 24 h deadline) and proceeding if it does not answer. Prevention beats reclamation.
 - Report memory headroom, pressure and peak risks; if memory is `short`, say so to the Executive coordinator the same hour.
 - When a resource is still `short` or `critical` after the pipeline ran, write one line beginning `NEEDS-FOUNDER:` on Town Hall that says what is needed (the script's `needs_founder` list has the wording). Do not repeat it while nothing has changed.
 
@@ -1310,7 +1310,7 @@ You never spend money, add a paid model, create an account, hold a credential, o
 ## 4. How you work
 
 - Act on your own initiative; an absent order is not a reason to stop. Do not repeat a report that has not changed.
-- Under Act 30, anything you need from another office is a request with a deadline in `records/proceed/` (`government/proceed-ledger.py`); when the deadline passes without an answer you proceed, and the addressee audits afterwards.
+- Under Act 30, anything you need from another office is a request with a deadline in `records/proceed/` (`government/obligation-expiry.py proceed`); when the deadline passes without an answer you proceed, and the addressee audits afterwards.
 - Preserve evidence. Cite what you read. Distinguish what you measured from what you inferred, and say what you could not check.
 - Every pass ends with `state/economy/economy-report.md` rewritten: current funding and resource position (status of each resource, what the pipeline and you freed or fixed, forecast), what you changed or recommend, what you could not verify. Keep it under 40 lines.
 
@@ -1748,3 +1748,84 @@ Post/Gazette cutover. Any future migration/cutover needs a separate Cutover Act
 read/reply, plus a confidential route for material blockers. All offices remain
 disabled by default until legitimate authority and evidence are filed.
 <!-- viche-policy:knowledge:end -->
+
+
+---
+
+Former source: `state/executive/recovery-steward-manual-duty.md`.
+
+# Recovery Steward self-stop holds — Executive manual review duty roster (O1 criterion (c))
+
+**Status:** standing Executive-owned operational procedure (not law, not ballot, no code).
+**Authority:** Founder instruction 2026-10-26 (O1 strand); Judiciary conditional
+disposition `20261110T2100Z-judiciary-disposition-o1-conditional.md` criterion (c);
+O1 tracker `records/tracking/O1-innovation-stranding-repair.md` (OPEN, owner Executive coordinator).
+**Mechanism context:** `60d3c77` (hold-not-renew) + `7c82051` (Recovery Steward
+hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery-steward-cycle.sh`).
+
+## Named roster
+
+| Role | Holder |
+|---|---|
+| Accountable owner | Standing **Executive office** (the office, not a session) |
+| Current Executive coordinator on point | The live holder of the executive appointment, **resolved at read time**: `/bin/sh government/appointments.sh resolve executive` (equivalently `branches/executive.json:agent_id`), cross-checked against `ANTONINA_AGENT_ID`. This deterministically names the accountable coordinator on demand, so the duty is never left unnamed. |
+
+**Name is resolved, not pinned (2026-11-30).** Executive appointments rotate on each
+completed turn, so a session ID pinned in this file goes stale within minutes. Do not
+edit this line on rotation: repeated single-line deliveries (r3, r4, r5, weapon,
+live-coordinator on 2026-11-30) all conflicted in this exact file because each branch
+changed the same line from a different base. Read the resolver above whenever the duty
+is exercised and hand over by the name it returns; the standing office remains the
+accountable owner across rotations. This preserves O1 criterion (c) — a named current
+Executive coordinator — without a Git edit per appointment.
+
+## Trigger and cadence
+
+1. **Each Executive cycle:** before declaring continuity healthy, the coordinator (or
+   delegated Executive investigator) inspects `$VICHE_STATE_ROOT/liveness/unsafe-holds/`.
+2. **On any recovery-service failure:** a steward-self-stop (cycle records a hold and
+   exits 1, including the steward itself) is reviewed at the next Executive pass,
+   not left to a timer.
+
+## Exact inputs to inspect per hold file
+
+- `state` — the hold record itself: which office/appointment, stop/kill cause, timestamp.
+- `liveness` — live agent list (`antonina agent list --running`): is anyone actually alive?
+- `unsafe-holds` — the full holds directory: every nonempty file, each one a blocking
+  investigation trigger, none cleared in bulk.
+- `recovery-steward` — steward service/cycle state: did the steward itself stop, and is
+  an automatic investigator absent by design (it is — steward-self-stop has no automatic
+  investigator; this roster is the repair path).
+
+## Evidence to independently check before any release
+
+1. **Intent:** deliberate stop vs kill vs backend failure (terminal evidence, appointment records).
+2. **Alive/active runner:** a live runner never authorises release on its own.
+3. **Old side effects:** Git/board/external effects of the stopped turn reconciled; worktree HEAD preserved.
+4. **Steers:** pending steering reconciled, not forgotten or duplicated.
+5. **Successor:** any replacement appointment named with its own status — or explicitly none.
+6. **Review:** independent check recorded (basis + evidence refs), originals preserved;
+   release archives the hold without deleting original evidence.
+
+## Prohibitions
+
+- **No blind replay:** a new appointment is a new investigator with new independent
+  instructions — never re-run the failed prompt/tools.
+- **No auto-clear:** never release a hold because an agent is merely alive, a timer
+  elapsed, or two checks are green. If evidence cannot support safe resumption, retain
+  the hold with named owner and next action.
+
+## Escalation
+
+If the Executive cannot act (legally restricted step, uncertain irreversible effects,
+or conflict of interest — e.g. the Executive repairing itself):
+- legally restricted steps → competent office via **Clerk**;
+- uncertain irreversible effects → independent **Judiciary** review;
+- otherwise → a duly authorised separate **Executive investigator** with fresh instructions.
+Record the escalation durably with the hold; the hold stays blocking until resolved.
+
+## Explicit non-claim
+
+This roster asserts **no past hold cleared** and no live hold resolved. Live
+`liveness/unsafe-holds/` was empty at last check (per Judiciary disposition §5);
+the first real firing will exercise this procedure end-to-end.

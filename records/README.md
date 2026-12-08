@@ -170,12 +170,12 @@ The latter still checks live activation, budget and observing boot; it may
 correctly report HOLD. The old live preflight remains fail-closed on absent
 current evidence and does not silently fall back to an archived authorization.
 
-The consolidated Act 30 command is now `python3 government/proceed-ledger.py
+The consolidated Act 30 command is now `python3 government/obligation-expiry.py
 request|answer|proceed|audit|sweep|list|brief TOWN ...`. It serializes
 transitions under a state lock and rejects traversal, irreversible default
 actions, duplicate terminal transitions and conflicting local/canonical
 dispositions. Capture additional terminal identities with
-`python3 government/proceed-ledger.py checkpoint TOWN`: the output preserves
+`python3 government/obligation-expiry.py checkpoint TOWN`: the output preserves
 existing published rows and never exports new private action text. Review
 and commit the resulting TSV through the ordinary records delivery lane.
 Active requests are counted but not exported; an active request cannot be
@@ -306,7 +306,7 @@ Use the current commands rather than recreating the former script files:
 - `python3 government/post.py preview --office OFFICE`
 - `python3 government/post.py migrate-legacy --dry-run|--import`
 - `python3 government/obligation-expiry.py queue ...`
-- `python3 government/proceed-ledger.py COMMAND TOWN ...`
+- `python3 government/obligation-expiry.py COMMAND TOWN ...`
 
 Historical statutory citations retain their original paths and meaning.
 Consult the indexed exact originals where necessary. Keep new regression
@@ -897,3 +897,19 @@ logical legislative records, including the compacted ledgers, and emits
 the original 15-column TSV schema. To audit originating ballot branches,
 run `sh government/tally.sh completeness BILL_ID`. These command
 consolidations do not grant any additional authority.
+
+
+### Current written knowledge-office permits
+
+The current activation record contains a typed `written_permit` for each
+office with `permit_storage: embedded-reviewed-v1`. Each retains the original
+`permit_ref`, `permit_origin_commit`, SHA-256, and independent attestation.
+The exact original signed Git blob remains indexed in `records/history.tsv`.
+The activation gate compares the typed document to that original, checks
+ancestry, the exact digest, officer attribution, validity window, budget and
+independent Judiciary review, and rejects conflicting standalone files.
+Removing a permit from current activation never activates an archived permit.
+For a future renewal, a newly reviewed standalone permit may be published
+through the existing route, removing the embedded fields for that office.
+No expiry, caps, funding mode, scope or authorization is changed by this
+storage migration.

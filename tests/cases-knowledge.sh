@@ -112,7 +112,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/seats" "$d/state" "$d/bin"
 g=$d/town/government
-for f in executive-cycle.sh dispatch-gate.sh proceed-ledger.py proceed-ledger.py terminal-continuity.sh \
+for f in executive-cycle.sh dispatch-gate.sh obligation-expiry.py terminal-continuity.sh \
          INSTITUTIONAL-MANUAL.md history.py; do
   cp "$repo/government/$f" "$g/$f"
 done
@@ -677,7 +677,7 @@ for f in "$repo"/government/*; do
   [ -f "$f" ] || continue
   grep -q 'antonina/config.json' "$f" || continue
   case "$(basename "$f")" in
-    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|INSTITUTIONAL-MANUAL.md|daily-digest.py) : ;;
+    economy.py|knowledge-free-dispatch.sh|knowledge-zero-billed.py|INSTITUTIONAL-MANUAL.md|founder-incidents.py) : ;;
     *) echo "unexpected global-config reference in $(basename "$f")" >&2; exit 1 ;;
   esac
 done
@@ -1085,6 +1085,61 @@ check_case() {
 # must not stop dispatch.
 check_case pre-enactment pass ''
 check_case valid pass ''
+# Exact typed permit migration: retain the signed bytes in the source commit
+# but keep the current office grant explicit in committed activation.
+embedded="$d/case-valid/town"
+embedded_state="$d/case-valid/state"
+embedded_config="$d/case-valid/global"
+permit_check() {
+  VICHE_TOWN_ROOT="$embedded" VICHE_STATE_ROOT="$embedded_state" \
+  PATH="$d/bin:$PATH" XDG_CONFIG_HOME="$embedded_config" \
+    /bin/sh "$embedded/government/knowledge-activation-verify.sh" "$1"
+}
+python3 - "$embedded" <<'PYEMBED'
+import hashlib,json,pathlib,subprocess,sys
+root=pathlib.Path(sys.argv[1])
+path=root/"records/knowledge/activation.json"
+doc=json.loads(path.read_text())
+for office,row in doc["offices"].items():
+ p=root/row["permit_ref"]
+ raw=p.read_bytes()
+ assert hashlib.sha256(raw).hexdigest()==row["permit_sha256"]
+ row["permit_storage"]="embedded-reviewed-v1"
+ row["written_permit"]=json.loads(raw)
+ p.unlink()
+path.write_text(json.dumps(doc))
+PYEMBED
+git -C "$embedded" add -A
+git -C "$embedded" commit -qm 'Exact typed permit migration fixture'
+embedded_head=$(git -C "$embedded" rev-parse HEAD)
+for office in statistics foresight strategy spying; do permit_check "$office"; done
+# A contradictory local file cannot shadow the committed typed permit.
+mkdir -p "$embedded/records/knowledge/permits"
+printf '{}\n' > "$embedded/records/knowledge/permits/statistics.json"
+if permit_check statistics >/dev/null 2>&1; then echo 'Mixed permit layouts accepted' >&2; exit 1; fi
+rm "$embedded/records/knowledge/permits/statistics.json"
+# Removing or changing a current embedded grant is never a historical fallback.
+for variant in changed missing wrong-origin wrong-digest wrong-office revoked; do
+ python3 - "$embedded" "$variant" <<'PYBAD'
+import json,pathlib,sys
+p=pathlib.Path(sys.argv[1])/"records/knowledge/activation.json"
+doc=json.loads(p.read_text());r=doc["offices"]["statistics"];variant=sys.argv[2]
+if variant=="changed":r["written_permit"]["status_note"]="unreviewed"
+elif variant=="missing":del r["written_permit"]
+elif variant=="wrong-origin":r["permit_origin_commit"]="0"*40
+elif variant=="wrong-digest":r["permit_sha256"]="0"*64
+elif variant=="wrong-office":r["written_permit"]=doc["offices"]["spying"]["written_permit"]
+elif variant=="revoked":r["enabled"]=False
+p.write_text(json.dumps(doc))
+PYBAD
+ git -C "$embedded" add records/knowledge/activation.json
+ git -C "$embedded" commit -qm "Negative typed permit fixture: $variant"
+ if permit_check statistics >/dev/null 2>&1; then echo "Bad typed permit accepted: $variant" >&2; exit 1; fi
+ git -C "$embedded" restore --source "$embedded_head" --staged --worktree records/knowledge/activation.json
+ git -C "$embedded" commit -qm 'Restore exact typed permit'
+done
+permit_check statistics
+echo 'PASS: exact embedded permits preserve office authority and reject conflicting or revoked grants'
 check_case canonical-evidence pass ''
 check_case conflicting-evidence pass ''
 # A comment-only control repair is semantics-preserving: no re-certification.

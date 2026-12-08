@@ -30,12 +30,28 @@ def fail(reason):
     return 1
 
 
+def unique_json(pairs):
+    data = {}
+    for key, item in pairs:
+        if key in data:
+            raise ValueError("ambiguous permit JSON")
+        data[key] = item
+    return data
+
+
+def reject_constant(value):
+    raise ValueError("nonfinite permit JSON value")
+
+
 def load(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(), object_pairs_hook=unique_json,
+                      parse_constant=reject_constant)
 
 
 def on_main(root, path):
     rel = path.relative_to(root).as_posix()
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("not a regular canonical artifact: " + rel)
     actual = path.read_bytes()
     committed = subprocess.run(["git", "-C", str(root), "show", "HEAD:" + rel],
                                check=True, capture_output=True, timeout=8).stdout
@@ -60,15 +76,50 @@ def source_commit(root, ref, commit, expected_sha):
     return current
 
 
+def embedded_permit(root, ref, commit, expected_sha, document):
+    """Current activation explicitly contains an unchanged reviewed permit.
+    Compare typed content to the exact original Git bytes and digest. Never
+    infer authority merely because a missing file used to exist in history.
+    """
+    path = root / ref
+    if path.exists() or path.is_symlink():
+        raise ValueError("mixed embedded and standalone permit layouts")
+    if (not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)
+            or not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha)
+            or not isinstance(document, dict)):
+        raise ValueError("invalid embedded permit provenance")
+    subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"],
+                   check=True, capture_output=True, timeout=8)
+    listing = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", commit, "--", ref], timeout=8)
+    meta, sep, name = listing.rstrip(b"\0").partition(b"\t")
+    fields = meta.split()
+    if (not sep or name != ref.encode() or len(fields) != 3
+            or fields[0] not in (b"100644", b"100755") or fields[1] != b"blob"):
+        raise ValueError("original permit is not a regular Git blob")
+    if subprocess.check_output(["git", "-C", str(root), "ls-tree", "-z", "HEAD", "--", ref], timeout=8):
+        raise ValueError("mixed committed permit layouts")
+    raw = subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", fields[2].decode()], timeout=8)
+    if hashlib.sha256(raw).hexdigest() != expected_sha:
+        raise ValueError("original embedded permit digest mismatch")
+    original = json.loads(raw, object_pairs_hook=unique_json,
+                          parse_constant=reject_constant)
+    if json.dumps(original, sort_keys=True, allow_nan=False) != json.dumps(document, sort_keys=True, allow_nan=False):
+        raise ValueError("embedded permit differs from reviewed content")
+    return expected_sha
+
+
 def institutionally_attested(root, role, officer, ref, commit, digest,
-                             attestation, gate_id):
+                             attestation, gate_id, document=None):
     """Act32's existing genuine multi-channel officer authenticity check.
 
     This is attribution of Executive/Economy/Judiciary ACTUAL actions, not
     pre-launch Judiciary efficacy certification or a serial trial gate.
     A self-labelled JSON signer is NEVER a signature on shared UID.
     """
-    source_commit(root, ref, commit, digest)
+    if document is None:
+        source_commit(root, ref, commit, digest)
+    else:
+        embedded_permit(root, ref, commit, digest, document)
     if os.environ.get("VICHE_PHASE_ATTESTATION_JSON") and not str(root).startswith("/tmp/"):
         raise ValueError("production must not accept caller-provided offline approval")
     module = root / "government/knowledge-phase-verifier.py"
@@ -168,10 +219,18 @@ def check(office, root):
     if ref != "records/knowledge/permits/" + office + ".json":
         raise ValueError("permit belongs to another office")
     permit_path = root / ref
-    permit_hash = on_main(root, permit_path)
-    if a.get("permit_sha256") != permit_hash:
-        raise ValueError("written Executive permit digest mismatch")
-    permit = load(permit_path)
+    embedded = a.get("permit_storage") == "embedded-reviewed-v1"
+    if embedded:
+        permit = a.get("written_permit")
+        permit_hash = embedded_permit(root, ref, a.get("permit_origin_commit"),
+                                      a.get("permit_sha256"), permit)
+    else:
+        if "permit_storage" in a or "written_permit" in a:
+            raise ValueError("unknown or incomplete permit storage layout")
+        permit_hash = on_main(root, permit_path)
+        if a.get("permit_sha256") != permit_hash:
+            raise ValueError("written Executive permit digest mismatch")
+        permit = load(permit_path)
     cfg = load(budget)
     caps = cfg.get("offices", {}).get(office, {})
     if (caps.get("enabled") is not True
@@ -193,7 +252,8 @@ def check(office, root):
         raise ValueError("Executive permit is not bound to real active Economy budget")
     institutionally_attested(
         root, "executive", "c1e00002", ref, a.get("permit_origin_commit"),
-        permit_hash, a.get("permit_attestation"), "act34-executive-" + office)
+        permit_hash, a.get("permit_attestation"), "act34-executive-" + office,
+        document=permit if embedded else None)
     require_audited_free_tier(root, permit)
     review_path = root / ("records/knowledge/pilot-reviews/" + office + ".json")
     # An early adverse Judiciary decision is immediately binding.

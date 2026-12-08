@@ -113,8 +113,8 @@ case "$mode" in
         cases=$(python3 "$town/government/institutional-cases.py" report) || exit 1
       recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction economy) || exit 1
       proceed=
-      [ ! -f "$town/government/proceed-ledger.py" ] ||
-        proceed=$(python3 "$town/government/proceed-ledger.py" brief "$town" economy) || proceed=
+      [ ! -f "$town/government/obligation-expiry.py" ] ||
+        proceed=$(python3 "$town/government/obligation-expiry.py" proceed brief "$town" economy) || proceed=
       gate=dispatch
       if [ -f "$town/government/dispatch-gate.sh" ]; then
         # Fingerprint only stable inputs: timestamps and probe logs change every refresh.
@@ -174,7 +174,7 @@ Your mandate is the availability of EVERY scarce resource, not only model fundin
 already run the safe Janitor steps listed under actions_this_pass; you act on what
 it cannot: pick quarantine candidates with evidence (Act 12.4), run
 government/janitor.sh modes yourself when the report says short or critical, ask
-another office for a bounded action through government/proceed-ledger.py, and
+another office for a bounded action through government/obligation-expiry.py proceed, and
 raise anything still short as one line beginning NEEDS-FOUNDER: on Town Hall.
 You never touch records/, government/, credentials, live processes or anything
 unverified (Act 12.5), and you never delete outside the Janitor's quarantine path.
@@ -478,8 +478,8 @@ Never close cases merely by dispatching, commenting or merging.
 EOF
 )
 proceed=
-if [ -f "$town/government/proceed-ledger.py" ]; then
-  proceed=$(python3 "$town/government/proceed-ledger.py" brief "$town" executive || :)
+if [ -f "$town/government/obligation-expiry.py" ]; then
+  proceed=$(python3 "$town/government/obligation-expiry.py" proceed brief "$town" executive || :)
   [ -z "$proceed" ] || prompt=$(printf '%s\n\n%s\n' "$prompt" "$proceed")
 fi
 # Public pilot messages are read during regular work, never as instructions.

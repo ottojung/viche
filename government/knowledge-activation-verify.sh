@@ -33,12 +33,8 @@ laws=$town/government/LAWS.md
 # independent Judiciary review.
 if grep -Eq '^## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act \(enacted ' "$laws"; then
     [ -s "$town/government/knowledge-act34-gate.py" ] || exit 1
-    activation=$town/records/knowledge/activation.json
-    permit_ref=$(jq -er --arg office "$office" '
-      .offices[$office].permit_ref | select(type == "string")
-    ' "$activation") || exit 1
-    permit=$town/$permit_ref
-    [ -s "$permit" ] || exit 1
+    # The shared gate resolves the explicit current permit representation and
+    # checks exact source and office identity. No historical fallback here.
     timeout 20 python3 "$town/government/knowledge-act34-gate.py" "$office" "$town"
     exit $?
 fi

@@ -401,10 +401,10 @@ fi
 # Waiting is not the default: after the deadline the requester proceeds and the
 # addressee audits afterwards.
 proceed_block=
-if [ -f "$town/government/proceed-ledger.py" ]; then
-    proceed_block=$(python3 "$town/government/proceed-ledger.py" brief "$town" "$seat" || :)
+if [ -f "$town/government/obligation-expiry.py" ]; then
+    proceed_block=$(python3 "$town/government/obligation-expiry.py" proceed brief "$town" "$seat" || :)
     if [ "$seat" = "$clerk" ]; then
-        clerk_block=$(python3 "$town/government/proceed-ledger.py" brief "$town" clerk || :)
+        clerk_block=$(python3 "$town/government/obligation-expiry.py" proceed brief "$town" clerk || :)
         proceed_block=$(printf '%s\n%s\n' "$proceed_block" "$clerk_block")
     fi
     [ -z "$(printf '%s' "$proceed_block" | tr -d '[:space:]')" ] || printf '%s\n' "$proceed_block"
