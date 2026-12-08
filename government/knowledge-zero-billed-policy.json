@@ -2,13 +2,13 @@
   "schema": "viche-zero-billed-model-policy-v1",
   "source": {
     "url": "https://opencode.ai/inference/v1/models",
-    "retrieved_at": "2026-12-05T02:24:00Z",
-    "sha256": "04eef7b2ba59a974da51beadb4e271fbbdafe44f00034d32314526e029d903ae",
-    "note": "Provider-owned exact model cost metadata refreshed after 2026-12-01 evidence expiry. Admission is by exact ID and zero published input/output/cache-read cost; no cache-write charge is listed. Models absent from the refreshed provider snapshot were removed (tidepool-alpha-free, beam-free, opencode-go/hy4-flash-free, opencode-go/hungerg-free). Never inferred from a -free name."
+    "retrieved_at": "2026-12-08T17:19:38Z",
+    "sha256": "05780dbfafe6a405287f70db6d673e145f850e7c259802e1deacc9374e08cc22",
+    "note": "Provider-owned exact model cost metadata refreshed 2026-12-08 at Executive request P-1796749692-8059; opencode/muse-ember-1.1-free verified exact-ID zero input/output/cache-read cost in this snapshot and admitted. All previously admitted models re-verified present at zero cost in this snapshot. Admission is by exact ID and zero published cost; never inferred from a -free name."
   },
-  "review_after": "2026-12-12T02:24:00Z",
-  "snapshot_ref": "records/economy/evidence/2026-12-05-provider-models.json",
-  "snapshot_sha256": "04eef7b2ba59a974da51beadb4e271fbbdafe44f00034d32314526e029d903ae",
+  "review_after": "2026-12-15T17:19:38Z",
+  "snapshot_ref": "records/economy/evidence/2026-12-08-provider-models.json",
+  "snapshot_sha256": "05780dbfafe6a405287f70db6d673e145f850e7c259802e1deacc9374e08cc22",
   "models": {
     "opencode/nemotron-3.5-super-vl-free": {
       "provider": "opencode",
@@ -85,6 +85,15 @@
     "opencode/seaglass-alpha-free": {
       "provider": "opencode",
       "provider_model": "seaglass-alpha-free",
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cache_read": 0
+      }
+    },
+    "opencode/muse-ember-1.1-free": {
+      "provider": "opencode",
+      "provider_model": "muse-ember-1.1-free",
       "cost": {
         "input": 0,
         "output": 0,
