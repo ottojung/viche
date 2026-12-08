@@ -4409,8 +4409,8 @@ git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify
 python3 "$repo/government/bills.py" verify-archive
 python3 "$repo/government/proceed-ledger.py" verify "$repo" "$VICHE_STATE_ROOT"
-python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/founder-intake/checkpoint.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
-python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/knowledge/budget-recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
+python3 "$repo/government/founder-incidents.py" restore-intake "$repo/records/recovery.json" --inbox "$VICHE_STATE_ROOT/founder-inbox"
+python3 "$repo/government/knowledge-budget-tool.py" recovery restore "$repo/records/recovery.json" "$VICHE_STATE_ROOT/knowledge/budget"
 python3 "$repo/government/institutional-cases.py" report > "$scratch/cases.json"
 python3 - "$repo" "$scratch" <<'PYRECOVERY'
 import importlib.util,json,pathlib,sys
@@ -4420,7 +4420,8 @@ def read(path): return json.loads(path.read_text())
 def load(name):
  spec=importlib.util.spec_from_file_location(name,repo/"government"/(name+".py"))
  m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
-intake=read(repo/"records/founder-intake/checkpoint.json")
+bundle=read(repo/"records/recovery.json")["sections"]
+intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
 assert not list((inbox/"pending").iterdir())
@@ -4428,13 +4429,13 @@ assert not list((inbox/"sent").iterdir())
 assert (inbox/"recovery-review-required").is_file()
 if intake["unverified"]:
  assert read(inbox/"recovery-unverified.json")==intake["unverified"]
-budget=read(repo/"records/knowledge/budget-recovery.json")
+budget=bundle["budget"]
 restored=state/"knowledge/budget"
 assert (restored/"recovery-unverified.json").is_file()
 assert {p.stem for p in (restored/"reservations").glob("*.json")}=={r["id"] for r in budget["rows"]}
 for row in budget["rows"]:
  assert read(restored/"reservations"/(row["id"]+".json"))==row
-cases=read(repo/"records/oversight/cases.json")
+cases=bundle["cases"]
 report=read(scratch/"cases.json")
 assert report["recovery_review_required"] is True
 case_module=load("institutional-cases")

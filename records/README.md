@@ -57,7 +57,7 @@ the ledger before reporting. No prediction, resolution, vote or law was changed.
 
 ## Founder intake recovery floor
 
-`records/founder-intake/checkpoint.json` preserves the two observed opaque
+`records/recovery.json (section intake)` preserves the two observed opaque
 watcher anchors and exact matching receipt identities from a settled capture
 on 2026-12-08. It deliberately excludes message bodies and credentials.
 There were 71 matching acknowledged events and one legacy receipt whose
@@ -103,7 +103,7 @@ attestation, authorization, policy or live verifier input was edited.
 
 ### Institutional case recovery floor
 
-`records/oversight/cases.json` records 263 known corrective cases at a
+`records/recovery.json (section cases)` records 263 known corrective cases at a
 validated capture: 252 observation-based closures and 11 labelled
 verified-closed, seven of which lack complete closure evidence and remain
 unresolved. The checkpoint retains the operational projection and the

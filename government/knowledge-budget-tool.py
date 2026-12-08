@@ -620,10 +620,17 @@ def capture(resdir, now, window):
     return validate(obj)
 
 
+def recovery_bytes(checkpoint):
+    if checkpoint.name == "recovery.json":
+        return subprocess.check_output([sys.executable, str(Path(__file__).with_name("history.py")),
+            "recovery", "budget", "--root", str(checkpoint.parent.parent)])
+    return checkpoint.read_bytes()
+
+
 def restore(checkpoint, root, now):
     # Caller holds the budget lock. Do not overwrite live or partially recovered
     # state. The marker is durable BEFORE the first recovered reservation.
-    data = checkpoint.read_bytes()
+    data = recovery_bytes(checkpoint)
     obj = validate(json.loads(data))
     require(now >= obj["captured_at"] - 60, "recovery clock predates checkpoint")
     resdir = root / "reservations"
@@ -668,13 +675,13 @@ def recovery_main(argv):
             obj = capture(args.path, args.now, args.window)
             print(json.dumps(obj, sort_keys=True, separators=(",", ":")))
         elif args.command == "verify":
-            obj = validate(json.loads(args.path.read_text()))
+            obj = validate(json.loads(recovery_bytes(args.path)))
             print(f"budget recovery: {len(obj['rows'])} known liability rows reconcile")
         else:
             require(args.target is not None, "restore needs a destination")
             restore(args.path, args.target, args.now)
         return 0
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
         print("budget recovery: " + str(exc), file=sys.stderr)
         return 1
 
