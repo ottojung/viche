@@ -145,6 +145,13 @@ VICHE_CASE_NOW=1800 python3 "$repo/government/institutional-cases.py" reconcile 
 jq -e '.unresolved_without_closure_evidence | map(.id) | index("legacy_closed_ok:901") == null' "$d/state/institutional-cases/index.json" >/dev/null
 jq -e '.unresolved_without_closure_evidence | map(.id) | index("legacy_closed_bad:902") != null' "$d/state/institutional-cases/index.json" >/dev/null
 jq -e '.unresolved_without_closure_evidence | map(.id) | index("legacy_closed_self:903") != null' "$d/state/institutional-cases/index.json" >/dev/null
+# The command output carries the same unresolved obligations as the index, so
+# an empty open_cases list cannot be read as "everything is resolved".
+VICHE_CASE_NOW=1800 python3 "$repo/government/institutional-cases.py" report > "$d/report-closures"
+jq -e '.open_cases | map(.id) | index("legacy_closed:900") == null' "$d/report-closures" >/dev/null
+jq -e '.unresolved_without_closure_evidence | map(.id) | index("legacy_closed:900") != null' "$d/report-closures" >/dev/null
+jq -e '.unresolved_without_closure_evidence | map(.id) | index("legacy_closed_ok:901") == null' "$d/report-closures" >/dev/null
+jq -e '.unresolved_without_closure_evidence_count == (.unresolved_without_closure_evidence | length)' "$d/report-closures" >/dev/null
 
 # First-ever signals have no prior case to archive; opening them must not crash.
 printf '{"signals":["new_case"],"observed_at":1850}\n' > "$d/state/branches/incident.json"

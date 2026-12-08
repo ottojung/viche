@@ -263,9 +263,25 @@ def closure_unsubstantiated(case):
                    for key in ("verifier", "evidence_ref"))
 
 
-def report():
+def records():
     return [x for x in (read(p) for p in sorted(STORE.glob("*.json")))
-            if isinstance(x, dict) and x.get("id") and x.get("state") == "open"]
+            if isinstance(x, dict) and x.get("id")]
+
+
+def report():
+    return [x for x in records() if x.get("state") == "open"]
+
+
+def unresolved():
+    """Closed cases whose closure is not backed by a complete artifact.
+
+    This is the same mechanical predicate that reconcile writes into
+    index.json, exposed on the command output as well. A caller that reads
+    only `open_cases` must not be able to mistake an empty list for "every
+    obligation is resolved", because these historical closures remain
+    visible obligations until an authorized reconciliation supplies evidence.
+    """
+    return [x for x in records() if closure_unsubstantiated(x)]
 
 
 if __name__ == "__main__":
@@ -273,8 +289,14 @@ if __name__ == "__main__":
     parser.add_argument("operation", choices=("reconcile", "report"))
     args = parser.parse_args()
     cases = reconcile() if args.operation == "reconcile" else report()
+    unsubstantiated = unresolved()
     print(json.dumps({
         "open_cases": cases,
+        "unresolved_without_closure_evidence": [
+            {"id": x.get("id"), "signal": x.get("signal"), "state": x.get("state"),
+             "reason": "verified_closed without a case-bound closure artifact"}
+            for x in unsubstantiated],
+        "unresolved_without_closure_evidence_count": len(unsubstantiated),
         "rule": "Judiciary independently investigates; Parliament decides legal changes; "
                 "Executive repairs within existing authority and implements ratified changes. "
                 "Never close for agent activity, a comment, or a PR. A case whose "
