@@ -2128,7 +2128,7 @@ mkdir -p "$VICHE_STATE_ROOT"
 # All input is committed source, ledgers or reachable Git history.
 # A linked worktree may see unpublished branch objects, unlike a fresh clone.
 # Require the exact independently reviewed legacy marker to be in HEAD ancestry.
-marker_commit=$(sed -n 's/.*marker commit `\([0-9a-f]\{40\}\)`.*/\1/p' "$repo/records/reviews/CLERK-ACT27-LEGACY-MARKER-INDEPENDENT-REVIEW-20261120.md")
+marker_commit=$(python3 "$repo/government/history.py" --root "$repo" read records/reviews/CLERK-ACT27-LEGACY-MARKER-INDEPENDENT-REVIEW-20261120.md | sed -n 's/.*marker commit `\([0-9a-f]\{40\}\)`.*/\1/p')
 test -n "$marker_commit"
 git -C "$repo" merge-base --is-ancestor "$marker_commit" HEAD
 python3 "$repo/government/history.py" verify

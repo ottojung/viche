@@ -7,6 +7,7 @@ facts. The controller never declares an issue solved from agent completion alone
 import argparse
 import fcntl
 import hashlib
+import importlib.util
 import re
 import json
 import os
@@ -233,8 +234,18 @@ def _effective_legacy_review(marker, case_id, town):
         ["git", "-C", town, "show", f"HEAD:{review_path}"],
         capture_output=True, text=True, timeout=15)
     if review_result.returncode:
-        return False
-    review_text = review_result.stdout
+        # The immutable review may be explicitly indexed in canonical history.
+        # Never trust a detached or mutable worktree copy of the review.
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "viche_history", Path(__file__).with_name("history.py"))
+            history = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(history)
+            review_text = history.read_record(Path(town), review_path).decode("utf-8")
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+            return False
+    else:
+        review_text = review_result.stdout
     reviewer_match = re.search(r"Reviewer: Clerk `([^`]+)`", review_text)
     marker_commit_match = re.search(r"marker commit `([0-9a-f]{40})`", review_text)
     if not reviewer_match or not marker_commit_match:

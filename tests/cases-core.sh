@@ -1365,7 +1365,7 @@ grep -Fq 'Never delete or disable working workflows' "$repo/government/executive
 grep -Fq 'GitHub-hosted CI builds, tests and Lean verification' "$repo/government/sitting.sh"
 grep -Fq 'GitHub-hosted CI' "$repo/government/audit-cycle.sh"
 grep -Fq 'CI on GitHub-hosted runners' "$repo/government/INSTITUTIONAL-MANUAL.md"
-grep -Fq 'not restrict GitHub' "$repo/records/FOUNDER-CI-HOST-CLARIFICATION-2026-10-16.md"
+python3 "$repo/government/history.py" --root "$repo" read records/FOUNDER-CI-HOST-CLARIFICATION-2026-10-16.md | grep -Fq 'not restrict GitHub'
 echo 'Host assignment and GitHub Actions CI policy smoke checks passed'
     )
     ;;
