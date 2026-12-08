@@ -237,17 +237,37 @@ def valid_cycle_token(token):
     return isinstance(token, str) and re.fullmatch(r"[0-9a-f]{32}", token) is not None
 
 
+def read_cycle_registry(raw):
+    entries = {}
+    for line in raw.decode("ascii").splitlines():
+        fields = line.split("\t")
+        if (len(fields) != 2 or not fields[0].isdigit()
+                or not valid_cycle_token(fields[1]) or fields[1] in entries):
+            raise ValueError("malformed or duplicate audit cycle registration")
+        entries[fields[1]] = fields[0]
+    return entries
+
+
 def cycle_registered(token):
     state = Path(os.environ.get("VICHE_STATE_ROOT", "/var/lib/lubko/wd/viche-state")) / "oversight"
+    town = Path(os.environ.get("VICHE_TOWN_ROOT", "/var/lib/lubko/wd/viche"))
+    rel = "records/oversight/audit-cycle-identities.tsv"
     try:
-        entries = []
-        for line in (state / "audit-cycle-identities.tsv").read_text().splitlines():
-            fields = line.split("\t")
-            if len(fields) != 2 or not fields[0].isdigit() or not valid_cycle_token(fields[1]):
+        live = state / "audit-cycle-identities.tsv"
+        current = read_cycle_registry(live.read_bytes()) if live.exists() else {}
+        # Only committed checkpoint bytes are historical authority. A missing
+        # checkpoint is supported in old checkouts and isolated fixtures.
+        result = subprocess.run(["git", "-C", str(town), "show", "HEAD:" + rel],
+                                capture_output=True, timeout=15)
+        if result.returncode != 0:
+            if (town / rel).exists():
                 return False
-            entries.append(fields[1])
-        return entries.count(token) == 1
-    except OSError:
+            return token in current
+        frozen = read_cycle_registry(result.stdout)
+        if any(t in current and current[t] != at for t, at in frozen.items()):
+            return False
+        return token in current or token in frozen
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return False
 
 

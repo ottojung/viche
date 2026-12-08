@@ -47,3 +47,15 @@ the October 23 frozen draw. The original and proposed correction histories
 remain preserved as non-operative historical evidence. The Legislature and
 independent Judiciary must resolve their compliance and the old PR #32
 through the separate originating board issue.
+
+### Historical recovery floor
+
+The committed `records/oversight/audit-cycle-identities.tsv` preserves
+known historical registrations from a validated local ledger capture.
+Committed correction verification accepts an exact historical registration
+from this floor when local state is lost. Duplicate or contradictory
+registrations fail closed. A worktree-only checkpoint is never authoritative.
+The current-cycle authorization check remains local and unchanged: no old
+token becomes eligible for a new correction merely because it was recovered.
+Future dispatch registrations still need durable publication before complete
+GitHub-only recovery is established.
