@@ -2279,7 +2279,6 @@ mkdir -p "$d/bin" "$d/town/government" "$d/seats/branches/executive" "$d/seats/c
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
-  "$repo/government/policy-sync.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -2559,7 +2558,6 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/bin" "$tmp/town/government" "$tmp/seats/a1" "$tmp/seats/branches/executive" "$tmp/state" "$tmp/mock"
 printf 'a1\tClerk\tFounder intake\n' > "$tmp/town/government/seats.tsv"
-cp "$town/government/restart-orphan.sh" "$tmp/town/government/restart-orphan.sh"
 cat > "$tmp/bin/antonina" <<'EOF'
 #!/bin/sh
 set -eu

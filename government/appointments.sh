@@ -151,6 +151,87 @@ if ! { [ -f "$index" ] && grep -Fq "\"agent_id\":\"$id\"" "$index"; }; then
 fi
 echo "Viche: retained terminal appointment $id before replacement" >&2
 ); exit $?;;
+restart-orphan) shift; (
+# Recognize a known container-restart orphan, NOT a failed model call.
+# Reads one Antonina agent-status JSON object from stdin.
+# No old session, invocation or prompt is ever resumed here.
+set -eu
+[ "$#" -eq 0 ] || exit 2
+birth=$(stat -c %Y /proc/1) || exit 1
+case "$birth" in ''|*[!0-9]*) exit 1;; esac
+# Hermetic regression fixture only. Production cannot override PID1 birth.
+if [ "${VICHE_TEST_NO_SYNC:-0}" = 1 ] &&
+   [ -n "${VICHE_TEST_PID1_BIRTH:-}" ]; then
+  birth=$VICHE_TEST_PID1_BIRTH
+fi
+case "$birth" in ''|*[!0-9]*) exit 1;; esac
+jq -e --argjson birth "$birth" '
+  .state == "failed"
+  and .alive == false
+  and .backend_error == null
+  and .exit_code == null and .exit_signal == null
+  and .last_error == "runner/model process disappeared without a captured exit status"
+  and ((.steers_pending // 0) == 0)
+  and .next_steer == null
+  and ((.steer_preempting // false) == false)
+  and (.started_at | type == "number" and . < $birth)
+  and (.finished_at | type == "number"
+       and . >= ($birth - 2) and . <= ($birth + 120))
+' >/dev/null
+); exit $?;;
+policy-sync) shift; (
+# Keep an appointee's instruction file consistent with canonical Viche policy.
+# Never touch unrelated work or silently overwrite the agent's own edits.
+set -eu
+usage() { echo 'Usage: appointments.sh policy-sync WORKTREE [--contributor "Name <email>"]' >&2; exit 2; }
+contributor=
+cwd=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --contributor) [ "$#" -ge 2 ] || usage; contributor=$2; shift 2 ;;
+        -*) usage ;;
+        *) [ -z "$cwd" ] || usage; cwd=$1; shift ;;
+    esac
+done
+[ -n "$cwd" ] || usage
+verifier_dir=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
+town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
+state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+case "$cwd" in /*) : ;; *) echo 'Worktree must have an absolute path' >&2; exit 2 ;; esac
+[ -s "$town/AGENTS.md" ] && [ -d "$cwd" ] || exit 1
+
+# No Git operations in the already-consistent fast path.
+if cmp -s "$town/AGENTS.md" "$cwd/AGENTS.md"; then exit 0; fi
+
+# Prevent mutations of unrelated paths and unmanaged clones.
+git -C "$town" worktree list --porcelain |
+    grep -Fxq "worktree $cwd" ||
+    { echo "Unregistered Viche worktree: $cwd" >&2; exit 1; }
+[ -f "$cwd/AGENTS.md" ] ||
+    { echo "Missing tracked AGENTS.md in $cwd" >&2; exit 1; }
+[ -z "$(git -C "$cwd" status --porcelain -- AGENTS.md)" ] ||
+    { echo "Locally modified AGENTS.md in $cwd; refuse overwrite" >&2; exit 1; }
+
+# Signed commit on Billy: the linked worktree can be arbitrarily old, but
+# no other source change, index entry or branch history may be discarded.
+umask 077
+tmp=$(mktemp "$cwd/.viche-policy.XXXXXXXX")
+trap 'rm -f "$tmp"' EXIT HUP INT TERM
+cat "$town/AGENTS.md" > "$tmp"
+chmod 0644 "$tmp"
+mv -f "$tmp" "$cwd/AGENTS.md"
+set -- commit --repo "$cwd" --subject 'Sync current Viche operating instructions'
+[ -z "$contributor" ] || set -- "$@" --contributor "$contributor"
+set -- "$@" -- --only -- AGENTS.md
+if ! python3 "$verifier_dir/git-workflow.py" "$@"; then
+    git -C "$cwd" restore --source=HEAD --staged --worktree -- AGENTS.md
+    echo "Policy update could not be committed in $cwd" >&2
+    exit 1
+fi
+mkdir -p "$state"
+printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$cwd" \
+    "$(git -C "$cwd" rev-parse --short HEAD)" >> "$state/policy-sync.log"
+); exit $?;;
 esac
 
 { [ "$#" -eq 2 ] || { [ "$#" -eq 6 ] && [ "$1" = replace ]; }; } ||
@@ -318,8 +399,7 @@ fi
 restart_orphan=no
 if [ "$action" = ensure ] && [ -n "$old" ] && [ "${status:-}" = failed ] &&
    [ "$hold_ok" = true ] &&
-   [ -s "$town/government/restart-orphan.sh" ] &&
-   printf '%s\n' "$meta" | /bin/sh "$town/government/restart-orphan.sh"; then
+   printf '%s\n' "$meta" | /bin/sh "$0" restart-orphan; then
   restart_orphan=yes
   expected=$old
   caller=appointments.ensure
@@ -372,7 +452,7 @@ fi
 # Refresh only idle appointees, not worktrees of currently running agents.
 if [ -s "$town/AGENTS.md" ] && { [ -f "$cwd/.git" ] || [ -d "$cwd/.git" ]; } &&
    { [ "$live" != true ] || [ "$status" != running ]; }; then
-  /bin/sh "$town/government/policy-sync.sh" "$cwd" \
+  /bin/sh "$0" policy-sync "$cwd" \
     --contributor "Viche $key <$key@viche.local>" ||
     { echo "Cannot dispatch $key: stale instructions could not be repaired" >&2; exit 1; }
 fi

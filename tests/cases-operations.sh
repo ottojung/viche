@@ -905,14 +905,14 @@ printf 'independent staged work\n' > "$seat/notes"
 git -C "$seat" add notes
 printf 'independent untracked work\n' > "$seat/free-note"
 VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat"
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat"
 cmp "$town/AGENTS.md" "$seat/AGENTS.md"
 test "$(git -C "$seat" show HEAD:AGENTS.md)" = 'Current founder instructions'
 test "$(git -C "$seat" diff --cached --name-only)" = notes
 test "$(cat "$seat/free-note")" = 'independent untracked work'
 old=$(git -C "$seat" rev-parse HEAD)
 VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat"
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat"
 test "$(git -C "$seat" rev-parse HEAD)" = "$old"
 
 # Refuse to clobber genuine edits to the agent's policy draft.
@@ -920,7 +920,7 @@ printf 'Newer founder instructions\n' > "$town/AGENTS.md"
 git -C "$town" commit --only -qm newest -- AGENTS.md
 printf 'Agent local edit\n' > "$seat/AGENTS.md"
 if VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$seat" >/dev/null 2>&1; then
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$seat" >/dev/null 2>&1; then
   echo 'Overwrote dirty instructions' >&2
   exit 1
 fi
@@ -931,7 +931,7 @@ test "$(git -C "$seat" rev-parse HEAD)" = "$old"
 mkdir -p "$scratch/unregistered"
 printf 'Legacy\n' > "$scratch/unregistered/AGENTS.md"
 if VICHE_TOWN_ROOT=$town VICHE_STATE_ROOT=$scratch/state \
-  /bin/sh "$repo/government/policy-sync.sh" "$scratch/unregistered" >/dev/null 2>&1; then
+  /bin/sh "$repo/government/appointments.sh" policy-sync "$scratch/unregistered" >/dev/null 2>&1; then
   echo 'Accepted an unmanaged worktree' >&2
   exit 1
 fi
