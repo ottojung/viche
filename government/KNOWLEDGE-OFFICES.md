@@ -65,13 +65,15 @@ all available numbers. Measurement of unchanged, low-value telemetry is not
 productive work. Neither a fixed report schedule nor a successful agent exit
 proves an independently valuable Bureau exists.
 
-Use records/statistics/inquiries/*.json as an *evolving research ledger*, not a
+Use records/statistics/inquiries/ledger.json (a JSON object keyed by inquiry ID)
+as an *evolving research ledger*, not a
 list of permitted metrics. Create arbitrary candidate questions with question,
 why_now and decision_use. Before making a measurement claim, define case
 population/selection, method, primary evidence and content hashes, missingness,
 source dependence, negative controls, uncertainty and falsifiers; record how a
 result changes or could change a decision. Use
-python3 government/statistics-inquiry.py check FILE to validate provenance,
+python3 government/statistics-inquiry.py check records/statistics/inquiries/ledger.json
+to validate provenance, or show ID to inspect a complete entry,
 and the agenda subcommand to inspect open and retired work. The validator
 enforces evidence hygiene, never chooses questions or computes any metric.
 Preserve contradictory measurements, negative results and retired inquiries.

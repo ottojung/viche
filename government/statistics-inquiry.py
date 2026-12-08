@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "viche-statistics-inquiry-v1"
+LEDGER = "records/statistics/inquiries/ledger.json"
 STAGES = {"candidate", "investigating", "measured", "challenged", "retired"}
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -88,18 +89,22 @@ def source(root, item, errors, index):
 
 
 def validate(path, root):
-    problems = []
     try:
         obj = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError, UnicodeError) as exc:
         return None, [f"invalid inquiry file: {type(exc).__name__}"]
+    return validate_entry(obj, path.stem, root)
+
+
+def validate_entry(obj, key, root):
+    problems = []
     if not isinstance(obj, dict):
         return None, ["inquiry must be a JSON object"]
     if obj.get("schema") != SCHEMA:
         problems.append("unsupported inquiry schema")
     ident = obj.get("id")
-    if not isinstance(ident, str) or not ID.fullmatch(ident) or path.stem != ident:
-        problems.append("id must match slug filename")
+    if not isinstance(ident, str) or not ID.fullmatch(ident) or key != ident:
+        problems.append("id must match ledger key or slug filename")
     stage = obj.get("stage")
     if not isinstance(stage, str) or stage not in STAGES:
         problems.append("invalid inquiry stage")
@@ -135,20 +140,92 @@ def validate(path, root):
     return obj, problems
 
 
+def read_ledger(root):
+    path = root / LEDGER
+    if not path.exists():
+        return {}
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("ledger must be a regular file")
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key: " + key)
+            result[key] = value
+        return result
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    if not isinstance(data, dict):
+        raise ValueError("inquiry ledger must map IDs to inquiry objects")
+    return data
+
+
+def collect(root):
+    index = []
+    problems = False
+    try:
+        entries = read_ledger(root)
+    except (OSError, ValueError, UnicodeError) as exc:
+        return [{"file": LEDGER, "errors": [str(exc)]}], True
+    for key, obj in sorted(entries.items()):
+        obj, errors = validate_entry(obj, key, root)
+        if errors:
+            problems = True
+            index.append({"id": key, "errors": errors})
+        else:
+            index.append({k: obj[k] for k in ("id", "stage", "question", "why_now", "decision_use")})
+    # Accept older worktree-local draft files during transition, but never
+    # allow them to shadow or replace a canonical ledger entry.
+    folder = root / "records/statistics/inquiries"
+    for file in sorted(folder.glob("*.json")):
+        if file.name == "ledger.json":
+            continue
+        if file.stem in entries:
+            problems = True
+            index.append({"file": file.name, "errors": ["duplicate ledger inquiry ID"]})
+            continue
+        obj, errors = validate(file, root)
+        if errors:
+            problems = True
+            index.append({"file": file.name, "errors": errors})
+        else:
+            index.append({k: obj[k] for k in ("id", "stage", "question", "why_now", "decision_use")})
+    return index, problems
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["check", "agenda"])
+    parser.add_argument("command", choices=["check", "agenda", "show"])
     parser.add_argument("files", nargs="*")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
     root = args.root.resolve()
+    if args.command == "show":
+        if len(args.files) != 1:
+            parser.error("show requires exactly one inquiry ID")
+        try:
+            key = args.files[0]
+            obj, errors = validate_entry(read_ledger(root)[key], key, root)
+            if errors:
+                raise ValueError("; ".join(errors))
+        except (OSError, ValueError, KeyError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        print(json.dumps(obj, indent=2))
+        return 0
     if args.command == "check":
         if len(args.files) != 1:
-            parser.error("check requires exactly one inquiry file")
+            parser.error("check requires exactly one inquiry file or ledger")
         file = Path(args.files[0]).resolve()
         if not file.is_relative_to(root / "records/statistics/inquiries"):
             print("inquiry must live in records/statistics/inquiries", file=sys.stderr)
             return 1
+        if file == root / LEDGER:
+            if not file.is_file():
+                print("missing inquiry ledger", file=sys.stderr)
+                return 1
+            index, problems = collect(root)
+            print(json.dumps({"count": len(index), "valid": not problems, "inquiries": index}))
+            return 1 if problems else 0
         obj, problems = validate(file, root)
         for problem in problems:
             print(problem, file=sys.stderr)
@@ -156,16 +233,7 @@ def main():
             return 1
         print(json.dumps({"id": obj["id"], "stage": obj["stage"], "valid": True}))
         return 0
-    folder = root / "records/statistics/inquiries"
-    index = []
-    problems = False
-    for file in sorted(folder.glob("*.json")):
-        obj, errors = validate(file, root)
-        if errors:
-            problems = True
-            index.append({"file": file.name, "errors": errors})
-        else:
-            index.append({k: obj[k] for k in ("id", "stage", "question", "why_now", "decision_use")})
+    index, problems = collect(root)
     print(json.dumps({"inquiries": index, "count": len(index)}, indent=2))
     return 1 if problems else 0
 

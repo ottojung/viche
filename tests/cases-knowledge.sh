@@ -3676,6 +3676,21 @@ if grep -q 'statistics-bounded-trial.py' "$repo/government/boot.sh"; then
   echo 'FAIL: fixed diagnostic runner substituted for Bureau' >&2; exit 1
 fi
 grep -q 'YOU must choose what matters to measure NOW' "$repo/government/knowledge-office-cycle.sh"
+# Consolidated ledger retains arbitrary inquiry objects and rejects shadowing.
+rm -f "$t/records/statistics/inquiries/"*.json
+printf '%s\n' '{"novel":{"schema":"viche-statistics-inquiry-v1","id":"novel","stage":"candidate","question":"new question","why_now":"new observation","decision_use":"select a method"}}' > "$t/records/statistics/inquiries/ledger.json"
+python3 "$tool" check "$t/records/statistics/inquiries/ledger.json" --root "$t" | jq -e '.valid and .count==1' >/dev/null
+python3 "$tool" show novel --root "$t" | jq -e '.question=="new question"' >/dev/null
+python3 "$tool" agenda --root "$t" | jq -e '.count==1 and .inquiries[0].id=="novel"' >/dev/null
+printf '%s\n' '{"schema":"viche-statistics-inquiry-v1","id":"novel","stage":"candidate","question":"shadow","why_now":"new observation","decision_use":"select a method"}' > "$t/records/statistics/inquiries/novel.json"
+if python3 "$tool" agenda --root "$t" >/dev/null 2>&1; then
+  echo 'FAIL: duplicate inquiry across ledger and legacy drafts accepted' >&2; exit 1
+fi
+rm "$t/records/statistics/inquiries/novel.json"
+printf '%s\n' '{"novel":{},"novel":{}}' > "$t/records/statistics/inquiries/ledger.json"
+if python3 "$tool" agenda --root "$t" >/dev/null 2>&1; then
+  echo 'FAIL: duplicate JSON key accepted' >&2; exit 1
+fi
 echo 'Adaptive inquiry: new questions, arbitrary result shapes, source tamper, retire and no fixed Stats substitution'
     )
     ;;
