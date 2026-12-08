@@ -28,8 +28,8 @@ elif [ -s "$state/liveness/unsafe-holds/$seat" ]; then
   echo "Viche: unsafe seat invocation, preserve work for review" >&2
   exit 1
 fi
-if [ "$seat" = "$clerk" ] && [ -f "$town/government/clerk-liveness.sh" ]; then
-    /bin/sh "$town/government/clerk-liveness.sh" --gate || {
+if [ "$seat" = "$clerk" ] && [ -f "$town/government/parliament-liveness.sh" ]; then
+    /bin/sh "$town/government/parliament-liveness.sh" clerk --gate || {
         echo "Viche: Clerk sitting deferred until endpoint retry cooldown" >&2
         exit 1
     }

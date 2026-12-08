@@ -158,8 +158,8 @@ clerk=$(/bin/sh "$town/government/appointments.sh" ensure "$clerk")
 mode=$(antonina agent status --id "$clerk" --json | jq -er '.state')
 # Founder instructions remain pending while a failed Clerk is cooling down.
 # Do not bypass the same liveness gate used by ordinary sittings.
-if [ -f "$town/government/clerk-liveness.sh" ]; then
-  /bin/sh "$town/government/clerk-liveness.sh" --gate || exit 0
+if [ -f "$town/government/parliament-liveness.sh" ]; then
+  /bin/sh "$town/government/parliament-liveness.sh" clerk --gate || exit 0
 fi
 keys=
 for f in "$@"; do keys="$keys $(basename "$f" .json)"; done
