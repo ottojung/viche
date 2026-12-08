@@ -25,7 +25,7 @@ GOV_FILES = (
     "knowledge-activation-verify.sh", "knowledge-budget.conf",
     "knowledge-free-dispatch.sh", "knowledge-practical-bounds.py",
     "knowledge-zero-billed.py", "knowledge-zero-billed-policy.json",
-    "knowledge-office-cycle.sh", "knowledge-act34-certified-gate.py",
+    "knowledge-office-cycle.sh",
 )
 GOV_DIR = "government"
 CERT_REF = "records/economy/act34-control-certification.json"
@@ -71,11 +71,21 @@ def board(state, issue, reviewer, gate, commit):
     })
 
 
-def recompute(root, gate, policy, cert, now):
-    paths, go_ref = gate.control_paths(policy)
+def recompute(root, policy, cert, now):
+    # Synthetic obsolete certification only: Act 36 repealed this gate.
+    paths = {
+        "wrapper_sha256": "government/knowledge-free-dispatch.sh",
+        "negative_test_sha256": "tests/knowledge-free-dispatch-smoke.sh",
+        "bounds_sha256": "government/knowledge-practical-bounds.py",
+        "zero_billed_policy_sha256": "government/knowledge-zero-billed-policy.json",
+        "zero_billed_verifier_sha256": "government/knowledge-zero-billed.py",
+        "gate_sha256": "government/knowledge-act34-gate.py",
+        "cycle_sha256": "government/knowledge-office-cycle.sh",
+        "provider_snapshot_sha256": policy["snapshot_ref"],
+    }
     actual = {key: sha((root / rel).read_bytes()) for key, rel in paths.items()}
     cert["controls"] = actual
-    cert["control_digest"] = gate.control_digest(actual)
+    cert["control_digest"] = sha(json.dumps(actual, sort_keys=True, separators=(",", ":")).encode())
     cert["not_before"], cert["expires_at"] = now - 60, now + 86400
     return cert
 
@@ -131,16 +141,14 @@ def build(repo, town, state, variant="valid"):
     policy["review_after"] = "2099-01-01T00:00:00Z"  # hermetic, never expires mid-test
     put(town / "government/knowledge-zero-billed-policy.json", policy)
 
-    gate = load_module(town / "government/knowledge-act34-certified-gate.py", "certgate_" + variant)
-    ids = gate.rejected_ids(town)
-    policy_digest = gate.stable_policy_digest(policy, ids)
+    policy_digest = sha(json.dumps(policy, sort_keys=True, separators=(",", ":")).encode())
     original_policy_digest = policy_digest
     if variant == "policy-digest":
         # The admitted policy changes, but the permit keeps the old stable
         # binding: the new certification must not silently rebind old permits.
         policy["source"]["note"] = "changed endpoint/scope note (synthetic policy change)"
         put(town / "government/knowledge-zero-billed-policy.json", policy)
-        policy_digest = gate.stable_policy_digest(policy, ids)
+        policy_digest = sha(json.dumps(policy, sort_keys=True, separators=(",", ":")).encode())
     (town / "records/knowledge/spying-source-scope.json").write_text(
         '{"fixture": "authorized public sources"}\n', encoding="utf-8")
     report = town / "records/economy/2026-11-24-act34-fresh-verification.md"
@@ -154,7 +162,7 @@ def build(repo, town, state, variant="valid"):
         "gate_id": GATE_ID, "not_before": now - 60, "expires_at": now + 86400,
         "policy_digest": policy_digest,
     }
-    cert = recompute(town, gate, policy, cert, now)
+    cert = recompute(town, policy, cert, now)
     if variant == "stale-cert":
         cert["expires_at"] = now - 1
     if variant != "missing-cert":
@@ -311,7 +319,7 @@ def build(repo, town, state, variant="valid"):
         bounds.write_text(bounds.read_text(encoding="utf-8") + "\n# semantics-preserving repair\n",
                           encoding="utf-8")
         policy = read(town / "government/knowledge-zero-billed-policy.json")
-        cert = recompute(town, gate, policy, cert, int(time.time()))
+        cert = recompute(town, policy, cert, int(time.time()))
         put(town / CERT_REF, cert)
         activation = read(town / "records/knowledge/activation.json")
         activation[EVIDENCE_KEY]["certification_sha256"] = sha((town / CERT_REF).read_bytes())
