@@ -59,3 +59,12 @@ The current-cycle authorization check remains local and unchanged: no old
 token becomes eligible for a new correction merely because it was recovered.
 Future dispatch registrations still need durable publication before complete
 GitHub-only recovery is established.
+
+Correction records now use one append-only JSONL ledger under
+`records/oversight/corrections/ledger.jsonl`. Filtering by case ID preserves
+the exact original per-case sequence and physical row bytes. The legacy
+review still verifies original Git blobs and never treats consolidation as
+a new correction. The per-case decision lock and shared append lock prevent
+concurrent filings from bypassing the existing finality checks. Historical
+per-case files remain indexed in Git history; old writers that recreate
+them alongside the combined ledger are rejected rather than silently read.

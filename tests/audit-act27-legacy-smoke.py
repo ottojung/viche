@@ -18,6 +18,60 @@ CASE = "7750b56b775ed8959a"
 TOKEN = "a" * 32
 
 
+class ConsolidatedTrailTests(unittest.TestCase):
+    def test_exact_case_selection_and_shared_append(self):
+        import concurrent.futures
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            town, state = root / "town", root / "state"
+            folder = town / "records/oversight/corrections"
+            folder.mkdir(parents=True)
+            (state / "oversight/random").mkdir(parents=True)
+            first, second = "a" * 18, "b" * 18
+            ledger = folder / "ledger.jsonl"
+            original = ('{ "case_id": "' + first + '", "correction": true }\n').encode()
+            ledger.write_bytes(original)
+            with patch.dict(os.environ, {"VICHE_TOWN_ROOT": str(town), "VICHE_STATE_ROOT": str(state)}):
+                def append(i):
+                    ident = first if i % 2 else second
+                    audit.append_correction(ident, {"case_id": ident, "correction": True, "ordinal": i})
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                    list(pool.map(append, range(30)))
+                raw = ledger.read_bytes()
+                self.assertTrue(raw.startswith(original))
+                self.assertEqual(len(audit.correction_trail(first)), 16)
+                self.assertEqual(len(audit.correction_trail(second)), 15)
+                self.assertEqual({r["ordinal"] for r in map(json.loads, raw.splitlines()[1:])}, set(range(30)))
+                (folder / (first + ".jsonl")).write_bytes(original)
+                with self.assertRaisesRegex(ValueError, "coexist"):
+                    audit.correction_trail(first)
+                (folder / (first + ".jsonl")).unlink()
+                with ledger.open("ab") as out:
+                    out.write(b"invalid\n")
+                with self.assertRaises(ValueError):
+                    audit.correction_trail(first)
+
+    def test_historical_registry_is_not_current_dispatch_authority(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            town, state = root / "town", root / "state"
+            folder = town / "records/oversight"
+            folder.mkdir(parents=True)
+            state.mkdir()
+            subprocess.run(["git", "init", "-q", str(town)], check=True)
+            path = folder / "audit-cycle-identities.tsv"
+            path.write_text("100\t" + TOKEN + "\n")
+            subprocess.run(["git", "-C", str(town), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(town), "-c", "user.name=Fixture", "-c",
+                            "user.email=fixture@example.invalid", "commit", "-qm", "floor"], check=True)
+            with patch.dict(os.environ, {"VICHE_TOWN_ROOT": str(town), "VICHE_STATE_ROOT": str(state)}):
+                self.assertTrue(audit.cycle_registered(TOKEN))
+                self.assertEqual(audit.current_cycle_token(), "")
+                (state / "oversight").mkdir()
+                (state / "oversight/audit-cycle-identities.tsv").write_text("101\t" + TOKEN + "\n")
+                self.assertFalse(audit.cycle_registered(TOKEN))
+
+
 class LegacyMarkerTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
