@@ -203,7 +203,7 @@ cmp -s "$d/global/antonina/config.json" "$d/global-before.json" ||
 echo 'knowledge free dispatch smoke: OK (XDG pinned, exact-ID zero-cost allowlist, global untouched, fail-closed)'
 python3 - "$PWD/government/knowledge-zero-billed.py" "$wrap" \
   government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py \
-  tests/knowledge-free-dispatch-smoke.sh government/knowledge-act34-gate.py \
+  tests/knowledge-free-dispatch-smoke.sh government/knowledge-phase-verifier.py \
   government/knowledge-office-cycle.sh <<'PYDIGEST'
 import datetime,importlib.util,json,os,pathlib,sys,tempfile
 from functools import partial

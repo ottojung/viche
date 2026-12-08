@@ -11,7 +11,7 @@ town="$d/town"; state="$d/state"
 mkdir -p "$d/global/antonina" "$town/government" "$town/records/economy/evidence" "$town/records/knowledge/permits" \
   "$town/records/knowledge/pilot-reviews" "$state/economy" \
   "$state/appointments" "$state/board" "$d/bin"
-for f in knowledge-act34-gate.py knowledge-phase-verifier.py \
+for f in knowledge-phase-verifier.py \
   knowledge-activation-verify.sh knowledge-budget.conf \
   knowledge-free-dispatch.sh knowledge-zero-billed.py \
   knowledge-zero-billed.py knowledge-zero-billed-policy.json \
@@ -123,7 +123,7 @@ control_paths={
  "bounds":root/"government/knowledge-zero-billed.py",
  "negative_test":root/"tests/knowledge-free-dispatch-smoke.sh",
  "verifier":root/"government/knowledge-zero-billed.py",
- "gate":root/"government/knowledge-act34-gate.py",
+ "gate":root/"government/knowledge-phase-verifier.py",
  "cycle":root/"government/knowledge-office-cycle.sh",
  "provider_snapshot":root/policy_ref}
 control_hashes={key+"_sha256":hashlib.sha256(path.read_bytes()).hexdigest()

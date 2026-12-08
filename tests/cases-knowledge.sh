@@ -1053,7 +1053,7 @@ EOF
 chmod +x "$d/bin/antonina"
 
 # The dispatch gate, wrapper and shared controls must not be mutated by a test.
-legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-zero-billed.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
+legacy_files='government/knowledge-phase-verifier.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-zero-billed.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
 check_case() {

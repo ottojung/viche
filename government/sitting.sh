@@ -175,7 +175,7 @@ concrete, current assignment in $town/records/summons/SEAT_ID.md describing
 its expected deliverable, supporting evidence and relevant branch/issue.
 Refresh or remove these assignment files as business changes; remove resolved
 IDs from SUMMONED.txt. Do not leave members guessing among historical tasks.
-Before publishing any bill for ballots, run government/predict-gate.sh BILL_ID
+Before publishing any bill for ballots, run government/tally.sh prediction-gate BILL_ID
 for bills in the Act 22 pilot subset and give the registered predictions to the
 non-sponsor red-teamer. Do not publish the ballot request, solicit ballots, or
 record ballots unless that gate exits successfully; a refusal means the bill is

@@ -5357,29 +5357,29 @@ if VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register \
     --resolution-date 1970-01-02 --author seat >/dev/null 2>&1; then
     echo 'registration without a named evidence source unexpectedly passed' >&2; exit 1
 fi
-if /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate unexpectedly passed without registration' >&2; exit 1
 fi
 VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill --proposition 'Will event occur?' --probability .8 --resolution-date 1970-01-02 --evidence fixture --author seat
 # Act 22 §2 registration requires 2–5 predictions; one must not clear the gate.
-if /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate accepted only one prediction (Act 22 requires 2–5)' >&2; exit 1
 fi
 # A registered prediction for a different bill must not open this bill's gate.
-if /bin/sh "$root/government/predict-gate.sh" --all --at 100 other-bill >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 other-bill >/dev/null 2>&1; then
     echo 'gate incorrectly borrowed another bill prediction' >&2; exit 1
 fi
-if /bin/sh "$root/government/predict-gate.sh" --all --at 89 bill >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --all --at 89 bill >/dev/null 2>&1; then
     echo 'gate accepted a prediction registered after the ballot timestamp' >&2; exit 1
 fi
 VICHE_PREDICT_NOW=90 python3 "$root/government/predict-ledger.py" register --bill bill --proposition 'Will the second event occur?' --probability .2 --resolution-date 1970-01-02 --evidence fixture2 --author seat2 >/dev/null
-if ! /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
+if ! /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate rejected an earlier prediction for the bill' >&2; exit 1
 fi
 # Consequential pilot orders use their explicit effect timestamp and the same
 # pre-effect registration gate as bills.
 printf 'order-1\n' >> "$tmp/records/predictions/pilot.tsv"
-if /bin/sh "$root/government/predict-gate.sh" --at 100 order-1 >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --at 100 order-1 >/dev/null 2>&1; then
     echo 'consequential order passed without preregistration' >&2; exit 1
 fi
 order_ledger=$tmp/order-ledger.json
@@ -5389,7 +5389,7 @@ for n in 1 2; do
         --proposition "Order outcome $n" --probability .6 \
         --resolution-date 2026-12-01 --evidence fixture --author "seat$n" >/dev/null
 done
-if ! VICHE_PREDICT_LEDGER=$order_ledger /bin/sh "$root/government/predict-gate.sh" --at 100 order-1 >/dev/null 2>&1; then
+if ! VICHE_PREDICT_LEDGER=$order_ledger /bin/sh "$root/government/tally.sh" prediction-gate --at 100 order-1 >/dev/null 2>&1; then
     echo 'consequential order gate rejected earlier evidence-linked predictions' >&2; exit 1
 fi
 future_ledger=$tmp/future-ledger.json
@@ -5530,7 +5530,7 @@ PY
 if VICHE_PREDICT_LEDGER=$timestamp_tamper python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
     echo 'registration timestamp tamper escaped integrity verification' >&2; exit 1
 fi
-if VICHE_PREDICT_LEDGER=$timestamp_tamper /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$timestamp_tamper /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate accepted tampered registration timestamps' >&2; exit 1
 fi
 # A scorer detects tampering and excludes the compromised prediction.
@@ -5577,7 +5577,7 @@ PY
 if VICHE_PREDICT_LEDGER=$rebound python3 "$root/government/predict-ledger.py" verify >/dev/null 2>&1; then
     echo 'ledger bill-id rebinding escaped integrity verification' >&2; exit 1
 fi
-if VICHE_PREDICT_LEDGER=$rebound /bin/sh "$root/government/predict-gate.sh" --all --at 100 bill >/dev/null 2>&1; then
+if VICHE_PREDICT_LEDGER=$rebound /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 bill >/dev/null 2>&1; then
     echo 'gate accepted bill-id-rebound registrations' >&2; exit 1
 fi
 # The legal upper bound is five as well as the lower bound two.
@@ -5586,7 +5586,7 @@ for n in 1 2 3 4 5 6; do
         --bill too-many --proposition "Prediction $n" --probability .6 \
         --resolution-date 2026-12-01 --evidence fixture --author "author$n" >/dev/null
 done
-if /bin/sh "$root/government/predict-gate.sh" --all --at 100 too-many >/dev/null 2>&1; then
+if /bin/sh "$root/government/tally.sh" prediction-gate --all --at 100 too-many >/dev/null 2>&1; then
     echo 'gate accepted more than five predictions (Act 22 maximum is five)' >&2; exit 1
 fi
 # Act 20 §7 review checkpoints: a recorded resolution must be reported (not
@@ -5954,7 +5954,7 @@ root=$(git rev-parse --show-toplevel)
 python3 - "$root/government/sitting.sh" <<'PY'
 import sys
 text=open(sys.argv[1]).read()
-gate=text.index('Before publishing any bill for ballots, run government/predict-gate.sh BILL_ID')
+gate=text.index('Before publishing any bill for ballots, run government/tally.sh prediction-gate BILL_ID')
 solicit=text.index('solicit individual ballots')
 assert gate < solicit, 'Act 22 pre-ballot gate must precede ballot solicitation instruction'
 PY
@@ -5966,7 +5966,7 @@ git -C "$scratch" config user.email test@example.invalid
 mkdir -p "$scratch/government" "$scratch/records/bills" "$scratch/records/ballots"
 cp "$root/government/seats.tsv" "$scratch/government/seats.tsv"
 cp "$root/government/voting.conf" "$scratch/government/voting.conf"
-cp "$root/government/predict-gate.sh" "$scratch/government/predict-gate.sh"
+cp "$root/government/tally.sh" "$scratch/government/tally.sh"
 cp "$root/government/predict-ledger.py" "$scratch/government/predict-ledger.py"
 mkdir -p "$scratch/records/predictions"
 printf 'test-1\n' > "$scratch/records/predictions/pilot.tsv"
@@ -5995,12 +5995,12 @@ fi
 git -C "$scratch" add . && git -C "$scratch" commit -qm 'publish registered pilot ballot'
 /bin/sh "$root/government/tally.sh" test-1 | grep -Fx 'PASSED'
 # The tally cannot silently bypass Act 22 when the gate executable is absent.
-mv "$scratch/government/predict-gate.sh" "$scratch/government/predict-gate.missing"
+mv "$scratch/government/tally.sh" "$scratch/government/tally.missing"
 if /bin/sh "$root/government/tally.sh" test-1 >/dev/null 2>&1; then
     echo "Missing Act 22 gate executable bypassed the gate" >&2
     exit 1
 fi
-mv "$scratch/government/predict-gate.missing" "$scratch/government/predict-gate.sh"
+mv "$scratch/government/tally.missing" "$scratch/government/tally.sh"
 # With the pilot registry missing, tally must invoke the gate and fail closed.
 rm "$scratch/records/predictions/pilot.tsv"
 if /bin/sh "$root/government/tally.sh" test-1 >/dev/null 2>&1; then

@@ -21,7 +21,7 @@ OFFICES = ("statistics", "foresight", "strategy", "spying")
 BILL = "act34-ordinary-funding-operations-parity-v3"
 BILL_SHA = "5aed6101425568af6111b0bc6a85a85ce5733cae29254f30ccb90db240a109e9"
 GOV_FILES = (
-    "knowledge-act34-gate.py", "knowledge-phase-verifier.py",
+    "knowledge-phase-verifier.py", "knowledge-phase-verifier.py",
     "knowledge-activation-verify.sh", "knowledge-budget.conf",
     "knowledge-free-dispatch.sh", "knowledge-zero-billed.py",
     "knowledge-zero-billed.py", "knowledge-zero-billed-policy.json",
@@ -79,7 +79,7 @@ def recompute(root, policy, cert, now):
         "bounds_sha256": "government/knowledge-zero-billed.py",
         "zero_billed_policy_sha256": "government/knowledge-zero-billed-policy.json",
         "zero_billed_verifier_sha256": "government/knowledge-zero-billed.py",
-        "gate_sha256": "government/knowledge-act34-gate.py",
+        "gate_sha256": "government/knowledge-phase-verifier.py",
         "cycle_sha256": "government/knowledge-office-cycle.sh",
         "provider_snapshot_sha256": policy["snapshot_ref"],
     }

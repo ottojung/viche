@@ -32,10 +32,10 @@ laws=$town/government/LAWS.md
 # caps/cumulative ledger, the Spying source allowlist and the after-start
 # independent Judiciary review.
 if grep -Eq '^## Act 34 — Rapid Full Institutional Activation and Continuous Improvement Act \(enacted ' "$laws"; then
-    [ -s "$town/government/knowledge-act34-gate.py" ] || exit 1
+    [ -s "$town/government/knowledge-phase-verifier.py" ] || exit 1
     # The shared gate resolves the explicit current permit representation and
     # checks exact source and office identity. No historical fallback here.
-    timeout 20 python3 "$town/government/knowledge-act34-gate.py" "$office" "$town"
+    timeout 20 python3 "$town/government/knowledge-phase-verifier.py" act34 "$office" "$town"
     exit $?
 fi
 

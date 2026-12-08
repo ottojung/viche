@@ -848,7 +848,7 @@ classify it (or `c1a0000b` if the Clerk authored it), record the classification
 and order ID, and have the Clerk list pilot-scope orders in
 `records/predictions/pilot.tsv`. For a listed order, the Clerk must register
 2–5 evidence-linked predictions and run
-`government/predict-gate.sh --at ORDER_EPOCH ORDER_ID` before the order takes
+`government/tally.sh prediction-gate --at ORDER_EPOCH ORDER_ID` before the order takes
 effect. A refusal or missing classification/registration means the order is
 not effective. Routine task dispatch, status reporting and record-keeping remain
 outside the Act 22 consequential-order class. The Executive must not classify
