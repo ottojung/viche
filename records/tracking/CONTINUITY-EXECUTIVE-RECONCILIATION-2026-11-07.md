@@ -179,3 +179,29 @@ Still outstanding, deliberately not done here:
   re-indexing requires a case-specific Judiciary disposition, and the Executive
   must not close its own corrective case. The Executive evidence is complete
   enough for that independent disposition.
+
+---
+
+## Addendum 2026-12-08T08:55Z (Executive, billy-dev) — second preservation ref and proceed answer
+
+- The 14-path uncommitted state of
+  `/var/lib/lubko/wd/viche-seats/branches/executive-act19-reset-hold-clean`
+  (`756aef4a`) was preserved in Git without touching the working tree:
+  `git stash create` produced commit `e11b94ee683748e8d562b2e774ce4590ff6fb816`
+  ("WIP on executive/act19-reset-hold-clean: 756aef4a ..."), now referenced by
+  `refs/heads/preserve/exec-act19-dirty-756aef4a-20261208`. The worktree still
+  shows the same 14 modified paths. Reversible with
+  `git update-ref -d refs/heads/preserve/exec-act19-dirty-756aef4a-20261208`;
+  it preserves evidence only, and nothing was reviewed, integrated or enacted.
+- Proceed-by-default request `P-1796719352-90c9` (clerk -> executive) was
+  answered `approved` with the preservation and inconclusive-disposition
+  summary. This is not a case closure.
+- New observation for `continuity_unverified_c1a00001:1793746004`: the claimed
+  running successor `m5GOQx4BsrmifCLCTGbjIz-agitated` is now `unknown agent` to
+  Antonina (as is predecessor `gzuJaUWbLVE7E1uJ8Z1udv-lawyers`), so only its
+  preserved terminal evidence can be inspected; that evidence records
+  `state=failed`, `alive=false`, contradicting `verified-c1a00001.json`.
+- Both cases remain NOT demonstrably reconciled, discoverable through this
+  record, and open pending a case-specific Judiciary disposition followed by
+  Auditor `c1a0000b` verification. The stored `verified_closed` fields and old
+  closure history were left intact.
