@@ -287,7 +287,7 @@ echo 'Delivery-candidates bounded parallel inspection smoke passed'
 # Hermetic wrapper: the Act 31 descendant-priority test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-descendant-priority.py"
+exec python3 "$here/integrator-regressions.py" descendant-priority
     )
     ;;
 
@@ -299,7 +299,7 @@ exec python3 "$here/integrator-descendant-priority.py"
 # exhaustion fails closed. Hermetic; no live writers or git fetches.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-fetch-retry.py"
+exec python3 "$here/integrator-regressions.py" fetch-retry
     )
     ;;
 
@@ -344,7 +344,7 @@ PY
 # Hermetic wrapper: the Act 31 slot-accounting test uses only a temp git repo.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-slot-consumption.py"
+exec python3 "$here/integrator-regressions.py" slot-consumption
     )
     ;;
 
@@ -718,7 +718,7 @@ echo 'integrator smoke passed'
 # red-rerun under host load while staying bounded below the outer wrapper.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-suite-bound-default.py"
+exec python3 "$here/integrator-regressions.py" suite-bound-default
     )
     ;;
 
@@ -801,7 +801,7 @@ echo 'PASS: integrator runs at ordinary priority; detached fixture monitor exits
 # closed, and a completing suite must be unaffected. Hermetic; no writers.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
-exec python3 "$here/integrator-suite-timeout.py"
+exec python3 "$here/integrator-regressions.py" suite-timeout
     )
     ;;
 
