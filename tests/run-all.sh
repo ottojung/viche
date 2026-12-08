@@ -67,5 +67,5 @@ while IFS="$tab" read -r name script arg; do
     fi
 done < "$manifest_dir/sorted"
 printf '\nRunning tests/ballot-integrity.sh\n'
-dash tests/ballot-integrity.sh
+dash tests/cases-governance.sh ballot-integrity.sh
 echo 'All Viche tests passed'

@@ -1629,7 +1629,8 @@ chmod +x "$d2/bin/antonina"
 touch "$d2/state/inaugurated"
 PATH="$d2/bin:$PATH"
 mkdir -p "$d2/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$d2/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$d2/town/government/appointments.sh"
+chmod +x "$d2/town/government/appointments.sh"
 VICHE_TOWN_ROOT="$d2/town"
 VICHE_SEATS_ROOT="$d2/seats"
 VICHE_STATE_ROOT="$d2/state"
@@ -2145,7 +2146,8 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_SEATS_ROOT=$scratch/seats
 VICHE_STATE_ROOT=$scratch/state
@@ -2245,7 +2247,8 @@ cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -4496,7 +4499,8 @@ export PATH MOCK_BOARD LAST
 NOW=2000000000
 VICHE_OVERSIGHT_NOW=$NOW
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_STATE_ROOT=$scratch/state
 VICHE_OVERSIGHT_REPO=$scratch/kawun
