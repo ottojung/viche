@@ -107,8 +107,8 @@ post="$town/government/post.py"
 # must never prevent Statistics, Foresight, Strategy or Spying from doing their
 # independent statutory work. The bounded helper disclaims sender authority.
 mail='Public Post preview unavailable; continue other authorized work.'
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-  mail=$(timeout 12 /bin/sh "$town/government/post-inbox-brief.sh" "$office") || {
+if [ -f "$town/government/post.py" ]; then
+  mail=$(timeout 12 python3 "$town/government/post.py" preview --office "$office") || {
     echo "Viche $office: Post preview failed; independent work proceeds" >&2
     mail='Public Post preview unavailable; continue other authorized work.'
   }

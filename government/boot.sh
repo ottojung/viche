@@ -263,8 +263,8 @@ fi
 # Act 18 §7: the Executive maintains the generated board-trail index; refresh it
 # each measurement window (throttled, non-fatal) so the Founder-visible status
 # map cannot silently go stale. Runs before the §5 lens that consumes it.
-if [ -f "$town/government/board-trail-refresh.sh" ]; then
-    nonblocking_office board-trail 180 /bin/sh "$town/government/board-trail-refresh.sh"
+if [ -f "$town/government/board-trail.sh" ]; then
+    nonblocking_office board-trail 180 /bin/sh "$town/government/board-trail.sh" refresh
 fi
 if [ -f "$town/government/judiciary-measurements.py" ]; then
     # Board-trail cross-check (bounded ~103 s) plus suite compliance (~57 s)

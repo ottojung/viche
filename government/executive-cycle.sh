@@ -266,8 +266,8 @@ if [ -f "$town/government/proceed-by-default.sh" ]; then
 fi
 # Public pilot messages are read during regular work, never as instructions.
 # Mail cannot change the Executive dispatch fingerprint or create a worker.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-  post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" executive) || post_mail='Post preview unavailable'
+if [ -f "$town/government/post.py" ]; then
+  post_mail=$(python3 "$town/government/post.py" preview --office executive) || post_mail='Post preview unavailable'
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
 # Founder directive 2026-11-16 (item 4): do not pay for a model pass when every

@@ -125,7 +125,7 @@ export SCRATCH=$scratch
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
 cp "$repo/government/board-trail-index.py" "$town/government/"
-cp "$repo/government/board-trail-check.sh" "$town/government/"
+cp "$repo/government/board-trail.sh" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
 # 400: enacted, board readable, no terminal update -> a GENUINE gap.
@@ -179,7 +179,7 @@ jq -e '.issues[] | select(.issue==402) | .board_readable==true and .terminal_sta
 [ "$(cat "$SCRATCH/c402")" -eq 2 ] # first attempt failed, retry succeeded
 
 # §5 lens: must not abort on the persistent failure; report it as unreadable.
-sh "$town/government/board-trail-check.sh" > "$scratch/s5"
+sh "$town/government/board-trail.sh" check > "$scratch/s5"
 jq -e 'select(.issue=="400") | .board_readable==true and .terminal==0' "$scratch/s5" >/dev/null
 jq -e 'select(.issue=="401") | .board_readable==false and .terminal==null' "$scratch/s5" >/dev/null
 jq -e 'select(.issue=="402") | .board_readable==true and .terminal==1' "$scratch/s5" >/dev/null
@@ -324,7 +324,7 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
 cp "$repo/government/board-trail-index.py" "$town/government/"
-cp "$repo/government/board-trail-check.sh" "$town/government/"
+cp "$repo/government/board-trail.sh" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
 cat > "$town/records/board-trail/originating.tsv" <<'MAP'
@@ -369,7 +369,7 @@ jq -e '.issues[] | select(.issue==400) | .board_readable==true and .git_only_gap
 jq -e '.issues[0].issue==400 and .issues[1].issue=="ErkrX8EKQJXF6fCQv5fzYl-cannon"' "$idx" >/dev/null
 
 # §5 lens includes the opaque id too.
-sh "$town/government/board-trail-check.sh" > "$scratch/s5"
+sh "$town/government/board-trail.sh" check > "$scratch/s5"
 jq -e 'select(.issue=="ErkrX8EKQJXF6fCQv5fzYl-cannon") | .terminal==1 and .board_readable==true' "$scratch/s5" >/dev/null
 jq -e 'select(.issue=="400") | .terminal==0' "$scratch/s5" >/dev/null
 
@@ -395,7 +395,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-index.py" "$repo/government/board-trail-check.sh" "$town/government/"
+cp "$repo/government/board-trail-index.py" "$repo/government/board-trail.sh" "$town/government/"
 printf 'issue\twork_id\tact\tenacted_epoch\ttype\n999\tlong-history\t18\t1000\tlaw\n' > "$town/records/board-trail/originating.tsv"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -418,7 +418,7 @@ jq -e '.issues[] | select(.issue==999) | .board_readable==false and .git_only_ga
 [ "$(wc -l < "$scratch/pages")" -eq 20 ]
 
 : > "$scratch/pages"
-sh "$town/government/board-trail-check.sh" > "$scratch/check.jsonl"
+sh "$town/government/board-trail.sh" check > "$scratch/check.jsonl"
 jq -e 'select(.issue=="999") | .board_readable==false and .terminal==null and .comments_total==null' "$scratch/check.jsonl" >/dev/null
 [ "$(wc -l < "$scratch/pages")" -eq 20 ]
 [ "$(wc -l < "$scratch/check.jsonl")" -eq 1 ] # mapping header is not an originating issue
@@ -431,7 +431,7 @@ echo 'Act 18 board pagination cap and large-history smoke passed'
     (
 #!/bin/sh
 # Act 18 §7 — the generated index must be refreshed each measurement window.
-# This tests the scheduler wrapper (government/board-trail-refresh.sh): it
+# This tests the scheduler wrapper (government/board-trail.sh): it
 # invokes the generator, throttles repeat runs, records a durable stamp, and is
 # non-fatal on generator failure. Hermetic: stub generator, scratch town/state.
 set -eu
@@ -441,7 +441,7 @@ trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 export SCRATCH=$scratch
 town=$scratch/town
 mkdir -p "$town/government" "$scratch/state"
-cp "$repo/government/board-trail-refresh.sh" "$town/government/"
+cp "$repo/government/board-trail.sh" "$town/government/"
 mark=$scratch/runs
 
 # Stub generator: append a line, or fail when the failure flag is present.
@@ -460,7 +460,7 @@ VICHE_STATE_ROOT=$scratch/state
 export VICHE_TOWN_ROOT VICHE_STATE_ROOT
 
 # 1. First run invokes the generator and writes a durable stamp.
-/bin/sh "$town/government/board-trail-refresh.sh"
+/bin/sh "$town/government/board-trail.sh" refresh
 [ "$(wc -l < "$mark")" -eq 1 ]
 [ -s "$scratch/state/board-trail/last-refresh" ]
 # The canonical checkout is not a live workspace: the generated index goes to
@@ -468,13 +468,13 @@ export VICHE_TOWN_ROOT VICHE_STATE_ROOT
 [ "$(cat "$scratch/index-target")" = "$scratch/state/board-trail/index.json" ]
 
 # 2. A second run inside the window is throttled (generator not invoked).
-/bin/sh "$town/government/board-trail-refresh.sh"
+/bin/sh "$town/government/board-trail.sh" refresh
 [ "$(wc -l < "$mark")" -eq 1 ]
 
 # 3. A zero interval forces regeneration.
 VICHE_BOARD_TRAIL_REFRESH_SECONDS=0
 export VICHE_BOARD_TRAIL_REFRESH_SECONDS
-/bin/sh "$town/government/board-trail-refresh.sh"
+/bin/sh "$town/government/board-trail.sh" refresh
 [ "$(wc -l < "$mark")" -eq 2 ]
 unset VICHE_BOARD_TRAIL_REFRESH_SECONDS
 
@@ -483,7 +483,7 @@ stamp_before=$(cat "$scratch/state/board-trail/last-refresh")
 : > "$scratch/fail"
 VICHE_BOARD_TRAIL_REFRESH_SECONDS=0
 export VICHE_BOARD_TRAIL_REFRESH_SECONDS
-/bin/sh "$town/government/board-trail-refresh.sh"
+/bin/sh "$town/government/board-trail.sh" refresh
 [ "$(wc -l < "$mark")" -eq 2 ] # no new run
 [ "$(cat "$scratch/state/board-trail/last-refresh")" = "$stamp_before" ]
 rm -f "$scratch/fail"
@@ -491,7 +491,7 @@ rm -f "$scratch/fail"
 # 5. An explicit disable suppresses the board scan entirely.
 VICHE_BOARD_TRAIL_REFRESH=0
 export VICHE_BOARD_TRAIL_REFRESH
-/bin/sh "$town/government/board-trail-refresh.sh"
+/bin/sh "$town/government/board-trail.sh" refresh
 [ "$(wc -l < "$mark")" -eq 2 ]
 
 echo 'Act 18 board-trail refresh smoke passed'
@@ -507,7 +507,7 @@ repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 mkdir -p "$scratch/bin" "$scratch/town/government" "$scratch/town/records/board-trail" "$scratch/state/oversight/random"
-cp "$repo/government/board-trail-check.sh" "$scratch/town/government/board-trail-check.sh"
+cp "$repo/government/board-trail.sh" "$scratch/town/government/board-trail.sh"
 cp "$repo/government/judiciary-measurements.py" "$scratch/town/government/judiciary-measurements.py"
 cat > "$scratch/town/records/board-trail/originating.tsv" <<'MAP'
 # fixture mapping
@@ -545,7 +545,7 @@ VICHE_TOWN_ROOT=$scratch/town
 VICHE_STATE_ROOT=$scratch/state
 VICHE_BRANCH_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BRANCH_NOW
-sh "$scratch/town/government/board-trail-check.sh" > "$scratch/rows"
+sh "$scratch/town/government/board-trail.sh" check > "$scratch/rows"
 [ "$(wc -l < "$scratch/rows")" -eq 7 ]
 jq -e 'select(.issue=="100") | .terminal==1 and .stage_markers=="verification" and .post_completion==1 and .chatter==0' "$scratch/rows" >/dev/null
 jq -e 'select(.issue=="101") | .terminal==0 and .stage_markers=="" and .chatter==1' "$scratch/rows" >/dev/null
@@ -566,7 +566,7 @@ jq -e '.board_trail.dangling_trails==4 and .board_trail.content_standard_failure
 jq -e '.no_proposals==true and .measurement_reliability=="not_established"' "$report" >/dev/null
 # The measurement wrapper must keep timeout failures explicit, never measured.
 # Use a short test-only budget so this remains a fast, hermetic regression.
-cat > "$scratch/town/government/board-trail-check.sh" <<'SLOW'
+cat > "$scratch/town/government/board-trail.sh" <<'SLOW'
 #!/bin/sh
 sleep 2
 SLOW
@@ -575,12 +575,12 @@ jq -e '.board_trail.status=="not_measured" and (.board_trail.reason|contains("ti
 # Recurrence regression (2026-11-25): a genuinely slow but successful scan must
 # be MEASURED under the default budget, not reported "not_measured" because a
 # fixed 60 s cap expired first. A 2 s mock exercises the same path hermetically.
-cat > "$scratch/town/government/board-trail-check.sh" <<'SLOWOK'
+cat > "$scratch/town/government/board-trail.sh" <<'SLOWOK'
 #!/bin/sh
 sleep 2
 printf '%s\n' '{"issue":"100","work":"law-a","act":"1","type":"law","enacted_epoch":1000,"comments_total":1,"post_completion":1,"terminal":1,"stage_markers":"verification","chatter":0,"latest_iso":"1970-01-01T00:20:00Z","board_readable":true}'
 SLOWOK
-chmod +x "$scratch/town/government/board-trail-check.sh"
+chmod +x "$scratch/town/government/board-trail.sh"
 python3 "$scratch/town/government/judiciary-measurements.py" >/dev/null
 jq -e '.board_trail.status=="measured" and .board_trail.completed_total==1 and .board_trail.terminal_reached==1' "$report" >/dev/null
 echo 'Board-trail completeness lens smoke passed'
@@ -591,7 +591,7 @@ echo 'Board-trail completeness lens smoke passed'
     shift
     (
 #!/bin/sh
-# Act 18 §5/§7 — the §5 lens (government/board-trail-check.sh) and the §7
+# Act 18 §5/§7 — the §5 lens (government/board-trail.sh) and the §7
 # generator (government/board-trail-index.py) MUST classify the same board the
 # same way: an originating issue whose work is complete is terminal in BOTH iff
 # it carries a DECLARED terminal update. This test pins the terminal rule,
@@ -606,7 +606,7 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 town=$scratch/town
 mkdir -p "$town/government" "$town/records/board-trail" "$scratch/bin" "$scratch/state"
-cp "$repo/government/board-trail-check.sh" "$town/government/"
+cp "$repo/government/board-trail.sh" "$town/government/"
 cp "$repo/government/board-trail-index.py" "$town/government/"
 cp "$repo/government/judiciary-measurements.py" "$town/government/"
 
@@ -660,7 +660,7 @@ VICHE_STATE_ROOT="$scratch/state"
 VICHE_BOARD_TRAIL_NOW=2000000000
 export PATH VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_BOARD_TRAIL_NOW
 
-sh "$town/government/board-trail-check.sh" > "$scratch/s5"
+sh "$town/government/board-trail.sh" check > "$scratch/s5"
 python3 "$town/government/board-trail-index.py" >/dev/null
 idx="$town/records/board-trail/index.json"
 

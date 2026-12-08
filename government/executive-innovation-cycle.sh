@@ -84,8 +84,8 @@ if [ -s "$dialogue_file" ]; then
     prompt=$(printf '%s\n\n=== CONTINUOUS IMPROVEMENT AND LEGISLATIVE RESEARCH DIALOGUE ===\n%s\n=== END RESEARCH DIALOGUE ===\n' "$prompt" "$(cat "$dialogue_file")")
 fi
 # The pilot does not replace the working Innovation-Legislature dialogue.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-    post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" innovation-centre) || post_mail='Post preview unavailable'
+if [ -f "$town/government/post.py" ]; then
+    post_mail=$(python3 "$town/government/post.py" preview --office innovation-centre) || post_mail='Post preview unavailable'
     prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
 policy_file="$town/government/AGENT-REPORTING-POLICY.md"

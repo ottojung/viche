@@ -231,8 +231,8 @@ if [ -f "$town/government/proceed-by-default.sh" ]; then
 fi
 # Pilot correspondence is an optional ordinary-session input. No topic is
 # auto-subscribed, and no mail changes this audit's random selection or timing.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-  post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" judiciary) || post_mail='Post preview unavailable'
+if [ -f "$town/government/post.py" ]; then
+  post_mail=$(python3 "$town/government/post.py" preview --office judiciary) || post_mail='Post preview unavailable'
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
 # Founder directive 2026-11-16 (item 4): the same frozen draw with the same

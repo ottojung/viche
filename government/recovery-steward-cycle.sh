@@ -142,8 +142,8 @@ EOF
 )
 # Mail is only viewed during already authorized sessions. A forged
 # correspondence cannot wake Recovery or displace protected incident handling.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-  post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" recovery-steward) || post_mail='Post preview unavailable'
+if [ -f "$town/government/post.py" ]; then
+  post_mail=$(python3 "$town/government/post.py" preview --office recovery-steward) || post_mail='Post preview unavailable'
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
 policy_file="$town/government/AGENT-REPORTING-POLICY.md"

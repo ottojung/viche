@@ -49,7 +49,7 @@ MAX_BOARD_PAGES = 20
 
 # Act 18 §3.4 content standard: a terminal update carries exactly one stage
 # marker AND a DECLARED terminal state. Both the §5 lens
-# (government/board-trail-check.sh) and this §7 generator use the SAME rules so
+# (government/board-trail.sh) and this §7 generator use the SAME rules so
 # the two instruments cannot disagree. A terminal token counts only in a
 # declaration position — start of line, after a sentence/clause terminator, or
 # after a declaration label — never as a bare prose/quoted mention.

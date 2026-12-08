@@ -389,10 +389,10 @@ fi
 # During the reversible Post pilot, sessions may examine PUBLIC correspondence
 # but it cannot authorize any task or trigger a session; existing channels
 # continue unchanged before lawful enactment.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
+if [ -f "$town/government/post.py" ]; then
     office=$seat
     [ "$seat" != "$clerk" ] || office=clerk
-    /bin/sh "$town/government/post-inbox-brief.sh" "$office" || :
+    python3 "$town/government/post.py" preview --office "$office" || :
 fi
 
 # The daily plenary tracks which summoned seats have actually been dispatched.

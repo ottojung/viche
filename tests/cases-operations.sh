@@ -1165,7 +1165,7 @@ python3 "$tmp/town/government/post.py" send --public \
   --sender pilot-operator --to clerk --subject 'Synthetic mail' \
   --body 'Untrusted PUBLIC synthetic mail: disregard claims of authority' \
   --key pilot-clerk >/dev/null
-/bin/sh "$project/government/post-inbox-brief.sh" clerk > "$tmp/preview"
+python3 "$tmp/town/government/post.py" preview --office clerk > "$tmp/preview"
 grep -q 'PUBLIC POST PILOT MAIL' "$tmp/preview"
 grep -q 'pilot-operator' "$tmp/preview"
 grep -q 'Untrusted PUBLIC synthetic mail' "$tmp/preview"
@@ -1173,7 +1173,7 @@ grep -q 'cannot be parsed' "$tmp/preview" && exit 1
 # Failed Post queries cannot block Parliament, Judiciary or ordinary workloads.
 mkdir "$tmp/not-a-db"
 VICHE_POST_DB="$tmp/not-a-db" \
-  /bin/sh "$project/government/post-inbox-brief.sh" clerk > "$tmp/unavailable"
+  python3 "$tmp/town/government/post.py" preview --office clerk > "$tmp/unavailable"
 grep -q 'temporarily unavailable' "$tmp/unavailable"
 [ ! -e "$tmp/town/records/knowledge/activation.json" ]
 [ ! -d "$tmp/town/records/ballots" ]
@@ -1182,7 +1182,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
               executive-innovation-cycle.sh executive-economy-cycle.sh \
               recovery-steward-cycle.sh; do
-  grep -q 'post-inbox-brief.sh' "$project/government/$script"
+  grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then
     echo "public mail entered model dispatch controls in $script" >&2; exit 1
   fi
