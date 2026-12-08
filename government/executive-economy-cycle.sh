@@ -183,8 +183,8 @@ EOF
         fi
 policy_file="$town/government/AGENT-REPORTING-POLICY.md"
         [ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
-        if [ -f "$town/government/handover.sh" ]; then
-          prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/handover.sh" show economy "$id" || :)")
+        if [ -f "$town/government/appointments.sh" ]; then
+          prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show economy "$id" || :)")
         fi
         prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
         antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || exit 1

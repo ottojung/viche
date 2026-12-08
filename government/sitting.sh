@@ -401,8 +401,8 @@ if [ "$seat" != "$clerk" ] && [ -f "$town/government/daily-sitting.py" ]; then
 fi
 
 # A fresh session after rotation gets its predecessor's handover note once.
-if [ -f "$town/government/handover.sh" ]; then
-    /bin/sh "$town/government/handover.sh" show "$seat" "$appointed" || :
+if [ -f "$town/government/appointments.sh" ]; then
+    /bin/sh "$town/government/appointments.sh" handover show "$seat" "$appointed" || :
 fi
 
 # Act 22: expose due forecasts to their actual independent resolver during

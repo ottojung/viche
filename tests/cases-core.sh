@@ -909,8 +909,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/mock" "$d/town/government" "$d/seats/c1a00001" "$d/state"
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
-cp "$repo/government/appointments.sh" "$repo/government/handover.sh" \
-  "$repo/government/terminal-appointment-evidence.sh" "$d/town/government/"
+cp "$repo/government/appointments.sh" "$d/town/government/"
 cat > "$d/bin/antonina" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -970,13 +969,13 @@ jq -e 'select(.trigger=="session_rotation" and .expected_prior_id=="old-clerk" a
 test "$(wc -l < "$d/state/handover/rotations.log")" -eq 1
 
 # Shown exactly while the successor has received no prompt.
-shown=$(/bin/sh "$d/town/government/handover.sh" show c1a00001 fresh-1)
+shown=$(/bin/sh "$d/town/government/appointments.sh" handover show c1a00001 fresh-1)
 printf '%s\n' "$shown" | grep -Fq 'HANDOVER NOTE (fresh session)'
 printf '%s\n' "$shown" | grep -Fq 'NOT authority'
 if printf '%s\n' "$shown" | grep -Fq 'successor:'; then echo 'note header leaked into prompt' >&2; exit 1; fi
-test -z "$(/bin/sh "$d/town/government/handover.sh" show c1a00001 old-clerk)"
+test -z "$(/bin/sh "$d/town/government/appointments.sh" handover show c1a00001 old-clerk)"
 printf '{"state":"running","prompts":1}\n' > "$d/mock/fresh-1.json"
-test -z "$(/bin/sh "$d/town/government/handover.sh" show c1a00001 fresh-1)"
+test -z "$(/bin/sh "$d/town/government/appointments.sh" handover show c1a00001 fresh-1)"
 
 # A single short completed turn is enough to rotate.
 printf '{"state":"clearexit","prompts":1}\n' > "$d/mock/fresh-1.json"

@@ -17,7 +17,7 @@ mkdir -p "$d/bin" "$d/town/government" "$d/seats/branches/executive" "$d/seats/c
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
-  "$repo/government/terminal-appointment-evidence.sh" "$repo/government/policy-sync.sh" \
+  "$repo/government/policy-sync.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -188,7 +188,7 @@ test ! -s "$MOCK_ROOT/runs"
 mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
   "$d/safe/seats/branches/executive" "$d/safe/state/appointments"
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
-  "$repo/government/obligation-expiry.py" "$repo/government/terminal-appointment-evidence.sh" \
+  "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -404,7 +404,7 @@ jq -e '.log_captured==false and .worktree_status_captured==false and
 # Recovery after a crash between primary evidence publication and index append:
 sed -i '/"agent_id":"fresh-2"/d' "$tmp/state/appointments/terminal-events.jsonl"
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 1 ]
-/bin/sh "$town/government/terminal-appointment-evidence.sh" a1 fresh-2 "$tmp/seats/a1" </dev/null
+/bin/sh "$town/government/appointments.sh" terminal-evidence a1 fresh-2 "$tmp/seats/a1" </dev/null
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 2 ]
 [ "$(/bin/sh "$script" ensure a1)" = fresh-3 ]
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 2 ]
@@ -1652,7 +1652,7 @@ mkdir -p "$d/bin" \
          "$d/state" "$d/mock"
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 for f in appointments.sh branch.sh office-continuity.sh \
-         terminal-continuity.sh terminal-appointment-evidence.sh sitting.sh \
+         terminal-continuity.sh sitting.sh \
          AGENT-REPORTING-POLICY.md; do
     cp "$repo/government/$f" "$d/town/government/$f"
 done

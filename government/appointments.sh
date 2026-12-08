@@ -1,6 +1,158 @@
 #!/bin/sh
 # Map durable logical seat/office keys to disposable Antonina agent IDs.
 set -eu
+# Evidence/continuity subcommands are separate, read-only with respect to
+# the managed agent and its worktree. Only ensure/replace alter appointments.
+case "${1:-}" in
+handover) shift; (
+# Fresh context per completed government turn (Founder, 2026-11-24).
+# due ID: rotate a used, positively idle/clearexit appointment; no model call.
+# write KEY OLD_ID NEW_ID: persist only identity and durable record pointers.
+# show KEY ID: display the short pointer note to an unused successor.
+# Never inject the predecessor's conversation or thinking history. Durable
+# institutional records are the memory, not the previous session.
+set -eu
+state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
+dir=$state/handover
+cmd=${1:-}
+
+valid_id() { case "$1" in ''|*[!a-zA-Z0-9_-]*) return 1;; esac; return 0; }
+
+case "$cmd" in
+  due)
+    [ "$#" -eq 2 ] && valid_id "$2" || exit 2
+    meta=$(antonina agent status --id "$2" --json 2>/dev/null) || exit 1
+    st=$(printf '%s\n' "$meta" | jq -r '.state // empty' 2>/dev/null) || exit 1
+    case "$st" in idle|clearexit) :;; *) exit 1;; esac
+    # clearexit itself is evidence that the appointment has completed a turn.
+    [ "$st" != clearexit ] || exit 0
+    # Idle is also used for newly created, never-invoked appointments.
+    # A native session or positive prompt count proves this one is not fresh.
+    printf '%s\n' "$meta" | jq -e '
+      ((.prompts // 0) | type=="number" and .>0) or
+      ((.native_session_id // "") | type=="string" and length>0)
+    ' >/dev/null
+    ;;
+  write)
+    [ "$#" -eq 4 ] && valid_id "$2" && valid_id "$3" && valid_id "$4" || exit 2
+    key=$2 old=$3 new=$4
+    mkdir -p "$dir"
+    umask 077
+    tmp=$(mktemp "$dir/.note.XXXXXX")
+    {
+      printf 'successor: %s\n' "$new"
+      printf 'predecessor: %s\n' "$old"
+      printf 'office: %s\n' "$key"
+      printf 'rotated_at: %s\n' "$(date -u +%FT%TZ)"
+      printf '%s\n' '---'
+      printf 'You are a FRESH session for office %s. Your predecessor %s was\n' "$key" "$old"
+      printf 'retired after completing its government turn.\n'
+      printf 'Its conversation is NOT authority and is not carried forward.\n'
+      printf 'Reconstruct your assignment from durable records under %s/records,\n' "$town"
+      printf 'records/handoffs/, the Town Hall cursor, the Antonina board, and %s.\n' "$state"
+      printf 'Find older evidence with python3 %s/government/history.py search TERM or show records/PATH.\n' "$town"
+      printf 'Check unfinished work and current evidence; do not redo completed work.\n'
+      printf 'Check durable receipts before repeating external actions.\n'
+    } > "$tmp"
+    mv -f "$tmp" "$dir/$key.md"
+    printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$key" "$old" "$new" >> "$dir/rotations.log"
+    ;;
+  show)
+    [ "$#" -eq 3 ] && valid_id "$2" && valid_id "$3" || exit 0
+    note=$dir/$2.md
+    [ -s "$note" ] || exit 0
+    [ "$(sed -n 's/^successor: //p' "$note" | head -n 1)" = "$3" ] || exit 0
+    prompts=$(antonina agent status --id "$3" --json 2>/dev/null | jq -r '.prompts // empty' 2>/dev/null) || exit 0
+    [ "$prompts" = 0 ] || exit 0
+    printf '\n=== HANDOVER NOTE (fresh session) ===\n'
+    sed '1,/^---$/d' "$note"
+    printf '=== END HANDOVER NOTE ===\n'
+    ;;
+  *)
+    echo 'usage: appointments.sh handover due ID | write KEY OLD NEW | show KEY ID' >&2
+    exit 2
+    ;;
+esac
+); exit $?;;
+terminal-evidence) shift; (
+# Durable per-ID terminal evidence before any appointment replacement.
+# Never modify the old agent or worktree. Caller serializes normal mutations.
+set -eu
+[ "$#" -eq 3 ] || { echo 'Usage: appointments.sh terminal-evidence KEY ID CWD' >&2; exit 2; }
+key=$1 id=$2 cwd=$3
+case "$key:$id" in *[!a-zA-Z0-9_:-]*|'') echo 'Invalid terminal appointment key' >&2; exit 2;; esac
+umask 077
+root=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments
+mkdir -p "$root/terminal-evidence"
+dest=$root/terminal-evidence/$id
+index=$root/terminal-events.jsonl
+
+if [ ! -d "$dest" ]; then
+    tmp=$(mktemp -d "$root/.terminal-XXXXXXXX") || exit 1
+    trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+    cat > "$tmp/status.json"
+    jq -e 'type=="object" and (.state | type=="string")' "$tmp/status.json" >/dev/null ||
+      { echo 'Malformed terminal appointment evidence' >&2; exit 1; }
+    state=$(jq -r '.state' "$tmp/status.json")
+    case "$state" in
+      failed|killed|stopped|unreadable) : ;;
+      *) echo "Refusing to log nonterminal state: $state" >&2; exit 1 ;;
+    esac
+
+    # Diagnostic capture is best-effort, but failure is explicitly recorded.
+    log_ok=false
+    log_truncated=false
+    if timeout 10 antonina agent log --id "$id" --lines 80 > "$tmp/log-tail.txt" 2> "$tmp/log-error.txt"; then
+        log_ok=true
+    fi
+    log_bytes=$(wc -c < "$tmp/log-tail.txt")
+    if [ "$log_bytes" -gt 131072 ]; then
+        head -c 131072 "$tmp/log-tail.txt" > "$tmp/log-limited.txt"
+        mv "$tmp/log-limited.txt" "$tmp/log-tail.txt"
+        log_truncated=true
+    fi
+    head_ok=false
+    if timeout 10 git -C "$cwd" rev-parse HEAD > "$tmp/worktree-head.txt" 2> "$tmp/head-error.txt"; then
+        head_ok=true
+    else
+        printf 'unavailable\n' > "$tmp/worktree-head.txt"
+    fi
+    worktree_ok=false
+    if timeout 10 git -C "$cwd" status --short > "$tmp/worktree-status.txt" 2> "$tmp/worktree-error.txt"; then
+        worktree_ok=true
+    else
+        printf 'UNAVAILABLE: unable to establish worktree status\n' > "$tmp/worktree-status.txt"
+    fi
+
+    jq -cn --arg key "$key" --arg id "$id" --arg cwd "$cwd" \
+      --arg at "$(date -u +%FT%TZ)" --argjson log_ok "$log_ok" \
+      --argjson log_truncated "$log_truncated" --argjson head_ok "$head_ok" \
+      --argjson worktree_ok "$worktree_ok" --slurpfile m "$tmp/status.json" \
+      '{at:$at, office:$key, agent_id:$id, cwd:$cwd, state:$m[0].state,
+        finished_at:($m[0].finished_at//null), prompts:($m[0].prompts//null),
+        failure_class:($m[0].backend_error.classification//null),
+        transient:$m[0].backend_error.transient,
+        automatic_retry_safe:$m[0].backend_error.automatic_retry_safe,
+        log_captured:$log_ok, log_truncated:$log_truncated,
+        worktree_head_captured:$head_ok, worktree_status_captured:$worktree_ok,
+        evidence:("terminal-evidence/" + $id)}' > "$tmp/event.json"
+    mv "$tmp" "$dest"
+    trap - EXIT HUP INT TERM
+fi
+
+# An earlier process may crash after moving the evidence dir but before indexing.
+# The appointment lock serializes these calls; repair the missing index row.
+[ -s "$dest/event.json" ] ||
+  { echo "Incomplete terminal snapshot for $id" >&2; exit 1; }
+if ! { [ -f "$index" ] && grep -Fq "\"agent_id\":\"$id\"" "$index"; }; then
+    cat "$dest/event.json" >> "$index" ||
+      { echo "Could not index terminal evidence for $id" >&2; exit 1; }
+fi
+echo "Viche: retained terminal appointment $id before replacement" >&2
+); exit $?;;
+esac
+
 { [ "$#" -eq 2 ] || { [ "$#" -eq 6 ] && [ "$1" = replace ]; }; } ||
   { echo 'Usage: appointments.sh ensure|resolve KEY | replace KEY EXPECTED_ID CALLER TRIGGER REASON' >&2; exit 2; }
 action=$1 key=$2
@@ -184,8 +336,8 @@ if [ "$action" = ensure ] && [ -n "$old" ] && [ "$live" = true ] &&
    { [ "${status:-}" = idle ] || [ "${status:-}" = clearexit ]; } &&
    [ "$hold_ok" = true ] &&
    [ "${VICHE_SESSION_ROTATION:-on}" != off ] &&
-   [ -f "$town/government/handover.sh" ] &&
-   /bin/sh "$town/government/handover.sh" due "$old"; then
+   [ -f "$town/government/appointments.sh" ] &&
+   /bin/sh "$town/government/appointments.sh" handover due "$old"; then
   rotation=yes
   expected=$old
   caller=appointments.ensure
@@ -213,7 +365,7 @@ fi
 if [ -n "$old" ] && [ "$live" != true ]; then
   observed=${meta:-'{"state":"unreadable"}'}
   printf '%s\n' "$observed" |
-    /bin/sh "$(CDPATH= cd "$(dirname "$0")" && pwd -P)/terminal-appointment-evidence.sh" "$key" "$old" "$cwd" ||
+    /bin/sh "$(CDPATH= cd "$(dirname "$0")" && pwd -P)/appointments.sh" terminal-evidence "$key" "$old" "$cwd" ||
       { echo "Cannot preserve evidence of departing agent $old" >&2; exit 1; }
 fi
 # An old Git branch may carry a retired model or scope restriction.
@@ -258,7 +410,7 @@ meta=$(antonina agent status --id "$new" --json) || exit 1
 [ "$(printf '%s\n' "$meta" | jq -r '.state')" = idle ] || exit 1
 if [ "$rotation" = yes ]; then
   # Written before the registry swap; a missing note never blocks the office.
-  /bin/sh "$town/government/handover.sh" write "$key" "$old" "$new" ||
+  /bin/sh "$town/government/appointments.sh" handover write "$key" "$old" "$new" ||
     echo "Viche: handover note for $key could not be written" >&2
 fi
 if [ -z "$transaction" ]; then transaction=$(date -u +%Y%m%dT%H%M%SZ)-$$-$key-$new; fi

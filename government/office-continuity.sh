@@ -100,11 +100,11 @@ oc_terminal_evidence_path() {
 # terminal event, replaced or not.
 oc_capture_terminal_evidence() {
   # $1 town, $2 office, $3 agent id, $4 cwd, $5 meta JSON
-  [ -f "$1/government/terminal-appointment-evidence.sh" ] || return 0
+  [ -f "$1/government/appointments.sh" ] || return 0
   if [ -d "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments/terminal-evidence/$3" ]; then
     return 0
   fi
-  printf '%s\n' "$5" | /bin/sh "$1/government/terminal-appointment-evidence.sh" "$2" "$3" "$4" >/dev/null 2>&1 || :
+  printf '%s\n' "$5" | /bin/sh "$1/government/appointments.sh" terminal-evidence "$2" "$3" "$4" >/dev/null 2>&1 || :
   return 0
 }
 
