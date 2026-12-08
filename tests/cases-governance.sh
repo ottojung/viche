@@ -4421,6 +4421,26 @@ def load(name):
  spec=importlib.util.spec_from_file_location(name,repo/"government"/(name+".py"))
  m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 bundle=read(repo/"records/recovery.json")["sections"]
+history=load("history")
+for section in history.RECOVERY_PATHS:
+ assert json.loads(history.recovery_section(repo,section))==bundle[section]
+# Isolated clone: reject modified, missing, and mixed recovery data.
+import subprocess
+fixture=scratch/"recovery-tamper"
+subprocess.run(["git","clone","-q","--shared",str(repo),str(fixture)],check=True)
+path=fixture/"records/recovery.json"
+original=path.read_bytes()
+for raw in (original+b" ", b"{}"):
+ path.write_bytes(raw)
+ try:history.recovery_section(fixture,"cases")
+ except (ValueError,subprocess.CalledProcessError):pass
+ else:raise AssertionError("uncommitted recovery data accepted")
+path.write_bytes(original)
+shadow=fixture/history.RECOVERY_PATHS["cases"]
+shadow.parent.mkdir(parents=True,exist_ok=True); shadow.write_text("{}")
+try:history.recovery_section(fixture,"cases")
+except ValueError:pass
+else:raise AssertionError("mixed recovery formats accepted")
 intake=bundle["intake"]
 inbox=state/"founder-inbox"
 assert {p.name for p in (inbox/"ack").iterdir()}==set(intake["acknowledged"])
