@@ -1,6 +1,6 @@
-# Knowledge-office stoppage — observed state and pending repairs
+# Knowledge-office stoppage — observed state and repairs
 
-Recorded: 2026-12-07T19:20Z by the Executive office.
+Recorded: 2026-12-07T19:20Z by the Executive office; corrected 19:55Z.
 Founder issue: `oQVt1wqWjgmajenJPJfMXi-drugs` ("knowledge offices stopped
 unnoticed since Dec 1 — restart now and remove the cause").
 
@@ -36,56 +36,47 @@ that the stoppage is repaired.
      likewise). Identity changes keep the conservative full-cap hold rather
      than releasing debt.
 
-4. **The discrepancy is unresolved.** The direct guard succeeds now, yet the
-   office-cycle log records refusals at 19:18Z. The cause of that difference
-   (different state root, a hold taken by a concurrent cycle, or a stale log
-   writer) was not established in this pass. Do not treat observation 2 as
+4. **The guard/log discrepancy is now explained as contention plus model
+   exhaustion, not a gate defect.** Rechecked at 2026-12-07T19:55Z: the direct
+   guard returns `guard ok` for all four offices and there is no open
+   reservation in `state/knowledge/budget/reservations` (all are terminal, so
+   the session-bound holds no longer block). The office `dispatch.log` files
+   record the remaining refusal: `antonina: run: no model available, nothing
+   was dispatched` for every model in the free-only allowlist, all
+   `quota_exhausted until 2026-12-08T00:53Z`. Do not treat observation 2 as
    proof that the offices are operational.
 
-## Existing repair work, not yet landed
+## Repair work since landed
 
-Three clean branches in the Executive review area each carry one commit
-addressing part of this failure; none is on `main`:
+Three Executive branches carried the repairs for this failure and all are now
+on `main` (verified as ancestors of current `main`):
 
-- `exec/kb-office-repair-20261207` (`8c07d150`) — serialize the budget guard
-  and abandon failed dispatches (`government/knowledge-budget.sh`,
-  `knowledge-office-cycle.sh`, smoke test). Merge-base is 128 commits behind
-  `main`.
-- `exec/kb-turn-timeout-20261207` (`63677a98`) — bound the session-binding
-  wait and reconcile identified stops (`knowledge-budget.sh`,
-  `knowledge-office-cycle.sh`, `terminal-continuity.sh`, tests). Merge-base
-  72 commits behind `main`.
-- `exec/kb-office-restart-20261207` (`61275df0`) — surface knowledge-office
-  model blockage in the daily digest (`government/daily-digest.py`, test).
-  Merge-base 28 commits behind `main`.
-
-They are complementary but all touch overlapping budget/cycle code, so they
-should be landed deliberately (merge `main`, run the targeted
-`tests/knowledge-budget-smoke.sh`, then propose) rather than in bulk.
+- `exec/kb-office-repair-20261207` (`8c07d150`) landed as `c6a9256d`:
+  serialize the budget guard and abandon failed dispatches
+  (`government/knowledge-budget.sh`, `knowledge-office-cycle.sh`, smoke test).
+- `exec/kb-turn-timeout-20261207` (`63677a98`) landed as `8cb44f64`: bound the
+  session-binding wait and reconcile identified stops
+  (`knowledge-budget.sh`, `knowledge-office-cycle.sh`,
+  `terminal-continuity.sh`, tests).
+- `exec/kb-office-restart-20261207` (`61275df0`) landed as `63d67888`: surface
+  knowledge-office model blockage in the daily digest
+  (`government/daily-digest.py`, test).
 
 ## Next accountable action
 
-Establish why the live cycle refuses when the direct guard succeeds (inspect
-the exact budget state root and hold files used by the boot-independent
-runner), then land the applicable repair and restart the four offices. Until
-then the stoppage remains open.
+Model admission is the remaining blocker, not permits, the budget guard or the
+Act 34 gate. The free-only allowlist
+(`state/knowledge/free-allowlist/antonina/config.json`) contains only
+`opencode/*` models, all quota-exhausted until 2026-12-08T00:53Z; the boot cycle
+retries each minute and its backoff markers are already in the past. After
+quota returns, verify that all four offices actually dispatch and post their
+live agent IDs. If any still fails, that is the next defect to investigate.
+Provider breadth is tracked by Founder issue `ppGNECpg9sGxoig3n6mHQ8-chased`
+(Ministry of Economy). The stoppage remains open until the offices run.
 
-## Addendum (2026-12-07T19:55Z) — repairs landed, remaining blocker identified
+---
 
-This supersedes observation 4 and the "not yet landed" section above; the
-original text is preserved.
-
-- The guard/log discrepancy is explained as contention plus model exhaustion,
-  not a gate defect. The direct guard returns `guard ok` for all four offices
-  and no open budget reservation remains. The office `dispatch.log` files
-  record `antonina: run: no model available, nothing was dispatched` for every
-  model in the free-only allowlist, all `quota_exhausted until
-  2026-12-08T00:53Z`.
-- The three repair branches named above are now on `main`: `8c07d150` landed
-  as `c6a9256d`, `63677a98` as `8cb44f64`, `61275df0` as `63d67888`
-  (verified as ancestors of current `main`).
-- Remaining blocker: model admission, tracked with provider breadth under
-  Founder issue `ppGNECpg9sGxoig3n6mHQ8-chased` (Ministry of Economy). After
-  quota returns, verify that all four offices dispatch and post live agent IDs.
-  The stoppage remains open until the offices actually run; no claim is made
-  that they do.
+Merged 2026-12-08: this corrected version supersedes the earlier "discrepancy
+unresolved" observation 4 and the "not yet landed" repair section; the
+duplicate addendum on the previous main copy is preserved in Git history
+(a0ad5da1) and its content is incorporated above.
