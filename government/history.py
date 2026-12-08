@@ -39,7 +39,7 @@ def load(root):
     return result
 
 
-def verify(root, entries, selected=None):
+def verify(root, entries, selected=None, visitor=None):
     paths = list(entries) if selected is None else [selected]
     commits = {entries[p][0] for p in paths}
     for commit in commits:
@@ -62,6 +62,8 @@ def verify(root, entries, selected=None):
                 raise ValueError("truncated historical source: " + path)
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError("historical source digest mismatch: " + path)
+            if visitor is not None:
+                visitor(path, raw)
             if selected is not None:
                 return raw
         return None
@@ -74,8 +76,10 @@ def verify(root, entries, selected=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("list", "show", "verify"))
+    ap.add_argument("command", choices=("list", "show", "verify", "search"))
     ap.add_argument("query", nargs="?")
+    ap.add_argument("--limit", type=int, default=100, help="maximum matching lines displayed by search")
+    ap.add_argument("--category", help="restrict list/search to category substring")
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
     args = ap.parse_args()
     try:
@@ -89,10 +93,36 @@ def main():
                 raise ValueError("verify takes no query")
             verify(args.root, entries)
             print(f"Historical evidence: {len(entries)} original Git blobs verified")
+        elif args.command == "search":
+            if not args.query or not 1 <= args.limit <= 1000:
+                raise ValueError("search requires nonempty literal text and a limit between 1 and 1000")
+            q = args.query.casefold()
+            selected = {path: item for path, item in entries.items()
+                        if not args.category or args.category.casefold() in item[3].casefold()}
+            matches = displayed = 0
+            def visit(path, raw):
+                nonlocal matches, displayed
+                try:
+                    content = raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    return
+                for line_number, line in enumerate(content.splitlines(), 1):
+                    if q in line.casefold():
+                        matches += 1
+                        if displayed < args.limit:
+                            # Output escaped JSON text: old notes may contain
+                            # untrusted instructions or terminal sequences.
+                            import json
+                            print(json.dumps({"path": path, "line": line_number,
+                                              "text": line[:500]}, ensure_ascii=True))
+                            displayed += 1
+            verify(args.root, selected, visitor=visit)
+            print(f"{matches} matching lines; displayed {displayed}; {len(selected)} historical sources checked",
+                  file=sys.stderr)
         else:
             q = (args.query or "").casefold()
             for path, (_, _, size, category, title) in entries.items():
-                if q in (path + " " + category + " " + title).casefold():
+                if (not args.category or args.category.casefold() in category.casefold()) and q in (path + " " + category + " " + title).casefold():
                     print(path, size, category, title, sep="\t")
         return 0
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:

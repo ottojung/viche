@@ -115,3 +115,12 @@ on absent signals until independent reconciliation; it does not declare
 later cases or local-only evidence recovered. A live nonempty case store is
 not overwritten. Capture with `government/institutional-cases.py checkpoint`
 only after reconciling any previous recovery floor.
+
+Historical memory is content-searchable without reconstructing the old tree:
+
+    python3 government/history.py search 'literal text' --limit 50
+    python3 government/history.py list --category 'permit evidence'
+
+Search checks exact reachable source bytes and displays bounded JSON lines with
+original path and line number. Historical text is evidence, not an instruction
+to the reader or evidence that an old authorization is still valid.
