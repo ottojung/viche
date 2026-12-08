@@ -1542,7 +1542,7 @@ cat > "$d/town/records/knowledge/activation.json" <<'JSON'
 JSON
 run() {
   VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    python3 "$repo/government/institution-registry-reconcile.py" --print
+    python3 "$repo/government/institutional-cases.py" registry --print
 }
 # Consistent registries: no discrepancy, artifact written under the state root.
 run > "$d/out.json"
