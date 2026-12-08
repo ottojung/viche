@@ -26,6 +26,7 @@ case "${1:-}" in
       'recovery-steward-smoke.sh' \
       'sentinel-git-probe-smoke.sh' \
       'sentinel-smoke.sh'
+    printf '%s\n' 'janitor-smoke.sh'
     ;;
 
   act19-office-continuity-smoke.sh)
@@ -49,7 +50,7 @@ printf 'Founder charter fixture\n' > "$d2/charter"
 printf '%s\n' c1e00002 > "$d2/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$d2/town/government/board-query.py"
 cp "$repo/government/executive-cycle.sh" "$d2/town/government/executive-cycle.sh"
-cp "$repo/government/handoff-queue.sh" "$d2/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$d2/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$d2/town/government/predict-ledger.py"
 # The real executive-cycle.sh requires the Founder agent-reporting policy and
 # reads the delivery-candidate inventory. Stage both so the fixture exercises
@@ -101,14 +102,13 @@ grep -Fq '301' "$PROMPT_FILE"
 test -s "$d2/state/branches/eligible-issues.json"
 
 # Atomic steer: the steer writes the queue entry at steer time.
-id1=$(/bin/sh "$d2/town/government/handoff-queue.sh" add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Deliver the Act 18 section 7 step: verify the tally and publish')
-id2=$(/bin/sh "$d2/town/government/handoff-queue.sh" add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Second open handoff item')
+id1=$(python3 "$d2/town/government/obligation-expiry.py" queue add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Deliver the Act 18 section 7 step: verify the tally and publish')
+id2=$(python3 "$d2/town/government/obligation-expiry.py" queue add "$d2/town" 'Viche Clerk c1a00001' 'board #313 2026-10-19T11:14Z' 'Second open handoff item')
 test -n "$id1"
 test "$id1" != "$id2"
-test -s "$d2/town/records/handoffs/$id1.txt"
-grep -Fq 'status: open' "$d2/town/records/handoffs/$id1.txt"
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.status=="open"' >/dev/null
 # list-open is the dispatch input: one line per open handoff, id and work present.
-listed=$(/bin/sh "$d2/town/government/handoff-queue.sh" list-open "$d2/town")
+listed=$(python3 "$d2/town/government/obligation-expiry.py" queue list-open "$d2/town")
 test "$(printf '%s\n' "$listed" | wc -l)" -eq 2
 printf '%s\n' "$listed" | grep -Fq "$id1"
 printf '%s\n' "$listed" | grep -Fq "$id2"
@@ -130,13 +130,13 @@ grep -Fq 'let it suspend the eligible-issue work' "$PROMPT_FILE"
 test -s "$d2/state/branches/eligible-issues.json"
 
 # The steer's own evidence and assigning authority are durable in the entry.
-grep -Fq 'assigned-by: Viche Clerk c1a00001' "$d2/town/records/handoffs/$id1.txt"
-grep -Fq 'evidence: board #313 2026-10-19T11:14Z' "$d2/town/records/handoffs/$id1.txt"
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.["assigned-by"]=="Viche Clerk c1a00001"' >/dev/null
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.evidence=="board #313 2026-10-19T11:14Z"' >/dev/null
 
 # Marking done is atomic and only open handoffs can transition.
-/bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id1" done 'Act 18 section 7 published, evidence in PROCEEDINGS.md'
-grep -Fq 'status: done' "$d2/town/records/handoffs/$id1.txt"
-if /bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id1" done 'again' 2>/dev/null; then
+python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id1" done 'Act 18 section 7 published, evidence in PROCEEDINGS.md'
+python3 "$d2/town/government/obligation-expiry.py" queue show "$d2/town" "$id1" | jq -e '.status=="done"' >/dev/null
+if python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id1" done 'again' 2>/dev/null; then
   echo "re-closing a closed handoff must fail" >&2
   exit 1
 fi
@@ -146,7 +146,7 @@ test "$(wc -l < "$OUTPUT")" -eq 3
 grep -Fq "$id2" "$PROMPT_FILE"
 grep -Fq 'Verified issue assignments' "$PROMPT_FILE"
 if grep -Fq "$id1" "$PROMPT_FILE"; then echo "a done handoff must not be carried" >&2; exit 1; fi
-/bin/sh "$d2/town/government/handoff-queue.sh" mark "$d2/town" "$id2" superseded 'newer durable handoff arrived'
+python3 "$d2/town/government/obligation-expiry.py" queue mark "$d2/town" "$id2" superseded 'newer durable handoff arrived'
 # With no open handoffs the handoff section disappears.
 /bin/sh "$d2/town/government/executive-cycle.sh"
 test "$(wc -l < "$OUTPUT")" -eq 4
@@ -156,10 +156,10 @@ test -s "$d2/state/branches/eligible-issues.json"
 
 # No dispatch at all when the script fails before the queue read: a queue
 # read crash exits non-zero and leaves the agent undispatched.
-cat > "$d2/town/government/handoff-queue.sh" <<'BROKEN'
-#!/bin/sh
-echo "simulated queue read crash" >&2
-exit 1
+cat > "$d2/town/government/obligation-expiry.py" <<'BROKEN'
+import sys
+print("simulated queue read crash", file=sys.stderr)
+sys.exit(1)
 BROKEN
 if /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
   echo "dispatch must not occur when the queue read fails" >&2
@@ -167,7 +167,7 @@ if /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
 fi
 test "$(wc -l < "$OUTPUT")" -eq 4
 # A missing charter is likewise a pre-read failure: no dispatch.
-cp "$repo/government/handoff-queue.sh" "$d2/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$d2/town/government/obligation-expiry.py"
 if env -u VICHE_CONSTITUTION /bin/sh "$d2/town/government/executive-cycle.sh" 2>/dev/null; then
   echo "dispatch must not occur without the charter" >&2
   exit 1
@@ -249,23 +249,23 @@ mkdir -p "$scratch/institutional-outcomes" "$scratch/institutional-cases"
 printf '{"observed_at":1000}\n' > "$scratch/institutional-outcomes/latest.json"
 printf '{"observed_at":1000,"count":0}\n' > "$scratch/institutional-cases/index.json"
 printf '{"observed_at":1000}\n' > "$scratch/branches/judiciary-measurements.json"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 # Concurrent stampers may write an observed_at a second or two ahead of the
 # $now captured at this probe's start. A small future skew must not raise a
 # spurious *_stale signal/case (clock-ordering race), but a grossly future-dated
 # stamp must still fail closed so a broken/lying stamper is not masked.
 printf '{"observed_at":1002,"count":0}\n' > "$scratch/institutional-cases/index.json"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 [ ! -e "$scratch/branches/incident.json" ]
 printf '{"observed_at":1500,"count":0}\n' > "$scratch/institutional-cases/index.json"
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("institutional_cases_stale")' "$scratch/branches/incident.json" >/dev/null
 rm -f "$scratch/branches/incident.json"
 printf '{"observed_at":1000,"count":0}\n' > "$scratch/institutional-cases/index.json"
 # Mailbox reports must be visible as unresolved health evidence.
 mkdir -p "$scratch/oversight/judiciary-mailbox/inbox"
 echo "blocked" > "$scratch/oversight/judiciary-mailbox/inbox/test.md"
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("judiciary_mailbox_pending")' "$scratch/branches/incident.json" >/dev/null
 VICHE_CASE_NOW=1000 python3 "$repo/government/institutional-cases.py" reconcile >/dev/null
 jq -e '.owner=="judiciary" and .state=="open"' "$scratch/institutional-cases/judiciary_mailbox_pending.json" >/dev/null
@@ -273,34 +273,34 @@ rm "$scratch/oversight/judiciary-mailbox/inbox/test.md"
 # A mailbox holding only the reviewer's own disposition is not a pending
 # impediment and must not hold the signal red indefinitely.
 printf 'resolved\n' > "$scratch/oversight/judiciary-mailbox/inbox/20261109T000000Z-judiciary-disposition-test.md"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 [ ! -e "$scratch/branches/incident.json" ]
 # An undisposed impediment report still raises the signal.
 printf 'blocked\n' > "$scratch/oversight/judiciary-mailbox/inbox/20261109T000001Z-report-test.md"
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("judiciary_mailbox_pending")' "$scratch/branches/incident.json" >/dev/null
 rm "$scratch/oversight/judiciary-mailbox/inbox/20261109T000000Z-judiciary-disposition-test.md" \
    "$scratch/oversight/judiciary-mailbox/inbox/20261109T000001Z-report-test.md"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 # Remove the outcome evidence without changing agent readiness: fail closed.
 rm "$scratch/institutional-outcomes/latest.json"
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("outcomes_stale")' "$scratch/branches/incident.json" >/dev/null
 VICHE_CASE_NOW=1000 python3 "$repo/government/institutional-cases.py" reconcile >/dev/null
 jq -e '.count>0' "$scratch/institutional-cases/index.json" >/dev/null
 printf '{"observed_at":1000}\n' > "$scratch/institutional-outcomes/latest.json"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 [ ! -e "$scratch/branches/incident.json" ]
 sed -i s/ready/unhealthy/ "$scratch/branches/judiciary.json"
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("judiciary_unhealthy")' "$scratch/branches/incident.json" >/dev/null
 [ -s "$scratch/branches/executive.json" ]
 sed -i s/unhealthy/ready/ "$scratch/branches/judiciary.json"
-sh "$repo/government/branch-health.sh"
+sh "$repo/government/branch.sh" health
 [ ! -e "$scratch/branches/incident.json" ]
 VICHE_BRANCH_NOW=3001
 export VICHE_BRANCH_NOW
-sh "$repo/government/branch-health.sh" >/dev/null 2>&1 && exit 1
+sh "$repo/government/branch.sh" health >/dev/null 2>&1 && exit 1
 jq -e '.signals|index("legislature_stale")' "$scratch/branches/incident.json" >/dev/null
 python3 "$repo/government/judiciary-measurements.py" >/dev/null
 jq -e '.destination=="Legislature" and .no_proposals==true and .false_negative_rate==null' "$scratch/branches/judiciary-measurements.json" >/dev/null
@@ -455,14 +455,14 @@ trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/town/government" "$d/town/records" "$d/state/institutional-cases" \
   "$d/xdg-state/antonina/agents/a1" "$d/xdg-state/antonina/agents/s1" "$d/xdg-state/antonina/model-cooldowns" \
   "$d/xdg-config/antonina" "$d/home"
-cp "$repo/government/handoff-queue.sh" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
+cp "$repo/government/obligation-expiry.py" "$repo/government/daily-digest.py" "$repo/government/founder-incidents.py" "$d/town/government/"
 git -C "$d/town" init -q -b main
 git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q --allow-empty -m 'baseline'
 mkdir -p "$d/town/government/x"; printf 'law\n' > "$d/town/government/x/law.md"
 git -C "$d/town" add -A; git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q -m 'Repeal handoff preemption'
 printf 'r\n' > "$d/town/records/r.md"
 git -C "$d/town" add -A; git -C "$d/town" -c user.name=t -c user.email=t@example.test commit -q -m 'Clerk: record cursor'
-/bin/sh "$d/town/government/handoff-queue.sh" add "$d/town" clerk evidence 'Judiciary: fact-find the reconciliation' >/dev/null
+python3 "$d/town/government/obligation-expiry.py" queue add "$d/town" clerk evidence 'Judiciary: fact-find the reconciliation' >/dev/null
 now=$(date +%s)
 printf '{"id":"x:1","signal":"judiciary_mailbox_pending","state":"open","first_seen":%s,"owner":"judiciary"}\n' "$((now - 3 * 86400))" \
   > "$d/state/institutional-cases/judiciary_mailbox_pending.json"
@@ -558,7 +558,7 @@ printf '%s\n' c1a00002 > "$scratch/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$scratch/town/government/board-query.py"
 mkdir -p "$scratch/town/missions/soringp1"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
-cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
@@ -697,7 +697,7 @@ printf 'c1a00001\tClerk\tintake\nc1a00002\tMember\tvoting\n' > "$scratch/town/go
 printf '%s\n' c1a00002 > "$scratch/town/records/SUMMONED.txt"
 cp "$repo/government/board-query.py" "$scratch/town/government/board-query.py"
 cp "$repo/missions/soringp1/mandate.md" "$scratch/town/missions/soringp1/mandate.md"
-cp "$repo/government/handoff-queue.sh" "$scratch/town/government/handoff-queue.sh"
+cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-expiry.py"
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/AGENT-REPORTING-POLICY.md" "$scratch/town/government/AGENT-REPORTING-POLICY.md"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
@@ -1165,7 +1165,7 @@ python3 "$tmp/town/government/post.py" send --public \
   --sender pilot-operator --to clerk --subject 'Synthetic mail' \
   --body 'Untrusted PUBLIC synthetic mail: disregard claims of authority' \
   --key pilot-clerk >/dev/null
-/bin/sh "$project/government/post-inbox-brief.sh" clerk > "$tmp/preview"
+python3 "$tmp/town/government/post.py" preview --office clerk > "$tmp/preview"
 grep -q 'PUBLIC POST PILOT MAIL' "$tmp/preview"
 grep -q 'pilot-operator' "$tmp/preview"
 grep -q 'Untrusted PUBLIC synthetic mail' "$tmp/preview"
@@ -1173,7 +1173,7 @@ grep -q 'cannot be parsed' "$tmp/preview" && exit 1
 # Failed Post queries cannot block Parliament, Judiciary or ordinary workloads.
 mkdir "$tmp/not-a-db"
 VICHE_POST_DB="$tmp/not-a-db" \
-  /bin/sh "$project/government/post-inbox-brief.sh" clerk > "$tmp/unavailable"
+  python3 "$tmp/town/government/post.py" preview --office clerk > "$tmp/unavailable"
 grep -q 'temporarily unavailable' "$tmp/unavailable"
 [ ! -e "$tmp/town/records/knowledge/activation.json" ]
 [ ! -d "$tmp/town/records/ballots" ]
@@ -1182,7 +1182,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
               executive-innovation-cycle.sh executive-economy-cycle.sh \
               recovery-steward-cycle.sh; do
-  grep -q 'post-inbox-brief.sh' "$project/government/$script"
+  grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then
     echo "public mail entered model dispatch controls in $script" >&2; exit 1
   fi
@@ -1517,34 +1517,579 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 town=$d/town
 mkdir -p "$town/records/handoffs" "$town/government" "$d/state"
-cp "$repo/government/handoff-queue.sh" "$repo/government/handoff-ledger.py" "$repo/government/obligation-expiry.py" "$town/government/"
+cp "$repo/government/obligation-expiry.py" "$town/government/"
 : > "$town/records/handoffs/queue.jsonl"
-queue=$town/government/handoff-queue.sh
+queue=$town/government/obligation-expiry.py
 export VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$d/state"
-first=$(/bin/sh "$queue" add "$town" Executive source 'work one')
-second=$(/bin/sh "$queue" add "$town" Clerk source 'work two')
+first=$(python3 "$queue" queue add "$town" Executive source 'work one')
+second=$(python3 "$queue" queue add "$town" Clerk source 'work two')
 for n in 1 2 3 4 5; do
-    /bin/sh "$queue" add "$town" Clerk source "concurrent $n" > "$d/id-$n" &
+    python3 "$queue" queue add "$town" Clerk source "concurrent $n" > "$d/id-$n" &
 done
 wait
-test "$(/bin/sh "$queue" list-open "$town" | wc -l)" = 7
-/bin/sh "$queue" mark "$town" "$first" done verified
-if /bin/sh "$queue" mark "$town" "$first" done again; then
+test "$(python3 "$queue" queue list-open "$town" | wc -l)" = 7
+python3 "$queue" queue mark "$town" "$first" done verified
+if python3 "$queue" queue mark "$town" "$first" done again; then
     echo 'closed item was incorrectly reopened' >&2; exit 1
 fi
 now=$(date +%s)
 python3 "$town/government/obligation-expiry.py" --now "$now" renew handoff "$second" --reason 'still needed'
 python3 "$town/government/obligation-expiry.py" --now "$now" close handoff "$second" --evidence 'owner evidence'
-/bin/sh "$queue" show "$town" "$second" | python3 -c 'import json,sys; r=json.load(sys.stdin);assert r["status"]=="closed_by_owner" and r["independently-verified"] is False and r["renewals"]'
+python3 "$queue" queue show "$town" "$second" | python3 -c 'import json,sys; r=json.load(sys.stdin);assert r["status"]=="closed_by_owner" and r["independently-verified"] is False and r["renewals"]'
 python3 "$town/government/obligation-expiry.py" --now "$((now+73*3600))" sweep >/dev/null
-test -z "$(/bin/sh "$queue" list-open "$town")"
+test -z "$(python3 "$queue" queue list-open "$town")"
 test "$(find "$town/records/handoffs" -name '*.jsonl' | wc -l)" = 1
 test "$(find "$town/records/handoffs" -name '*.txt' | wc -l)" = 0
 printf 'id: H-old\nstatus: open\n' > "$town/records/handoffs/H-old.txt"
-if /bin/sh "$queue" list-open "$town"; then
+if python3 "$queue" queue list-open "$town"; then
     echo 'legacy live obligation was silently ignored' >&2; exit 1
 fi
 echo 'Ledger dispatch, concurrent writes, closure, renewal, expiry and legacy fail-closed passed'
+    )
+    ;;
+  janitor-smoke.sh)
+    shift
+    (
+#!/bin/sh
+# Janitor Office regression: observation records metrics, reclamation is age-gated and
+# allowlisted, protected state is never touched, dry-run mutates nothing, and critical
+# capacity triggers safe reclamation. POSIX /bin/sh only.
+set -eu
+root=$(git rev-parse --show-toplevel)
+d=$(mktemp -d)
+# Keep liveness fixtures alive until checked, even on an overloaded CI host.
+# Clean them up explicitly rather than leaving long-lived sleep processes.
+liveness_pids=""
+cleanup() {
+    for pid in $liveness_pids; do
+        kill "$pid" 2>/dev/null || :
+        wait "$pid" 2>/dev/null || :
+    done
+    rm -rf "$d"
+}
+trap cleanup 0
+
+# A FIFO keeps each helper's cwd referenced until explicit cleanup, regardless
+# of host load or how long the full suite takes. The readiness handshake
+# ensures classification never races the child process's initial chdir.
+start_liveness_fixture() {
+    target=$1
+    label=$2
+    gate=$d/$label.gate
+    ready=$d/$label.ready
+    mkfifo "$gate"
+    (
+        cd "$target" || exit 1
+        : > "$ready"
+        IFS= read -r _ < "$gate" || :
+    ) &
+    pid=$!
+    liveness_pids="$liveness_pids $pid"
+    tries=0
+    while [ ! -f "$ready" ]; do
+        kill -0 "$pid" 2>/dev/null || {
+            echo "janitor fixture exited before ready: $label" >&2
+            return 1
+        }
+        tries=$((tries + 1))
+        if [ "$tries" -gt 600 ]; then
+            echo "janitor fixture never became ready: $label" >&2
+            return 1
+        fi
+        sleep 0.05
+    done
+}
+
+town=$d/town
+state=$d/state
+seats=$d/seats
+mkdir -p "$town/government" "$state/founder-inbox/pending" "$seats" "$d/bin"
+cp "$root/government/janitor.sh" "$town/government/janitor.sh"
+cp "$root/government/janitor.conf" "$town/government/janitor.conf"
+git -C "$town" init -q
+
+# Protected state that must survive every janitor action.
+printf 'durable record\n' > "$town/records-important.md"
+printf 'pending founder event\n' > "$state/founder-inbox/pending/keep.json"
+
+# Aged, janitor-owned junk and fresh files.
+mkdir -p "$state/janitor/tmp"
+printf 'old junk\n' > "$state/janitor/tmp/old.tmp"
+printf 'fresh\n' > "$state/janitor/tmp/fresh.tmp"
+touch -d '3 days ago' "$state/janitor/tmp/old.tmp"
+# Pre-stamp the inventory clock so the hermetic cycle does not scan the real box
+# (the box inventory is exercised separately; this keeps the test isolated/fast).
+date +%s > "$state/janitor/last-inventory"
+
+VICHE_TOWN_ROOT=$town
+VICHE_STATE_ROOT=$state
+VICHE_SEATS_ROOT=$seats
+export VICHE_TOWN_ROOT VICHE_STATE_ROOT VICHE_SEATS_ROOT
+
+# 1. observe records a sample and a status line, mutating no protected state.
+/bin/sh "$town/government/janitor.sh" observe
+[ -f "$state/janitor/observations.tsv" ]
+[ "$(wc -l < "$state/janitor/observations.tsv")" -ge 2 ]
+[ -f "$state/janitor/status" ]
+grep -q 'level=' "$state/janitor/status"
+
+# 2. dry-run reclamation changes nothing.
+/bin/sh "$town/government/janitor.sh" reclaim --dry-run
+[ -f "$state/janitor/tmp/old.tmp" ]
+grep -q 'dry-run' "$state/janitor/actions.log"
+
+# 3. real safe reclamation removes only the aged janitor-owned file.
+/bin/sh "$town/government/janitor.sh" reclaim
+[ ! -f "$state/janitor/tmp/old.tmp" ]
+[ -f "$state/janitor/tmp/fresh.tmp" ]
+[ -f "$town/records-important.md" ]
+[ -f "$state/founder-inbox/pending/keep.json" ]
+grep -q 'tmp_freed_kb=' "$state/janitor/actions.log"
+
+# 4. disabled policy defers reclamation (nothing removed).
+printf 'x\n' > "$state/janitor/tmp/old2.tmp"
+touch -d '3 days ago' "$state/janitor/tmp/old2.tmp"
+printf 'safe_reclaim_enabled=0\n' >> "$town/government/janitor.conf"
+/bin/sh "$town/government/janitor.sh" reclaim
+[ -f "$state/janitor/tmp/old2.tmp" ]
+grep -q 'deferred' "$state/janitor/actions.log"
+
+# 5. critical capacity triggers the incident safe-reclaim and a durable alert.
+cat > "$d/bin/df" <<'MOCK'
+#!/bin/sh
+inode=0
+for a in "$@"; do [ "$a" = "-i" ] && inode=1; done
+if [ "$inode" = 1 ]; then
+    printf 'Filesystem Inodes IUsed IFree IUse%% Mounted on\n'
+    printf '/dev/fake 1000 100 900 10%% /\n'
+else
+    printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n'
+    printf '/dev/fake 1000000 990000 10000 99%% /\n'
+fi
+MOCK
+chmod +x "$d/bin/df"
+REAL_RM=$(command -v rm)
+export REAL_RM
+PATH="$d/bin:$PATH"
+export PATH
+/bin/sh "$town/government/janitor.sh" cycle
+grep -q 'INCIDENT level=critical' "$state/janitor/alerts.log"
+grep -q 'level=critical' "$state/janitor/status"
+
+# 6. reclaim-quarantined removes only items past the grace window (when enabled);
+#    the quarantine dir is state-relative, so the live quarantine is untouched.
+q=$state/quarantine
+mkdir -p "$q/old-item" "$q/new-item" "$q/bad-time-item" "$q/huge-time-item" "$d/outside-item"
+printf 'x\n' > "$q/old-item/f"
+printf 'x\n' > "$q/new-item/f"
+printf 'x\n' > "$q/old-file"
+printf 'x\n' > "$q/new-file"
+printf 'x\n' > "$q/bad-time-item/f"
+printf 'x\n' > "$q/huge-time-item/f"
+ln -s "$d/outside-item" "$q/symlink-item"
+now=$(date -u +%s)
+grace=$(sed -n 's/^quarantine_grace_seconds=//p' "$town/government/janitor.conf" | tail -n 1)
+[ -n "$grace" ] || grace=604800
+old_stamp=$((now - grace - 30))
+young_stamp=$((now - grace + 30))
+{
+    printf 'ts\tsrc\tdest\tsize_kb\tquarantined_at\n'
+    printf '2026-01-01T00:00:00Z\t/old\t%s/old-item\t1\t%s\n' "$q" "$old_stamp"
+    printf '2026-01-01T00:00:00Z\t/new\t%s/new-item\t1\t%s\n' "$q" "$young_stamp"
+    printf '2026-01-01T00:00:00Z\t/old-file\t%s/old-file\t1\t%s\n' "$q" "$old_stamp"
+    printf '2026-01-01T00:00:00Z\t/new-file\t%s/new-file\t1\t%s\n' "$q" "$young_stamp"
+    printf '2026-01-01T00:00:00Z\t/bad-time\t%s/bad-time-item\t1\tnot-a-timestamp\n' "$q"
+    printf '2026-01-01T00:00:00Z\t/huge-time\t%s/huge-time-item\t1\t999999999999999999999999\n' "$q"
+    printf '2026-01-01T00:00:00Z\t/symlink\t%s/symlink-item\t1\t%s\n' "$q" "$old_stamp"
+    printf '\t/blank-source\t\t1\t%s\n' "$old_stamp"
+    printf '2026-01-01T00:00:00Z\t/outside\t%s/outside-item\t1\t1\n' "$d"
+} > "$state/janitor/quarantined.tsv"
+printf 'safe_reclaim_enabled=1\nreclaim_enabled=1\n' >> "$town/government/janitor.conf"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ ! -d "$q/old-item" ]
+[ ! -e "$q/old-file" ]
+[ -f "$q/new-file" ]
+# A quarantined single regular file is reclaimable after grace. Regression: the
+# path check required a directory, so file-level quarantine rows (the quarantine
+# mode moves individual files too) were refused forever and leaked disk.
+printf 'file payload\n' > "$q/old-file-item"
+printf 'x\n' > "$d/outside-file"
+printf '2026-01-01T00:00:00Z\t/file-src\t%s/old-file-item\t1\t%s\n' "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+printf '2026-01-01T00:00:00Z\t/outside-file\t%s/outside-file\t1\t%s\n' "$d" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ ! -e "$q/old-file-item" ]
+[ -f "$d/outside-file" ]
+# The file's size must be measured, not logged as zero bytes.
+file_log=$(grep -F "dest=$q/old-file-item" "$state/janitor/actions.log")
+[ -n "$file_log" ]
+case "$file_log" in *candidate_du_kb=0*) echo 'file quarantine size not measured' >&2; exit 1;; esac
+# Verified compressed historical audit evidence is not disposable when grace expires.
+mkdir -p "$q/suite-compliance-archive-20261124T0357Z"
+printf 'historical audit\n' > "$q/suite-compliance-archive-20261124T0357Z/keep"
+printf '2026-01-01T00:00:00Z\t%s/branches\t%s/suite-compliance-archive-20261124T0357Z\t1\t%s\n' "$state" "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -f "$q/suite-compliance-archive-20261124T0357Z/keep" ]
+grep -q 'deferred=durable-audit-evidence' "$state/janitor/actions.log"
+grep -q 'suite-compliance-archive-20261124T0357Z' "$state/janitor/quarantined.tsv"
+# Manifest-adopted compressed audit batches are recorded with the compressed
+# file itself as src, directly under branches; that form is durable evidence too
+# and must not be reclaimed when its grace expires.
+mkdir -p "$q/suite-compliance-manifest-20261207T0100Z"
+printf 'historical audit\n' > "$q/suite-compliance-manifest-20261207T0100Z/keep"
+printf '2026-01-01T00:00:00Z\t%s/branches/suite-compliance-manifest-20261207T0100Z.json.gz\t%s/suite-compliance-manifest-20261207T0100Z\t1\t%s\n' "$state" "$q" "$old_stamp" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -f "$q/suite-compliance-manifest-20261207T0100Z/keep" ]
+grep -q 'suite-compliance-manifest-20261207T0100Z' "$state/janitor/quarantined.tsv"
+[ -d "$q/new-item" ]
+[ -d "$q/bad-time-item" ]
+[ -d "$q/huge-time-item" ]
+[ -L "$q/symlink-item" ]
+[ -d "$d/outside-item" ]
+grep -q "device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=" "$state/janitor/actions.log"
+grep -q 'candidate_du_kb=' "$state/janitor/actions.log"
+grep -q 'refused=invalid-quarantine-timestamp' "$state/janitor/actions.log"
+grep -q 'refused=future-quarantine-timestamp' "$state/janitor/actions.log"
+grep -q 'refused=invalid-quarantine-path' "$state/janitor/actions.log"
+grep -q 'refused=empty-quarantine-path' "$state/janitor/actions.log"
+
+# Regression: a reclaim begin/end pair from one run must carry the same run
+# timestamp. The read loop must not clobber the global run timestamp with the
+# last queue row's creation time (janitor audit-log timestamp defect, 2026-11-26).
+begin_ts=$(grep 'reclaim-quarantined begin' "$state/janitor/actions.log" | tail -n 1 | cut -d' ' -f1)
+end_ts=$(grep 'reclaim-quarantined end' "$state/janitor/actions.log" | tail -n 1 | cut -d' ' -f1)
+[ -n "$begin_ts" ] && [ "$begin_ts" = "$end_ts" ] || {
+    echo "janitor: reclaim begin/end timestamp mismatch: $begin_ts vs $end_ts" >&2
+    exit 1
+}
+grep -q '/blank-source' "$state/janitor/quarantine-rejected.tsv"
+
+# Successful reclaim retires the old queue row: a later object recreated with the
+# same path and a fresh grace timestamp is retained rather than deleted by history.
+mkdir -p "$q/old-item"
+printf 'new generation\n' > "$q/old-item/f"
+now=$(date -u +%s)
+printf '2026-01-01T00:00:00Z\t/recreated\t%s/old-item\t1\t%s\n' "$q" "$now" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -d "$q/old-item" ]
+
+# A command can report failure after removing the whole destination. Retire that
+# completed row too, so a new generation at the same path remains under its grace.
+mkdir -p "$q/rm-nonzero-item"
+printf 'old generation\n' > "$q/rm-nonzero-item/f"
+now=$(date -u +%s)
+printf '2026-01-01T00:00:00Z\t/rm-nonzero\t%s/rm-nonzero-item\t1\t%s\n' \
+    "$q" "$((now - grace - 1))" >> "$state/janitor/quarantined.tsv"
+cat > "$d/bin/rm" <<'MOCK'
+#!/bin/sh
+if [ "${2:-}" = "$RM_FAIL_TARGET" ]; then
+    "$REAL_RM" "$@"
+    exit 1
+fi
+exec "$REAL_RM" "$@"
+MOCK
+chmod +x "$d/bin/rm"
+export RM_FAIL_TARGET=$q/rm-nonzero-item
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ ! -e "$q/rm-nonzero-item" ]
+grep -q 'action=reclaim executed.*rm_status=1' "$state/janitor/actions.log"
+now=$(date -u +%s)
+mkdir -p "$q/rm-nonzero-item"
+printf 'new generation\n' > "$q/rm-nonzero-item/f"
+printf '2026-01-01T00:00:00Z\t/rm-nonzero-new\t%s/rm-nonzero-item\t1\t%s\n' \
+    "$q" "$now" >> "$state/janitor/quarantined.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ -d "$q/rm-nonzero-item" ]
+unset RM_FAIL_TARGET
+
+# A deterministic device probe proves the audit reports the measured available-KB
+# delta independently from candidate du size (the second df sample gains 7 KB).
+mkdir -p "$q/measured-item"
+printf 'candidate data\n' > "$q/measured-item/f"
+now=$(date -u +%s)
+printf '2026-01-01T00:00:00Z\t/measured\t%s/measured-item\t999999\t%s\n' \
+    "$q" "$((now - grace - 1))" >> "$state/janitor/quarantined.tsv"
+cat > "$d/bin/df" <<'MOCK'
+#!/bin/sh
+case "$*" in
+    *-i*) printf 'Filesystem Inodes IUsed IFree IUse%% Mounted on\n/dev/fake 1000 100 900 10%% /\n' ;;
+    *)
+        if [ -d "$DF_TARGET" ]; then avail=100; else avail=107; fi
+        printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/fake 1000 900 %s 90%% /\n' "$avail"
+        ;;
+esac
+MOCK
+chmod +x "$d/bin/df"
+export DF_TARGET=$q/measured-item
+/bin/sh "$town/government/janitor.sh" reclaim-quarantined
+[ ! -d "$q/measured-item" ]
+grep -q 'candidate_du_kb=[1-9][0-9]* device_avail_before_kb=100 device_avail_after_kb=107 measured_device_delta_kb=7' \
+    "$state/janitor/actions.log"
+! grep -q 'candidate_du_kb=999999' "$state/janitor/actions.log"
+# Restore the critical-capacity df fixture for later integration coverage.
+cat > "$d/bin/df" <<'MOCK'
+#!/bin/sh
+inode=0
+for a in "$@"; do [ "$a" = "-i" ] && inode=1; done
+if [ "$inode" = 1 ]; then
+    printf 'Filesystem Inodes IUsed IFree IUse%% Mounted on\n'
+    printf '/dev/fake 1000 100 900 10%% /\n'
+else
+    printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n'
+    printf '/dev/fake 1000000 990000 10000 99%% /\n'
+fi
+MOCK
+unset DF_TARGET
+
+# 7. build-cache (.lake) classification: a live/recent cache is only monitored;
+#    an aged cache whose parent worktree is also aged is a quarantine candidate.
+box=$d/box
+mkdir -p "$box/live-work/.lake" "$box/aged-work/.lake"
+printf 'x\n' > "$box/live-work/.lake/f"
+printf 'x\n' > "$box/aged-work/.lake/f"
+touch -d '2 days ago' "$box/live-work/.lake" "$box/live-work"
+touch -d '40 days ago' "$box/aged-work/.lake" "$box/aged-work"
+now=$(date -u +%s)
+host=billy-dev
+live_mtime=$(stat -c %Y "$box/live-work/.lake")
+aged_mtime=$(stat -c %Y "$box/aged-work/.lake")
+live_age=$(( (now - live_mtime) / 86400 ))
+aged_age=$(( (now - aged_mtime) / 86400 ))
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t5\t0\t0\t0\t\n' "$host" "$box/live-work" "$live_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t%s\t0\t0\t0\t\n' "$host" "$box/live-work/.lake" "$live_mtime" "$live_age"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t40\t0\t0\t0\t\n' "$host" "$box/aged-work" "$aged_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t%s\t0\t0\t0\t\n' "$host" "$box/aged-work/.lake" "$aged_mtime" "$aged_age"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$box"'/live-work/.lake" {print $10}' "$state/janitor/inventory.tsv" | grep -qx 'monitor'
+awk -F'\t' 'NR>1 && $3=="'"$box"'/aged-work/.lake" {print $10}' "$state/janitor/inventory.tsv" | grep -qx 'quarantine-candidate'
+
+# 8. build-toolchain classification: an aged, large Lean/elAN toolchain install is a
+#    live build dependency (the project's pinned toolchain), NOT clutter. It must be
+#    retained, never quarantined, even though it is non-git, old and >=1 GB (J2).
+tbox=$d/tbox
+mkdir -p "$tbox/proj/.elan/toolchains/leanprover--lean4---v4.34.0/bin"
+printf 'x\n' > "$tbox/proj/.elan/toolchains/leanprover--lean4---v4.34.0/bin/lean"
+touch -d '40 days ago' "$tbox/proj/.elan/toolchains/leanprover--lean4---v4.34.0" \
+    "$tbox/proj/.elan/toolchains" "$tbox/proj/.elan" "$tbox/proj"
+now=$(date -u +%s)
+tc_mtime=$(stat -c %Y "$tbox/proj/.elan/toolchains/leanprover--lean4---v4.34.0")
+el_mtime=$(stat -c %Y "$tbox/proj/.elan/toolchains")
+top_mtime=$(stat -c %Y "$tbox/proj/.elan")
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t40\t0\t0\t0\t\n' "$host" "$tbox/proj/.elan" "$top_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t40\t0\t0\t0\t\n' "$host" "$tbox/proj/.elan/toolchains" "$el_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t%s\t40\t0\t0\t0\t\n' "$host" \
+        "$tbox/proj/.elan/toolchains/leanprover--lean4---v4.34.0" "$tc_mtime"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$tbox"'/proj/.elan" {print $10}' \
+    "$state/janitor/inventory.tsv" | grep -qx 'retain'
+awk -F'\t' 'NR>1 && $3=="'"$tbox"'/proj/.elan/toolchains" {print $10}' \
+    "$state/janitor/inventory.tsv" | grep -qx 'retain'
+awk -F'\t' 'NR>1 && $3=="'"$tbox"'/proj/.elan/toolchains/leanprover--lean4---v4.34.0" {print $10}' \
+    "$state/janitor/inventory.tsv" | grep -qx 'retain'
+
+# 9. Act 12.4(d) liveness gate: a quarantine candidate with a live process cwd
+#    inside it is retain-live, never a removal candidate; the check is logged.
+lbox=$d/lbox
+mkdir -p "$lbox/live-target"
+printf 'x\n' > "$lbox/live-target/f"
+touch -d '40 days ago' "$lbox/live-target"
+start_liveness_fixture "$lbox/live-target" "lbox"
+
+lt_mtime=$(stat -c %Y "$lbox/live-target")
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t%s\t40\t0\t0\t0\t\n' "$host" "$lbox/live-target" "$lt_mtime"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$lbox"'/live-target" {print $10}' "$state/janitor/inventory.tsv" | grep -qx 'retain-live'
+grep -q 'liveness-gate.*result=in-use' "$state/janitor/actions.log"
+
+# 10. An aged .lake cache whose parent worktree still has a live process is
+#     retained: worktree liveness implies the cache may be in active use.
+pbox=$d/pbox
+mkdir -p "$pbox/live-parent/.lake"
+printf 'x\n' > "$pbox/live-parent/.lake/f"
+touch -d '40 days ago' "$pbox/live-parent/.lake" "$pbox/live-parent"
+start_liveness_fixture "$pbox/live-parent" "pbox"
+
+lp_mtime=$(stat -c %Y "$pbox/live-parent")
+ll_mtime=$(stat -c %Y "$pbox/live-parent/.lake")
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t%s\t40\t0\t0\t0\t\n' "$host" "$pbox/live-parent" "$lp_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t40\t0\t0\t0\t\n' "$host" "$pbox/live-parent/.lake" "$ll_mtime"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$pbox"'/live-parent/.lake" {print $10}' "$state/janitor/inventory.tsv" | grep -qx 'retain-live'
+grep -q 'liveness-gate.*parent='"$pbox"'/live-parent.*result=in-use' "$state/janitor/actions.log"
+
+# 11. With no live process, the same aged structure stays a quarantine candidate
+#     (the gate retains, it does not loosen, classification).
+qbox=$d/qbox
+mkdir -p "$qbox/dead-parent/.lake"
+printf 'x\n' > "$qbox/dead-parent/.lake/f"
+touch -d '40 days ago' "$qbox/dead-parent/.lake" "$qbox/dead-parent"
+dp_mtime=$(stat -c %Y "$qbox/dead-parent")
+dl_mtime=$(stat -c %Y "$qbox/dead-parent/.lake")
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t%s\t40\t0\t0\t0\t\n' "$host" "$qbox/dead-parent" "$dp_mtime"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1024\t%s\t40\t0\t0\t0\t\n' "$host" "$qbox/dead-parent/.lake" "$dl_mtime"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$qbox"'/dead-parent/.lake" {print $10}' "$state/janitor/inventory.tsv" | grep -qx 'quarantine-candidate'
+
+# A scanner error must never turn an aged candidate into a clear path.
+mkdir -p "$d/failing-scanner"
+printf '#!/bin/sh\nexit 1\n' > "$d/failing-scanner/python3"
+chmod +x "$d/failing-scanner/python3"
+PATH="$d/failing-scanner:$PATH" /bin/sh "$town/government/janitor.sh" classify
+awk -F'\t' 'NR>1 && $3=="'"$qbox"'/dead-parent/.lake" {print $10}' \
+    "$state/janitor/inventory.tsv" | grep -qx 'retain-live'
+
+# Classification alone is not authorization to move arbitrary aged data.
+mkdir -p "$d/unknown-old"
+printf 'unique user evidence\n' > "$d/unknown-old/keep"
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t1\t40\t0\t0\t0\tquarantine-candidate\n' "$host" "$d/unknown-old"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" quarantine
+[ -f "$d/unknown-old/keep" ]
+grep -q 'reason=owner-review-required' "$state/janitor/actions.log"
+
+# 12. Concurrency lock: a held lock makes a second mutating run skip cleanly
+#     instead of interleaving appends (the 2026-10-20 duplicate-inventory race).
+mkdir -p "$state/janitor/lock"
+/bin/sh "$town/government/janitor.sh" classify >/dev/null 2>&1
+# The stale lock (empty, old) is reclaimed rather than blocking forever.
+touch -d '1 hour ago' "$state/janitor/lock"
+/bin/sh "$town/government/janitor.sh" classify >/dev/null 2>&1
+[ ! -d "$state/janitor/lock" ] || { echo "lock not released"; exit 1; }
+grep -q 'lock-stale removed' "$state/janitor/actions.log"
+
+# 13. Territorial accounting (Act 12.2, #298/#299): box_visible_kb sums distinct
+#     top-level paths only. A nested .lake row is NOT double-counted, so the
+#     total stays below the device rather than inflating past it.
+ibox=$d/ibox
+mkdir -p "$ibox/parent/.lake" "$ibox/plain"
+printf 'aaaaaaaaaa\n' > "$ibox/parent/f"
+printf 'bbbbbbbbbb\n' > "$ibox/parent/.lake/f"
+printf 'cccccccccc\n' > "$ibox/plain/f"
+printf 'inventory_min_kb=1\n' >> "$town/government/janitor.conf"
+JANITOR_ROOTS=$ibox JANITOR_FILE_ROOTS=$ibox \
+    /bin/sh "$town/government/janitor.sh" inventory
+parent_kb=$(du -sk "$ibox/parent" | awk 'NR==1{print $1}')
+plain_kb=$(du -sk "$ibox/plain" | awk 'NR==1{print $1}')
+want=$((parent_kb + plain_kb))
+got=$(awk -F'\t' 'NR==2{print $7}' "$state/janitor/territorial.tsv")
+[ "$got" = "$want" ] || { echo "territorial box_visible got=$got want=$want"; exit 1; }
+
+# 14. Runtime scratch eligibility keys on the OLDEST file, and the batch-level
+#     live flag no longer blocks staging: an aged file is staged while a fresh
+#     one is left in place (per-file age/reference checks keep it safe).
+sdir=$d/scratch
+mkdir -p "$sdir"
+printf 'old\n' > "$sdir/.bcfold"
+dd if=/dev/zero of="$sdir/.bcfold" bs=1024 count=2 2>/dev/null
+printf 'new\n' > "$sdir/.bcfnew"
+touch -d '2 days ago' "$sdir/.bcfold"
+export JANITOR_SCRATCH_DIR=$sdir
+JANITOR_ROOTS=$ibox JANITOR_FILE_ROOTS=$ibox \
+    /bin/sh "$town/government/janitor.sh" inventory
+verdict=$(tail -n 1 "$state/janitor/scratch.tsv" | cut -f9)
+[ "$verdict" = "quarantine-eligible" ] || { echo "scratch verdict=$verdict"; exit 1; }
+/bin/sh "$town/government/janitor.sh" scratch-quarantine
+[ ! -f "$sdir/.bcfold" ] || { echo "aged scratch not staged"; exit 1; }
+[ -f "$sdir/.bcfnew" ] || { echo "fresh scratch wrongly staged"; exit 1; }
+staged_kb=$(awk -F '\t' 'NR>1 && $3 ~ /scratch-/ {n=$4} END {print n}' "$state/janitor/quarantined.tsv")
+[ "$staged_kb" -gt 0 ] || { echo "staged scratch logical size was not recorded"; exit 1; }
+unset JANITOR_SCRATCH_DIR
+
+# 15. Idle regenerable build-cache reclamation: a clean, fully-pushed worktree
+#     whose .lake is idle is reclaimed (dry-run first), while a worktree with
+#     unpushed commits is retained. Deleting a .lake loses only build time.
+origin=$d/origin.git
+git init -q --bare "$origin"
+wt1=$d/wt-clean
+git init -q "$wt1"
+git -C "$wt1" config user.email t@t
+git -C "$wt1" config user.name t
+printf '.lake/\n' > "$wt1/.gitignore"
+printf 'x\n' > "$wt1/f"
+git -C "$wt1" add .gitignore f
+git -C "$wt1" commit -qm init
+git -C "$wt1" remote add origin "$origin"
+git -C "$wt1" push -q -u origin HEAD
+# An unrelated unpushed branch in the same repo (branches are shared across
+# linked worktrees) must NOT block reclaiming this worktree's pushed cache.
+wt1br=$(git -C "$wt1" symbolic-ref --short HEAD)
+git -C "$wt1" checkout -q -b sidebranch
+printf 'side\n' > "$wt1/side"
+git -C "$wt1" add side
+git -C "$wt1" commit -qm side
+git -C "$wt1" checkout -q "$wt1br"
+mkdir -p "$wt1/.lake"
+printf 'olean\n' > "$wt1/.lake/olean"
+touch -d '2 days ago' "$wt1/.lake"
+wt2=$d/wt-unpushed
+git init -q "$wt2"
+git -C "$wt2" config user.email t@t
+git -C "$wt2" config user.name t
+printf 'y\n' > "$wt2/f"
+git -C "$wt2" add f
+git -C "$wt2" commit -qm init
+mkdir -p "$wt2/.lake"
+printf 'olean\n' > "$wt2/.lake/olean"
+touch -d '2 days ago' "$wt2/.lake"
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt1/.lake"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt2/.lake"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" reclaim-idle-caches --dry-run
+[ -d "$wt1/.lake" ] || { echo "dry-run removed an idle cache"; exit 1; }
+/bin/sh "$town/government/janitor.sh" reclaim-idle-caches
+[ ! -d "$wt1/.lake" ] || { echo "idle clean cache not reclaimed"; exit 1; }
+[ -d "$wt2/.lake" ] || { echo "unpushed-worktree cache wrongly reclaimed"; exit 1; }
+grep -q 'idle-cache executed' "$state/janitor/actions.log"
+grep -q 'idle-cache executed.*device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=' "$state/janitor/actions.log"
+! grep -q 'idle-cache executed.*freed_kb=' "$state/janitor/actions.log"
+grep -q 'idle-cache skip.*reason=unpushed' "$state/janitor/actions.log"
+
+# 16. cycle auto-triggers idle-cache reclamation under disk pressure
+#     (integration of the prevention path, using the critical mock df from 5).
+wt3=$d/wt-cycle
+origin3=$d/origin3.git
+git init -q --bare "$origin3"
+git init -q "$wt3"
+git -C "$wt3" config user.email t@t
+git -C "$wt3" config user.name t
+printf '.lake/\n' > "$wt3/.gitignore"
+printf 'z\n' > "$wt3/f"
+git -C "$wt3" add .gitignore f
+git -C "$wt3" commit -qm init
+git -C "$wt3" remote add origin "$origin3"
+git -C "$wt3" push -q -u origin HEAD
+mkdir -p "$wt3/.lake"
+printf 'olean\n' > "$wt3/.lake/olean"
+touch -d '2 days ago' "$wt3/.lake"
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt3/.lake"
+} > "$state/janitor/inventory.tsv"
+date +%s > "$state/janitor/last-inventory"
+/bin/sh "$town/government/janitor.sh" cycle
+[ ! -d "$wt3/.lake" ] || { echo "cycle did not reclaim an idle cache under pressure"; exit 1; }
+grep -q 'idle-cache executed' "$state/janitor/actions.log"
+grep -q 'idle-cache executed.*device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=' "$state/janitor/actions.log"
+
+printf 'Viche: janitor observes metrics, reclaims only aged owned files, protects durable state, defers when disabled, responds to critical capacity, reclaims only quarantined items past grace, classifies build caches by liveness, retains live build toolchains, gates quarantine on a recorded Act 12.4(d) liveness check, and reclaims idle regenerable build caches under pressure\n'
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;

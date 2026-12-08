@@ -42,8 +42,8 @@ while IFS="$tab" read -r seat_id title focus; do
     fi
     # All seats have durable, independently recoverable sessions; don't let a
     # failed provider continuation permanently remove a future voter.
-    if [ -f "$town/government/parliament-liveness.sh" ]; then
-        /bin/sh "$town/government/parliament-liveness.sh" seat "$seat_id" ||
+    if [ -f "$town/government/branch.sh" ]; then
+        /bin/sh "$town/government/branch.sh" parliament seat "$seat_id" ||
             echo "Viche: seat $seat_id recovery failed" >&2
     fi
 done < "$town/government/seats.tsv"
@@ -51,8 +51,8 @@ done < "$town/government/seats.tsv"
 # Three independent branches: readiness is checked separately and durably.
 # The protected constitutional boot still owns parliamentary sittings.
 # A branch failure never suppresses another branch's reconciliation.
-if [ -f "$town/government/branch-liveness.sh" ]; then
-    /bin/sh "$town/government/branch-liveness.sh" legislature ||
+if [ -f "$town/government/branch.sh" ]; then
+    /bin/sh "$town/government/branch.sh" liveness legislature ||
         echo "Viche: Legislature liveness investigation required" >&2
 fi
 
@@ -125,8 +125,8 @@ nonblocking_office() {
 }
 
 # Independent Executive: no parliamentary summons required.
-if [ -f "$town/government/branch-liveness.sh" ]; then
-    nonblocking_office executive 300 /bin/sh "$town/government/branch-liveness.sh" executive
+if [ -f "$town/government/branch.sh" ]; then
+    nonblocking_office executive 300 /bin/sh "$town/government/branch.sh" liveness executive
 fi
 
 # Task-independent lifecycle hooks. One failed mission cannot block the Town.
@@ -244,8 +244,8 @@ fi
 
 # Independent Judiciary: evidence and adjudication, not executive delivery,
 # proposing bills, or modifying its own measurement rules.
-if [ -f "$town/government/branch-liveness.sh" ]; then
-    nonblocking_office judiciary 300 /bin/sh "$town/government/branch-liveness.sh" judiciary
+if [ -f "$town/government/branch.sh" ]; then
+    nonblocking_office judiciary 300 /bin/sh "$town/government/branch.sh" liveness judiciary
 fi
 # Run the historic legislative Centre ONLY until lawful transfer.
 if ! grep -Eq '^## Act [0-9]+ — Executive Innovation Office Act \((re-)?enacted ' "$town/government/LAWS.md"; then
@@ -253,8 +253,8 @@ if ! grep -Eq '^## Act [0-9]+ — Executive Innovation Office Act \((re-)?enacte
         nonblocking_office innovation-centre 300 /bin/sh "$town/government/innovation-centre-cycle.sh"
     fi
 fi
-if [ -f "$town/government/branch-health.sh" ]; then
-    nonblocking_office branch-health 180 /bin/sh "$town/government/branch-health.sh"
+if [ -f "$town/government/branch.sh" ]; then
+    nonblocking_office branch-health 180 /bin/sh "$town/government/branch.sh" health
 fi
 # Durable independent case routing persists even if every branch model fails.
 if [ -f "$town/government/institutional-cases.py" ]; then
@@ -263,8 +263,8 @@ fi
 # Act 18 §7: the Executive maintains the generated board-trail index; refresh it
 # each measurement window (throttled, non-fatal) so the Founder-visible status
 # map cannot silently go stale. Runs before the §5 lens that consumes it.
-if [ -f "$town/government/board-trail-refresh.sh" ]; then
-    nonblocking_office board-trail 180 /bin/sh "$town/government/board-trail-refresh.sh"
+if [ -f "$town/government/board-trail.sh" ]; then
+    nonblocking_office board-trail 180 /bin/sh "$town/government/board-trail.sh" refresh
 fi
 if [ -f "$town/government/judiciary-measurements.py" ]; then
     # Board-trail cross-check (bounded ~103 s) plus suite compliance (~57 s)

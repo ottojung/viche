@@ -210,7 +210,7 @@ def line_agents(now, agents):
 
 
 def line_handoffs(now):
-    out = run(["/bin/sh", str(town / "government/handoff-queue.sh"), "list-open", str(town)])
+    out = run(["python3", str(town / "government/obligation-expiry.py"), "queue", "list-open", str(town)])
     rows = [r.split("\t") for r in out.split("\n") if r.strip()]
     if not rows:
         return "Blocked (handoffs): none open"

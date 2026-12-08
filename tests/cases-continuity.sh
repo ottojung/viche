@@ -15,10 +15,9 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/bin" "$d/town/government" "$d/seats/branches/executive" "$d/seats/c1a00001" "$d/state" "$d/mock"
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
-cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
-  "$repo/government/parliament-liveness.sh" "$repo/government/branch-liveness.sh" \
+cp "$repo/government/appointments.sh" "$repo/government/branch.sh" \
   "$repo/government/executive-cycle.sh" "$repo/government/office-continuity.sh" \
-  "$repo/government/terminal-appointment-evidence.sh" "$repo/government/policy-sync.sh" \
+  "$repo/government/policy-sync.sh" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -85,7 +84,7 @@ office=executive
 ledger=$VICHE_STATE_ROOT/liveness/failures/events.tsv
 registry=$VICHE_STATE_ROOT/appointments/appointments.tsv
 base=$(date +%s)
-run_branch() { /bin/sh "$VICHE_TOWN_ROOT/government/branch-bootstrap.sh" "$office"; }
+run_branch() { /bin/sh "$VICHE_TOWN_ROOT/government/branch.sh" bootstrap "$office"; }
 
 # Real Antonina finished_at is a decimal UNIX second, not always an integer.
 # This must be accepted and counted with an exact distinct invocation identity.
@@ -189,7 +188,7 @@ test ! -s "$MOCK_ROOT/runs"
 mkdir -p "$d/safe/town/government" "$d/safe/town/records" \
   "$d/safe/seats/branches/executive" "$d/safe/state/appointments"
 cp "$repo/government/appointments.sh" "$repo/government/executive-cycle.sh" \
-  "$repo/government/handoff-queue.sh" "$repo/government/terminal-appointment-evidence.sh" \
+  "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" \
   "$repo/government/git-workflow.py" "$repo/government/board-query.py" \
   "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -198,7 +197,7 @@ printf 'c1a00001\tClerk\tintake\n' > "$d/safe/town/government/seats.tsv"
 printf 'executive\tsafe-id\n' > "$d/safe/state/appointments/appointments.tsv"
 printf '{"state":"idle","model":null,"variant":null}\n' > "$MOCK_ROOT/safe-id.json"
 printf 'charter\n' > "$d/safe/charter"
-safe_id=$(/bin/sh "$d/safe/town/government/handoff-queue.sh" add "$d/safe/town" test evidence 'resume this latest safe handoff')
+safe_id=$(python3 "$d/safe/town/government/obligation-expiry.py" queue add "$d/safe/town" test evidence 'resume this latest safe handoff')
 mkdir -p "$d/safe/state"
 touch "$d/safe/state/inaugurated"
 export VICHE_TOWN_ROOT="$d/safe/town" VICHE_SEATS_ROOT="$d/safe/seats" \
@@ -225,14 +224,14 @@ clerk=$(/bin/sh "$VICHE_TOWN_ROOT/government/appointments.sh" ensure c1a00001)
 set_status failed 105 clerk-run upstream_endpoint_unavailable true true "$clerk"
 # A proven retry-safe transient Clerk may receive a NEW instruction.
 # This ensures real repeated failures are possible before the threshold.
- /bin/sh "$VICHE_TOWN_ROOT/government/parliament-liveness.sh" clerk --gate
-/bin/sh "$VICHE_TOWN_ROOT/government/parliament-liveness.sh" clerk
+ /bin/sh "$VICHE_TOWN_ROOT/government/branch.sh" parliament clerk --gate
+/bin/sh "$VICHE_TOWN_ROOT/government/branch.sh" parliament clerk
 clerk2=$(/bin/sh "$VICHE_TOWN_ROOT/government/appointments.sh" resolve c1a00001)
 test "$clerk2" = "$clerk"
 test -s "$VICHE_STATE_ROOT/liveness/failures/events.tsv"
 # Retry-unsafe Clerk must not re-dispatch, even before threshold/reset.
 set_status failed 106 clerk-unsafe upstream_endpoint_unavailable true false "$clerk"
-if /bin/sh "$VICHE_TOWN_ROOT/government/parliament-liveness.sh" clerk --gate; then
+if /bin/sh "$VICHE_TOWN_ROOT/government/branch.sh" parliament clerk --gate; then
   echo 'retry-unsafe Clerk passed sitting gate' >&2; exit 1
 fi
 
@@ -245,7 +244,7 @@ git -C "$d/seats/c1a00007" -c user.name=test -c user.email=test@example.test com
 seat=$(/bin/sh "$d/town/government/appointments.sh" ensure c1a00007)
 for n in 1 2 3; do
   set_status failed "$((base+n))" "seat-invocation-$n" upstream_endpoint_unavailable true true "$seat"
-  /bin/sh "$d/town/government/parliament-liveness.sh" seat c1a00007
+  /bin/sh "$d/town/government/branch.sh" parliament seat c1a00007
 done
 seat_after=$(/bin/sh "$d/town/government/appointments.sh" resolve c1a00007)
 [ "$seat_after" != "$seat" ] || { echo 'Parliamentary seat did not reset on three distinct failures' >&2; exit 1; }
@@ -259,7 +258,7 @@ jq -e --arg prior "$seat" '.caller=="seat-liveness" and .trigger=="act19_failure
 # after a generic "not failed" exit, so it was unreachable dead code.
 seat_rows=$(wc -l < "$d/state/liveness/failures/events.tsv")
 set_status stopped "$((base+11))" "seat-stopped-1" "" false false "$seat_after"
-/bin/sh "$d/town/government/parliament-liveness.sh" seat c1a00007
+/bin/sh "$d/town/government/branch.sh" parliament seat c1a00007
 test "$(wc -l < "$d/state/liveness/failures/events.tsv")" -eq "$((seat_rows+1))" ||
   { echo 'stopped seat event was not recorded' >&2; exit 1; }
 awk -F '\t' -v seat="$seat_after" '
@@ -281,7 +280,7 @@ git -C "$d/seats/c1a00008" init -q
 git -C "$d/seats/c1a00008" -c user.name=test -c user.email=test@example.test commit --allow-empty -qm baseline
 seat3=$(/bin/sh "$d/town/government/appointments.sh" ensure c1a00008)
 set_status killed 108 seat-killed-invocation "" false false "$seat3"
-/bin/sh "$d/town/government/parliament-liveness.sh" seat c1a00008
+/bin/sh "$d/town/government/branch.sh" parliament seat c1a00008
 awk -F '\t' -v id="$seat3" '$3==id && $8=="killed"' "$VICHE_STATE_ROOT/liveness/failures/events.tsv" |
   grep -q . || { echo 'stopped/killed seat event was not recorded in the ledger' >&2; exit 1; }
 echo 'appointment recovery integration tests passed'
@@ -405,7 +404,7 @@ jq -e '.log_captured==false and .worktree_status_captured==false and
 # Recovery after a crash between primary evidence publication and index append:
 sed -i '/"agent_id":"fresh-2"/d' "$tmp/state/appointments/terminal-events.jsonl"
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 1 ]
-/bin/sh "$town/government/terminal-appointment-evidence.sh" a1 fresh-2 "$tmp/seats/a1" </dev/null
+/bin/sh "$town/government/appointments.sh" terminal-evidence a1 fresh-2 "$tmp/seats/a1" </dev/null
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 2 ]
 [ "$(/bin/sh "$script" ensure a1)" = fresh-3 ]
 [ "$(wc -l < "$tmp/state/appointments/terminal-events.jsonl")" -eq 2 ]
@@ -1364,8 +1363,8 @@ jq -e '.state=="open" and .clear_observations==4' "$d/state/institutional-cases/
 git -C "$d/town" init -q
 git -C "$d/town" -c user.name=fixture -c user.email=fixture@example.com commit --allow-empty -qm baseline
 printf '## Act 23 — Executive Innovation Office Act (enacted 2026-10-25 by recorded vote)\n' > "$d/town/government/LAWS.md"
-printf '#!/bin/sh\nexit 0\n' > "$d/town/government/branch-bootstrap.sh"
-chmod +x "$d/town/government/branch-bootstrap.sh"
+printf '#!/bin/sh\nexit 0\n' > "$d/town/government/branch.sh"
+chmod +x "$d/town/government/branch.sh"
 cp "$repo/government/institutional-cases.py" "$d/town/government/institutional-cases.py"
 cp "$repo/government/terminal-continuity.sh" "$d/town/government/terminal-continuity.sh"
 /bin/sh "$repo/government/executive-innovation-cycle.sh"
@@ -1652,8 +1651,8 @@ mkdir -p "$d/bin" \
          "$d/seats/branches/economy" "$d/seats/branches/innovation-centre" \
          "$d/state" "$d/mock"
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
-for f in appointments.sh branch-bootstrap.sh office-continuity.sh \
-         terminal-continuity.sh terminal-appointment-evidence.sh sitting.sh \
+for f in appointments.sh branch.sh office-continuity.sh \
+         terminal-continuity.sh sitting.sh \
          AGENT-REPORTING-POLICY.md; do
     cp "$repo/government/$f" "$d/town/government/$f"
 done
@@ -1705,7 +1704,7 @@ set_status() {
   printf '{"state":"%s","alive":false,"active_runner":false,"model":null,"variant":"low","finished_at":"%s","invocation_id":"%s","backend_error":{"classification":"%s","transient":%s,"automatic_retry_safe":%s}}\n' \
     "$1" "$2" "$3" "$4" "$5" "$6" > "$MOCK_ROOT/$7.json"
 }
-run_branch() { /bin/sh "$VICHE_TOWN_ROOT/government/branch-bootstrap.sh" "$1"; }
+run_branch() { /bin/sh "$VICHE_TOWN_ROOT/government/branch.sh" bootstrap "$1"; }
 registry_row() { awk -F '\t' -v k="$1" '$1==k {print $2}' "$registry"; }
 ledger_rows_for() { awk -F '\t' -v k="$1" '$2==k {n++} END {print n+0}' "$ledger"; }
 
@@ -2090,13 +2089,13 @@ test ! -e "$d/state/liveness/unsafe-holds/innovation-centre"
 # not pass silently. A healthy idle Clerk still passes.
 printf 'clerk-agent\n' > "$d/mock/registry"
 printf '{"state":"killed","alive":false,"active_runner":false,"intent":null,"native_session_id":"ses_clerk","steers_pending":0,"finished_at":5000.0,"backend_error":null}\n' > "$d/mock/clerk-agent.json"
-if /bin/sh "$repo/government/parliament-liveness.sh" clerk --gate 2>"$d/gate-err"; then
+if /bin/sh "$repo/government/branch.sh" parliament clerk --gate 2>"$d/gate-err"; then
   echo 'Clerk gate passed a killed appointment' >&2; exit 1
 fi
 grep -Fq 'clerk-agent' "$d/state/liveness/unsafe-holds/c1a00001"
 printf '{"state":"idle","alive":false,"active_runner":false,"intent":null,"native_session_id":"ses_clerk2","steers_pending":0,"backend_error":null}\n' > "$d/mock/clerk-agent.json"
 rm -f "$d/state/liveness/unsafe-holds/c1a00001"
-if ! /bin/sh "$repo/government/parliament-liveness.sh" clerk --gate 2>/dev/null; then
+if ! /bin/sh "$repo/government/branch.sh" parliament clerk --gate 2>/dev/null; then
   echo 'Clerk gate blocked a healthy appointment' >&2; exit 1
 fi
 
@@ -2107,7 +2106,7 @@ cp "$d/town/government/appointments.sh" "$d/town2/government/appointments.sh"
 cp "$d/town/government/seats.tsv" "$d/town2/government/seats.tsv"
 printf 'clerk-agent\n' > "$d/mock/registry"
 printf '{"state":"killed","alive":false,"active_runner":false,"intent":null,"native_session_id":"ses_clerk3","steers_pending":0,"finished_at":6000.0,"backend_error":null}\n' > "$d/mock/clerk-agent.json"
-if VICHE_TOWN_ROOT="$d/town2" /bin/sh "$repo/government/parliament-liveness.sh" clerk --gate 2>"$d/gate2-err"; then
+if VICHE_TOWN_ROOT="$d/town2" /bin/sh "$repo/government/branch.sh" parliament clerk --gate 2>"$d/gate2-err"; then
   echo 'Clerk gate passed terminal killed state' >&2; exit 1
 fi
 grep -Fq 'reconciliation required' "$d/gate2-err"

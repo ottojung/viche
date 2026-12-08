@@ -4,7 +4,7 @@
 Act 18 §5 (Board Reporting Act) mandates that the independent Judiciary add
 board-trail completeness to its observability/audit lens and report it each
 measurement window. The deterministic board/Git cross-check is scripted in
-POSIX /bin/sh (government/board-trail-check.sh); this file aggregates its facts
+POSIX /bin/sh (government/board-trail.sh); this file aggregates its facts
 into the durable measurement report. The same-model / measurement-reliability
 limitation is reported, not hidden.
 """
@@ -31,7 +31,7 @@ for p in cases:
 def board_trail():
     """Act 18 §5 board-trail completeness lens (facts only; no proposals)."""
     cycle=int(os.environ.get('VICHE_BOARD_TRAIL_CYCLE','86400'))
-    script=town/'government/board-trail-check.sh'
+    script=town/'government/board-trail.sh'
     mapping=town/'records/board-trail/originating.tsv'
     index=root/'board-trail/index.json'
     if not index.exists():
@@ -60,7 +60,7 @@ def board_trail():
             timeout=max(1,int(os.environ.get('VICHE_BOARD_TRAIL_TIMEOUT','180')))
         except ValueError:
             timeout=180
-        done=subprocess.run(['/bin/sh',str(script)],capture_output=True,text=True,timeout=timeout)
+        done=subprocess.run(['/bin/sh',str(script),'check'],capture_output=True,text=True,timeout=timeout)
     except (subprocess.TimeoutExpired,OSError) as err:
         out['reason']='cross-check unavailable: '+str(err)[:160]; return out
     if done.returncode!=0:

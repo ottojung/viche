@@ -36,6 +36,8 @@ case "${1:-}" in
       'statistics-model-free-dispatch-smoke.sh' \
       'statistics-trial-design-smoke.sh' \
       'statistics-trial-meter-smoke.sh'
+    printf '%s\n' 'knowledge-budget-negative-smoke.sh'
+    printf '%s\n' 'knowledge-budget-admit-negative-smoke.sh'
     ;;
 
   economy-capacity-smoke.sh)
@@ -120,9 +122,9 @@ cat > "$g/appointments.sh" <<'STUB'
 [ "$1 $2" = 'ensure economy' ] || exit 2
 echo c1e00012
 STUB
-cat > "$g/branch-bootstrap.sh" <<'STUB'
+cat > "$g/branch.sh" <<'STUB'
 #!/bin/sh
-[ "$1" = economy ] || exit 2
+[ "$1 $2" = "bootstrap economy" ] || exit 2
 mkdir -p "$VICHE_SEATS_ROOT/branches/economy"
 STUB
 # Stand-in for the funding instrument: records that it ran (the real one is tested separately).
@@ -1051,7 +1053,7 @@ EOF
 chmod +x "$d/bin/antonina"
 
 # The dispatch gate, wrapper and shared controls must not be mutated by a test.
-legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh records/economy/evidence/2026-11-24-provider-models.json records/economy/evidence/2026-11-24-go-provider-models.json'
+legacy_files='government/knowledge-act34-gate.py tests/knowledge-act34-adaptive-smoke.sh government/knowledge-free-dispatch.sh tests/knowledge-free-dispatch-smoke.sh government/knowledge-practical-bounds.py government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py government/knowledge-office-cycle.sh'
 (cd "$repo" && sha256sum $legacy_files) > "$d/legacy-before"
 
 check_case() {
@@ -3130,7 +3132,7 @@ rec=records/knowledge/phases/statistics-initial.json
 
 [ -s "$ver" ]
 [ -s "$town/$rec" ]
-[ -s "$town/records/knowledge/PHASE-GATE-SCHEMA.md" ]
+grep -q "Historical phase-gate schema reference" "$town/government/KNOWLEDGE-OFFICES.md"
 /bin/sh -n "$town/government/knowledge-phase-gate.sh"
 
 # verify: non-zero and a hold disposition (draft, no Git-anchored review).
@@ -3183,7 +3185,7 @@ printf 'Synthetic reporting policy fixture\n' > "$d/town/government/AGENT-REPORT
 printf 'Synthetic governance fixture\n' > "$d/town/government/KNOWLEDGE-OFFICES.md"
 printf '## Act 32 — Institutional Knowledge and Communications Act (enacted for test)\n' > "$d/town/government/LAWS.md"
 printf 'Synthetic frozen baseline\n' > "$d/town/records/knowledge/baseline-20261119.json"
-cp "$repo/government/post.py" "$repo/government/post_guard.py" "$repo/government/post-inbox-brief.sh" \
+cp "$repo/government/post.py" "$repo/government/post_guard.py" \
    "$repo/government/knowledge-activation-verify.sh" "$d/town/government/"
 # Statistics dispatch now also requires a ready, source-attested preflight.
 # Supply a green fixture so this test keeps checking its intended property
@@ -3218,7 +3220,7 @@ json.dump({
     "sources": [{"snapshot": "src.json", "sha256": sha, "size_bytes": size}],
 }, sys.stdout, sort_keys=True)
 PY
-cat > "$d/town/government/branch-bootstrap.sh" <<'SH'
+cat > "$d/town/government/branch.sh" <<'SH'
 #!/bin/sh
 exit 0
 SH
@@ -3493,7 +3495,7 @@ cat > "$t/government/statistics-preflight.sh" <<'STUB'
 #!/bin/sh
 [ "$1" = statistics ]
 STUB
-cat > "$t/government/branch-bootstrap.sh" <<'STUB'
+cat > "$t/government/branch.sh" <<'STUB'
 #!/bin/sh
 exit 0
 STUB
@@ -4812,6 +4814,173 @@ echo 'statistics trial design smoke: OK (draft coherent, byte pinning, no-go, no
 set -eu
 cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
 python3 tests/test_knowledge.py TestTrialMeter
+    )
+    ;;
+  knowledge-budget-negative-smoke.sh)
+    shift
+    (
+#!/bin/sh
+# Act 32 / Founder 2026-11-22 order: rigorous NEGATIVE tests for the Economy
+# whole-host CPU UPPER_BOUND accounting. Isolated temp fixture only; no live
+# state, no activation, no cap change. Tests pure functions deterministically.
+set -eu
+cd "$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)"
+TOOL=$(pwd -P)/government/knowledge-budget-tool.py
+ENGINE=$(pwd -P)/government/knowledge-budget.sh
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT HUP INT TERM
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+no()  { if "$@" >/dev/null 2>&1; then fail "$* unexpectedly succeeded"; fi; }
+ok()  { "$@" >/dev/null || fail "$* failed"; }
+
+BOSS="conservative-whole-host-upper-bound"
+SRC="proc-stat-host-busy-upper-bound-v1"
+NOW=$(date +%s)
+
+mkcpu() { # bootid, absolute_seconds
+  python3 -c 'import json,sys; print(json.dumps({"cpu_boot_id":sys.argv[1],"cpu_seconds":float(sys.argv[2]),"cpu_source":"proc-stat-host-busy-upper-bound-v1","cpu_available":True,"cpu_attribution":"conservative-whole-host-upper-bound"}))' "$1" "$2"
+}
+mksnap() { # bootid, abs_cpu, tok_total
+  python3 -c 'import json,sys; t=int(sys.argv[3]); print(json.dumps({"cpu_boot_id":sys.argv[1],"cpu_seconds":float(sys.argv[2]),"cpu_source":"proc-stat-host-busy-upper-bound-v1","cpu_available":True,"cpu_attribution":"conservative-whole-host-upper-bound","tokens":{"input":t,"output":0,"reasoning":0,"cache_read":0,"cache_write":0,"total":t},"session_found":True,"session_id":"sid"}))' "$1" "$2" "$3"
+}
+
+echo '--- T1: CPU delta is a monotone whole-host delta, tagged UPPER_BOUND ---'
+B=$(mkcpu boot-A 1000.0); C=$(mksnap boot-A 1180.5 500)
+R=$(python3 "$TOOL" cpu-delta "$B" "$C") || fail 'cpu-delta failed'
+D=$(printf '%s\n' "$R" | jq -r '.cpu_seconds')
+[ "$D" = "180.5" ] || fail "cpu delta wrong: $D"
+printf '%s\n' "$R" | jq -e '.cpu_upper_bound==true and .cpu_host_seconds==1180.5 and .token_accounting=="absolute-session-total-upper-bound" and .tokens.delta_total==500' >/dev/null || fail 'upper-bound tagging missing'
+echo 'T1 ok'
+
+echo '--- T2: reboot mid-trial fails closed (boot id change) ---'
+no python3 "$TOOL" cpu-delta "$B" "$(mksnap boot-B 1200 500)"
+echo 'T2 ok'
+
+echo '--- T3: CPU counter regression fails closed ---'
+no python3 "$TOOL" cpu-delta "$B" "$(mksnap boot-A 900 500)"
+echo 'T3 ok'
+
+echo '--- T4: successive trials ACCUMULATE deltas, CPU not reset by trial ---'
+# Build two closed reservations with known per-trial cpu deltas + tokens + wall.
+mkdir -p "$d/res"
+python3 - "$d/res" "$NOW" <<'PY'
+import json,sys,pathlib
+res=pathlib.Path(sys.argv[1]); now=int(sys.argv[2])
+def row(rid,created,cpu,tok,wall):
+    return {"schema":"viche-knowledge-budget-reservation-v1","id":rid,"office":"statistics",
+      "state":"closed","created_at":created,"caps":{"tokens_total":400000,"cpu_seconds":1800,"wall_seconds":3600},
+      "usage":{"tokens_total":tok,"cpu_seconds":cpu,"wall_seconds":wall,"source":"opencode-service-session-v2",
+               "cost":0.0,"cost_reported":False,"at":now,"cpu_upper_bound":True}}
+(res/'r1.json').write_text(json.dumps(row('r1',now-100000,180.5,500,600)))
+(res/'r2.json').write_text(json.dumps(row('r2',now-50000,220.25,700,900)))
+PY
+AGG=$(python3 "$TOOL" aggregate "$d/res" 3888000 "$NOW") || fail 'aggregate failed'
+[ "$(printf '%s\n' "$AGG" | jq -r '.cpu_seconds')" = "400.75" ] || fail "cpu not accumulated: $(printf '%s\n' "$AGG" | jq -r '.cpu_seconds')"
+[ "$(printf '%s\n' "$AGG" | jq -r '.tokens_total')" = "1200" ] || fail 'tokens not accumulated'
+[ "$(printf '%s\n' "$AGG" | jq -r '.wall_seconds')" = "1500" ] || fail 'wall not accumulated'
+echo 'T4 ok'
+
+echo '--- T5: 45d window DROPS aged closed charges (liability expiry, documented) ---'
+AGG2=$(python3 "$TOOL" aggregate "$d/res" 60 "$NOW") || fail 'aggregate(window=60) failed'
+# r1 created 100000s ago, r2 50000s ago; window=60 -> both drop
+printf '%s\n' "$AGG2" | jq -e '.cpu_seconds == 0' >/dev/null || fail "aged charges not expired: $(printf '%s\n' "$AGG2" | jq -r '.cpu_seconds')"
+AGG3=$(python3 "$TOOL" aggregate "$d/res" 75000 "$NOW") || fail 'aggregate(window=75000) failed'
+# only r1 (100000s ago) drops; r2 (50000s ago) stays -> 220.25
+printf '%s\n' "$AGG3" | jq -e '.cpu_seconds == 220.25' >/dev/null || fail "window partial expiry wrong: $(printf '%s\n' "$AGG3" | jq -r '.cpu_seconds')"
+echo 'T5 ok (window=45d >> 14d trial, so within Act life trials accumulate)'
+
+echo '--- T6: concurrent active reservations each charge full-host CPU (conservative overcount, never undercount) ---'
+python3 - "$d/res" "$NOW" <<'PY'
+import json,sys,pathlib
+res=pathlib.Path(sys.argv[1]); now=int(sys.argv[2])
+for rid in ('a1','a2'):
+    (res/(rid+'.json')).write_text(json.dumps({"schema":"viche-knowledge-budget-reservation-v1","id":rid,"office":"statistics",
+      "state":"active","created_at":now-10,"caps":{"tokens_total":400000,"cpu_seconds":1800,"wall_seconds":3600}}))
+PY
+AGG4=$(python3 "$TOOL" aggregate "$d/res" 3888000 "$NOW") || fail 'aggregate(active) failed'
+# active reservations charge their CAPS (not zero): 2*1800 cpu + closed 400.75
+[ "$(printf '%s\n' "$AGG4" | jq -r '.cpu_seconds')" = "4000.75" ] || fail "active cap charge wrong: $(printf '%s\n' "$AGG4" | jq -r '.cpu_seconds')"
+echo 'T6 ok (caps charged for active => conservative, no undercount)'
+
+echo '--- T7: session reset / counter decrease fails closed ---'
+BASE=$(mksnap boot-A 1000 500)
+python3 "$TOOL" delta "$BASE" "$(mksnap boot-A 1000 400)" >/dev/null 2>&1 && fail 'token reset accepted'
+python3 "$TOOL" delta "$BASE" "$(mksnap boot-A 1000 600)" >/dev/null 2>&1 || fail 'monotone token delta failed'
+echo 'T7 ok'
+
+echo '--- T8: disabled config cannot transition to enabled by guard/reserve ---'
+mkdir -p "$d/town/government" "$d/state/knowledge/budget/reservations"
+cp "$(pwd -P)/government/knowledge-budget.conf" "$d/town/government/"
+cp "$(pwd -P)/government/knowledge-budget.sh" "$d/town/government/"
+cp "$(pwd -P)/government/knowledge-budget-tool.py" "$d/town/government/"
+export VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" VICHE_BUDGET_TOOL="$d/town/government/knowledge-budget-tool.py"
+# Disabled fixture (independent of current lawful activation). guard/reserve must refuse.
+python3 - "$d/town/government/knowledge-budget.conf" <<'PYDISABLED'
+import json,sys
+p=sys.argv[1]; c=json.load(open(p)); c['offices']['statistics']['enabled']=False; json.dump(c,open(p,'w'))
+PYDISABLED
+no /bin/sh "$ENGINE" guard statistics
+no /bin/sh "$ENGINE" reserve statistics agent
+# Only a lawful source-config edit (enabled=true) permits guard; engine self-certification cannot.
+python3 - "$d/town/government/knowledge-budget.conf" <<'PY'
+import json,sys
+p=sys.argv[1]; c=json.load(open(p)); c['offices']['statistics']['enabled']=True; c['metering']['opencode_db']='/nonexistent.db'; json.dump(c,open(p,'w'))
+PY
+# With meter absent, still fails closed (no unmeasured budget claimed).
+no /bin/sh "$ENGINE" guard statistics
+echo 'T8 ok (disabled default + no-meter fail-closed; enable is a lawful source edit outside Economy)'
+
+echo '--- T9: cap feasibility is an OBSERVATION, not a cap change ---'
+python3 -c 'print("per-office cpu cap 1800s; 4-CPU host; measured busy rate 0.49-3.17 CPUs => cap exhausted in 9.5-61 min wall; NO CAP CHANGE without lawful Act")'
+
+echo 'ALL NEGATIVE TESTS PASSED'
+    )
+    ;;
+  knowledge-budget-admit-negative-smoke.sh)
+    shift
+    (
+#!/bin/sh
+# Regression for the November 22 Economy finding, updated after the
+# cumulative per-office admission bug is fixed. The original empirical
+# result is preserved in records/knowledge; THIS test exercises current
+# source, not an obsolete pinned developer worktree.
+# PASS does not establish strict per-provider-request billing limits:
+# OpenCode continuations can exceed a configured per-step output limit.
+set -eu
+repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+python3 - "$repo" <<'PYTEST'
+import importlib.util, json, sys
+from pathlib import Path
+root=Path(sys.argv[1])
+spec=importlib.util.spec_from_file_location("viche_budget", root/"government/knowledge-budget-tool.py")
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+cfg=json.loads((root/"government/knowledge-budget.conf").read_text())
+# Fixed adversarial bounds independent of the lawful live budget (which changed
+# under the Act34 measured recurring envelope). This preserves the November 22
+# regression's exact safety property: a reservation projecting over the office
+# cap is refused; the historical 400000 scenario is kept as the test fixture.
+for office in cfg["offices"].values():
+    office["caps"]={"tokens_total":400000,"cpu_seconds":1800,"wall_seconds":3600}
+    office.pop("per_run_caps",None)
+cfg["aggregate"]["caps"]={"tokens_total":1600000,"cpu_seconds":7200,"wall_seconds":14400}
+by={office:{k:0 for k in module.CAP_KEYS} for office in module.OFFICES}
+agg={k:0 for k in module.CAP_KEYS}
+agg["by_office"]=by
+assert module.admit(cfg,agg,"statistics")["admit"] is True
+for used in (399000, 400000, 1200000):
+    agg["tokens_total"]=used
+    by["statistics"]["tokens_total"]=used
+    r=module.admit(cfg,agg,"statistics")
+    assert r["admit"] is False, (used,r)
+    assert "statistics office cap" in r["reason"],(used,r)
+for malformed in (None, {}, {"statistics":{}},
+                  {"statistics":{"tokens_total":-1}}):
+    assert module.admit(cfg,{**agg,"by_office":malformed},"statistics")["admit"] is False
+print("PASS: 399000 / 400000 / 1200000 used office tokens refuse another full 400000 reservation")
+print("NOTE: remaining in-flight OpenCode provider billing risk is NOT solved")
+PYTEST
     )
     ;;
   *) echo "Usage: $0 --list | TEST-NAME" >&2; exit 2 ;;

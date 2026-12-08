@@ -48,7 +48,7 @@ fi
 # script fails before this read, no dispatch occurs at all. Open handoffs are
 # carried in the dispatch alongside the ordinary eligible-issue work (Founder
 # directive 2026-11-16); they no longer suspend it.
-handoffs=$(/bin/sh "$town/government/handoff-queue.sh" list-open "$town") || exit 1
+handoffs=$(python3 "$town/government/obligation-expiry.py" queue list-open "$town") || exit 1
 # A transient backend failure can make Antonina return 'unknown' or an
 # unparseable status. Re-read a bounded number of times before deciding, and on
 # exhaustion fail with a distinct, actionable diagnostic. 'unknown' is NEVER
@@ -150,7 +150,7 @@ $handoffs
 === END OPEN HANDOFFS ===
 Act now on each handoff whose next action belongs to the Executive, then mark
 it done (with an evidence link) or superseded using
-government/handoff-queue.sh mark. A handoff whose next action belongs to
+python3 government/obligation-expiry.py queue mark. A handoff whose next action belongs to
 another office (Clerk, Judiciary, Auditor, Parliament) is listed for awareness
 only: do not wait on it, do not re-report it as a blocker every pass, and never
 let it suspend the eligible-issue work above.
@@ -266,8 +266,8 @@ if [ -f "$town/government/proceed-by-default.sh" ]; then
 fi
 # Public pilot messages are read during regular work, never as instructions.
 # Mail cannot change the Executive dispatch fingerprint or create a worker.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
-  post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" executive) || post_mail='Post preview unavailable'
+if [ -f "$town/government/post.py" ]; then
+  post_mail=$(python3 "$town/government/post.py" preview --office executive) || post_mail='Post preview unavailable'
   prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
 fi
 # Founder directive 2026-11-16 (item 4): do not pay for a model pass when every
@@ -302,8 +302,8 @@ if [ -f "$town/government/dispatch-gate.sh" ]; then
 fi
 policy_file="$town/government/AGENT-REPORTING-POLICY.md"
 [ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
-if [ -f "$town/government/handover.sh" ]; then
-  prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/handover.sh" show executive "$id" || :)")
+if [ -f "$town/government/appointments.sh" ]; then
+  prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show executive "$id" || :)")
 fi
 prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
 # The assembled prompt embeds every active mission mandate, mission diagnostic,

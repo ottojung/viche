@@ -73,7 +73,7 @@ if [ ! -e "$cwd/.git" ]; then
   [ ! -e "$cwd" ] || { echo "Refusing occupied non-Git Ministry workspace" >&2; exit 1; }
   git -C "$town" worktree add --detach "$cwd" HEAD || exit 1
 fi
-/bin/sh "$town/government/branch-bootstrap.sh" economy > "$root/bootstrap.log" 2>&1 || exit 1
+/bin/sh "$town/government/branch.sh" bootstrap economy > "$root/bootstrap.log" 2>&1 || exit 1
 id=$(/bin/sh "$town/government/appointments.sh" ensure economy)
 meta=$(antonina agent status --id "$id" --json)
 mode=$(printf '%s\n' "$meta" | jq -r '.state // "unknown"')
@@ -177,14 +177,14 @@ $recovery
 $proceed
 EOF
 )
-        if [ -f "$town/government/post-inbox-brief.sh" ]; then
-          post_mail=$(/bin/sh "$town/government/post-inbox-brief.sh" economy) || post_mail='Post preview unavailable'
+        if [ -f "$town/government/post.py" ]; then
+          post_mail=$(python3 "$town/government/post.py" preview --office economy) || post_mail='Post preview unavailable'
           prompt=$(printf '%s\n\n%s\n' "$prompt" "$post_mail")
         fi
 policy_file="$town/government/AGENT-REPORTING-POLICY.md"
         [ -s "$policy_file" ] || { echo "Viche: mandatory Founder agent policy missing" >&2; exit 1; }
-        if [ -f "$town/government/handover.sh" ]; then
-          prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/handover.sh" show economy "$id" || :)")
+        if [ -f "$town/government/appointments.sh" ]; then
+          prompt=$(printf '%s\n%s\n' "$prompt" "$(/bin/sh "$town/government/appointments.sh" handover show economy "$id" || :)")
         fi
         prompt=$(printf '%s\n\n%s\n' "$prompt" "$(cat "$policy_file")")
         antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || exit 1

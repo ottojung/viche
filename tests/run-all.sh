@@ -32,11 +32,6 @@ python3 tests/audit-act27-legacy-smoke.py
 printf '\nRunning tests/test_knowledge.py (source scope, budget and phase verifier)\n'
 python3 tests/test_knowledge.py SpySourceTest BudgetTests PhaseVerifierTest
 
-# Preserve the formerly excluded Economy 399k token regression in every
-# exact-candidate suite, not just as a separately run characterization test.
-printf '\nRunning tests/knowledge-budget-admit-negative-20261122.sh\n'
-dash tests/knowledge-budget-admit-negative-20261122.sh
-
 # Discover standalone and grouped cases, retain the original lexical case
 # order, and fail on duplicate names rather than silently losing coverage.
 manifest_dir=$(mktemp -d "${TMPDIR:-/tmp}/viche-test-manifest.XXXXXXXX")

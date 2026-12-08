@@ -100,11 +100,11 @@ oc_terminal_evidence_path() {
 # terminal event, replaced or not.
 oc_capture_terminal_evidence() {
   # $1 town, $2 office, $3 agent id, $4 cwd, $5 meta JSON
-  [ -f "$1/government/terminal-appointment-evidence.sh" ] || return 0
+  [ -f "$1/government/appointments.sh" ] || return 0
   if [ -d "${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}/appointments/terminal-evidence/$3" ]; then
     return 0
   fi
-  printf '%s\n' "$5" | /bin/sh "$1/government/terminal-appointment-evidence.sh" "$2" "$3" "$4" >/dev/null 2>&1 || :
+  printf '%s\n' "$5" | /bin/sh "$1/government/appointments.sh" terminal-evidence "$2" "$3" "$4" >/dev/null 2>&1 || :
   return 0
 }
 
@@ -545,7 +545,7 @@ oc_mark_unsafe_hold() {
   oc_hold_id=$(printf '%s-%s-%s' "$2" "$3" "$4" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
   oc_record_hold "$1" "$2" "$oc_hold_id" "${VICHE_HOLD_OWNER:-$2}" \
     "${5:-unsafe-invocation}" \
-    'sitting.sh,appointments.sh,dispatch-gate.sh,executive-cycle.sh,branch-liveness.sh,parliament-liveness.sh'
+    'sitting.sh,appointments.sh,dispatch-gate.sh,executive-cycle.sh,branch.sh'
 }
 
 # Surface a permanent or UNCLASSIFIED failure exactly once per agent and

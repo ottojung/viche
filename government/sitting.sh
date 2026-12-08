@@ -28,8 +28,8 @@ elif [ -s "$state/liveness/unsafe-holds/$seat" ]; then
   echo "Viche: unsafe seat invocation, preserve work for review" >&2
   exit 1
 fi
-if [ "$seat" = "$clerk" ] && [ -f "$town/government/parliament-liveness.sh" ]; then
-    /bin/sh "$town/government/parliament-liveness.sh" clerk --gate || {
+if [ "$seat" = "$clerk" ] && [ -f "$town/government/branch.sh" ]; then
+    /bin/sh "$town/government/branch.sh" parliament clerk --gate || {
         echo "Viche: Clerk sitting deferred until endpoint retry cooldown" >&2
         exit 1
     }
@@ -356,7 +356,7 @@ if [ "$seat" = "$clerk" ] && [ -f "$town/government/dispatch-gate.sh" ]; then
     if { printf '%s\n' "$hall_sig"
          /bin/sh "$town/government/dispatch-gate.sh" clerk-signature "$town" 2>/dev/null || date +%s
          if [ -e "$gate_state/SUMMONED.txt" ]; then cat "$gate_state/SUMMONED.txt" 2>/dev/null; else cat "$town/records/SUMMONED.txt" 2>/dev/null; fi || :
-         /bin/sh "$town/government/handoff-queue.sh" list-open "$town" 2>/dev/null || :
+         python3 "$town/government/obligation-expiry.py" queue list-open "$town" 2>/dev/null || :
          find "$town/records/bills" "$town/records/ballots" -type f -printf '%p %s\n' 2>/dev/null | sort || :
          find "$gate_state/oversight/judiciary-mailbox/inbox" -type f 2>/dev/null | sort || :
          for incident_file in "$gate_state/oversight/incident.json" "$gate_state/oversight/random/incident.json" \
@@ -389,10 +389,10 @@ fi
 # During the reversible Post pilot, sessions may examine PUBLIC correspondence
 # but it cannot authorize any task or trigger a session; existing channels
 # continue unchanged before lawful enactment.
-if [ -f "$town/government/post-inbox-brief.sh" ]; then
+if [ -f "$town/government/post.py" ]; then
     office=$seat
     [ "$seat" != "$clerk" ] || office=clerk
-    /bin/sh "$town/government/post-inbox-brief.sh" "$office" || :
+    python3 "$town/government/post.py" preview --office "$office" || :
 fi
 
 # The daily plenary tracks which summoned seats have actually been dispatched.
@@ -401,8 +401,8 @@ if [ "$seat" != "$clerk" ] && [ -f "$town/government/daily-sitting.py" ]; then
 fi
 
 # A fresh session after rotation gets its predecessor's handover note once.
-if [ -f "$town/government/handover.sh" ]; then
-    /bin/sh "$town/government/handover.sh" show "$seat" "$appointed" || :
+if [ -f "$town/government/appointments.sh" ]; then
+    /bin/sh "$town/government/appointments.sh" handover show "$seat" "$appointed" || :
 fi
 
 # Act 22: expose due forecasts to their actual independent resolver during
