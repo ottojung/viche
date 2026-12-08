@@ -349,3 +349,5 @@ of consecutive observations does close automatically as `auto_closed`; that is
 a fresh observation, not a stale index.)
 
 - Inaction is a cost (Act 30 §7): the daily digest also reports model passes skipped because nothing changed, obligations expired unverified, and days since each office last produced a durable result. These are findings, not quotas.
+
+Continuity and oversight smoke-test names in this manual are now cases of `tests/cases-continuity.sh`. Run a named case with `sh tests/cases-continuity.sh NAME-smoke.sh`; the complete runner still discovers and executes each named case.

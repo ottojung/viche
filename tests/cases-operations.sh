@@ -36,7 +36,7 @@ case "${1:-}" in
 # identities, fractional finished timestamps and legal reset/cooldown.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-/bin/sh "$repo/tests/appointment-recovery-integration-smoke.sh"
+/bin/sh "$repo/tests/cases-continuity.sh" appointment-recovery-integration-smoke.sh
 
 # The separate Part 2 tests durable handoff non-supersession in isolation.
 d2=$(mktemp -d)
@@ -785,7 +785,7 @@ echo 'Executive private --prompt-file dispatch budget smoke passed'
 # Clerk, seat and handoff recovery together.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-/bin/sh "$repo/tests/appointment-recovery-integration-smoke.sh"
+/bin/sh "$repo/tests/cases-continuity.sh" appointment-recovery-integration-smoke.sh
 echo 'Executive recovery timing checks passed (distinct invocation evidence)'
     )
     ;;

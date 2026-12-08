@@ -147,7 +147,7 @@ echo 'bills smoke passed'
 # not repeated sightings of a single failed invocation.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-/bin/sh "$repo/tests/appointment-recovery-integration-smoke.sh"
+/bin/sh "$repo/tests/cases-continuity.sh" appointment-recovery-integration-smoke.sh
 echo 'Viche Clerk liveness smoke passed (real appointment and safety gates)'
     )
     ;;
@@ -1119,7 +1119,7 @@ echo 'proceed-by-default smoke passed'
 # Old fixture wrongly counted repeated polling of one failed invocation.
 set -eu
 repo=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
-/bin/sh "$repo/tests/appointment-recovery-integration-smoke.sh"
+/bin/sh "$repo/tests/cases-continuity.sh" appointment-recovery-integration-smoke.sh
 echo 'Viche parliamentary seat liveness smoke passed'
     )
     ;;
