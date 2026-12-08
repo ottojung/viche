@@ -33,7 +33,18 @@ init() {
 # All mutations run in a locked subshell; the lock is held only for the duration
 # of the operation, never while a monitor sleeps.
 with_lock() {
-  ( exec 9>>"$ROOT/lock"; flock -w 30 -x 9; "$@" )
+  (
+    exec 9>>"$ROOT/lock"
+    _wl_start=$(date +%s)
+    # A periodic reconcile can hold the lock for a while. Wait for it instead
+    # of stranding an office, but never proceed unserialized. The old silent
+    # 30s timeout looked exactly like an unexplained "guard refused" stop.
+    if ! flock -w "${VICHE_BUDGET_LOCK_WAIT:-180}" -x 9; then
+      log "budget lock unavailable after $(( $(date +%s) - _wl_start ))s; refusing rather than proceeding unserialized"
+      exit 1
+    fi
+    "$@"
+  )
 }
 
 cfg_load() {
