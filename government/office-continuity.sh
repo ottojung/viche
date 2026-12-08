@@ -545,7 +545,7 @@ oc_mark_unsafe_hold() {
   oc_hold_id=$(printf '%s-%s-%s' "$2" "$3" "$4" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-180)
   oc_record_hold "$1" "$2" "$oc_hold_id" "${VICHE_HOLD_OWNER:-$2}" \
     "${5:-unsafe-invocation}" \
-    'sitting.sh,appointments.sh,dispatch-gate.sh,executive-cycle.sh,branch-liveness.sh,parliament-liveness.sh'
+    'sitting.sh,appointments.sh,dispatch-gate.sh,executive-cycle.sh,branch.sh'
 }
 
 # Surface a permanent or UNCLASSIFIED failure exactly once per agent and

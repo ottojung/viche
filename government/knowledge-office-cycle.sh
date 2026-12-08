@@ -80,7 +80,7 @@ if [ ! -e "$cwd/.git" ]; then
   [ ! -e "$cwd" ] || { echo "Occupied non-Git office worktree $cwd" >&2; exit 1; }
   git -C "$town" worktree add --detach "$cwd" HEAD || exit 1
 fi
-/bin/sh "$town/government/branch-bootstrap.sh" "$office" > "$root/bootstrap.log" 2>&1 || exit 1
+/bin/sh "$town/government/branch.sh" bootstrap "$office" > "$root/bootstrap.log" 2>&1 || exit 1
 id=$(/bin/sh "$town/government/appointments.sh" ensure "$office") || exit 1
 status=$(antonina agent status --id "$id" --json) || exit 1
 mode=$(printf '%s\n' "$status" | jq -r '.state // "unknown"')

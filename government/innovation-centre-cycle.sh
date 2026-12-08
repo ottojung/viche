@@ -18,7 +18,7 @@ case "$now:$interval" in *[!0-9:]*|:*|*:) exit 2;; esac
 # The Founder's constitutional first boot inaugurates the town. Research starts
 # on the next cycle, without treating pre-inauguration as a failed office.
 [ -f "$state/inaugurated" ] || exit 0
-/bin/sh "$town/government/branch-bootstrap.sh" innovation-centre \
+/bin/sh "$town/government/branch.sh" bootstrap innovation-centre \
     > "$root/bootstrap.log" 2>&1 || { echo 'Innovation Centre bootstrap failed' >&2; exit 1; }
 id=$(/bin/sh "$town/government/appointments.sh" ensure innovation-centre)
 . "$town/government/agent-state.sh"

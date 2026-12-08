@@ -122,9 +122,9 @@ cat > "$g/appointments.sh" <<'STUB'
 [ "$1 $2" = 'ensure economy' ] || exit 2
 echo c1e00012
 STUB
-cat > "$g/branch-bootstrap.sh" <<'STUB'
+cat > "$g/branch.sh" <<'STUB'
 #!/bin/sh
-[ "$1" = economy ] || exit 2
+[ "$1 $2" = "bootstrap economy" ] || exit 2
 mkdir -p "$VICHE_SEATS_ROOT/branches/economy"
 STUB
 # Stand-in for the funding instrument: records that it ran (the real one is tested separately).
@@ -3220,7 +3220,7 @@ json.dump({
     "sources": [{"snapshot": "src.json", "sha256": sha, "size_bytes": size}],
 }, sys.stdout, sort_keys=True)
 PY
-cat > "$d/town/government/branch-bootstrap.sh" <<'SH'
+cat > "$d/town/government/branch.sh" <<'SH'
 #!/bin/sh
 exit 0
 SH
@@ -3495,7 +3495,7 @@ cat > "$t/government/statistics-preflight.sh" <<'STUB'
 #!/bin/sh
 [ "$1" = statistics ]
 STUB
-cat > "$t/government/branch-bootstrap.sh" <<'STUB'
+cat > "$t/government/branch.sh" <<'STUB'
 #!/bin/sh
 exit 0
 STUB

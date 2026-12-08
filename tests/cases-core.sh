@@ -368,9 +368,9 @@ with tempfile.TemporaryDirectory() as td:
         "## Act 32 — Institutional Knowledge and Communications Act (enacted fixture)\n")
     (town/"government/seats.tsv").write_text("c1a00001\tClerk\tFounding seat\n")
     (government/"boot.sh").write_bytes((project/"government/boot.sh").read_bytes())
-    (government/"branch-liveness.sh").write_text(
+    (government/"branch.sh").write_text(
         "#!/bin/sh\n"
-        "if [ \"$1\" = legislature ]; then exit 0; fi\n"
+        "if [ \"$1\" != liveness ] || [ \"$2\" = legislature ]; then exit 0; fi\n"
         "sleep 8\nexit 7\n")
     (government/"oversight-watch.sh").write_text("#!/bin/sh\nsleep 8\nexit 9\n")
     # Both budget and activation/dispatch can hang; none may delay the
@@ -1386,11 +1386,11 @@ printf 'c1a00001\tClerk\tlegislature\n' > "$scratch/town/government/seats.tsv"
 printf '%s\n' c1e00011 > "$scratch/town/records/SUMMONED.txt"
 printf 'Founder test constitution, model neutral\n' > "$scratch/constitution"
 touch "$scratch/state/inaugurated"
-cat > "$scratch/town/government/branch-bootstrap.sh" <<'BOOT'
+cat > "$scratch/town/government/branch.sh" <<'BOOT'
 #!/bin/sh
 mkdir -p "$VICHE_SEATS_ROOT/branches/innovation-centre"
 BOOT
-chmod +x "$scratch/town/government/branch-bootstrap.sh"
+chmod +x "$scratch/town/government/branch.sh"
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -1486,9 +1486,9 @@ printf '{"observed_at":23000,"active":[]}\n' > "$scratch/state/institutional-cas
 printf '{"observed_at":23000}\n' > "$scratch/state/branches/judiciary-measurements.json"
 VICHE_BRANCH_NOW=23000
 export VICHE_BRANCH_NOW
-/bin/sh "$repo/government/branch-health.sh"
+/bin/sh "$repo/government/branch.sh" health
 rm "$scratch/state/legislature/innovation-centre/health.json"
-if /bin/sh "$repo/government/branch-health.sh" 2>/dev/null; then exit 1; fi
+if /bin/sh "$repo/government/branch.sh" health 2>/dev/null; then exit 1; fi
 jq -e '.signals | index("innovation_missing")' "$scratch/state/branches/incident.json" >/dev/null
 echo 'Independent legislative Innovation Centre smoke checks passed'
     )
@@ -1786,8 +1786,7 @@ mkdir -p "$d/bin" "$d/town/government" "$d/town/records/handoffs" \
   "$d/seats/branches/executive" "$d/state" "$d/mock"
 printf 'c1a00001\tClerk\tintake\n' > "$d/town/government/seats.tsv"
 printf 'Founder charter fixture\n' > "$d/charter"
-cp "$repo/government/appointments.sh" "$repo/government/branch-bootstrap.sh" \
-  "$repo/government/branch-liveness.sh" "$repo/government/executive-cycle.sh" \
+cp "$repo/government/appointments.sh" "$repo/government/branch.sh" "$repo/government/executive-cycle.sh" \
   "$repo/government/office-continuity.sh" "$repo/government/obligation-expiry.py" \
   "$repo/government/predict-ledger.py" "$repo/government/board-query.py" \
   "$repo/government/git-workflow.py" "$repo/government/AGENT-REPORTING-POLICY.md" \
@@ -1851,7 +1850,7 @@ grep -Fq "re-probe" "$d/err"
 
 # 3. Transient unknown in the supervisor: readiness must not be unhealthy.
 unknown_samples 1
-out=$(/bin/sh "$d/town/government/branch-liveness.sh" executive 2>&1) || {
+out=$(/bin/sh "$d/town/government/branch.sh" liveness executive 2>&1) || {
   echo "$out" >&2
   echo "transient unknown marked the executive branch unhealthy" >&2
   exit 1
@@ -1862,7 +1861,7 @@ jq -e '.readiness=="ready" and .cycle_accepted==true' \
 # 4. Persistent unknown in the supervisor: still unhealthy and no dispatch.
 before=$(runs)
 unknown_samples 99
-if /bin/sh "$d/town/government/branch-liveness.sh" executive >/dev/null 2>&1; then
+if /bin/sh "$d/town/government/branch.sh" liveness executive >/dev/null 2>&1; then
   echo "persistent unknown must surface as unhealthy" >&2
   exit 1
 fi

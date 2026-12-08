@@ -73,7 +73,7 @@ if [ ! -e "$cwd/.git" ]; then
   [ ! -e "$cwd" ] || { echo "Refusing occupied non-Git Ministry workspace" >&2; exit 1; }
   git -C "$town" worktree add --detach "$cwd" HEAD || exit 1
 fi
-/bin/sh "$town/government/branch-bootstrap.sh" economy > "$root/bootstrap.log" 2>&1 || exit 1
+/bin/sh "$town/government/branch.sh" bootstrap economy > "$root/bootstrap.log" 2>&1 || exit 1
 id=$(/bin/sh "$town/government/appointments.sh" ensure economy)
 meta=$(antonina agent status --id "$id" --json)
 mode=$(printf '%s\n' "$meta" | jq -r '.state // "unknown"')
