@@ -289,7 +289,7 @@ through the separate originating board issue.
 
 #### Historical recovery floor
 
-The committed `records/oversight/audit-cycle-identities.tsv` preserves
+The committed cycle_registry_checkpoint row in `records/oversight/corrections/ledger.jsonl` preserves
 known historical registrations from a validated local ledger capture.
 Committed correction verification accepts an exact historical registration
 from this floor when local state is lost. Duplicate or contradictory
@@ -1761,7 +1761,7 @@ Former source: `state/executive/recovery-steward-manual-duty.md`.
 disposition `20261110T2100Z-judiciary-disposition-o1-conditional.md` criterion (c);
 O1 tracker `records/tracking/O1-innovation-stranding-repair.md` (OPEN, owner Executive coordinator).
 **Mechanism context:** `60d3c77` (hold-not-renew) + `7c82051` (Recovery Steward
-hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery-steward-cycle.sh`).
+hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery-steward-service.sh --once`).
 
 ## Named roster
 

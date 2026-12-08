@@ -406,7 +406,7 @@ git -C "$town" config user.email fixture@example.invalid
 git -C "$town" config commit.gpgsign false
 git -C "$town" remote add origin "$remote"
 mkdir -p "$town/government" "$town/tests" "$town/records" "$town/constitution"
-for f in suite-status.sh integrator.py propose-delivery.sh dispatch-gate.sh repository-limits.py; do
+for f in suite-status.sh integrator.py propose-delivery.sh office-continuity.sh repository-limits.py; do
   cp "$repo/government/$f" "$town/government/$f"
 done
 # Suites: red when records/BREAK and records/ARM are both present (green on
@@ -608,14 +608,14 @@ test "$(st report)" = landed
 ls "$state/delivery/"suite-canonical-*.json >/dev/null
 
 # 9. An office's dispatch gate wakes when its delivery changes state.
-cp "$repo/government/dispatch-gate.sh" "$town/government/dispatch-gate.sh"
-echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 >/dev/null
-/bin/sh "$town/government/dispatch-gate.sh" commit c1a00004
-if echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 >/dev/null; then
+cp "$repo/government/office-continuity.sh" "$town/government/office-continuity.sh"
+echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 >/dev/null
+/bin/sh "$town/government/office-continuity.sh" commit c1a00004
+if echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 >/dev/null; then
   echo 'gate did not skip unchanged inputs' >&2; exit 1
 fi
 printf '[{"status":"landed"}]\n' > "$state/delivery/office/c1a00004.json"
-echo same | /bin/sh "$town/government/dispatch-gate.sh" check c1a00004 | grep -q inputs_changed
+echo same | /bin/sh "$town/government/office-continuity.sh" check c1a00004 | grep -q inputs_changed
 
 # 10. Deferring the proposer suite cannot let red code land.
 seat redcode
@@ -1629,7 +1629,8 @@ chmod +x "$d2/bin/antonina"
 touch "$d2/state/inaugurated"
 PATH="$d2/bin:$PATH"
 mkdir -p "$d2/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$d2/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$d2/town/government/appointments.sh"
+chmod +x "$d2/town/government/appointments.sh"
 VICHE_TOWN_ROOT="$d2/town"
 VICHE_SEATS_ROOT="$d2/seats"
 VICHE_STATE_ROOT="$d2/state"
@@ -2145,7 +2146,8 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_SEATS_ROOT=$scratch/seats
 VICHE_STATE_ROOT=$scratch/state
@@ -2245,7 +2247,8 @@ cp "$repo/government/obligation-expiry.py" "$scratch/town/government/obligation-
 cp "$repo/government/predict-ledger.py" "$scratch/town/government/predict-ledger.py"
 cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 
 cat > "$scratch/bin/antonina" <<'MOCK'
 #!/bin/sh
@@ -2577,7 +2580,7 @@ rm -f /tmp/mission-boundary-matches-$$
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/town/government" "$d/town/missions/alpha" "$d/town/missions/bravo" "$d/state"
-cp "$repo/government/mission-cycle.sh" "$d/town/government/mission-cycle.sh"
+cp "$repo/government/executive-cycle.sh" "$d/town/government/executive-cycle.sh"
 
 cat > "$d/town/missions/alpha/cycle.sh" <<'HOOK'
 #!/bin/sh
@@ -2589,7 +2592,7 @@ echo "deliberate failure" >&2
 exit 9
 HOOK
 VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    /bin/sh "$d/town/government/mission-cycle.sh"
+    /bin/sh "$d/town/government/executive-cycle.sh" missions
 n=0
 while [ ! -f "$d/state/alpha-success" ] && [ "$n" -lt 50 ]; do
     sleep .04
@@ -2610,7 +2613,7 @@ cat > "$d/town/missions/bravo/executive.sh" <<'HOOK'
 touch "$VICHE_STATE_ROOT/bravo-unauthorized"
 HOOK
 VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" \
-    /bin/sh "$d/town/government/mission-cycle.sh" executive
+    /bin/sh "$d/town/government/executive-cycle.sh" missions executive
 n=0
 while [ ! -f "$d/state/alpha-executive" ] && [ "$n" -lt 50 ]; do
     sleep .04
@@ -2700,7 +2703,7 @@ project=$(pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/town/government"
-cp "$project/government/post.py" "$project/government/post_guard.py" "$tmp/town/government/"
+cp "$project/government/post.py" "$tmp/town/government/"
 export VICHE_TOWN_ROOT="$tmp/town" VICHE_POST_DB="$tmp/state/post.sqlite3"
 # No Act enacted, no institutional office activation.
 printf '# No enacted knowledge Act\n' > "$tmp/town/government/LAWS.md"
@@ -2725,7 +2728,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 # callsites occur after the existing normal dispatch decision.
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
               innovation-centre-cycle.sh \
-              recovery-steward-cycle.sh; do
+              recovery-steward-service.sh; do
   grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then
     echo "public mail entered model dispatch controls in $script" >&2; exit 1
@@ -2818,14 +2821,14 @@ printf 'false\nexport PROFILE_LOADED=yes\n' > "$HOME/.profile"
 unset PROFILE_LOADED
 printf 'test "$PROFILE_LOADED" = yes\n' >> "$d/service-init.sh"
 sh "$d/service-init.sh"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(cat "$d/mock/registry")" = new-agent
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 grep -Fq 'Fresh recovery investigator' "$d/mock/replacements"
 grep -Fq 'general-purpose' "$d/mock/runs"
 grep -Fq 'test-authoritative-charter' "$d/mock/runs"
 test -d "$d/seats/branches/recovery-steward"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 1
 # After an ordinary dispatch, an unsafe-hold triggers this SAME capable
@@ -2835,29 +2838,29 @@ mkdir -p "$d/state/liveness/unsafe-holds"
 printf 'innovation-centre\tstopped-id\tunknown-intent\n' > "$d/state/liveness/unsafe-holds/innovation-centre"
 now=$(date +%s)
 printf '%s\n' "$((now - 601))" > "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 test -s "$d/state/liveness/unsafe-holds/innovation-centre"
 grep -Fq 'Unsafe appointment holds (O1 standing investigation duty)' "$d/mock/runs"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 # An empty hold is not an incident and does not accelerate the schedule.
 : > "$d/state/liveness/unsafe-holds/innovation-centre"
 printf '%s\n' "$((now - 601))" > "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 # Finished healthy session gets the next independent recovery cycle without
 # replacing the appointment or replaying a prior invocation.
 rm "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 3
 # Explicit or ambiguous human stops must never be auto-renewed, even for
 # the Recovery Steward itself. The existing investigator cannot replay itself.
 printf 'old-agent\n' > "$d/mock/registry"
 printf '{"state":"stopped","intent":"stop","alive":false,"active_runner":false,"invocation_id":"human-stop"}\n' > "$d/mock/terminal-status"
-if sh "$repo/government/recovery-steward-cycle.sh" >/dev/null 2>&1; then
+if sh "$repo/government/recovery-steward-service.sh" --once >/dev/null 2>&1; then
     echo 'Intentional stop was automatically renewed' >&2
     exit 1
 fi
@@ -2865,7 +2868,7 @@ test "$(cat "$d/mock/registry")" = old-agent
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 grep -Fq 'human-stop' "$d/state/liveness/unsafe-holds/recovery-steward"
 printf '{"state":"killed","intent":null,"alive":false,"active_runner":false,"invocation_id":"unexplained-kill"}\n' > "$d/mock/terminal-status"
-if sh "$repo/government/recovery-steward-cycle.sh" >/dev/null 2>&1; then
+if sh "$repo/government/recovery-steward-service.sh" --once >/dev/null 2>&1; then
     echo 'Ambiguous kill was automatically renewed' >&2
     exit 1
 fi
@@ -4496,7 +4499,8 @@ export PATH MOCK_BOARD LAST
 NOW=2000000000
 VICHE_OVERSIGHT_NOW=$NOW
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 VICHE_TOWN_ROOT=$scratch/town
 VICHE_STATE_ROOT=$scratch/state
 VICHE_OVERSIGHT_REPO=$scratch/kawun

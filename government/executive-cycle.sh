@@ -3,6 +3,57 @@
 # Called by ordinary government boot; does not modify protected constitution.
 # The Economy is an independently scheduled Executive unit. Explicit
 # subcommand, independent locks and no coordinator execution on this path.
+# Separate task-independent mission lifecycle entry; never convenes an office.
+if [ "${1:-}" = missions ]; then
+ shift
+ (
+# Task-independent, nonblocking mission lifecycle and status hooks.
+# New or retired tasks change only missions/, never government code.
+set -eu
+town=${VICHE_TOWN_ROOT:-/var/lib/lubko/wd/viche}
+state=${VICHE_STATE_ROOT:-/var/lib/lubko/wd/viche-state}
+mode=${1:-normal}
+case "$mode" in normal|executive) ;; *) exit 2 ;; esac
+for mission in "$town"/missions/*; do
+    [ -d "$mission" ] || continue
+    name=${mission##*/}
+    case "$name" in ''|*[!a-z0-9-]*) continue ;; esac
+    if [ "$mode" = executive ]; then
+        [ -f "$mission/executive.sh" ] && [ -s "$mission/mandate.md" ] || continue
+        dir=$state/missions/$name
+        mkdir -p "$dir" || continue
+        # Executive's standing, deterministic duties only. No model turn,
+        # other office, or mission hook may serialize this delegated path.
+        (
+            flock -n 9 || exit 0
+            timeout -k 5 240 /bin/sh "$mission/executive.sh" ||
+                echo "Viche: delegated Executive duty $name deferred; retry" >&2
+        ) 9>"$dir/executive.lock" >>"$dir/executive.log" 2>&1 </dev/null &
+        continue
+    fi
+    [ -f "$mission/cycle.sh" ] || [ -f "$mission/status.sh" ] || continue
+    dir=$state/missions/$name
+    mkdir -p "$dir" || continue
+    (
+        flock -n 9 || exit 0
+        if [ -f "$mission/cycle.sh" ]; then
+            timeout -k 2 150 /bin/sh "$mission/cycle.sh" ||
+                echo "Viche: mission $name hook failed; retry next cycle" >&2
+        fi
+        if [ -f "$mission/status.sh" ]; then
+            snapshot=$(timeout -k 2 15 /bin/sh "$mission/status.sh") || exit 0
+            [ "${#snapshot}" -le 65536 ] || exit 0
+            printf '%s\n' "$snapshot" | python3 -m json.tool >/dev/null || exit 0
+            tmp=$(mktemp "$dir/.status.XXXXXXXX") || exit 0
+            printf '%s\n' "$snapshot" > "$tmp"
+            mv "$tmp" "$dir/status.json"
+        fi
+    ) 9>"$dir/cycle.lock" >>"$dir/cycle.log" 2>&1 </dev/null &
+done
+
+ )
+ exit $?
+fi
 if [ "${1:-}" = economy ]; then
  shift
  [ "$#" -eq 0 ] || exit 2
@@ -16,7 +67,7 @@ if [ "${1:-}" = economy ]; then
 #      at risk), and never blocks any other office.
 #   2. The Ministry's agent: researches free models, ranks them within the free
 #      tier, finds waste elsewhere in the Town. Dispatched at most every 12h and
-#      only when what it reads has changed (dispatch-gate.sh).
+#      only when what it reads has changed (office-continuity.sh).
 set -eu
 town=$(printenv VICHE_TOWN_ROOT || printf '%s\n' /var/lib/lubko/wd/viche)
 seats=$(printenv VICHE_SEATS_ROOT || printf '%s\n' /var/lib/lubko/wd/viche-seats)
@@ -116,7 +167,7 @@ case "$mode" in
       [ ! -f "$town/government/obligation-expiry.py" ] ||
         proceed=$(python3 "$town/government/obligation-expiry.py" proceed brief "$town" economy) || proceed=
       gate=dispatch
-      if [ -f "$town/government/dispatch-gate.sh" ]; then
+      if [ -f "$town/government/office-continuity.sh" ]; then
         # Fingerprint only stable inputs: timestamps and probe logs change every refresh.
         if { printf '%s\n%s\n%s\n' "$orders" "$recovery" "$proceed"
              printf '%s\n' "$report" | jq -cS 'del(.at,.backup,.probes_run,.previous_order)' 2>/dev/null || printf '%s\n' "$report"
@@ -132,7 +183,7 @@ case "$mode" in
                jq -cS '{overall, s: (.resources | map_values(.status) | del(.load)), needs: (.needs_founder | length > 0)}' "$econ/resources.json" 2>/dev/null || :
              fi
              printf '%s\n' "$cases" | jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || :
-             } | /bin/sh "$town/government/dispatch-gate.sh" check economy 86400 > "$root/gate.log"; then
+             } | /bin/sh "$town/government/office-continuity.sh" check economy 86400 > "$root/gate.log"; then
           gate=dispatch
         else
           gate=skip
@@ -195,7 +246,7 @@ reporting_policy=$(python3 "$town/government/history.py" policy reporting --root
         fi
         prompt=$(printf '%s\n\n%s\n' "$prompt" "$reporting_policy")
         antonina agent run --id "$id" --cwd "$cwd" --prompt "$prompt" --detach > "$root/dispatch.log" 2>&1 || exit 1
-        [ ! -f "$town/government/dispatch-gate.sh" ] || /bin/sh "$town/government/dispatch-gate.sh" commit economy
+        [ ! -f "$town/government/office-continuity.sh" ] || /bin/sh "$town/government/office-continuity.sh" commit economy
         printf '%s\n' "$now" > "$root/last-dispatch"
         printf '%s\n' "$capacity_signal" > "$root/last-capacity-signal"
         last=$now
@@ -493,10 +544,10 @@ fi
 # about 105K tokens each, 175 of them restating the same recovery note. The gate
 # fails open (a broken probe never suppresses work) and a heartbeat guarantees a
 # pass at least every VICHE_EXECUTIVE_GATE_MAX_AGE seconds (default 2h).
-if [ -f "$town/government/dispatch-gate.sh" ]; then
+if [ -f "$town/government/office-continuity.sh" ]; then
   elig_numbers=$(printf '%s\n' "$eligible" | jq -r '.eligible[]?.number' 2>/dev/null || :)
   # shellcheck disable=SC2086
-  if ! board_sig=$(/bin/sh "$town/government/dispatch-gate.sh" board-signature "${VICHE_TOWNHALL_ID:-302}" $elig_numbers 2>/dev/null); then
+  if ! board_sig=$(/bin/sh "$town/government/office-continuity.sh" board-signature "${VICHE_TOWNHALL_ID:-302}" $elig_numbers 2>/dev/null); then
     board_sig="board-unavailable-$(date +%s)"
   fi
   mkdir -p "$state/branches"
@@ -511,7 +562,7 @@ if [ -f "$town/government/dispatch-gate.sh" ]; then
        git -C "$town" rev-parse HEAD 2>/dev/null || :
        printf '%s\n' "$cases" | jq -cS '[.open_cases[]? | {id,signal,state,owner}]' 2>/dev/null || printf '%s\n' "$cases"
        printf '%s\n' "$mission_dispatch_signature" "$economy_signature"; } |
-     /bin/sh "$town/government/dispatch-gate.sh" check executive "$gate_age" > "$state/branches/executive-gate.log"; then
+     /bin/sh "$town/government/office-continuity.sh" check executive "$gate_age" > "$state/branches/executive-gate.log"; then
     :
   else
     echo "Viche: executive dispatch skipped, nothing it reads has changed since the last pass" >&2
@@ -543,6 +594,6 @@ umask "$previous_umask"
 # group/world access bits. mktemp supplies a 0600 file; normalise the path.
 prompt_file=$(cd "${prompt_file%/*}" && pwd -P)/${prompt_file##*/}
 antonina agent run --id "$id" --cwd "$cwd" --prompt-file "$prompt_file" --detach
-[ ! -f "$town/government/dispatch-gate.sh" ] || /bin/sh "$town/government/dispatch-gate.sh" commit executive
+[ ! -f "$town/government/office-continuity.sh" ] || /bin/sh "$town/government/office-continuity.sh" commit executive
 mkdir -p "$state/branches"
 date +%s > "$state/branches/executive-last-dispatch"

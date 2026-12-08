@@ -26,7 +26,7 @@ config-private/other/lubko-fs/s6-service-defaults/
   viche/run                      # new S6 run script
 ```
 
-Use `deploy/s6/viche/run` as the initial template in `config-private`. It sets `VICHE_TOWN_ROOT`, `VICHE_SEATS_ROOT`, and `VICHE_STATE_ROOT`, then **executes `/var/lib/lubko/from-host/viche-constitution/boot.sh`**. No parliament-writable entrypoint is allowed between S6 and the constitutional bootstrap. Provision `VICHE_TOWNHALL_ID` through host-controlled S6 environment configuration, not from the town's writable Git checkout. If a shell wrapper sets it, keep that wrapper with the private S6 service definition. Include the S6 service directory in the existing container service-tree deployment, and reuse the existing read-only `/var/lib/lubko/from-host` bind mount, and verify it remains `ro` after rebuilding. Check the container's actual S6 service registration/install mechanism before enabling the service; copying a file to Git alone does not activate a service.
+Use `sh deploy/install-sentinel.sh --template viche` as the initial template in `config-private`. It sets `VICHE_TOWN_ROOT`, `VICHE_SEATS_ROOT`, and `VICHE_STATE_ROOT`, then **executes `/var/lib/lubko/from-host/viche-constitution/boot.sh`**. No parliament-writable entrypoint is allowed between S6 and the constitutional bootstrap. Provision `VICHE_TOWNHALL_ID` through host-controlled S6 environment configuration, not from the town's writable Git checkout. If a shell wrapper sets it, keep that wrapper with the private S6 service definition. Include the S6 service directory in the existing container service-tree deployment, and reuse the existing read-only `/var/lib/lubko/from-host` bind mount, and verify it remains `ro` after rebuilding. Check the container's actual S6 service registration/install mechanism before enabling the service; copying a file to Git alone does not activate a service.
 
 Billy's S6 environment has a minimal PATH. Source /home/lubko/.profile before launching the constitutional bootstrap so git, jq, OpenCode and Antonina are visible. On 2026-10-23, /run/service/viche points at /run/s6/legacy-services/viche, with Town Hall ID 302 set by its host-managed configuration. Preserve the host-managed S6 service tree across container restarts, and verify actual mounted paths. A committed deployment template by itself does not activate the live service.
 
@@ -70,7 +70,7 @@ The external host shall restart the **entire box after 24 hours of uptime measur
 
 The Founder may stop the S6 service, revert the government clone to an approved Git revision, preserve/archive board records and state, and restart. A constitutional amendment is a separate Founder-approved update of the read-only mounted source. Do not automatically overwrite that source from a routine Git pull.
 
-Repository checks: `/bin/sh -n constitution/*.sh government/*.sh tests/*.sh deploy/s6/viche/run`, `/bin/sh tests/boot-smoke.sh`, and `/bin/sh tests/tally-smoke.sh`. The scripts are also checked with `dash` in CI. The tests mock Antonina and use a test-only `VICHE_TEST_NO_SYNC=1` to avoid fetching Git history. **Never set that variable in production S6.** The tests do not prove real model invocation, correct displayed author fields in board issues/comments, or correct S6 volume mappings. These must be checked during deployment.
+Repository checks: `/bin/sh -n constitution/*.sh government/*.sh tests/*.sh sh deploy/install-sentinel.sh --template viche`, `/bin/sh tests/boot-smoke.sh`, and `/bin/sh tests/tally-smoke.sh`. The scripts are also checked with `dash` in CI. The tests mock Antonina and use a test-only `VICHE_TEST_NO_SYNC=1` to avoid fetching Git history. **Never set that variable in production S6.** The tests do not prove real model invocation, correct displayed author fields in board issues/comments, or correct S6 volume mappings. These must be checked during deployment.
 
 ## Supply chain and hardening notes
 
@@ -81,7 +81,7 @@ Current separation is strongest for the read-only constitutional file. With shar
 
 ### Urgent Founder intake on Billy
 
-Install the **separate** `viche-intake` S6 service alongside (not instead of) the existing `viche` service. Its `run` template lives at `deploy/s6/viche-intake/run`. The live host-managed service resolves from /run/service/viche-intake to /run/s6/legacy-services/viche-intake, with Town Hall ID 302 in its host-managed environment. S6 supervises it through `/run/service/viche-intake`. It loads the POSIX Guix profile and invokes `government/intake-watch.sh` every `VICHE_FOUNDER_POLL_SECONDS` (default 60 seconds).
+Install the **separate** `viche-intake` S6 service alongside (not instead of) the existing `viche` service. Its `run` template lives at `sh deploy/install-sentinel.sh --template viche-intake`. The live host-managed service resolves from /run/service/viche-intake to /run/s6/legacy-services/viche-intake, with Town Hall ID 302 in its host-managed environment. S6 supervises it through `/run/service/viche-intake`. It loads the POSIX Guix profile and invokes `government/intake-watch.sh` every `VICHE_FOUNDER_POLL_SECONDS` (default 60 seconds).
 
 It must **not** replace or modify the Founder-controlled read-only `constitution/boot.sh`, and must not accelerate ordinary ten-minute sittings or introduce direct OpenCode invocations. Intake consults Antonina's Town Hall pages and activity feed, and maintains crash-resilient `pending/`, `sent/`, `ack/`, and cursors under `$VICHE_STATE_ROOT/founder-inbox`. A running clerk is steered via `antonina agent run --steer --detach`; an idle or failed clerk is started normally. Sent events without durable acknowledgement are redelivered after ten minutes. Do not delete this queue during restarts or routine cleanup; the Janitor Office must protect it.
 
@@ -151,11 +151,11 @@ The three branches can all fail simultaneously. A separate **general-purpose
 AI recovery steward** must therefore remain summonable even when legislative,
 executive and judiciary boot/appointments are unhealthy.
 
-Install `deploy/s6/viche-recovery/run` as the persistent S6 entrypoint at
+Install `sh deploy/install-sentinel.sh --template viche-recovery` as the persistent S6 entrypoint at
 `/etc/services.d/viche-recovery/run` on the Viche execution machine.
 The minimal supervised loop is
 `government/recovery-steward-service.sh`; the launch-only transaction is
-`government/recovery-steward-cycle.sh`. The *actual investigation and repair
+`government/recovery-steward-service.sh --once`. The *actual investigation and repair
 authority* is the broad, editable `government/INSTITUTIONAL-MANUAL.md (recovery section)` agent
 mandate, subject to the Founder Constitution and current laws.
 

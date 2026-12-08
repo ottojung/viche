@@ -17,7 +17,7 @@ cat > "$d/state/economy/catalogue.json" <<'CATALOGUE'
   "provider/paid-free":{"tier":"free"}
 }}
 CATALOGUE
-cp government/knowledge-practical-bounds.py government/knowledge-zero-billed.py "$d/town/government/"
+cp government/knowledge-zero-billed.py "$d/town/government/"
 python3 government/history.py --root "$PWD" read records/economy/evidence/2026-11-24-provider-models.json > "$d/town/records/economy/evidence/2026-11-24-provider-models.json"
 python3 - "$d/town/government/knowledge-zero-billed-policy.json" "$d/town/records/economy/evidence/provider-snapshot.json" <<'BILLINGPY'
 import hashlib,json,sys
@@ -202,7 +202,7 @@ cmp -s "$d/global/antonina/config.json" "$d/global-before.json" ||
 [ "$fail" -eq 0 ] || { echo 'knowledge free dispatch smoke: FAILED' >&2; exit 1; }
 echo 'knowledge free dispatch smoke: OK (XDG pinned, exact-ID zero-cost allowlist, global untouched, fail-closed)'
 python3 - "$PWD/government/knowledge-zero-billed.py" "$wrap" \
-  government/knowledge-zero-billed-policy.json government/knowledge-practical-bounds.py \
+  government/knowledge-zero-billed-policy.json government/knowledge-zero-billed.py \
   tests/knowledge-free-dispatch-smoke.sh government/knowledge-act34-gate.py \
   government/knowledge-office-cycle.sh <<'PYDIGEST'
 import datetime,importlib.util,json,os,pathlib,sys,tempfile
@@ -216,6 +216,7 @@ data=json.loads(policy_path.read_text())
 publication_now=m._timestamp(data["source"]["retrieved_at"])
 snapshot_path=pathlib.Path(sys.argv[3]).resolve().parents[1] / data["snapshot_ref"]
 verified=m.load_verified(policy_path,now=publication_now,snapshot_path=snapshot_path)
+source_bytes=m.provider_snapshot(policy_path,data["source"],data["snapshot_ref"],snapshot_path)
 assert verified["models"]
 # Only IDs the refreshed policy actually admits may pass subset selection.
 expected=sorted(verified["models"])
@@ -234,10 +235,16 @@ if go:
     with tempfile.TemporaryDirectory() as td:
         p=pathlib.Path(td)
         primary=p/pathlib.Path(data["snapshot_ref"]).name
-        primary.write_bytes(snapshot_path.read_bytes())
+        primary.write_bytes(m.provider_snapshot(policy_path,data["source"],data["snapshot_ref"],snapshot_path))
         go_name=pathlib.Path(go["snapshot_ref"]).name
         go_path=p/go_name
-        go_path.write_bytes((snapshot_path.parent/go_name).read_bytes())
+        go_bytes=m.provider_snapshot(policy_path,go,go["snapshot_ref"],snapshot_path.parent/go_name)
+        go_path.write_bytes(go_bytes)
+        # Detached negative fixtures deliberately exercise the ordinary
+        # standalone snapshot mode, not the committed archive mode.
+        data=json.loads(json.dumps(data))
+        data["source"].pop("snapshot_commit",None)
+        data["go_source"].pop("snapshot_commit",None)
         policy=p/"policy.json"
         bad=json.loads(json.dumps(data));bad["go_source"]["url"]="https://opencode.ai/inference/v1/models"
         policy.write_text(json.dumps(bad))
@@ -245,7 +252,7 @@ if go:
         except ValueError:pass
         else:raise AssertionError("wrong Go route admitted")
         # Exact zero price is insufficient for restricted data-handling routes.
-        go_rows=json.loads((snapshot_path.parent/go_name).read_bytes()).get("data",[])
+        go_rows=json.loads(go_bytes).get("data",[])
         go_ids={r.get("id") for r in go_rows if isinstance(r,dict)}
         for mid in ("opencode-go/beam-free","opencode-go/iceman-contributor-free"):
             if mid.split("/",1)[1] not in go_ids:
@@ -262,5 +269,9 @@ if go:
         except ValueError:pass
         else:raise AssertionError("changed Go snapshot admitted")
 paths={"wrapper":sys.argv[2],"zero_billed_policy":sys.argv[3],"bounds":sys.argv[4],"negative_test":sys.argv[5],"verifier":sys.argv[1],"gate":sys.argv[6],"cycle":sys.argv[7],"provider_snapshot":str(snapshot_path.relative_to(pathlib.Path(sys.argv[3]).resolve().parents[1]))}
-print("PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST="+m.negative_acceptance_digest(paths))
+with tempfile.TemporaryDirectory() as digest_tmp:
+    exact=pathlib.Path(digest_tmp)/"provider-snapshot.json"
+    exact.write_bytes(source_bytes)
+    paths["provider_snapshot"]=exact
+    print("PRODUCTION_NEGATIVE_ACCEPTANCE_DIGEST="+m.negative_acceptance_digest(paths))
 PYDIGEST

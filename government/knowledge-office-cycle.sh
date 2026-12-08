@@ -146,9 +146,9 @@ backoff=0
 case "$backoff" in ''|*[!0-9]*) backoff=0;; esac
 [ "$now" -ge "$backoff" ] || exit 0
 recovery=$(/bin/sh "$town/government/terminal-continuity.sh" instruction "$office") || exit 1
-if [ -s "$town/government/dispatch-gate.sh" ]; then
+if [ -s "$town/government/office-continuity.sh" ]; then
   if ! { printf '%s\n' "$recovery"; python3 "$town/government/history.py" policy knowledge --root "$town"; } |
-        /bin/sh "$town/government/dispatch-gate.sh" check "$office" "$interval" > "$root/gate.log"; then
+        /bin/sh "$town/government/office-continuity.sh" check "$office" "$interval" > "$root/gate.log"; then
     exit 0
   fi
 fi
@@ -228,7 +228,7 @@ if [ -n "$reservation" ]; then
 fi
 rm -f "$root/dispatch-backoff-until"
 printf '%s\n' "$now" > "$root/last-dispatch"
-[ ! -f "$town/government/dispatch-gate.sh" ] ||
-  /bin/sh "$town/government/dispatch-gate.sh" commit "$office"
+[ ! -f "$town/government/office-continuity.sh" ] ||
+  /bin/sh "$town/government/office-continuity.sh" commit "$office"
 printf '{"office":"%s","status":"dispatched","agent_id":"%s","at":%s,"verification":"not_established"}\n' \
   "$office" "$id" "$now" > "$root/health.json"

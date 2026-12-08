@@ -1,6 +1,105 @@
 #!/bin/sh
 # Institutional regression cases: one isolated subshell per named case.
 case "${1:-}" in
+  --appointment-stub)
+    cat <<'APPOINTMENT_STUB'
+#!/bin/sh
+# Other smoke fixtures control the runtime themselves; this stub supplies only
+# a predictable logical-key lookup. Generated-ID behavior is tested separately
+# by appointments-smoke.sh with a stateful mock Antonina backend.
+set -eu
+[ "$#" -eq 2 ] || exit 2
+case "$2" in
+  executive) id=c1e00002;;
+  judiciary) id=c1e00008;;
+  innovation-centre) id=c1e00011;;
+  c1a*|c1e*) id=$2;;
+  *) exit 2;;
+esac
+case "$1" in
+  ensure|resolve) printf '%s\n' "$id";;
+  replace)
+    if [ -n "${MOCK_ROOT:-}" ]; then
+      # Two audit events preserve the preexisting tests' expected count,
+      # without calling Antonina delete or asking it to reuse an ID.
+      printf 'replacement-requested\nreplacement-recorded\n' >> "$MOCK_ROOT/recovery"
+      printf 'replacement-requested\nreplacement-recorded\n' >> "$MOCK_ROOT/actions"
+      if [ -f "$MOCK_ROOT/status.json" ]; then
+        printf '{"state":"idle","model":"test-provider/example","variant":"low"}\n' > "$MOCK_ROOT/status.json"
+      fi
+      if [ -f "$MOCK_ROOT/status" ]; then
+        printf '{"state":"idle"}\n' > "$MOCK_ROOT/status"
+      fi
+    fi
+    printf '%s\n' "$id"
+    ;;
+  *) exit 2;;
+esac
+APPOINTMENT_STUB
+    ;;
+  ballot-integrity.sh)
+    shift
+    (
+#!/bin/sh
+# Durable ballot-record integrity guard (POSIX /bin/sh, no network).
+# Every non-quarantined records/ballots/<bill>.tsv must bind to an existing
+# records/bills/<bill>.md by exact SHA-256 digest, name only seats that were
+# valid at the time of enactment (or are currently valid), cast only
+# yes/no/abstain, and not duplicate a seat.
+# Guards the durable vote record against stale, forged, mismatched or orphaned
+# ballots -- a record-integrity defect class not covered by records-smoke.sh.
+set -eu
+root=$(git rev-parse --show-toplevel)
+roster=$root/government/seats.tsv
+bills=$root/records/bills
+ballots=$root/records/ballots
+tab=$(printf '\t')
+failed=0
+
+[ -s "$roster" ] || { echo "Missing seat roster" >&2; exit 1; }
+
+# Build set of all seats that have ever been in the roster (historical + current).
+historical_seats=$(git log --all --format=%H -- government/seats.tsv | while read -r commit; do
+    git show "$commit:government/seats.tsv" 2>/dev/null || true
+done | cut -f1 | sort -u)
+
+for f in "$ballots"/*.tsv; do
+    [ -f "$f" ] || continue
+    case "$f" in "$ballots"/quarantine/*) continue ;; esac
+    id=$(basename "$f" .tsv)
+    bill=$bills/$id.md
+    if [ ! -s "$bill" ]; then
+        echo "Orphan ballot file without a bill: $f" >&2
+        failed=1
+        continue
+    fi
+    digest=$(sha256sum "$bill" | cut -d ' ' -f1)
+    awk -F "$tab" -v digest="$digest" -v file="$f" -v hist="$historical_seats" '
+        BEGIN {
+            n = split(hist, arr, "\n")
+            for (i = 1; i <= n; i++) if (arr[i]) seats[arr[i]] = 1
+        }
+        NF != 3 { print "Malformed ballot line in " file ": " $0; bad = 1; next }
+        !($1 in seats) { print "Unknown seat in " file ": " $1; bad = 1 }
+        voted[$1]++ { print "Duplicate seat in " file ": " $1; bad = 1 }
+        $3 != digest { print "Digest mismatch in " file ": " $0; bad = 1 }
+        ($2 != "yes" && $2 != "no" && $2 != "abstain") {
+            print "Invalid vote value in " file ": " $2; bad = 1
+        }
+        END { if (bad) exit 1 }
+    ' "$f" || failed=1
+done
+
+if [ "$failed" -ne 0 ]; then
+    echo "Ballot integrity check FAILED" >&2
+    exit 1
+fi
+if [ -e "$root/records/bills/ledger.jsonl" ] || [ -L "$root/records/bills/ledger.jsonl" ] || [ -f "$root/records/bills/enacted.jsonl" ]; then
+    VICHE_TOWN_ROOT="$root" python3 "$root/government/bills.py" verify-archive
+fi
+echo "Viche: durable ballot files bind to their bills and use only roster seats"
+    )
+    ;;
   --list)
     printf "%s\n" \
       'act19-head-streak-smoke.sh' \
@@ -540,7 +639,7 @@ d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT HUP INT TERM
 mkdir -p "$d/state" "$d/bin"
 export VICHE_STATE_ROOT="$d/state" PATH="$d/bin:$PATH"
-gate="/bin/sh $repo/government/dispatch-gate.sh"
+gate="/bin/sh $repo/government/office-continuity.sh"
 
 check() { # key max_age input -> sets rc, prints reason
   rc=0
@@ -1334,7 +1433,7 @@ fi
 # 14. integration: dispatch-gate consults the registry, not mere presence.
 G=$BASE/gate
 mkdir -p "$G/state"
-gate="/bin/sh $repo/government/dispatch-gate.sh"
+gate="/bin/sh $repo/government/office-continuity.sh"
 gate_rc=0; gate_out=$(printf x | VICHE_STATE_ROOT="$G/state" $gate check exec 7200) || gate_rc=$?
 [ "$gate_rc" = 0 ] && [ "$gate_out" = first_pass ] || { fail=$((fail + 1)); echo "FAIL gate baseline: $gate_rc $gate_out"; }
 mkdir -p "$G/state/liveness/holds/exec"
@@ -1456,7 +1555,8 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
@@ -3795,13 +3895,14 @@ PATH="$d/bin:$PATH"
 MOCK_DIR="$d/mock"
 VICHE_TOWNHALL_ID=302
 mkdir -p "$d/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$d/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$d/town/government/appointments.sh"
+chmod +x "$d/town/government/appointments.sh"
 VICHE_TOWN_ROOT="$d/town"
 VICHE_SEATS_ROOT="$d/seats"
 VICHE_STATE_ROOT="$d/state"
 VICHE_CONSTITUTION_DIR="$d/charter"
 export PATH MOCK_DIR VICHE_TOWNHALL_ID VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION_DIR
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 1 ]
 grep -q -- '--steer' "$d/mock/prompts"
 grep -Fq "current $d/town/AGENTS.md and $d/town/government/LAWS.md" "$d/mock/last-prompt"
@@ -3816,30 +3917,30 @@ if grep -Fq 'Viche+Kawun exclusive scope' "$d/mock/last-prompt" ||
 fi
 [ "$(find "$d/state/founder-inbox/ack" -type f | wc -l)" -eq 0 ]
 [ "$(find "$d/state/founder-inbox/sent" -name '*.json' | wc -l)" -eq 1 ]
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 1 ]
 # Failed backend retains durable pending queue; an idle clerk can be restarted.
 cat > "$d/mock/comments" <<'JSON'
 {"messages":[{"id":"a","author":"other","createdAt":"2026-10-14T01:00:00Z","body":"ignore"},{"id":"b","author":"Vitalik","createdAt":"2026-10-14T02:00:00Z","body":"first"},{"id":"c","author":"Vitalik","createdAt":"2026-10-14T03:00:00Z","body":"second"}]}
 JSON
-if MOCK_FAIL=1 /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if MOCK_FAIL=1 /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'Expected backend failure' >&2; exit 1
 fi
 [ "$(find "$d/state/founder-inbox/pending" -name '*.json' | wc -l)" -eq 1 ]
 printf '0\n' > "$d/state/founder-inbox/next-dispatch"
 printf 'failed\n' > "$d/mock/status"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 2 ]
 if tail -n 1 "$d/mock/prompts" | grep -q -- '--steer'; then exit 1; fi
 # Pagination regression: 55 comments must retrieve a Founder message on page 2.
 jq -n '{messages:[range(0;55)|{id:(.|tostring),author:(if .==3 then "Vitalik" else "other" end),createdAt:"2026-10-14T04:00:00Z",body:"paginated instruction"}]}' > "$d/mock/comments"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 3 ]
 [ "$(find "$d/state/founder-inbox/sent" -name '*.json' | wc -l)" -eq 3 ]
 # A previously sent event without a receipt is requeued after ten minutes.
 oldfile=$(find "$d/state/founder-inbox/sent" -name '*.json' | head -n 1)
 touch -d '11 minutes ago' "$oldfile"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 4 ]
 # Feed cursors are opaque event identities, not necessarily numeric positions.
 # The saved anchor can be on a later page; process every newer item exactly once.
@@ -3848,7 +3949,7 @@ jq -n '{entries:[range(0;502)|
    author:(if .==0 then "Vitalik" else "other" end),
    issueNumber:"303",at:"2026-10-15T01:00:00Z",body:"new instruction"}]}' > "$d/mock/feed"
 printf '%s\n' 'sha256:message-501' > "$d/state/founder-inbox/feed-cursor"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'sha256:message-0' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # A non-Founder opaque anchor must stop the scan even if a Founder message
@@ -3857,21 +3958,21 @@ jq -n '{entries:[
   {id:"new-other",position:1002,author:"other",issueNumber:"303"},
   {id:"sha256:message-0",position:1000,author:"other",issueNumber:"303"},
   {id:"older-founder",position:999,author:"Vitalik",issueNumber:"303",body:"must not dispatch"}]}' > "$d/mock/feed"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'new-other' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # Preserve the legacy numeric cursor boundary, including non-Founder entries.
 printf '%s\n' '1000' > "$d/state/founder-inbox/feed-cursor"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'new-other' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # Keep the current anchor present for the repeated-observation regression.
 
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # An unknown prior anchor must never be silently skipped during a cutover.
 printf '%s\n' 'sha256:missing-event' > "$d/state/founder-inbox/feed-cursor"
-if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'Missing founder feed anchor was incorrectly accepted' >&2; exit 1
 fi
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'sha256:missing-event' ]
@@ -3904,7 +4005,7 @@ python3 "$tool" checkpoint-intake --floor --inbox "$d/snapshot" > "$cpfile"
 jq -e '(.acknowledged|length)==1 and (.unverified|length)==1' "$cpfile" >/dev/null
 ! grep -q 'private fixture body' "$cpfile"
 VICHE_STATE_ROOT="$d/recovered"; export VICHE_STATE_ROOT
-if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'FAIL: recovery with unresolved receipt and newer event did not block' >&2; exit 1
 fi
 q="$VICHE_STATE_ROOT/founder-inbox"
@@ -3923,7 +4024,7 @@ mv "$d/settled" "$cpfile"
 jq '.messages=[.messages[0]]' "$d/mock/comments" > "$d/settled"
 mv "$d/settled" "$d/mock/comments"
 VICHE_STATE_ROOT="$d/settled-state"; export VICHE_STATE_ROOT
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ ! -e "$VICHE_STATE_ROOT/founder-inbox/recovery-review-required" ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 echo 'Founder intake checkpoint recovery: exact receipts, unknown quarantine, no replay, no overwrite'
@@ -4149,7 +4250,8 @@ MOCK
 chmod +x "$scratch/bin/antonina"
 PATH=$scratch/bin:$PATH
 mkdir -p "$scratch/town/government"
-cp "$repo/tests/appointment-id-stub.sh" "$scratch/town/government/appointments.sh"
+dash "$repo/tests/cases-governance.sh" --appointment-stub > "$scratch/town/government/appointments.sh"
+chmod +x "$scratch/town/government/appointments.sh"
 cp "$repo/government/INSTITUTIONAL-MANUAL.md" "$repo/government/history.py" "$scratch/town/government/"
 cp "$repo/government/git-workflow.py" "$scratch/town/government/git-workflow.py"
 cp "$repo/government/office-continuity.sh" "$scratch/town/government/office-continuity.sh"
@@ -4521,7 +4623,7 @@ assert {r["id"] for r in report["open_cases"]}=={r["id"] for r in rows if r["sta
 assert report["unresolved_without_closure_evidence_count"]==sum(case_module.closure_unsubstantiated(r) for r in rows)
 audit=load("audit-accountability")
 ledger=repo/"records/oversight/corrections/ledger.jsonl"
-ids={json.loads(l)["case_id"] for l in ledger.read_text().splitlines() if l}
+ids={r["case_id"] for r in map(json.loads,ledger.read_text().splitlines()) if r.get("type")!="cycle_registry_checkpoint"}
 confirmed=sum(audit.committed_confirmed_correction(case_id) is not None for case_id in sorted(ids))
 assert confirmed>0
 assert not audit.current_cycle_token()

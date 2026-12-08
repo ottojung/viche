@@ -13,7 +13,7 @@ mkdir -p "$d/global/antonina" "$town/government" "$town/records/economy/evidence
   "$state/appointments" "$state/board" "$d/bin"
 for f in knowledge-act34-gate.py knowledge-phase-verifier.py \
   knowledge-activation-verify.sh knowledge-budget.conf \
-  knowledge-free-dispatch.sh knowledge-practical-bounds.py \
+  knowledge-free-dispatch.sh knowledge-zero-billed.py \
   knowledge-zero-billed.py knowledge-zero-billed-policy.json \
   knowledge-office-cycle.sh; do
  cp "$repo/government/$f" "$town/government/"
@@ -25,7 +25,7 @@ done
 # Follow the committed policy's referenced snapshots so evidence refreshes do not
 # break this fixture; keep the 2026-11-24 snapshots as the synthetic control base.
 python3 - "$repo" "$town" <<'CPEV'
-import json, shutil, sys
+import json, shutil, sys, subprocess
 from pathlib import Path
 repo, town = Path(sys.argv[1]), Path(sys.argv[2])
 policy = json.loads((town/'government/knowledge-zero-billed-policy.json').read_text())
@@ -39,6 +39,11 @@ for ref in refs:
         dst.parent.mkdir(parents=True, exist_ok=True)
         if src.exists():
             shutil.copy2(src, dst)
+        else:
+            dst.write_bytes(subprocess.check_output(['python3',str(repo/'government/history.py'),'--root',str(repo),'read',ref]))
+for key in ('source','go_source'):
+    (policy.get(key) or {}).pop('snapshot_commit',None)
+(town/'government/knowledge-zero-billed-policy.json').write_text(json.dumps(policy))
 CPEV
 cp "$repo/tests/knowledge-free-dispatch-smoke.sh" "$town/tests-placeholder"
 mkdir -p "$town/tests"
@@ -115,7 +120,7 @@ policy_ref = policy.get("snapshot_ref") or (policy.get("source") or {}).get("sna
 control_paths={
  "wrapper":root/"government/knowledge-free-dispatch.sh",
  "zero_billed_policy":root/"government/knowledge-zero-billed-policy.json",
- "bounds":root/"government/knowledge-practical-bounds.py",
+ "bounds":root/"government/knowledge-zero-billed.py",
  "negative_test":root/"tests/knowledge-free-dispatch-smoke.sh",
  "verifier":root/"government/knowledge-zero-billed.py",
  "gate":root/"government/knowledge-act34-gate.py",
