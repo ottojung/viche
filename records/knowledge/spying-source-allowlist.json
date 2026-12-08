@@ -198,6 +198,17 @@
         "scope": "Founder 2026-12-03 directive: long-term model-provider mission, owned by the Ministry of Economy",
         "captured_at": 1796695438,
         "note": "Pinned from authoritative board data after this office's 2026-12-08 source-scope audit found the recent exact-author Founder directives unpinned. Validation config only; subject to independent Act 31 review."
+      },
+      "sha256:yUno5Wu5BqiNkX2VRFIIMvnXHrTCq5GEWlWF2oyV0-4": {
+        "id": "sha256:yUno5Wu5BqiNkX2VRFIIMvnXHrTCq5GEWlWF2oyV0-4",
+        "issue": "oQVt1wqWjgmajenJPJfMXi-drugs",
+        "author": "Vitalik",
+        "createdAt": "2026-12-03T18:37:19.253Z",
+        "body_sha256": "sha256:b92b52e605e43ff58341c4094cabfd0e8b081d71857b08630048ecbfcb970785",
+        "scope": "founder-directive-2026-12-03: owns unresolved Act34 holds, unchanged-inputs skipping, gate-owner principle; text discusses NEEDS-FOUNDER lines",
+        "captured_at": 1796706216,
+        "allow_needs_founder_marker": true,
+        "note": "Pinned from authoritative board data. The body contains the literal NEEDS-FOUNDER marker as part of the Founder's directive. The explicit opt-in admits only that marker after the body hash is verified; every other injection rule and the statement-level no-NEEDS-FOUNDER boundary remain unchanged. Subject to independent Act 31 review; not a new source class or scope."
       }
     }
   },

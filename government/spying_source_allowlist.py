@@ -491,6 +491,17 @@ def validate_source(ref, evidence, allowlist, resolver, now):
         if body_sec:
             return _deny("secret_bearing_source", ",".join(body_sec))
         body_inj = injection_rules(body)
+        # A NEEDS-FOUNDER marker inside an exact-author Founder message that is
+        # byte-identical to its reviewed pin is authentic Founder content, not
+        # an injected instruction. It is admitted only when the pin explicitly
+        # opts in (default fail closed) and the body hash was verified above.
+        # Every other injection rule still applies, and the separate
+        # statement-level boundary still forbids Spying analysis from emitting
+        # a NEEDS-FOUNDER line of its own.
+        if (pin.get("allow_needs_founder_marker") is True
+                and pin.get("body_sha256")
+                and "needs-founder-marker" in body_inj):
+            body_inj = [r for r in body_inj if r != "needs-founder-marker"]
         if body_inj:
             return _deny("prompt_injection_in_source", ",".join(body_inj))
         result.update({"class": "antonina", "verified_author": FOUNDER,
