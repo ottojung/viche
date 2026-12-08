@@ -30,3 +30,36 @@ Document significant decisions, authorizations, evidence, audit outcomes, failur
 A separate POSIX-shell S6 watcher polls Town Hall and the Antonina activity feed every minute. Its durable queue lives at `/var/lib/lubko/wd/viche-state/founder-inbox/`, independent of the clerk's conversation or Git checkout. Founder messages are identified by the exact author `Vitalik`. It will restart or `--steer` a busy clerk and retry a dispatch with no acknowledgement after ten minutes. This is an **urgent preemption path**, not another legislative seat and not permission to work on board issues without an explicit `billy-dev` assignment.
 
 The clerk must acknowledge each message by **doing meaningful triage**, promptly assigning an owner/next step, recording an actual mandate, and convening seats or delegating implementation. Only then create the corresponding empty receipt under `founder-inbox/ack/<event-key>`. A receipt does not mean that the task has been completed: later work must still be tracked and verified. No unsupported claim of progress, silence, or repeated agenda deferral counts as intake. Existing in-flight work should be preserved when steering.
+
+
+## Standing Founder repository limits (2026-12-08)
+
+The canonical GitHub repository must contain **fewer than 100 tracked files**,
+each strictly **smaller than 1,000,000 bytes**, with **total tracked content
+strictly smaller than 10,000,000 bytes**. This is a permanent requirement,
+not a target to trade against other work. Count every tracked entry in the
+canonical tree, including hidden files, tests and symlinks. Do not use
+submodules, external archives, or opaque packing as loopholes.
+
+The legacy tree exceeds both the count and aggregate size limits. Until
+migration completes, the deterministic delivery gate permits only non-increasing
+counts and aggregate bytes for limits not yet reached, relative to the previous
+canonical main. The per-file byte limit is strict immediately. Count all tracked
+blob sizes at each path, even identical blobs; do not count Git object history,
+ignored files or caches.
+This is transitional noncompliance, never final acceptance.
+Migration tracking: Antonina issue `cNvHq7puuCT1agQCO6vuPM-equity`.
+The Executive owns delivery; Judiciary verifies recovery independently. Consolidate records
+and simplify institutions so every landing advances or preserves the reduction.
+Each limit applies strictly once reached, with no grandfathering.
+
+**GitHub-only recoverability remains mandatory.** A fresh clone must retain all
+Viche-specific source, constitution, deployment instructions, active mandates,
+laws, unfinished obligations, institutional memory and evidence required to
+operate correctly. Local archives, Antonina conversation/board history, live
+runtime state, caches and other private repositories may not be necessary to
+reconstruct the town. External software and independently reprovisioned
+credentials are infrastructure prerequisites, not substitutes for town state.
+Never commit secrets. Preserve meaningful auditability and constitutional
+authority; do not bypass either to meet the count. Require a cold-start
+recovery exercise and full regression suite before claiming completion.
