@@ -94,6 +94,10 @@ def merged(town, state):
                     if folder == state / "proceed":
                         raise ValueError("local request conflicts with terminal disposition: " + row["id"])
                     continue
+            previous = result.get(row["id"])
+            if previous and any(previous[k] != row[k] for k in
+                               ("requester", "addressee", "class", "created", "deadline")):
+                raise ValueError("local request conflicts with prior identity: " + row["id"])
             result[row["id"]] = row
     return terminal, result
 

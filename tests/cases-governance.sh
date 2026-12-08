@@ -4436,6 +4436,23 @@ assert not audit.current_cycle_token()
 print("Cold recovery floor: %d audit cases, %d confirmed corrections, %d institutional cases, %d known liabilities, %d acknowledged receipts" % (len(ids),confirmed,len(rows),len(budget["rows"]),len(intake["acknowledged"])))
 print("Recovery reconciliation remains required; no claim of full operational recovery")
 PYRECOVERY
+# A symlink target is a Git blob but never valid regular evidence.
+python3 - "$repo" "$scratch" <<'PYHISTORY'
+import pathlib,subprocess,sys,hashlib
+repo,scratch=map(pathlib.Path,sys.argv[1:])
+fixture=scratch/"mode-fixture"
+fixture.mkdir()
+subprocess.run(["git","-C",str(fixture),"init","-q"],check=True)
+(fixture/"records").mkdir()
+(fixture/"records/bad").symlink_to("target")
+subprocess.run(["git","-C",str(fixture),"add","records/bad"],check=True)
+subprocess.run(["git","-C",str(fixture),"-c","user.name=Fixture","-c","user.email=fixture@example.invalid","-c","commit.gpgsign=false","commit","-qm","symlink"],check=True)
+commit=subprocess.check_output(["git","-C",str(fixture),"rev-parse","HEAD"],text=True).strip()
+(fixture/"records/history.tsv").write_text("path\tcommit\tsha256\tbytes\tcategory\ttitle\nrecords/bad\t"+commit+"\t"+hashlib.sha256(b"target").hexdigest()+"\t6\tevidence\tfixture\n")
+run=subprocess.run([sys.executable,str(repo/"government/history.py"),"--root",str(fixture),"verify"],capture_output=True,text=True)
+assert run.returncode!=0 and "not a regular file" in run.stderr
+print("Historical source mode substitution rejected")
+PYHISTORY
     )
     ;;
   appointment-lock-signal-smoke.sh)
@@ -5585,6 +5602,12 @@ mkdir -p "$VICHE_STATE_ROOT/proceed"
 printf 'id: P-recovered\nstatus: pending\nrequester: executive\naddressee: judiciary\nclass: reversible\ncreated: 2026-12-03T00:00:00Z\ndeadline: 2026-12-04T00:00:00Z\naction: stale local copy\n' > "$VICHE_STATE_ROOT/proceed/P-recovered.txt"
 fails $pbd brief "$d/recovered" executive
 fails $pbd list "$d/recovered" all
+# Local state may update the disposition of a legacy request, never its identity.
+export VICHE_STATE_ROOT="$d/conflict-state"
+mkdir -p "$VICHE_STATE_ROOT/proceed"
+sed 's/^requester: recovery-steward$/requester: executive/' "$d/legacy-town/records/proceed/P-legacy.txt" > "$VICHE_STATE_ROOT/proceed/P-legacy.txt"
+fails $pbd brief "$d/legacy-town" executive
+fails $pbd answer "$d/legacy-town" P-legacy approved spoof
 # Competing answers must not both succeed. This lock also serializes
 # sweeps and default dispositions against a concurrent office response.
 export VICHE_STATE_ROOT="$d/race-state"
