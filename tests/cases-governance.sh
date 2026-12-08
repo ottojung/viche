@@ -3902,7 +3902,7 @@ VICHE_SEATS_ROOT="$d/seats"
 VICHE_STATE_ROOT="$d/state"
 VICHE_CONSTITUTION_DIR="$d/charter"
 export PATH MOCK_DIR VICHE_TOWNHALL_ID VICHE_TOWN_ROOT VICHE_SEATS_ROOT VICHE_STATE_ROOT VICHE_CONSTITUTION_DIR
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 1 ]
 grep -q -- '--steer' "$d/mock/prompts"
 grep -Fq "current $d/town/AGENTS.md and $d/town/government/LAWS.md" "$d/mock/last-prompt"
@@ -3917,30 +3917,30 @@ if grep -Fq 'Viche+Kawun exclusive scope' "$d/mock/last-prompt" ||
 fi
 [ "$(find "$d/state/founder-inbox/ack" -type f | wc -l)" -eq 0 ]
 [ "$(find "$d/state/founder-inbox/sent" -name '*.json' | wc -l)" -eq 1 ]
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 1 ]
 # Failed backend retains durable pending queue; an idle clerk can be restarted.
 cat > "$d/mock/comments" <<'JSON'
 {"messages":[{"id":"a","author":"other","createdAt":"2026-10-14T01:00:00Z","body":"ignore"},{"id":"b","author":"Vitalik","createdAt":"2026-10-14T02:00:00Z","body":"first"},{"id":"c","author":"Vitalik","createdAt":"2026-10-14T03:00:00Z","body":"second"}]}
 JSON
-if MOCK_FAIL=1 /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if MOCK_FAIL=1 /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'Expected backend failure' >&2; exit 1
 fi
 [ "$(find "$d/state/founder-inbox/pending" -name '*.json' | wc -l)" -eq 1 ]
 printf '0\n' > "$d/state/founder-inbox/next-dispatch"
 printf 'failed\n' > "$d/mock/status"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 2 ]
 if tail -n 1 "$d/mock/prompts" | grep -q -- '--steer'; then exit 1; fi
 # Pagination regression: 55 comments must retrieve a Founder message on page 2.
 jq -n '{messages:[range(0;55)|{id:(.|tostring),author:(if .==3 then "Vitalik" else "other" end),createdAt:"2026-10-14T04:00:00Z",body:"paginated instruction"}]}' > "$d/mock/comments"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 3 ]
 [ "$(find "$d/state/founder-inbox/sent" -name '*.json' | wc -l)" -eq 3 ]
 # A previously sent event without a receipt is requeued after ten minutes.
 oldfile=$(find "$d/state/founder-inbox/sent" -name '*.json' | head -n 1)
 touch -d '11 minutes ago' "$oldfile"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 4 ]
 # Feed cursors are opaque event identities, not necessarily numeric positions.
 # The saved anchor can be on a later page; process every newer item exactly once.
@@ -3949,7 +3949,7 @@ jq -n '{entries:[range(0;502)|
    author:(if .==0 then "Vitalik" else "other" end),
    issueNumber:"303",at:"2026-10-15T01:00:00Z",body:"new instruction"}]}' > "$d/mock/feed"
 printf '%s\n' 'sha256:message-501' > "$d/state/founder-inbox/feed-cursor"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'sha256:message-0' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # A non-Founder opaque anchor must stop the scan even if a Founder message
@@ -3958,21 +3958,21 @@ jq -n '{entries:[
   {id:"new-other",position:1002,author:"other",issueNumber:"303"},
   {id:"sha256:message-0",position:1000,author:"other",issueNumber:"303"},
   {id:"older-founder",position:999,author:"Vitalik",issueNumber:"303",body:"must not dispatch"}]}' > "$d/mock/feed"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'new-other' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # Preserve the legacy numeric cursor boundary, including non-Founder entries.
 printf '%s\n' '1000' > "$d/state/founder-inbox/feed-cursor"
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'new-other' ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # Keep the current anchor present for the repeated-observation regression.
 
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 # An unknown prior anchor must never be silently skipped during a cutover.
 printf '%s\n' 'sha256:missing-event' > "$d/state/founder-inbox/feed-cursor"
-if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'Missing founder feed anchor was incorrectly accepted' >&2; exit 1
 fi
 [ "$(cat "$d/state/founder-inbox/feed-cursor")" = 'sha256:missing-event' ]
@@ -4005,7 +4005,7 @@ python3 "$tool" checkpoint-intake --floor --inbox "$d/snapshot" > "$cpfile"
 jq -e '(.acknowledged|length)==1 and (.unverified|length)==1' "$cpfile" >/dev/null
 ! grep -q 'private fixture body' "$cpfile"
 VICHE_STATE_ROOT="$d/recovered"; export VICHE_STATE_ROOT
-if /bin/sh "$repo/government/founder-intake.sh" >/dev/null 2>&1; then
+if /bin/sh "$repo/government/intake-watch.sh" --once >/dev/null 2>&1; then
   echo 'FAIL: recovery with unresolved receipt and newer event did not block' >&2; exit 1
 fi
 q="$VICHE_STATE_ROOT/founder-inbox"
@@ -4024,7 +4024,7 @@ mv "$d/settled" "$cpfile"
 jq '.messages=[.messages[0]]' "$d/mock/comments" > "$d/settled"
 mv "$d/settled" "$d/mock/comments"
 VICHE_STATE_ROOT="$d/settled-state"; export VICHE_STATE_ROOT
-/bin/sh "$repo/government/founder-intake.sh"
+/bin/sh "$repo/government/intake-watch.sh" --once
 [ ! -e "$VICHE_STATE_ROOT/founder-inbox/recovery-review-required" ]
 [ "$(wc -l < "$d/mock/calls")" -eq 5 ]
 echo 'Founder intake checkpoint recovery: exact receipts, unknown quarantine, no replay, no overwrite'

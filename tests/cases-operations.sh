@@ -2728,7 +2728,7 @@ grep -q 'temporarily unavailable' "$tmp/unavailable"
 # callsites occur after the existing normal dispatch decision.
 for script in sitting.sh audit-cycle.sh executive-cycle.sh \
               innovation-centre-cycle.sh \
-              recovery-steward-cycle.sh; do
+              recovery-steward-service.sh; do
   grep -q 'post.py.*preview --office' "$project/government/$script"
   if grep -Eq 'post_wake|post_urgent|post.py.*wake' "$project/government/$script"; then
     echo "public mail entered model dispatch controls in $script" >&2; exit 1
@@ -2821,14 +2821,14 @@ printf 'false\nexport PROFILE_LOADED=yes\n' > "$HOME/.profile"
 unset PROFILE_LOADED
 printf 'test "$PROFILE_LOADED" = yes\n' >> "$d/service-init.sh"
 sh "$d/service-init.sh"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(cat "$d/mock/registry")" = new-agent
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 grep -Fq 'Fresh recovery investigator' "$d/mock/replacements"
 grep -Fq 'general-purpose' "$d/mock/runs"
 grep -Fq 'test-authoritative-charter' "$d/mock/runs"
 test -d "$d/seats/branches/recovery-steward"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 1
 # After an ordinary dispatch, an unsafe-hold triggers this SAME capable
@@ -2838,29 +2838,29 @@ mkdir -p "$d/state/liveness/unsafe-holds"
 printf 'innovation-centre\tstopped-id\tunknown-intent\n' > "$d/state/liveness/unsafe-holds/innovation-centre"
 now=$(date +%s)
 printf '%s\n' "$((now - 601))" > "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 test -s "$d/state/liveness/unsafe-holds/innovation-centre"
 grep -Fq 'Unsafe appointment holds (O1 standing investigation duty)' "$d/mock/runs"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 # An empty hold is not an incident and does not accelerate the schedule.
 : > "$d/state/liveness/unsafe-holds/innovation-centre"
 printf '%s\n' "$((now - 601))" > "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 2
 # Finished healthy session gets the next independent recovery cycle without
 # replacing the appointment or replaying a prior invocation.
 rm "$d/state/recovery-steward/last-dispatch"
-sh "$repo/government/recovery-steward-cycle.sh"
+sh "$repo/government/recovery-steward-service.sh" --once
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 test "$(grep -cx 'agent' "$d/mock/runs")" -eq 3
 # Explicit or ambiguous human stops must never be auto-renewed, even for
 # the Recovery Steward itself. The existing investigator cannot replay itself.
 printf 'old-agent\n' > "$d/mock/registry"
 printf '{"state":"stopped","intent":"stop","alive":false,"active_runner":false,"invocation_id":"human-stop"}\n' > "$d/mock/terminal-status"
-if sh "$repo/government/recovery-steward-cycle.sh" >/dev/null 2>&1; then
+if sh "$repo/government/recovery-steward-service.sh" --once >/dev/null 2>&1; then
     echo 'Intentional stop was automatically renewed' >&2
     exit 1
 fi
@@ -2868,7 +2868,7 @@ test "$(cat "$d/mock/registry")" = old-agent
 test "$(wc -l < "$d/mock/replacements")" -eq 1
 grep -Fq 'human-stop' "$d/state/liveness/unsafe-holds/recovery-steward"
 printf '{"state":"killed","intent":null,"alive":false,"active_runner":false,"invocation_id":"unexplained-kill"}\n' > "$d/mock/terminal-status"
-if sh "$repo/government/recovery-steward-cycle.sh" >/dev/null 2>&1; then
+if sh "$repo/government/recovery-steward-service.sh" --once >/dev/null 2>&1; then
     echo 'Ambiguous kill was automatically renewed' >&2
     exit 1
 fi

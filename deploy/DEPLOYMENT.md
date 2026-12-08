@@ -155,7 +155,7 @@ Install `sh deploy/install-sentinel.sh --template viche-recovery` as the persist
 `/etc/services.d/viche-recovery/run` on the Viche execution machine.
 The minimal supervised loop is
 `government/recovery-steward-service.sh`; the launch-only transaction is
-`government/recovery-steward-cycle.sh`. The *actual investigation and repair
+`government/recovery-steward-service.sh --once`. The *actual investigation and repair
 authority* is the broad, editable `government/INSTITUTIONAL-MANUAL.md (recovery section)` agent
 mandate, subject to the Founder Constitution and current laws.
 

@@ -1761,7 +1761,7 @@ Former source: `state/executive/recovery-steward-manual-duty.md`.
 disposition `20261110T2100Z-judiciary-disposition-o1-conditional.md` criterion (c);
 O1 tracker `records/tracking/O1-innovation-stranding-repair.md` (OPEN, owner Executive coordinator).
 **Mechanism context:** `60d3c77` (hold-not-renew) + `7c82051` (Recovery Steward
-hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery-steward-cycle.sh`).
+hold-investigation duty, `government/RECOVERY-STEWARD.md` + `government/recovery-steward-service.sh --once`).
 
 ## Named roster
 
