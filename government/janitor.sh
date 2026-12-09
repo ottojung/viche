@@ -23,7 +23,8 @@
 #                        ledger; never moves or deletes
 #   scratch-quarantine   stage aged, unreferenced /tmp runtime scratch for the
 #                        grace+reclaim pipeline (never deletes directly)
-#   reclaim-idle-caches  delete verifiably idle, regenerable .lake build caches
+#   reclaim-idle-caches  delete verifiably idle compiled build output under .lake
+#                        (never .lake/packages dependency material)
 #                        (no live process, idle >= idle_cache_seconds, worktree
 #                        clean and fully pushed); auto-run by cycle at high/critical
 #
@@ -101,6 +102,10 @@ max_log_bytes=$(confval max_log_bytes 1048576)
 safe_reclaim=$(confval safe_reclaim_enabled 1)
 reclaim_enabled=$(confval reclaim_enabled 0)
 inventory_min_kb=$(confval inventory_min_kb 102400)
+# Reversible policy default, not law: how deep below an inventory root to look
+# for nested .lake build caches. Parliament may set inventory_cache_depth in
+# janitor.conf; each du probe remains bounded by inventory_du_seconds.
+inventory_cache_depth=$(confval inventory_cache_depth 4)
 quarantine_dir=$(confval quarantine_dir "$state/quarantine")
 quarantine_grace=$(confval quarantine_grace_seconds 604800)
 lock_stale=$(confval lock_stale_seconds 900)
@@ -126,13 +131,14 @@ idle_cache_enabled=$(confval idle_cache_enabled 1)
 
 for n in "$warn_pct" "$high_pct" "$crit_pct" "$observe_interval" "$reclaim_interval" \
          "$min_age" "$max_log_bytes" "$safe_reclaim" "$reclaim_enabled" \
-         "$inventory_min_kb" "$quarantine_grace" "$lock_stale" \
+         "$inventory_min_kb" "$inventory_cache_depth" "$quarantine_grace" "$lock_stale" \
          "$idle_cache_seconds" "$idle_cache_enabled"; do
     if ! is_num "$n"; then
         echo "janitor: invalid numeric policy value in $conf: $n" >&2
         exit 2
     fi
 done
+[ "$inventory_cache_depth" -ge 2 ] || inventory_cache_depth=2
 
 host=$(hostname 2>/dev/null || printf 'unknown')
 now=$(date -u +%s)
@@ -456,9 +462,11 @@ inventory() {
         find "$root" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | while IFS= read -r d; do
             record_inv_dir "$d"
         done
-        # Build caches (e.g. Lean .lake dirs) sit one level below the worktree; they are
-        # the largest transient consumers, so track them as their own inventory rows.
-        find "$root" -maxdepth 2 -mindepth 2 -type d -name .lake 2>/dev/null | while IFS= read -r d; do
+        # Build caches (e.g. Lean .lake dirs) sit below the worktree; they are
+        # the largest transient consumers, so track them as their own inventory
+        # rows. Worktrees can be nested under mission/round directories, so
+        # search to the bounded configured depth rather than only one level.
+        find "$root" -maxdepth "$inventory_cache_depth" -mindepth 2 -type d -name .lake 2>/dev/null | while IFS= read -r d; do
             record_inv_dir "$d"
         done
     done
@@ -785,6 +793,15 @@ quarantine() {
                 log_append "$jstate/actions.log" "$ts quarantine deferred reason=protected-root path=$path"; continue ;;
         esac
         parent=${path%/.lake}
+        # Compiled output only (the same boundary as reclaim-idle-caches):
+        # .lake/packages is source-like dependency material, often shared by
+        # symlink between worktrees, and .lake/config is small metadata. Stage
+        # only the build tree so packages remain in place for every referrer.
+        build=$path/build
+        if [ ! -d "$build" ] || [ -L "$build" ]; then
+            log_append "$jstate/actions.log" "$ts quarantine skip reason=no-compiled-build path=$path"
+            continue
+        fi
         current_mtime=$(stat -c %Y "$path" 2>/dev/null) || continue
         [ "$current_mtime" = "$mtime" ] || continue
         git -C "$parent" rev-parse --show-toplevel >/dev/null 2>&1 || continue
@@ -794,19 +811,21 @@ quarantine() {
         git -C "$parent" rev-parse --verify '@{upstream}' >/dev/null 2>&1 || continue
         git -C "$parent" merge-base --is-ancestor HEAD '@{upstream}' || continue
         [ -z "$(git -C "$parent" ls-files -- .lake)" ] || continue
-        if path_in_use "$path" || path_in_use "$parent"; then
+        if path_in_use "$build" || path_in_use "$parent"; then
             log_append "$jstate/actions.log" "$ts quarantine deferred reason=fresh-liveness path=$path"; continue
         fi
         base=$(basename "$path")
-        dest="$quarantine_dir/${base}-$(date -u +%Y%m%d%H%M%S)"
+        dest="$quarantine_dir/${base}-build-$(date -u +%Y%m%d%H%M%S)"
+        qsz=$(du -sk "$build" 2>/dev/null | awk 'NR==1{print $1; exit}')
+        is_num "$qsz" || qsz=0
         if [ "$dry_run" -eq 1 ]; then
-            log_append "$jstate/actions.log" "$ts action=quarantine dry-run src=$path dest=$dest"
+            log_append "$jstate/actions.log" "$ts action=quarantine dry-run src=$build dest=$dest"
         else
-            if mv "$path" "$dest" 2>/dev/null; then
-                log_append "$jstate/actions.log" "$ts action=quarantine src=$path dest=$dest"
-                printf '%s\t%s\t%s\t%s\t%s\n' "$ts" "$path" "$dest" "$size" "$now" >> "$tmp"
+            if mv "$build" "$dest" 2>/dev/null; then
+                log_append "$jstate/actions.log" "$ts action=quarantine src=$build dest=$dest"
+                printf '%s\t%s\t%s\t%s\t%s\n' "$ts" "$build" "$dest" "$qsz" "$now" >> "$tmp"
             else
-                log_append "$jstate/actions.log" "$ts action=quarantine-failed src=$path"
+                log_append "$jstate/actions.log" "$ts action=quarantine-failed src=$build"
             fi
         fi
     done
@@ -1022,15 +1041,18 @@ reclaim_quarantined() {
 
 # --- reclaim idle regenerable build caches --------------------------------------
 reclaim_idle_caches() {
-    # Act 12.3(2)/12.4: delete regenerable build caches (.lake) that are
-    # verifiably idle. Deleting a .lake loses only build time, never data
-    # (recovery: cd <worktree> && lake update && lake exe cache get && lake
-    # build). This is the liveness-aware rule the 2026-10-20 idle-cache record
-    # recommended, replacing the age>=30d gate that never fires on the fast
-    # research cadence. Gated by reclaim_enabled (Act 12.7) and idle_cache_enabled;
-    # per cache it requires: no live process references the cache or its worktree
-    # (path_in_use), idle for >= idle_cache_seconds, and a git worktree with no
-    # unpushed commits and no uncommitted changes.
+    # Act 12.3(2)/12.4: delete only the compiled build output of idle .lake
+    # caches that are verifiably idle. .lake/packages is source-like dependency
+    # material and is commonly shared by symlink between worktrees; deleting it
+    # would break every referring build and exceeds compiled-only retention
+    # authority. Deleting .lake/build loses only build time (recovery: cd
+    # <worktree> && lake build), never source or records. This is the
+    # liveness-aware rule the 2026-10-20 idle-cache record recommended,
+    # replacing the age>=30d gate that never fires on the fast research cadence.
+    # Gated by reclaim_enabled (Act 12.7) and idle_cache_enabled; per cache it
+    # requires: compiled output present, no live process references it or its
+    # worktree (path_in_use), idle for >= idle_cache_seconds, and a git worktree
+    # with no unpushed commits and no uncommitted changes.
     inv=$jstate/inventory.tsv
     if [ ! -f "$inv" ]; then
         log_append "$jstate/actions.log" "$ts idle-cache-reclaim skip reason=no-inventory"
@@ -1050,11 +1072,19 @@ reclaim_idle_caches() {
         case "$path" in */.lake) : ;; *) continue ;; esac
         [ -d "$path" ] && [ ! -L "$path" ] || continue
         parent=${path%/.lake}
-        m=$(stat -c %Y "$path" 2>/dev/null || printf '0')
+        # Compiled output only. Preserve .lake/packages (shared dependency
+        # store) and .lake/config metadata; a cache without build output has
+        # nothing this pass may reclaim.
+        cache=$path/build
+        if [ ! -d "$cache" ] || [ -L "$cache" ]; then
+            log_append "$jstate/actions.log" "$ts idle-cache skip path=$path reason=no-compiled-build"
+            continue
+        fi
+        m=$(stat -c %Y "$cache" 2>/dev/null || printf '0')
         is_num "$m" || m=0
         idle=$((now - m))
         [ "$idle" -ge "$idle_cache_seconds" ] || continue
-        if path_in_use "$path" || path_in_use "$parent"; then
+        if path_in_use "$cache" || path_in_use "$parent"; then
             log_append "$jstate/actions.log" "$ts idle-cache skip path=$path reason=in-use"
             continue
         fi
@@ -1087,16 +1117,16 @@ reclaim_idle_caches() {
             log_append "$jstate/actions.log" "$ts idle-cache skip path=$path reason=dirty files=$dirty"
             continue
         fi
-        sz=$(du -sk "$path" 2>/dev/null | awk 'NR==1{print $1; exit}')
+        sz=$(du -sk "$cache" 2>/dev/null | awk 'NR==1{print $1; exit}')
         is_num "$sz" || sz=0
         if [ "$dry_run" -eq 1 ]; then
-            log_append "$jstate/actions.log" "$ts idle-cache dry-run path=$path candidate_du_kb=$sz idle_s=$idle why=regenerable-build-cache recoverability=lake-update-cache-get-build liveness=clear owner=clean-fully-pushed-worktree"
+            log_append "$jstate/actions.log" "$ts idle-cache dry-run path=$path compiled=$cache candidate_du_kb=$sz idle_s=$idle why=regenerable-compiled-output recoverability=lake-build liveness=clear owner=clean-fully-pushed-worktree"
             printf '%s\t%s\n' "$path" "$sz" >> "$acc"
         else
             before=$(available_kb 2>/dev/null || printf '')
             # Evidence can stale between the initial checks and destruction. Recheck
             # liveness, idle age and repository cleanliness immediately before rm.
-            m=$(stat -c %Y "$path" 2>/dev/null || printf '0')
+            m=$(stat -c %Y "$cache" 2>/dev/null || printf '0')
             is_num "$m" || m=0
             idle=$((now - m))
             remotes=$(git -C "$parent" for-each-ref --format='%(refname)' refs/remotes 2>/dev/null) || remotes=
@@ -1107,22 +1137,22 @@ reclaim_idle_caches() {
             fi
             dirty_status=$(git -C "$parent" status --porcelain 2>/dev/null) || dirty_status=unverified
             if [ -z "$before" ] || [ "$idle" -lt "$idle_cache_seconds" ] \
-               || path_in_use "$path" || path_in_use "$parent" \
+               || path_in_use "$cache" || path_in_use "$parent" \
                || [ -n "$unpushed" ] || [ -n "$dirty_status" ]; then
                 log_append "$jstate/actions.log" "$ts idle-cache skip path=$path reason=final-evidence-recheck"
                 continue
             fi
-            if rm -rf "$path" 2>/dev/null; then
+            if rm -rf "$cache" 2>/dev/null; then
                 after=$(available_kb 2>/dev/null || printf '')
                 if [ -n "$after" ]; then
                     delta=$((after - before))
-                    log_append "$jstate/actions.log" "$ts idle-cache executed path=$path candidate_du_kb=$sz device_avail_before_kb=$before device_avail_after_kb=$after measured_device_delta_kb=$delta idle_s=$idle why=regenerable-build-cache recovery=lake-update-cache-get-build liveness=clear owner=clean-fully-pushed-worktree"
+                    log_append "$jstate/actions.log" "$ts idle-cache executed path=$path compiled=$cache candidate_du_kb=$sz device_avail_before_kb=$before device_avail_after_kb=$after measured_device_delta_kb=$delta idle_s=$idle why=regenerable-compiled-output recovery=lake-build liveness=clear owner=clean-fully-pushed-worktree"
                 else
-                    log_append "$jstate/actions.log" "$ts idle-cache executed path=$path candidate_du_kb=$sz device_measurement=unavailable"
+                    log_append "$jstate/actions.log" "$ts idle-cache executed path=$path compiled=$cache candidate_du_kb=$sz device_measurement=unavailable"
                 fi
                 printf '%s\t%s\n' "$path" "$sz" >> "$acc"
             else
-                log_append "$jstate/actions.log" "$ts idle-cache failed path=$path candidate_du_kb=$sz"
+                log_append "$jstate/actions.log" "$ts idle-cache failed path=$path compiled=$cache candidate_du_kb=$sz"
             fi
         fi
     done
