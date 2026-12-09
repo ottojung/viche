@@ -1070,6 +1070,14 @@ reclaim_idle_caches() {
     : > "$acc"
     tail -n +2 "$inv" 2>/dev/null | while IFS="$(printf '\t')" read -r _ts _host path _size _mtime _age _is_git _uncommitted _unpushed _class; do
         case "$path" in */.lake) : ;; *) continue ;; esac
+        # The package store is shared material, never this worktree's compiled
+        # cache. Even if a deeper inventory depth exposes a nested .lake below
+        # it, do not reclaim there: its build output is shared by every
+        # worktree that symlinks the store.
+        case "$path" in */.lake/packages/*)
+            log_append "$jstate/actions.log" "$ts idle-cache skip path=$path reason=inside-shared-package-store"
+            continue ;;
+        esac
         [ -d "$path" ] && [ ! -L "$path" ] || continue
         parent=${path%/.lake}
         # Compiled output only. Preserve .lake/packages (shared dependency

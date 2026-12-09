@@ -9608,11 +9608,29 @@ git -C "$wt4" push -q -u origin HEAD
 mkdir -p "$wt4/.lake/packages"
 printf 'shared dependency\n' > "$wt4/.lake/packages/dep"
 touch -d '2 days ago' "$wt4/.lake/packages" "$wt4/.lake"
+# A nested .lake below the shared package store is never a reclaim target,
+# even when its parent is a clean, fully-pushed, idle git checkout.
+origin5=$d/origin5.git
+git init -q --bare "$origin5"
+deprepo=$wt4/.lake/packages/dep-repo
+git init -q "$deprepo"
+git -C "$deprepo" config user.email t@t
+git -C "$deprepo" config user.name t
+printf '.lake/\n' > "$deprepo/.gitignore"
+printf 'dependency checkout\n' > "$deprepo/f"
+git -C "$deprepo" add .gitignore f
+git -C "$deprepo" commit -qm init
+git -C "$deprepo" remote add origin "$origin5"
+git -C "$deprepo" push -q -u origin HEAD
+mkdir -p "$deprepo/.lake/build"
+printf 'olean\n' > "$deprepo/.lake/build/olean"
+touch -d '2 days ago' "$deprepo/.lake/build" "$deprepo/.lake"
 {
     printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt1/.lake"
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt2/.lake"
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt4/.lake"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$deprepo/.lake"
 } > "$state/janitor/inventory.tsv"
 /bin/sh "$town/government/janitor.sh" reclaim-idle-caches --dry-run
 [ -d "$wt1/.lake/build" ] || { echo "dry-run removed an idle cache"; exit 1; }
@@ -9621,6 +9639,8 @@ touch -d '2 days ago' "$wt4/.lake/packages" "$wt4/.lake"
 [ -f "$wt1/.lake/packages/dep" ] || { echo "package store was deleted with compiled output"; exit 1; }
 [ -d "$wt2/.lake/build" ] || { echo "unpushed-worktree cache wrongly reclaimed"; exit 1; }
 [ -f "$wt4/.lake/packages/dep" ] || { echo "packages-only cache was touched"; exit 1; }
+[ -d "$deprepo/.lake/build" ] || { echo "reclaimed inside shared package store"; exit 1; }
+grep -q 'idle-cache skip.*reason=inside-shared-package-store' "$state/janitor/actions.log"
 grep -q 'idle-cache executed' "$state/janitor/actions.log"
 grep -q 'idle-cache executed.*device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=' "$state/janitor/actions.log"
 ! grep -q 'idle-cache executed.*freed_kb=' "$state/janitor/actions.log"
