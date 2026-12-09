@@ -9463,6 +9463,34 @@ PATH="$d/failing-scanner:$PATH" /bin/sh "$town/government/janitor.sh" classify
 awk -F'\t' 'NR>1 && $3=="'"$qbox"'/dead-parent/.lake" {print $10}' \
     "$state/janitor/inventory.tsv" | grep -qx 'retain-live'
 
+# 11b. Quarantine is compiled-only too: stage .lake/build reversibly while
+#      preserving .lake/packages for every worktree that shares it by symlink.
+qd=$d/qwork
+qorigin=$d/qorigin.git
+git init -q --bare "$qorigin"
+git init -q "$qd"
+git -C "$qd" config user.email t@t
+git -C "$qd" config user.name t
+printf '.lake/\n' > "$qd/.gitignore"
+printf 'q\n' > "$qd/q"
+git -C "$qd" add .gitignore q
+git -C "$qd" commit -qm init
+git -C "$qd" remote add origin "$qorigin"
+git -C "$qd" push -q -u origin HEAD
+mkdir -p "$qd/.lake/build" "$qd/.lake/packages"
+printf 'olean\n' > "$qd/.lake/build/olean"
+printf 'shared dependency\n' > "$qd/.lake/packages/dep"
+touch -d '40 days ago' "$qd/.lake/build" "$qd/.lake/packages" "$qd/.lake"
+qmtime=$(stat -c %Y "$qd/.lake")
+{
+    printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t2097152\t%s\t40\t0\t0\t0\tquarantine-candidate\n' "$host" "$qd/.lake" "$qmtime"
+} > "$state/janitor/inventory.tsv"
+/bin/sh "$town/government/janitor.sh" quarantine
+[ ! -d "$qd/.lake/build" ] || { echo "quarantine did not stage compiled output"; exit 1; }
+[ -f "$qd/.lake/packages/dep" ] || { echo "quarantine moved shared package store"; exit 1; }
+grep -q "action=quarantine src=$qd/.lake/build" "$state/janitor/actions.log" || { echo "quarantine row is not compiled-only"; exit 1; }
+
 # Classification alone is not authorization to move arbitrary aged data.
 mkdir -p "$d/unknown-old"
 printf 'unique user evidence\n' > "$d/unknown-old/keep"
@@ -9488,13 +9516,17 @@ grep -q 'lock-stale removed' "$state/janitor/actions.log"
 #     top-level paths only. A nested .lake row is NOT double-counted, so the
 #     total stays below the device rather than inflating past it.
 ibox=$d/ibox
-mkdir -p "$ibox/parent/.lake" "$ibox/plain"
+mkdir -p "$ibox/parent/.lake" "$ibox/plain" "$ibox/parent/sub/.lake"
 printf 'aaaaaaaaaa\n' > "$ibox/parent/f"
 printf 'bbbbbbbbbb\n' > "$ibox/parent/.lake/f"
 printf 'cccccccccc\n' > "$ibox/plain/f"
+dd if=/dev/zero of="$ibox/parent/sub/.lake/blob" bs=1024 count=8 2>/dev/null
 printf 'inventory_min_kb=1\n' >> "$town/government/janitor.conf"
 JANITOR_ROOTS=$ibox JANITOR_FILE_ROOTS=$ibox \
     /bin/sh "$town/government/janitor.sh" inventory
+# A worktree nested below a mission/round directory is still discovered.
+awk -F'\t' 'NR>1 && $3=="'"$ibox"'/parent/sub/.lake"' "$state/janitor/inventory.tsv" | grep -q . \
+    || { echo "nested .lake not inventoried"; exit 1; }
 parent_kb=$(du -sk "$ibox/parent" | awk 'NR==1{print $1}')
 plain_kb=$(du -sk "$ibox/plain" | awk 'NR==1{print $1}')
 want=$((parent_kb + plain_kb))
@@ -9523,8 +9555,9 @@ staged_kb=$(awk -F '\t' 'NR>1 && $3 ~ /scratch-/ {n=$4} END {print n}' "$state/j
 unset JANITOR_SCRATCH_DIR
 
 # 15. Idle regenerable build-cache reclamation: a clean, fully-pushed worktree
-#     whose .lake is idle is reclaimed (dry-run first), while a worktree with
-#     unpushed commits is retained. Deleting a .lake loses only build time.
+#     whose compiled .lake/build output is idle is reclaimed (dry-run first),
+#     while a worktree with unpushed commits is retained and .lake/packages
+#     (source-like dependency material, often shared by symlink) is preserved.
 origin=$d/origin.git
 git init -q --bare "$origin"
 wt1=$d/wt-clean
@@ -9545,9 +9578,10 @@ printf 'side\n' > "$wt1/side"
 git -C "$wt1" add side
 git -C "$wt1" commit -qm side
 git -C "$wt1" checkout -q "$wt1br"
-mkdir -p "$wt1/.lake"
-printf 'olean\n' > "$wt1/.lake/olean"
-touch -d '2 days ago' "$wt1/.lake"
+mkdir -p "$wt1/.lake/build" "$wt1/.lake/packages"
+printf 'olean\n' > "$wt1/.lake/build/olean"
+printf 'dependency source\n' > "$wt1/.lake/packages/dep"
+touch -d '2 days ago' "$wt1/.lake/build" "$wt1/.lake/packages" "$wt1/.lake"
 wt2=$d/wt-unpushed
 git init -q "$wt2"
 git -C "$wt2" config user.email t@t
@@ -9555,23 +9589,63 @@ git -C "$wt2" config user.name t
 printf 'y\n' > "$wt2/f"
 git -C "$wt2" add f
 git -C "$wt2" commit -qm init
-mkdir -p "$wt2/.lake"
-printf 'olean\n' > "$wt2/.lake/olean"
-touch -d '2 days ago' "$wt2/.lake"
+mkdir -p "$wt2/.lake/build"
+printf 'olean\n' > "$wt2/.lake/build/olean"
+touch -d '2 days ago' "$wt2/.lake/build" "$wt2/.lake"
+# A packages-only cache has no compiled output: it must be left untouched.
+wt4=$d/wt-packages-only
+origin4=$d/origin4.git
+git init -q --bare "$origin4"
+git init -q "$wt4"
+git -C "$wt4" config user.email t@t
+git -C "$wt4" config user.name t
+printf '.lake/\n' > "$wt4/.gitignore"
+printf 'w\n' > "$wt4/f"
+git -C "$wt4" add .gitignore f
+git -C "$wt4" commit -qm init
+git -C "$wt4" remote add origin "$origin4"
+git -C "$wt4" push -q -u origin HEAD
+mkdir -p "$wt4/.lake/packages"
+printf 'shared dependency\n' > "$wt4/.lake/packages/dep"
+touch -d '2 days ago' "$wt4/.lake/packages" "$wt4/.lake"
+# A nested .lake below the shared package store is never a reclaim target,
+# even when its parent is a clean, fully-pushed, idle git checkout.
+origin5=$d/origin5.git
+git init -q --bare "$origin5"
+deprepo=$wt4/.lake/packages/dep-repo
+git init -q "$deprepo"
+git -C "$deprepo" config user.email t@t
+git -C "$deprepo" config user.name t
+printf '.lake/\n' > "$deprepo/.gitignore"
+printf 'dependency checkout\n' > "$deprepo/f"
+git -C "$deprepo" add .gitignore f
+git -C "$deprepo" commit -qm init
+git -C "$deprepo" remote add origin "$origin5"
+git -C "$deprepo" push -q -u origin HEAD
+mkdir -p "$deprepo/.lake/build"
+printf 'olean\n' > "$deprepo/.lake/build/olean"
+touch -d '2 days ago' "$deprepo/.lake/build" "$deprepo/.lake"
 {
     printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt1/.lake"
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt2/.lake"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt4/.lake"
+    printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$deprepo/.lake"
 } > "$state/janitor/inventory.tsv"
 /bin/sh "$town/government/janitor.sh" reclaim-idle-caches --dry-run
-[ -d "$wt1/.lake" ] || { echo "dry-run removed an idle cache"; exit 1; }
+[ -d "$wt1/.lake/build" ] || { echo "dry-run removed an idle cache"; exit 1; }
 /bin/sh "$town/government/janitor.sh" reclaim-idle-caches
-[ ! -d "$wt1/.lake" ] || { echo "idle clean cache not reclaimed"; exit 1; }
-[ -d "$wt2/.lake" ] || { echo "unpushed-worktree cache wrongly reclaimed"; exit 1; }
+[ ! -d "$wt1/.lake/build" ] || { echo "idle clean compiled cache not reclaimed"; exit 1; }
+[ -f "$wt1/.lake/packages/dep" ] || { echo "package store was deleted with compiled output"; exit 1; }
+[ -d "$wt2/.lake/build" ] || { echo "unpushed-worktree cache wrongly reclaimed"; exit 1; }
+[ -f "$wt4/.lake/packages/dep" ] || { echo "packages-only cache was touched"; exit 1; }
+[ -d "$deprepo/.lake/build" ] || { echo "reclaimed inside shared package store"; exit 1; }
+grep -q 'idle-cache skip.*reason=inside-shared-package-store' "$state/janitor/actions.log"
 grep -q 'idle-cache executed' "$state/janitor/actions.log"
 grep -q 'idle-cache executed.*device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=' "$state/janitor/actions.log"
 ! grep -q 'idle-cache executed.*freed_kb=' "$state/janitor/actions.log"
 grep -q 'idle-cache skip.*reason=unpushed' "$state/janitor/actions.log"
+grep -q 'idle-cache skip.*reason=no-compiled-build' "$state/janitor/actions.log"
 
 # 16. cycle auto-triggers idle-cache reclamation under disk pressure
 #     (integration of the prevention path, using the critical mock df from 5).
@@ -9587,20 +9661,20 @@ git -C "$wt3" add .gitignore f
 git -C "$wt3" commit -qm init
 git -C "$wt3" remote add origin "$origin3"
 git -C "$wt3" push -q -u origin HEAD
-mkdir -p "$wt3/.lake"
-printf 'olean\n' > "$wt3/.lake/olean"
-touch -d '2 days ago' "$wt3/.lake"
+mkdir -p "$wt3/.lake/build"
+printf 'olean\n' > "$wt3/.lake/build/olean"
+touch -d '2 days ago' "$wt3/.lake/build" "$wt3/.lake"
 {
     printf 'ts\thost\tpath\tsize_kb\tmtime\tage_days\tis_git\tuncommitted\tunpushed\tclass\n'
     printf '2026-01-01T00:00:00Z\t%s\t%s\t1\t1\t2\t1\t0\t0\t\n' "$host" "$wt3/.lake"
 } > "$state/janitor/inventory.tsv"
 date +%s > "$state/janitor/last-inventory"
 /bin/sh "$town/government/janitor.sh" cycle
-[ ! -d "$wt3/.lake" ] || { echo "cycle did not reclaim an idle cache under pressure"; exit 1; }
+[ ! -d "$wt3/.lake/build" ] || { echo "cycle did not reclaim an idle cache under pressure"; exit 1; }
 grep -q 'idle-cache executed' "$state/janitor/actions.log"
 grep -q 'idle-cache executed.*device_avail_before_kb=.*device_avail_after_kb=.*measured_device_delta_kb=' "$state/janitor/actions.log"
 
-printf 'Viche: janitor observes metrics, reclaims only aged owned files, protects durable state, defers when disabled, responds to critical capacity, reclaims only quarantined items past grace, classifies build caches by liveness, retains live build toolchains, gates quarantine on a recorded Act 12.4(d) liveness check, and reclaims idle regenerable build caches under pressure\n'
+printf 'Viche: janitor observes metrics, reclaims only aged owned files, protects durable state, defers when disabled, responds to critical capacity, reclaims only quarantined items past grace, classifies build caches by liveness, retains live build toolchains, gates quarantine on a recorded Act 12.4(d) liveness check, discovers nested caches, and reclaims only idle compiled build output (preserving shared package stores) under pressure\n'
     )
     ;;
 # Former suite: tests/cases-operations.sh
