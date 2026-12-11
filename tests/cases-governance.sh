@@ -8480,6 +8480,46 @@ grep -q 'lock-wait timeout waited_s=' "$d/state/janitor/actions.log"
     || { echo 'live lock was disturbed' >&2; exit 1; }
 rm -rf "$d/state/janitor/lock"
 
+# Unremovable stale lock: a dead owner whose lock directory cannot be removed
+# (read-only directory here; other owner/erroring fs/immutable entry in
+# production) must fail closed with a precise diagnostic instead of logging
+# false removals forever. The outer timeout turns the pre-fix unbounded loop
+# into a deterministic failure (rc=124) rather than a hung suite.
+if [ "$(id -u)" -eq 0 ]; then
+    echo 'janitor inventory recovery smoke: unremovable-lock case skipped as root'
+else
+    printf 'lock_wait_seconds=4\n' >> "$d/town/government/janitor.conf"
+    rm -rf "$d/state/janitor/lock"
+    mkdir -p "$d/state/janitor/lock"
+    /bin/sh -c 'exit 0' &
+    unremovable_dead=$!
+    wait "$unremovable_dead" 2>/dev/null || :
+    printf '%s\n' "$unremovable_dead" > "$d/state/janitor/lock/pid"
+    chmod 500 "$d/state/janitor/lock"
+    log_start=$(wc -l < "$d/state/janitor/actions.log" 2>/dev/null || printf '0')
+    start=$(date +%s)
+    rc=0
+    timeout 15 env VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" VICHE_SEATS_ROOT="$d/seats" \
+        /bin/sh "$d/town/government/janitor.sh" classify >/dev/null 2>&1 || rc=$?
+    elapsed=$(( $(date +%s) - start ))
+    chmod 700 "$d/state/janitor/lock"
+    [ "$rc" -ne 124 ] || { echo 'unremovable stale lock looped past the bound' >&2; exit 1; }
+    [ "$elapsed" -lt 15 ] || { echo "unremovable stale lock overran: ${elapsed}s" >&2; exit 1; }
+    new_log=$(tail -n +"$((log_start + 1))" "$d/state/janitor/actions.log")
+    printf '%s\n' "$new_log" | grep -q 'lock-stale unremovable dead_owner_pid=' \
+        || { echo 'missing unremovable-lock diagnostic' >&2; exit 1; }
+    if printf '%s\n' "$new_log" | grep -q 'lock-stale removed'; then
+        echo 'unremovable stale lock was falsely logged as removed' >&2
+        exit 1
+    fi
+    [ "$(printf '%s\n' "$new_log" | grep -c 'lock-stale unremovable')" -eq 1 ] \
+        || { echo 'unremovable stale lock was retried instead of failing closed' >&2; exit 1; }
+    [ -d "$d/state/janitor/lock" ] \
+        && [ "$(cat "$d/state/janitor/lock/pid")" = "$unremovable_dead" ] \
+        || { echo 'unremovable stale lock changed unexpectedly' >&2; exit 1; }
+    rm -rf "$d/state/janitor/lock"
+fi
+
 echo 'janitor inventory recovery smoke passed'
     )
     ;;

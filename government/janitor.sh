@@ -1238,6 +1238,27 @@ reconcile_quarantine() {
 # primitive; a lock older than lock_stale seconds is presumed dead and reclaimed.
 # Read-only modes (report/status) never lock.
 lock_dir=$jstate/lock
+reclaim_stale_lock() {
+    # reclaim_stale_lock <reason>: remove a provably stale lock, but never
+    # spin on one the filesystem refuses to remove (other owner, read-only or
+    # erroring filesystem, immutable entry). Returns 0 only when the lock is
+    # verified gone, so the caller may retry mkdir; otherwise fails closed
+    # with a precise diagnostic. The pass deadline is re-checked after the
+    # failed removal instead of being skipped by an unconditional continue.
+    _rs_reason=$1
+    rm -rf "$lock_dir" 2>/dev/null || true
+    if [ ! -e "$lock_dir" ]; then
+        log_append "$jstate/actions.log" \
+            "$ts lock-stale removed $_rs_reason dir=$lock_dir"
+        return 0
+    fi
+    _rs_now=$(date -u +%s)
+    _rs_deadline=0
+    if [ "$_rs_now" -ge "$_deadline" ]; then _rs_deadline=1; fi
+    log_append "$jstate/actions.log" \
+        "$ts lock-stale unremovable $_rs_reason deadline_reached=$_rs_deadline dir=$lock_dir"
+    return 1
+}
 acquire_lock() {
     # Mode-aware bounded maintenance window. Observation is the urgent
     # fast path: it never waits for a busy lock (the issue requires that
@@ -1266,10 +1287,8 @@ acquire_lock() {
         # lock directory's mtime; a live owner is never disturbed.
         _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
         if is_num "$_owner" && [ "$_owner" -gt 0 ] && ! kill -0 "$_owner" 2>/dev/null; then
-            log_append "$jstate/actions.log" \
-                "$ts lock-stale removed dead_owner_pid=$_owner dir=$lock_dir"
-            rm -rf "$lock_dir" 2>/dev/null || true
-            continue
+            if reclaim_stale_lock "dead_owner_pid=$_owner"; then continue; fi
+            return 1
         fi
         _lmt=$(stat -c %Y "$lock_dir" 2>/dev/null || printf '0')
         is_num "$_lmt" || _lmt=0
@@ -1279,9 +1298,8 @@ acquire_lock() {
             # owner is left alone; the bounded wait below still applies.
             _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
             if ! { is_num "$_owner" && [ "$_owner" -gt 0 ] && [ -d "/proc/$_owner" ]; }; then
-                log_append "$jstate/actions.log" "$ts lock-stale removed age_s=$((_cur - _lmt)) dir=$lock_dir"
-                rm -rf "$lock_dir" 2>/dev/null || true
-                continue
+                if reclaim_stale_lock "age_s=$((_cur - _lmt))"; then continue; fi
+                return 1
             fi
         fi
         if [ "$_cur" -ge "$_deadline" ]; then
