@@ -1266,6 +1266,41 @@ def disk_level(resources):
     return max((RANKS.index(r["status"]) for k, r in resources.items() if k.startswith("disk:")), default=0)
 
 
+ADMISSION_SCHEMA = "viche-disk-admission-v1"
+
+
+def admission(pol, resources, need_bytes, kind="bulk"):
+    """Pressure-gate a bulky allocation (checkout, build, seat) before it starts.
+
+    Headroom-based, using the Economy disk policy: the requested allocation
+    must fit on top of the minimum free reserve. The status rank is reported
+    for the caller's record but does not by itself refuse a small allocation
+    on a large disk; the measured reserve is the safety boundary. A caller
+    that cannot measure the disk is refused (``disk-unmeasured``), never
+    silently admitted.
+    """
+    disks = {k: v for k, v in resources.items()
+             if k.startswith("disk:") and v.get("avail_bytes") is not None}
+    reserve = int(pol["min_free_bytes_critical"])
+    need = max(0, int(need_bytes))
+    if not disks:
+        return {"schema": ADMISSION_SCHEMA, "allowed": False, "kind": kind,
+                "need_bytes": need, "reserve_bytes": reserve,
+                "reason": "disk-unmeasured", "retry_after_s": 300}
+    label, worst = min(disks.items(), key=lambda kv: kv[1]["avail_bytes"])
+    avail = int(worst["avail_bytes"])
+    required = reserve + need
+    level = RANKS.index(worst["status"])
+    allowed = avail >= required
+    return {"schema": ADMISSION_SCHEMA, "allowed": allowed, "kind": kind,
+            "disk": label.split(":", 1)[1], "need_bytes": need,
+            "avail_bytes": avail, "reserve_bytes": reserve,
+            "required_bytes": required, "used_pct": worst["used_pct"],
+            "level": worst["status"],
+            "reason": "ok" if allowed else "insufficient-headroom",
+            "retry_after_s": 0 if allowed else pressure_retry_seconds(level, 0)}
+
+
 def act(pol, resources, current, dry_run):
     """Fast pressure response, independently throttled slow inventory.
 
@@ -1440,6 +1475,9 @@ def resources_main(argv):
     sub.add_parser("measure")
     sub.add_parser("report")
     sub.add_parser("needs")
+    admission_p = sub.add_parser("admission")
+    admission_p.add_argument("--need-bytes", type=int, required=True)
+    admission_p.add_argument("--kind", default="bulk")
     args = parser.parse_args(argv)
     if args.command == "refresh":
         return resources_refresh(args)
@@ -1447,6 +1485,11 @@ def resources_main(argv):
         pol, resources = measure(now(), record=False)
         print(json.dumps({"overall": RANKS[overall(resources)], "resources": resources}, indent=1, sort_keys=True))
         return 0
+    if args.command == "admission":
+        pol, resources = measure(now(), record=False)
+        result = admission(pol, resources, args.need_bytes, args.kind)
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["allowed"] else 75
     if args.command == "report":
         print(json.dumps(load(ROOT / "resources.json", {}), indent=1, sort_keys=True))
         return 0

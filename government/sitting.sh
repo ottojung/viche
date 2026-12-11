@@ -61,6 +61,25 @@ if [ "$headroom" -lt "$floor" ]; then
     exit 1
 fi
 
+# Disk admission: a fresh seat materializes a worktree checkout and may run
+# bulky builds. Gate it on measured headroom under the Economy disk policy
+# when that instrument is available; fail open only when it cannot be read
+# at all (the Economy steward still owns the global disk response).
+econ=$town/government/economy.py
+if [ -f "$econ" ] && command -v python3 >/dev/null 2>&1; then
+    need=${RESOURCE_SAFETY_DISK_NEED_BYTES:-2147483648}   # 2 GiB per fresh seat
+    admit_rc=0
+    admit=$(VICHE_TOWN_ROOT="$town" VICHE_STATE_ROOT="$state" \
+        python3 "$econ" resources admission --need-bytes "$need" --kind seat 2>/dev/null) || admit_rc=$?
+    if [ "$admit_rc" -eq 75 ]; then
+        mkdir -p "$state/resource-safety" 2>/dev/null || :
+        printf '%s seat=%s level=disk action=defer admission=%s\n' \
+            "$now" "$seat" "$admit" >> "$state/resource-safety/deferrals.log" 2>/dev/null || :
+        echo "Viche: $seat DEFERRED - disk headroom below the Economy maintenance reserve" >&2
+        exit 1
+    fi
+fi
+
 exit 0
 
 )

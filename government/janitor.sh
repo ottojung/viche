@@ -109,6 +109,11 @@ inventory_cache_depth=$(confval inventory_cache_depth 4)
 quarantine_dir=$(confval quarantine_dir "$state/quarantine")
 quarantine_grace=$(confval quarantine_grace_seconds 604800)
 lock_stale=$(confval lock_stale_seconds 900)
+# Bounded maintenance window: a mutating pass waits this long for a busy
+# lock instead of giving up after a few seconds. Staffing/pressure turns can
+# hold the lock for minutes; repeated retention passes that return busy never
+# make progress. Observation never waits (urgent observation is independent).
+lock_wait_seconds=$(confval lock_wait_seconds 120)
 # Bound each per-directory du probe. Under load a single huge tree can exceed a
 # long timeout and stall the entire pass; an over-budget probe is logged and
 # skipped instead of aborting inventory. Reversible policy default, not law.
@@ -132,13 +137,16 @@ idle_cache_enabled=$(confval idle_cache_enabled 1)
 for n in "$warn_pct" "$high_pct" "$crit_pct" "$observe_interval" "$reclaim_interval" \
          "$min_age" "$max_log_bytes" "$safe_reclaim" "$reclaim_enabled" \
          "$inventory_min_kb" "$inventory_cache_depth" "$quarantine_grace" "$lock_stale" \
-         "$idle_cache_seconds" "$idle_cache_enabled"; do
+         "$lock_wait_seconds" "$idle_cache_seconds" "$idle_cache_enabled"; do
     if ! is_num "$n"; then
         echo "janitor: invalid numeric policy value in $conf: $n" >&2
         exit 2
     fi
 done
 [ "$inventory_cache_depth" -ge 2 ] || inventory_cache_depth=2
+# A wait beyond the stale threshold cannot help: by then the lock is either
+# reclaimed as dead or owned by a genuinely long live pass.
+[ "$lock_wait_seconds" -le "$lock_stale" ] || lock_wait_seconds=$lock_stale
 
 host=$(hostname 2>/dev/null || printf 'unknown')
 now=$(date -u +%s)
@@ -1231,13 +1239,27 @@ reconcile_quarantine() {
 # Read-only modes (report/status) never lock.
 lock_dir=$jstate/lock
 acquire_lock() {
-    _tries=0
+    # Mode-aware bounded maintenance window. Observation is the urgent
+    # fast path: it never waits for a busy lock (the issue requires that
+    # inventory never delays urgent observation). Mutating passes wait up to
+    # lock_wait_seconds so a retention turn can enter the gap after a
+    # staffing/pressure pass instead of returning busy forever.
+    _wait=$lock_wait_seconds
+    [ "$mode" = observe ] && _wait=0
+    _start=$(date -u +%s)
+    _deadline=$((_start + _wait))
     while :; do
         if mkdir "$lock_dir" 2>/dev/null; then
             printf '%s\n' "$$" > "$lock_dir/pid" 2>/dev/null || true
             trap 'rm -rf "$lock_dir"' EXIT HUP INT TERM
+            _waited=$(( $(date -u +%s) - _start ))
+            if [ "$_waited" -gt 0 ]; then
+                log_append "$jstate/actions.log" \
+                    "$ts lock-wait acquired waited_s=$_waited dir=$lock_dir"
+            fi
             return 0
         fi
+        _cur=$(date -u +%s)
         # A run killed by a hard timeout (SIGKILL) cannot run the EXIT trap,
         # so its lock can outlive the process while still looking fresh.
         # Reclaim as soon as the recorded owner is gone, independent of the
@@ -1247,25 +1269,26 @@ acquire_lock() {
             log_append "$jstate/actions.log" \
                 "$ts lock-stale removed dead_owner_pid=$_owner dir=$lock_dir"
             rm -rf "$lock_dir" 2>/dev/null || true
-            _tries=$((_tries + 1))
-            [ "$_tries" -lt 3 ] || return 1
             continue
         fi
         _lmt=$(stat -c %Y "$lock_dir" 2>/dev/null || printf '0')
         is_num "$_lmt" || _lmt=0
-        if [ "$_lmt" -gt 0 ] && [ $((now - _lmt)) -ge "$lock_stale" ]; then
+        if [ "$_lmt" -gt 0 ] && [ $((_cur - _lmt)) -ge "$lock_stale" ]; then
             # Age is not proof of abandonment: a healthy inventory may take
-            # longer than the stale timeout under storage pressure.
+            # longer than the stale timeout under storage pressure. A live
+            # owner is left alone; the bounded wait below still applies.
             _owner=$(cat "$lock_dir/pid" 2>/dev/null || printf '')
-            if is_num "$_owner" && [ "$_owner" -gt 0 ] && [ -d "/proc/$_owner" ]; then
-                return 1
+            if ! { is_num "$_owner" && [ "$_owner" -gt 0 ] && [ -d "/proc/$_owner" ]; }; then
+                log_append "$jstate/actions.log" "$ts lock-stale removed age_s=$((_cur - _lmt)) dir=$lock_dir"
+                rm -rf "$lock_dir" 2>/dev/null || true
+                continue
             fi
-            log_append "$jstate/actions.log" "$ts lock-stale removed age_s=$((now - _lmt)) dir=$lock_dir"
-            rm -rf "$lock_dir" 2>/dev/null || true
-            continue
         fi
-        _tries=$((_tries + 1))
-        [ "$_tries" -lt 3 ] || return 1
+        if [ "$_cur" -ge "$_deadline" ]; then
+            log_append "$jstate/actions.log" \
+                "$ts lock-wait timeout waited_s=$((_cur - _start)) dir=$lock_dir"
+            return 1
+        fi
         sleep 2
     done
 }

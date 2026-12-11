@@ -2330,10 +2330,17 @@ cp "$root/government/seats.tsv" "$town/government/seats.tsv"
 # sitting.sh requires the Founder reporting policy; stage it or the integration
 # step fails with "mandatory Founder agent policy missing".
 cp "$root/government/INSTITUTIONAL-MANUAL.md" "$root/government/history.py" "$town/government/"
+# Disk admission uses the Economy instrument's existing disk policy.
+cp "$root/government/economy.py" "$town/government/economy.py"
 
 export VICHE_TOWN_ROOT=$town
 export VICHE_STATE_ROOT=$state
 export RESOURCE_SAFETY_CGROUP_DIR=$cgroup
+# Deterministic disk readings: ample by default; section 8 lowers the override.
+cat > "$d/fs-ok.json" <<'JSON'
+{"state": {"total": 107374182400, "used": 75161927680, "avail": 32212254720, "files": 1000, "ffree": 900}}
+JSON
+export VICHE_ECONOMY_FS_OVERRIDE=$d/fs-ok.json
 
 # set_cgroup MAX_BYTES ANON_BYTES: writes memory.max and a memory.stat whose
 # unreclaimable total (anon) yields headroom = MAX - ANON.
@@ -2406,7 +2413,21 @@ fi
 set_cgroup "$MAX" 6442450944            # headroom 2 GiB
 /bin/sh "$town/government/sitting.sh" c1a00003 >/dev/null 2>&1
 
-printf 'Viche: resource-safety guard defers below floor, passes when adequate, fails open on unreadable cgroup, and sitting.sh enforces it\n'
+# 8. Disk admission: a fresh seat is gated on measured headroom under the
+#    Economy disk policy. Low headroom defers and is recorded; ample passes.
+before=$(wc -l < "$state/resource-safety/deferrals.log")
+cat > "$d/fs-low.json" <<'JSON'
+{"state": {"total": 107374182400, "used": 105226698752, "avail": 2147483648, "files": 1000, "ffree": 900}}
+JSON
+if VICHE_ECONOMY_FS_OVERRIDE=$d/fs-low.json /bin/sh "$town/government/sitting.sh" resource-check c1a00003; then
+    echo "Viche: FAIL - low disk headroom did not defer" >&2; exit 1
+fi
+[ "$(wc -l < "$state/resource-safety/deferrals.log")" -gt "$before" ]
+grep -q 'level=disk' "$state/resource-safety/deferrals.log"
+VICHE_ECONOMY_FS_OVERRIDE=$d/fs-ok.json /bin/sh "$town/government/sitting.sh" resource-check c1a00003
+[ "$(wc -l < "$state/resource-safety/deferrals.log")" -eq "$((before + 1))" ]
+
+printf 'Viche: resource-safety guard defers below floor, passes when adequate, fails open on unreadable cgroup, gates disk headroom, and sitting.sh enforces it\n'
     )
     ;;
 # Former suite: tests/cases-governance.sh
@@ -8426,6 +8447,38 @@ VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" VICHE_SEATS_ROOT="$d/seats
 grep -q 'inventory du-timeout path=' "$d/state/janitor/actions.log"
 grep -q 'inventory end entries=' "$d/state/janitor/actions.log"
 [ -f "$d/state/janitor/inventory.tsv" ]
+
+# Bounded maintenance window: a mutating pass waits for a live lock to be
+# released instead of returning busy after a few seconds, records the wait,
+# and gives up at the configured bound without disturbing the live owner.
+printf 'lock_wait_seconds=4\n' >> "$d/town/government/janitor.conf"
+mkdir -p "$d/state/janitor/lock"
+printf '%s\n' "$$" > "$d/state/janitor/lock/pid"
+( sleep 2; rm -rf "$d/state/janitor/lock" ) &
+releaser=$!
+start=$(date +%s)
+VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" VICHE_SEATS_ROOT="$d/seats" \
+    /bin/sh "$d/town/government/janitor.sh" classify >/dev/null 2>&1
+elapsed=$(( $(date +%s) - start ))
+wait "$releaser" 2>/dev/null || :
+[ "$elapsed" -ge 2 ] || { echo "bounded wait returned too early: ${elapsed}s" >&2; exit 1; }
+grep -q 'lock-wait acquired waited_s=' "$d/state/janitor/actions.log"
+[ ! -d "$d/state/janitor/lock" ] || { echo 'bounded wait did not release its lock' >&2; exit 1; }
+
+# Timeout path: a live owner is never displaced; the pass returns within the
+# bound and records the timeout.
+printf 'lock_wait_seconds=2\n' >> "$d/town/government/janitor.conf"
+mkdir -p "$d/state/janitor/lock"
+printf '%s\n' "$$" > "$d/state/janitor/lock/pid"
+start=$(date +%s)
+VICHE_TOWN_ROOT="$d/town" VICHE_STATE_ROOT="$d/state" VICHE_SEATS_ROOT="$d/seats" \
+    /bin/sh "$d/town/government/janitor.sh" classify >/dev/null 2>&1
+elapsed=$(( $(date +%s) - start ))
+[ "$elapsed" -lt 10 ] || { echo "bounded wait overran: ${elapsed}s" >&2; exit 1; }
+grep -q 'lock-wait timeout waited_s=' "$d/state/janitor/actions.log"
+[ -d "$d/state/janitor/lock" ] && [ "$(cat "$d/state/janitor/lock/pid")" = "$$" ] \
+    || { echo 'live lock was disturbed' >&2; exit 1; }
+rm -rf "$d/state/janitor/lock"
 
 echo 'janitor inventory recovery smoke passed'
     )
