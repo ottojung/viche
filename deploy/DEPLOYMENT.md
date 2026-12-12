@@ -64,6 +64,68 @@ Use `antonina agent list --running --page 1 --json`, `antonina board show --id I
 
 Reclamation is deliberately conservative and reversible: `git worktree prune` (stale worktree administration for missing directories only), `git gc --auto` (non-destructive object consolidation), removal of the office's own aged temporary files, and rotation of its own logs. It never deletes unverified content and never recurses into user or project directories; `reclaim_enabled=0` closes any destructive action. Cross-project disk pressure (for example the shared `opencode.db`) is reported to the operator, not deleted — Viche's deletion authority covers Viche and Kawun only (Act 9). Verify with `/bin/sh tests/janitor-smoke.sh` (also run under `dash` in CI).
 
+## Viche recovery steward service
+
+The three branches can all fail simultaneously, so a separate **general-purpose AI recovery steward** must remain summonable even when legislative, executive and judiciary boot/appointments are unhealthy.
+
+Install `deploy/s6/viche-recovery/run` as the S6 entrypoint at `/etc/services.d/viche-recovery/run`. The minimal supervised loop is `government/recovery-steward-service.sh`; the launch-only transaction is `government/recovery-steward-cycle.sh`. The *actual investigation and repair authority* is the broad, editable `government/RECOVERY-STEWARD.md` agent mandate, subject to the Founder Constitution and current laws.
+
+This is an Executive-support operational investigator, not a government branch, voter, judge or autonomous lawmaker. The independent service makes no substantive policy or repair decisions. It preserves terminal evidence, never replays uncertain old tools, and appoints a fresh investigator after the previous agent dies. Every new invocation must re-check all relevant signals and the actual utility of Viche's downstream deliveries.
+
+Do not disable the service just because the Clerk/Executive/recovery scripts are broken. Changes to operational behavior require signed, reviewed commits and the applicable Viche quality gate. Keep the Founder-controlled bootstrap and charter separately protected.
+
+## Independent hourly Sentinel
+
+The Sentinel is a **deterministic hourly S6 service** for Viche's supervisory infrastructure. It uses no AI model, does not run any script from the live government Git checkout, and cannot change Git or issue state. This is not an additional parliamentary office and does not amend the Founder-controlled Constitution.
+
+### Versioned deployment
+
+Merge reviewed changes into main, clone it cleanly separate from `/var/lib/lubko/wd/viche`, then run:
+
+```sh
+#!/bin/sh
+set -eu
+repo=${1:?Provide clean release checkout}
+: "${VICHE_TOWNHALL_ID:?Host Town Hall ID required}"
+[ -z "$(git -C "$repo" status --porcelain)" ] || exit 1
+sha=$(git -C "$repo" rev-parse HEAD)
+root=${VICHE_SENTINEL_ROOT:-/var/lib/lubko/wd/viche-sentinel}
+services=${VICHE_SENTINEL_SERVICES:-/etc/services.d}
+mkdir -p "$root/releases/$sha" "$services/viche-sentinel"
+for file in check.sh loop.sh; do
+  install -m 0555 "$repo/sentinel/$file" "$root/releases/$sha/$file"
+  cmp "$repo/sentinel/$file" "$root/releases/$sha/$file"
+done
+if [ -L "$root/current" ]; then
+  ln -s "$(readlink "$root/current")" "$root/previous.$sha"
+fi
+ln -s "releases/$sha" "$root/next.$$"
+mv -Tf "$root/next.$$" "$root/current"
+{ printf '#!/bin/sh\nexport VICHE_TOWNHALL_ID=%s\n' "$VICHE_TOWNHALL_ID"; sed '1d' "$repo/deploy/s6/viche-sentinel/run"; } > "$services/viche-sentinel/run.next"
+chmod 0755 "$services/viche-sentinel/run.next"
+mv -f "$services/viche-sentinel/run.next" "$services/viche-sentinel/run"
+printf 'Installed Sentinel %s\n' "$sha"
+ln -s /etc/services.d/viche-sentinel /run/service/viche-sentinel
+s6-svscanctl -a /run/service
+s6-svstat /run/service/viche-sentinel
+```
+
+Formerly `deploy/install-sentinel.sh`; inlined so a clean clone retains the install command without a separate file.
+
+The host-backed `/etc/services.d` survives recreation of Phoebe's container. The installer copies reviewed scripts into `/var/lib/lubko/wd/viche-sentinel/releases/COMMIT/`, verifies them, then atomically switches `current`. S6 launches `current/loop.sh` and restarts it after crashes. To roll back, atomically repoint `current` to the retained prior release, then restart the S6 service. No government checkout need be clean or readable for startup.
+
+**Cadence:** one check immediately on startup, then every **3600 seconds**. `VICHE_SENTINEL_INTERVAL_SECONDS` may override for a controlled test. No fixed worker limits or additional paid models.
+
+### Signals and records
+
+Every check reads the S6 government status, Git unmerged index/merge markers and local divergence, age of `government/boot.sh`'s successful setup receipt, and age of the ordinary oversight watchdog's observations. It never fetches from a remote or runs town code. Locally tracked refs can be stale; Git divergence alone does not establish delivery failure.
+
+Persistent state at `/var/lib/lubko/wd/viche-sentinel-state/`: hourly `checks.tsv`, atomic `incident.json`, `history.jsonl`, `last-completed`, and an unsent `pending-message` outbox. Distinct findings update one continuous incident, not a new incident every hour. Outbox delivery uses Antonina board comments with bounded timeout; failed notifications remain pending for retry. A timed-out successful post could exceptionally yield a duplicate, so the incident ID appears in every message.
+
+When ordinary government reconciliation works, `government/sitting.sh` places an open Sentinel incident on the Clerk's mandatory agenda, and Parliament must investigate and verify any remedy. During reconciliation failure, the Sentinel continues logging and reports a material incident to Town Hall without AI. The Sentinel **does not repair Git conflicts**, delete work, reset history, change agent models, or treat live services/commits as proof of useful Kawun delivery. It cannot observe a total host/S6 shutdown from inside Phoebe: external host monitoring would be necessary for that guarantee.
+
+It is independently scheduled and isolated from the checkout, but shares Phoebe's Unix user/storage; it is **not** a cryptographic or privilege isolation boundary on the same host.
+
 ## Shutdowns, reset, and validation
 
 The external host shall restart the **entire box after 24 hours of uptime measured since the previous box start**, not at 01:00 or any fixed local clock time. A host-side elapsed-uptime timeout should terminate and recreate the box rather than merely restarting the S6 `viche` service, because agent descendants might survive a service-only restart. Verify this behaviour against the existing Lubko container lifecycle before enabling Viche. S6 itself restarts the service when it exits, and the town must reconcile pending mandates rather than rely on living conversations.
